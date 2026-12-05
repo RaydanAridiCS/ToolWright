@@ -4,6 +4,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: PowerPoint to Markdown
+
+- **New tool: `/tools/powerpoint-to-markdown`.** Reads a .pptx in the browser and writes one Markdown heading per slide (its title, with the slide number as an option), then the slide's text top to bottom: bullets at their indent levels, numbered points numbered, bold, italic and safe links kept, tables as Markdown tables, picture alt text as a description line, and speaker notes as a quote. Slide numbers, dates and footers are left out; hidden slides are skipped unless asked for; charts and diagrams are counted and reported. Old .ppt files get a message saying how to save them as .pptx. Shows the token count of the result.
+- **How it works.** `packages/tools/src/shared/pptx-reader.ts` unzips only the XML parts with fflate (pictures and media are never decompressed, 120 MB cap on the XML), takes the slide order from `presentation.xml`, and reads each slide's shape tree with `DOMParser`. `packages/core/src/pptx-markdown.ts` holds the slide model and writes the Markdown.
+- **Tests:** `packages/core/tests/pptx-markdown.test.ts`, `packages/tools/tests/pptx-to-markdown.test.ts` with a hand-written deck (`packages/tools/tests/fixtures/pptx.ts`: slides out of file order, a hidden slide, nested and numbered lists, a link, a table, alt text and notes), and browser spec `e2e/powerpoint-to-markdown.spec.ts` (production CSP, nothing sent, options, download, axe in light and dark at 360 px, an old .ppt).
+
 ### Added: Image to Markdown
 
 - **New tool: `/tools/image-to-markdown`.** Reads a screenshot, slide or photo of printed text (English or Arabic) and writes Markdown: larger text becomes a heading, bullets and numbers become lists, aligned columns become a table. Drop a PNG, JPG or WebP, or paste a screenshot with Ctrl+V. Shows the token count of the result; the Markdown can be corrected before copying or downloading.

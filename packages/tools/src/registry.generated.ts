@@ -100,6 +100,7 @@ import meta_pdf_watermark from "./tools/pdf-watermark/meta";
 import meta_pdf417_generator from "./tools/pdf417-generator/meta";
 import meta_percentage_calculator from "./tools/percentage-calculator/meta";
 import meta_port_numbers from "./tools/port-numbers/meta";
+import meta_powerpoint_to_markdown from "./tools/powerpoint-to-markdown/meta";
 import meta_prime_factors from "./tools/prime-factors/meta";
 import meta_protect_pdf from "./tools/protect-pdf/meta";
 import meta_qr_code_generator from "./tools/qr-code-generator/meta";
@@ -252,6 +253,7 @@ export const tools: readonly ToolMeta[] = [
   meta_pdf417_generator,
   meta_percentage_calculator,
   meta_port_numbers,
+  meta_powerpoint_to_markdown,
   meta_prime_factors,
   meta_protect_pdf,
   meta_qr_code_generator,

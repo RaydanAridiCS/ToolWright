@@ -82,7 +82,7 @@ test.describe("AI token counting", () => {
   test("the Markdown section lists its tools", async ({ page }) => {
     await page.goto("/category/markdown");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free Markdown tools for AI chats and docs");
-    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "JSON to Markdown Table", "Clean Text for AI", "Markdown Table Generator", "Image to Markdown", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
+    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "JSON to Markdown Table", "Clean Text for AI", "Markdown Table Generator", "Image to Markdown", "PowerPoint to Markdown", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
       await expect(page.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
     }
   });

@@ -104,6 +104,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "pdf417-generator": () => import("./tools/pdf417-generator/Tool"),
   "percentage-calculator": () => import("./tools/percentage-calculator/Tool"),
   "port-numbers": () => import("./tools/port-numbers/Tool"),
+  "powerpoint-to-markdown": () => import("./tools/powerpoint-to-markdown/Tool"),
   "prime-factors": () => import("./tools/prime-factors/Tool"),
   "protect-pdf": () => import("./tools/protect-pdf/Tool"),
   "qr-code-generator": () => import("./tools/qr-code-generator/Tool"),
