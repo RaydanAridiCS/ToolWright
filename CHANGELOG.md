@@ -4,6 +4,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Image to Markdown
+
+- **New tool: `/tools/image-to-markdown`.** Reads a screenshot, slide or photo of printed text (English or Arabic) and writes Markdown: larger text becomes a heading, bullets and numbers become lists, aligned columns become a table. Drop a PNG, JPG or WebP, or paste a screenshot with Ctrl+V. Shows the token count of the result; the Markdown can be corrected before copying or downloading.
+- **How it works.** The OCR client can now return where each word is (`layout: true`, Tesseract's block output reduced to lines, words, baselines and row heights). `packages/core/src/ocr-layout.ts` (`wordPageFromOcrLayout`) turns that into the same page layout the PDF readers produce, scaled so body text is about 11 pt at any resolution, and PDF to Markdown's rules do the rest. Words OCR is under 30% sure of are dropped; marks OCR misreads for bullets ("«", "+", "°"…) at the start of a line are written back as bullets.
+- **Tests:** `packages/core/tests/ocr-layout.test.ts` with real Tesseract output saved as a fixture (`packages/core/tests/fixtures/ocr/report-lines.json`), and browser spec `e2e/image-to-markdown.spec.ts` (an image drawn in the browser read with the real engine under the production CSP, nothing sent, axe in light and dark at 360 px, a pasted screenshot).
+
 ### Fixed: numbered lists running together
 
 - **PDF to Word, PDF to Markdown.** Consecutive numbered lines ("1. Review the budget", "2. Hire two engineers") set close together were merged into one paragraph. A line that starts with a number and "." or ")" now starts a new item; a wrapped line under it still joins its item. Test in `packages/core/tests/word-layout.test.ts`.

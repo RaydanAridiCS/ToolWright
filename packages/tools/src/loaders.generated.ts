@@ -56,6 +56,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "image-resizer": () => import("./tools/image-resizer/Tool"),
   "image-target-size": () => import("./tools/image-target-size/Tool"),
   "image-to-base64": () => import("./tools/image-to-base64/Tool"),
+  "image-to-markdown": () => import("./tools/image-to-markdown/Tool"),
   "image-to-svg": () => import("./tools/image-to-svg/Tool"),
   "image-to-text": () => import("./tools/image-to-text/Tool"),
   "images-to-pdf": () => import("./tools/images-to-pdf/Tool"),

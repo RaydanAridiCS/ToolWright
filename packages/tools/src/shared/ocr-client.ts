@@ -1,9 +1,22 @@
 import { checkOcrFile, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
+import type { OcrLine } from "@toolwright/core/ocr-layout";
 import { createThumbnailer, type PageThumbnailer } from "./pdf-raster";
 
 export interface OcrProgress { label: string; percent: number }
-export interface OcrResult { pages: string[]; textLayers: (Uint8Array | null)[]; skippedPages: number }
-export interface OcrOptions { pdfTextOnly?: boolean; skipExistingText?: boolean }
+export interface OcrResult { pages: string[]; textLayers: (Uint8Array | null)[]; skippedPages: number; /** Lines with word positions, when `layout` was asked for. */ layouts: (OcrLine[] | null)[] }
+export interface OcrOptions { pdfTextOnly?: boolean; skipExistingText?: boolean; /** Also return where each word is, for layout. */ layout?: boolean }
+
+interface RawLine { words?: { text?: string; confidence?: number; bbox?: OcrLine["bbox"] }[]; baseline?: OcrLine["baseline"]; rowAttributes?: { rowHeight?: number }; bbox?: OcrLine["bbox"] }
+interface RawBlock { paragraphs?: { lines?: RawLine[] }[] }
+
+/** Keep only what layout needs from Tesseract's block tree. */
+function layoutLines(blocks: RawBlock[] | null | undefined): OcrLine[] {
+  const zero = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  return (blocks ?? []).flatMap((block) => (block.paragraphs ?? []).flatMap((paragraph) => (paragraph.lines ?? []).map((line): OcrLine => ({
+    words: (line.words ?? []).map((word) => ({ text: String(word.text ?? ""), confidence: Number(word.confidence ?? 0), bbox: word.bbox ?? zero })),
+    baseline: line.baseline ?? zero, rowHeight: Number(line.rowAttributes?.rowHeight ?? 0), bbox: line.bbox ?? zero,
+  }))));
+}
 
 /** Use Tesseract's serial worker protocol so cancellation can terminate even engine initialization.
  * Runtime assets come from the lockfile's package; browser tests exercise this protocol end to end. */
@@ -65,7 +78,7 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
         onProgress({ label: `Checking existing text on page ${index + 1} of ${pageCount}`, percent: 0 });
         skip.push(await renderer.hasText(index));
       }
-      if (skip.every(Boolean)) return { pages: Array(pageCount).fill(""), textLayers: Array(pageCount).fill(null), skippedPages: pageCount };
+      if (skip.every(Boolean)) return { pages: Array(pageCount).fill(""), textLayers: Array(pageCount).fill(null), skippedPages: pageCount, layouts: Array(pageCount).fill(null) };
     }
     const assets = `${window.location.origin}/ocr`;
     await job("load", { options: { lstmOnly: true, corePath: `${assets}/core`, logging: false } });
@@ -74,20 +87,22 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
     stopped();
     const pages: string[] = [];
     const textLayers: (Uint8Array | null)[] = [];
+    const layouts: (OcrLine[] | null)[] = [];
     for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
       stopped();
-      if (skip[pageIndex]) { pages.push(""); textLayers.push(null); continue; }
+      if (skip[pageIndex]) { pages.push(""); textLayers.push(null); layouts.push(null); continue; }
       const image = renderer ? await renderer.render(pageIndex) : file;
       stopped();
       const pixels = new Uint8Array(await image.arrayBuffer());
-      const result = await job("recognize", { image: pixels, options: { pdfTextOnly: true }, output: { text: true, pdf: !!options.pdfTextOnly } }) as { text: string; pdf?: Uint8Array };
+      const result = await job("recognize", { image: pixels, options: { pdfTextOnly: true }, output: { text: true, pdf: !!options.pdfTextOnly, blocks: !!options.layout } }) as { text: string; pdf?: Uint8Array; blocks?: RawBlock[] | null };
       stopped();
       pages.push(result.text);
+      layouts.push(options.layout ? layoutLines(result.blocks) : null);
       if (options.pdfTextOnly && !result.pdf) throw new Error("The searchable text layer could not be created. Try again.");
       textLayers.push(result.pdf ? new Uint8Array(result.pdf) : null);
     }
     onProgress({ label: "Finished reading", percent: 100 });
-    return { pages, textLayers, skippedPages: skip.filter(Boolean).length };
+    return { pages, textLayers, skippedPages: skip.filter(Boolean).length, layouts };
   } finally {
     signal.removeEventListener("abort", terminate);
     fail(new DOMException("Cancelled", "AbortError"));
