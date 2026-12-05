@@ -58,10 +58,31 @@ test.describe("AI token counting", () => {
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   });
 
+  test("Markdown Table Generator builds a table from the grid and from pasted spreadsheet cells", async ({ page }) => {
+    await page.goto("/tools/markdown-table-generator");
+    await page.getByRole("button", { name: "Start empty" }).click();
+    await page.getByRole("textbox", { name: "Header of column 1" }).fill("Name");
+    await page.getByLabel("Alignment of column 2").selectOption("right");
+    // Cells copied from a spreadsheet arrive as tab-separated lines.
+    await page.getByRole("textbox", { name: "Row 1, column 1" }).evaluate((input) => {
+      const data = new DataTransfer();
+      data.setData("text/plain", "Ada\t36\nLinus\t54\nGrace\t85\nAlan\t41\n");
+      input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await page.getByRole("switch", { name: /Line up the columns/ }).click();
+    await expect(page.getByRole("textbox", { name: "Markdown table" })).toHaveValue("| Name | Column 2 | Column 3 |\n| --- | --: | --- |\n| Ada | 36 |  |\n| Linus | 54 |  |\n| Grace | 85 |  |\n| Alan | 41 |  |");
+    await page.getByRole("button", { name: "Edit an existing table" }).click();
+    await page.getByRole("textbox", { name: "Markdown table to edit" }).fill("| A | B |\n|:-:|---|\n| x\\|y | 2 |");
+    await page.getByRole("button", { name: "Load table" }).click();
+    await expect(page.getByRole("textbox", { name: "Row 1, column 1" })).toHaveValue("x|y");
+    await expect(page.getByRole("textbox", { name: "Markdown table" })).toHaveValue("| A | B |\n| :-: | --- |\n| x\\|y | 2 |");
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+
   test("the Markdown section lists its tools", async ({ page }) => {
     await page.goto("/category/markdown");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free Markdown tools for AI chats and docs");
-    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "JSON to Markdown Table", "Clean Text for AI", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
+    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "JSON to Markdown Table", "Clean Text for AI", "Markdown Table Generator", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
       await expect(page.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
     }
   });

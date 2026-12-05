@@ -76,6 +76,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "loan-calculator": () => import("./tools/loan-calculator/Tool"),
   "lorem-ipsum": () => import("./tools/lorem-ipsum/Tool"),
   "markdown-preview": () => import("./tools/markdown-preview/Tool"),
+  "markdown-table-generator": () => import("./tools/markdown-table-generator/Tool"),
   "markdown-to-pdf": () => import("./tools/markdown-to-pdf/Tool"),
   "markdown-to-word": () => import("./tools/markdown-to-word/Tool"),
   "meeting-planner": () => import("./tools/meeting-planner/Tool"),

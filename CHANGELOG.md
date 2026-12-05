@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Markdown Table Generator
+
+- **New tool: `/tools/markdown-table-generator`.** A grid editor for GitHub-flavored Markdown tables: add and remove rows and columns, set left, center or right alignment per column, paste cells copied from Excel or Google Sheets into any cell to fill the grid from there (up to 500 rows and 30 columns), or load an existing Markdown table (alignment, escaped pipes and `<br>` read back) to edit it. Columns can be lined up with spaces or written compactly. The grid is kept in the URL hash so it can be shared.
+- **Keywords:** "markdown table generator" moves from CSV to Markdown's secondary keywords to this tool's primary one, so the two pages do not compete; CSV to Markdown takes "csv to markdown table" instead.
+- **Core:** `packages/core/src/markdown-table.ts` (`formatMarkdownTable`, `parseMarkdownTable`, `parsePastedCells`, `emptyGrid`).
+- **Tests:** `packages/core/tests/markdown-table.test.ts` and the tool in `e2e/markdown-tokens.spec.ts` (typing, alignment, a spreadsheet paste, loading a table, axe).
+
 ### Added: JSON to Markdown Table and Clean Text for AI
 
 - **New tool: `/tools/json-to-markdown`.** Turns a JSON array of objects into a GitHub-flavored Markdown table, one column per key in first-seen order. Nested objects become `a.b` columns (or compact JSON in one cell), number columns are right-aligned, pipes, backslashes and line breaks in cells are escaped, and an object wrapping one list (`{"data": [...]}`) is unwrapped and named. Arrays of arrays, plain values and single objects (Key and Value) work too. The token panel compares the table with the minified JSON, the fairest baseline, and the page says when the table comes out longer.
