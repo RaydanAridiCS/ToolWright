@@ -38,10 +38,30 @@ test.describe("AI token counting", () => {
     await expect(panel).toContainText("o200k");
   });
 
+  test("JSON to Markdown Table writes the table and compares its tokens with the minified JSON", async ({ page }) => {
+    await page.goto("/tools/json-to-markdown");
+    await page.getByRole("textbox", { name: "JSON", exact: true }).fill('{"data":[{"name":"Ada","team":{"city":"London"},"commits":412},{"name":"Linus","team":{"city":"Portland"},"commits":1290}]}');
+    await expect(page.getByRole("textbox", { name: "Markdown table" })).toHaveValue("| name | team.city | commits |\n| --- | --- | ---: |\n| Ada | London | 412 |\n| Linus | Portland | 1290 |");
+    await expect(page.getByText('2 rows and 3 columns, read from the "data" list.')).toBeVisible();
+    const panel = page.getByRole("region", { name: "AI tokens" });
+    await expect(panel).toContainText("JSON (minified)");
+    await expect(panel).toContainText(/\d+ \(\d+%\)/);
+  });
+
+  test("Clean Text for AI rejoins copied PDF text, lists what it removed and counts the tokens", async ({ page }) => {
+    await page.goto("/tools/clean-text-for-ai");
+    await page.getByRole("textbox", { name: "Copied text" }).fill(["Report 2025", "The company grew in every region during the year, helped by", "strong demand for its products and a careful approach to costs.", "Page 1 of 3", "Report 2025", "Risks include currency movements and supply chain delays", "in the second half.", "Page 2 of 3", "Report 2025"].join("\n"));
+    await expect(page.getByRole("textbox", { name: "Cleaned text" })).toHaveValue("The company grew in every region during the year, helped by strong demand for its products and a careful approach to costs.\nRisks include currency movements and supply chain delays in the second half.");
+    await expect(page.getByText("3 repeated lines removed, 2 page numbers removed", { exact: false })).toBeVisible();
+    const panel = page.getByRole("region", { name: "AI tokens" });
+    await expect(panel.getByText("Saved")).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+
   test("the Markdown section lists its tools", async ({ page }) => {
     await page.goto("/category/markdown");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free Markdown tools for AI chats and docs");
-    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
+    for (const name of ["AI Token Counter", "PDF to Markdown", "Word to Markdown", "Markdown to PDF", "Markdown to Word", "JSON to Markdown Table", "Clean Text for AI", "HTML to Markdown Converter", "CSV to Markdown Table", "Markdown Previewer"]) {
       await expect(page.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
     }
   });

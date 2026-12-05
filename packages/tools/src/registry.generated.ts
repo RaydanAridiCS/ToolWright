@@ -8,6 +8,7 @@ import meta_base64_encoder from "./tools/base64-encoder/meta";
 import meta_bmi_calculator from "./tools/bmi-calculator/meta";
 import meta_case_converter from "./tools/case-converter/meta";
 import meta_chmod_calculator from "./tools/chmod-calculator/meta";
+import meta_clean_text_for_ai from "./tools/clean-text-for-ai/meta";
 import meta_color_converter from "./tools/color-converter/meta";
 import meta_compare_pdf from "./tools/compare-pdf/meta";
 import meta_compound_interest_calculator from "./tools/compound-interest-calculator/meta";
@@ -61,6 +62,7 @@ import meta_json_formatter from "./tools/json-formatter/meta";
 import meta_json_merge from "./tools/json-merge/meta";
 import meta_json_schema_generator from "./tools/json-schema-generator/meta";
 import meta_json_schema_validator from "./tools/json-schema-validator/meta";
+import meta_json_to_markdown from "./tools/json-to-markdown/meta";
 import meta_json_to_typescript from "./tools/json-to-typescript/meta";
 import meta_json_yaml_converter from "./tools/json-yaml-converter/meta";
 import meta_jsonpath_tester from "./tools/jsonpath-tester/meta";
@@ -156,6 +158,7 @@ export const tools: readonly ToolMeta[] = [
   meta_bmi_calculator,
   meta_case_converter,
   meta_chmod_calculator,
+  meta_clean_text_for_ai,
   meta_color_converter,
   meta_compare_pdf,
   meta_compound_interest_calculator,
@@ -209,6 +212,7 @@ export const tools: readonly ToolMeta[] = [
   meta_json_merge,
   meta_json_schema_generator,
   meta_json_schema_validator,
+  meta_json_to_markdown,
   meta_json_to_typescript,
   meta_json_yaml_converter,
   meta_jsonpath_tester,

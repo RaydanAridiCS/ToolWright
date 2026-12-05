@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: JSON to Markdown Table and Clean Text for AI
+
+- **New tool: `/tools/json-to-markdown`.** Turns a JSON array of objects into a GitHub-flavored Markdown table, one column per key in first-seen order. Nested objects become `a.b` columns (or compact JSON in one cell), number columns are right-aligned, pipes, backslashes and line breaks in cells are escaped, and an object wrapping one list (`{"data": [...]}`) is unwrapped and named. Arrays of arrays, plain values and single objects (Key and Value) work too. The token panel compares the table with the minified JSON, the fairest baseline, and the page says when the table comes out longer.
+- **New tool: `/tools/clean-text-for-ai`.** Repairs text copied from a PDF, web page or email: rejoins lines broken at the page width (a line nearly as long as the longer lines, not a list item, and not a sentence end before a capital), mends hyphenated words, removes running headers and footers (the same words on 3 or more lines, numbers ignored) and page numbers, clears invisible characters and collapses spacing; plain quotes and dashes on request. It lists the header and footer lines it removed and shows tokens before and after.
+- **Core:** `packages/core/src/json-to-markdown.ts` (`jsonToMarkdownTable`, `markdownCell`, `minifyJson`) and `packages/core/src/clean-text.ts` (`cleanTextForAi`).
+- **Tests:** `packages/core/tests/json-to-markdown.test.ts`, `packages/core/tests/clean-text.test.ts`, and both tools in `e2e/markdown-tokens.spec.ts`.
+
 ### Added: Markdown to PDF and Markdown to Word
 
 - **New tool: `/tools/markdown-to-pdf`.** Lays out Markdown (an AI chat answer, a README) as a PDF of real, selectable text: headings with bookmarks, wrapped paragraphs, bulleted, numbered and task lists, code blocks, quotes, tables whose columns size to their content and that repeat the header row when they break across pages, clickable links, A4 or US Letter, three text sizes and optional page numbers, with a first-page preview. Latin, Vietnamese, Cyrillic and Greek print (Noto Sans from the site for non-Western letters); emoji are left out and listed; Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean are refused with a pointer to Markdown to Word. Images become their description, so nothing is fetched.
