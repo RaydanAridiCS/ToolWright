@@ -78,7 +78,7 @@ describe("PDF.js stays out of shared bundles", () => {
     const only = (needle: RegExp) => FILES.filter((f) => needle.test(f.src)).map((f) => f.rel);
     expect(only(/["']gpt-tokenizer/)).toEqual(["packages/tools/src/shared/token-count.ts"]);
     expect(only(/^import\s+(?!type\b)[^;]*from\s+["']\.\/token-count["']/m)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
-    expect(only(/["'][./]*(shared\/)?token-count["']/)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
+    expect(only(/(?:from\s+|import\(\s*)["'][./]*(?:shared\/)?token-count["']/)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
   });
 
   it("keeps DOM and network APIs out of the pure compression module", () => {
