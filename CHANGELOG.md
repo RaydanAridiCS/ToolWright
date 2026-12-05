@@ -4,6 +4,10 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Fixed: numbered lists running together
+
+- **PDF to Word, PDF to Markdown.** Consecutive numbered lines ("1. Review the budget", "2. Hire two engineers") set close together were merged into one paragraph. A line that starts with a number and "." or ")" now starts a new item; a wrapped line under it still joins its item. Test in `packages/core/tests/word-layout.test.ts`.
+
 ### Added: Markdown Table Generator
 
 - **New tool: `/tools/markdown-table-generator`.** A grid editor for GitHub-flavored Markdown tables: add and remove rows and columns, set left, center or right alignment per column, paste cells copied from Excel or Google Sheets into any cell to fill the grid from there (up to 500 rows and 30 columns), or load an existing Markdown table (alignment, escaped pipes and `<br>` read back) to edit it. Columns can be lined up with spaces or written compactly. The grid is kept in the URL hash so it can be shared.

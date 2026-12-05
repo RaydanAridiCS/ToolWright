@@ -90,7 +90,9 @@ export function layoutWordPage(page: WordPage, detectTables = true): WordBlock[]
       const bullet = bulletPattern.test(text);
       const last = blocks.at(-1);
       const previous = last?.kind === "paragraph" ? last.cells.at(-1) : undefined;
-      const merge = row.cells.length === 1 && previous && last?.kind === "paragraph" && !last.heading && !last.bullet && !heading && !bullet
+      // A line that starts "2." or "3)" begins a new numbered item rather than continuing the one above.
+      const numbered = /^\d{1,3}[.)]\s+\S/u.test(text);
+      const merge = row.cells.length === 1 && previous && last?.kind === "paragraph" && !last.heading && !last.bullet && !heading && !bullet && !numbered
         && Math.abs(previous.size - cell.size) < 1 && Math.abs(previous.left - cell.left) < cell.size
         && cell.baseline - previous.baseline > 0 && cell.baseline - previous.baseline <= cell.size * 1.85
         && !page.images.some((image) => image.top > previous.top && image.top < cell.top);

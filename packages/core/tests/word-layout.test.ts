@@ -17,6 +17,10 @@ describe("Word layout from PDF text", () => {
       expect(spans.some((span) => span.text === "important" && span.bold)).toBe(true);
     }
   });
+  it("starts a new paragraph at each numbered line instead of running the list together", () => {
+    const blocks = layoutWordPage(page([piece("1. Review the budget", 48, 80), piece("2. Hire two engineers", 48, 96), piece("who start in May.", 48, 112)]));
+    expect(blocks.map((block) => (block.kind === "paragraph" ? block.cells.map(cellText).join(" ") : block.kind))).toEqual(["1. Review the budget", "2. Hire two engineers who start in May."]);
+  });
   it("detects larger headings, bullets and aligned data tables", () => {
     const pieces = [piece("Quarterly report", 48, 60, 22, true), piece("A paragraph of ordinary body text with enough words.", 48, 100), piece("• First item", 48, 135),
       piece("Item", 48, 180, 12, true), piece("Amount", 300, 180, 12, true), piece("Apples", 48, 202), piece("12.50", 300, 202), piece("Pears", 48, 224), piece("10.00", 300, 224)];
