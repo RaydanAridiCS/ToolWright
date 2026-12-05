@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Word to Markdown
+
+- **New tool: `/tools/word-to-markdown`.** Converts a .docx (Word, Google Docs, LibreOffice) to GitHub-flavored Markdown with headings (including Title and Subtitle), lists, tables, links, bold and italic, and shows the tokens of the document as clean HTML against the Markdown. Pictures are counted and left out; links can be dropped to save tokens. Old .doc files, other files and damaged documents get a message that says what to do.
+- **How it works.** Mammoth 1.13.0 (BSD-2-Clause) turns the document into HTML, loaded with a dynamic import from `shared/docx-markdown.ts` only when someone converts, with `externalFileAccess: false`; the site's own `htmlToMarkdown` does the rest. `bundle-isolation.test.ts` enforces both.
+- **Core:** `packages/core/src/word-to-markdown.ts` (`checkDocxFile`, `tidyWordMarkdown`, `summarizeWarnings`).
+- **Tests:** `packages/core/tests/word-to-markdown.test.ts`, `packages/tools/tests/docx-markdown.test.ts` with a hand-written .docx fixture (`packages/tools/tests/fixtures/docx.ts`), and browser spec `e2e/word-to-markdown.spec.ts` (the browser build under the production CSP, nothing sent, links off, an old .doc file, axe in light and dark).
+
 ### Added: PDF to Markdown
 
 - **New tool: `/tools/pdf-to-markdown`.** Converts a PDF to GitHub-flavored Markdown in the browser. Text clearly larger than the body becomes `#` or `##`, a short bold line becomes `###`, bullets and numbers become lists, three or more aligned rows become a table, monospaced lines become a code block, and bold, italic and code stay inline. Running headers, footers and page numbers in the page margins are removed when they repeat on most pages. Optional `<!-- page N -->` markers let an AI cite pages. Scanned pages are read with English or Arabic OCR. Shows the token count of the result; the FAQ says plainly that Markdown is not smaller than plain text from a PDF.

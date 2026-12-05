@@ -141,6 +141,7 @@
     "whitespace-cleaner": "2026-10-31",
     "word-counter": "2026-10-31",
     "word-frequency": "2026-10-31",
+    "word-to-markdown": "2026-12-05",
     "xml-formatter": "2026-10-31",
     "yaml-validator": "2026-10-31"
   },

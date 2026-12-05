@@ -145,6 +145,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "whitespace-cleaner": () => import("./tools/whitespace-cleaner/Tool"),
   "word-counter": () => import("./tools/word-counter/Tool"),
   "word-frequency": () => import("./tools/word-frequency/Tool"),
+  "word-to-markdown": () => import("./tools/word-to-markdown/Tool"),
   "xml-formatter": () => import("./tools/xml-formatter/Tool"),
   "yaml-validator": () => import("./tools/yaml-validator/Tool"),
 };

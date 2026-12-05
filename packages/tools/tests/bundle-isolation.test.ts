@@ -81,6 +81,15 @@ describe("PDF.js stays out of shared bundles", () => {
     expect(only(/(?:from\s+|import\(\s*)["'][./]*(?:shared\/)?token-count["']/)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
   });
 
+  it("loads the Word reader (Mammoth) only from one file, with a dynamic import", () => {
+    expect(FILES.filter((f) => /(?:from\s+|import\(\s*)["']mammoth["']/.test(f.src)).map((f) => f.rel)).toEqual(["packages/tools/src/shared/docx-markdown.ts"]);
+    const reader = FILES.find((f) => f.rel === "packages/tools/src/shared/docx-markdown.ts")!.src;
+    expect(reader).toMatch(/await import\("mammoth"\)/);
+    expect(reader).not.toMatch(/^\s*import\s[^;(]*from\s+["']mammoth["']/m);
+    // Linked files outside the document must never be fetched.
+    expect(reader).toContain("externalFileAccess: false");
+  });
+
   it("keeps DOM and network APIs out of the pure compression module", () => {
     const core = FILES.find((f) => f.rel === "packages/core/src/pdf-compress.ts")!.src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
     expect(core).not.toMatch(/\b(document|window|fetch|OffscreenCanvas|createImageBitmap|localStorage)\b/);
