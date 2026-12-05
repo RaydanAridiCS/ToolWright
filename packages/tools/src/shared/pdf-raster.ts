@@ -10,8 +10,9 @@ import { COMPRESS_LIMITS, CompressCancelled, createImagePdfBuilder, planRaster, 
 import { PdfError } from "@toolwright/core/pdf";
 import { PdfCancelled, PAGE_IMAGE_LIMITS, formatInfo, normalizeQuality, overBudget, planPageImage, type PageImageFormat } from "@toolwright/core/pdf-to-images";
 import { TEXT_LIMITS, assemblePage, toPieces, type TextOptions } from "@toolwright/core/pdf-to-text";
-import { groupTextLines, sampleTextColors, type PageTextLine, type Rgb, type TextRunLike } from "@toolwright/core/pdf-edit";
-import { QUALITIES, REDACT_LIMITS, boxPixelRects, matchBoxes, type RasterPage, type RedactBox, type RedactQuality, type SearchSpec, type ShareOfPiece } from "@toolwright/core/redact-pdf";
+import { groupTextLines, guessFont, sampleTextColors, type PageTextLine, type Rgb, type TextRunLike } from "@toolwright/core/pdf-edit";
+import { QUALITIES, REDACT_LIMITS, boxPixelRects, matchBoxes, multiplyMatrix, type RasterPage, type RedactBox, type RedactQuality, type SearchSpec, type ShareOfPiece } from "@toolwright/core/redact-pdf";
+import { checkWordFile, groupWordPieces, WORD_LIMITS, type WordImage, type WordPage, type WordPiece } from "@toolwright/core/word-layout";
 
 export interface RasterResult {
   data: Uint8Array;
@@ -87,6 +88,140 @@ async function openPdf(file: File): Promise<OpenPdf> {
   }
 }
 
+interface WordBitmap { width: number; height: number; kind?: number; data?: Uint8Array | Uint8ClampedArray; bitmap?: ImageBitmap }
+
+/** The operator list can arrive before decoded image objects. Wait for the object's readiness callback. */
+function readWordBitmap(page: PdfPage, id: string, signal: AbortSignal): Promise<WordBitmap | null> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(new PdfCancelled()); return; }
+    const objects = id.startsWith("g_") ? page.commonObjs : page.objs;
+    let settled = false;
+    const finish = (image: WordBitmap | null, error?: Error) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer); signal.removeEventListener("abort", abort);
+      if (error) reject(error); else resolve(image);
+    };
+    const abort = () => finish(null, new PdfCancelled());
+    const timer = setTimeout(() => finish(null), 20_000);
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      const available = objects.get(id, (image: WordBitmap | null) => finish(image));
+      if (available) finish(available as WordBitmap);
+    } catch { finish(null); }
+  });
+}
+
+async function wordImagePng(image: WordBitmap, matrix: number[], viewport: number[], pageWidth: number, pageHeight: number): Promise<WordImage | null> {
+  if (!(image.width > 0 && image.height > 0) || image.width * image.height > WORD_LIMITS.maxImagePixels) return null;
+  const m = multiplyMatrix(viewport, matrix) as [number, number, number, number, number, number];
+  const xs = [m[4], m[4] + m[0], m[4] + m[2], m[4] + m[0] + m[2]];
+  const ys = [m[5], m[5] + m[1], m[5] + m[3], m[5] + m[1] + m[3]];
+  const left = Math.max(0, Math.min(...xs)), top = Math.max(0, Math.min(...ys)), width = Math.min(pageWidth, Math.max(...xs)) - left, height = Math.min(pageHeight, Math.max(...ys)) - top;
+  if (width < 2 || height < 2 || width * height > pageWidth * pageHeight * 0.7 || left + width < 0 || top + height < 0 || left > pageWidth || top > pageHeight) return null;
+  const raw = document.createElement("canvas"), canvas = document.createElement("canvas");
+  try {
+    let drawable: CanvasImageSource;
+    if (image.bitmap) drawable = image.bitmap;
+    else {
+      if (!image.data) return null;
+      raw.width = image.width; raw.height = image.height;
+      const rawContext = raw.getContext("2d");
+      if (!rawContext) return null;
+      const pixels = rawContext.createImageData(image.width, image.height);
+      if (image.kind === 3) pixels.data.set(image.data);
+      for (let index = 0; image.kind !== 3 && index < image.width * image.height; index++) {
+        const out = index * 4;
+        if (image.kind === 2) { pixels.data[out] = image.data[index * 3]!; pixels.data[out + 1] = image.data[index * 3 + 1]!; pixels.data[out + 2] = image.data[index * 3 + 2]!; pixels.data[out + 3] = 255; }
+        else if (image.kind === 1) {
+          const byte = image.data[Math.floor(index / image.width) * Math.ceil(image.width / 8) + Math.floor(index % image.width / 8)]!;
+          const value = (byte >> (7 - index % image.width % 8)) & 1 ? 255 : 0;
+          pixels.data[out] = pixels.data[out + 1] = pixels.data[out + 2] = value; pixels.data[out + 3] = 255;
+        } else return null;
+      }
+      rawContext.putImageData(pixels, 0, 0); drawable = raw;
+    }
+    const scale = Math.min(2, 1800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.ceil(width * scale)); canvas.height = Math.max(1, Math.ceil(height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.setTransform(scale * m[0] / image.width, scale * m[1] / image.width, -scale * m[2] / image.height, -scale * m[3] / image.height, scale * (m[4] + m[2] - left), scale * (m[5] + m[3] - top));
+    context.drawImage(drawable, 0, 0, image.width, image.height);
+    const blob = await toBlob(canvas, "image/png", 1);
+    return { data: new Uint8Array(await blob.arrayBuffer()), left, top, width, height };
+  } finally { raw.width = raw.height = canvas.width = canvas.height = 0; }
+}
+
+/** Read text geometry and supported raster images for an editable Word export. */
+export async function readWordPages(file: File, options: { includeImages: boolean; signal: AbortSignal; onProgress?: (done: number, total: number) => void }): Promise<{ pages: WordPage[]; skippedImages: number }> {
+  checkWordFile(file.size);
+  let open: OpenPdf | null = null;
+  const check = () => { if (options.signal.aborted) throw new PdfCancelled(); };
+  const abort = () => { void open?.close(); };
+  options.signal.addEventListener("abort", abort, { once: true });
+  try {
+    check(); open = await openPdf(file); check();
+    checkWordFile(file.size, open.pdf.numPages);
+    const pages: WordPage[] = [];
+    let imageCount = 0, imageBytes = 0, skippedImages = 0, characters = 0, pieceCount = 0;
+    for (let index = 0; index < open.pdf.numPages; index++) {
+      check(); options.onProgress?.(index, open.pdf.numPages);
+      const page = await open.pdf.getPage(index + 1);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const operators = await page.getOperatorList(); check();
+      const pieces: WordPiece[] = [];
+      for (const item of content.items) {
+        if (!("str" in item) || !item.str.trim()) continue;
+        characters += item.str.length;
+        pieceCount++;
+        if (characters > WORD_LIMITS.maxCharacters || pieceCount > WORD_LIMITS.maxPieces) throw new PdfError("This PDF contains too much text. Split it into smaller documents first.");
+        const style = content.styles[item.fontName];
+        let font: { name?: string; bold?: boolean; black?: boolean; italic?: boolean } | undefined;
+        try { font = page.commonObjs.has(item.fontName) ? page.commonObjs.get(item.fontName) : undefined; } catch { font = undefined; }
+        const face = guessFont(font?.name, style?.fontFamily);
+        const transform = open.pdfjs.Util.transform(viewport.transform, item.transform);
+        const width = Math.abs(item.width) * Math.hypot(viewport.transform[0]!, viewport.transform[1]!);
+        pieces.push({ text: item.str, left: transform[4]! - (transform[0]! < 0 ? width : 0), baseline: transform[5]!, width, size: Math.hypot(transform[2]!, transform[3]!) || item.height || 11,
+          bold: font?.bold || font?.black || face.bold, italic: font?.italic || face.italic, family: face.family });
+      }
+      const images: WordImage[] = [];
+      if (options.includeImages) {
+        let matrix = [1, 0, 0, 1, 0, 0];
+        const stack: number[][] = [];
+        for (let op = 0; op < operators.fnArray.length; op++) {
+          check();
+          const fn = operators.fnArray[op], args = operators.argsArray[op] as unknown[];
+          if (fn === open.pdfjs.OPS.save) stack.push([...matrix]);
+          else if (fn === open.pdfjs.OPS.restore) matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
+          else if (fn === open.pdfjs.OPS.transform) matrix = multiplyMatrix(matrix, args as number[]);
+          else if (fn === open.pdfjs.OPS.paintFormXObjectBegin) { stack.push([...matrix]); if (Array.isArray(args[0])) matrix = multiplyMatrix(matrix, args[0] as number[]); }
+          else if (fn === open.pdfjs.OPS.paintFormXObjectEnd) matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
+          else if (fn === open.pdfjs.OPS.paintImageXObject || fn === open.pdfjs.OPS.paintInlineImageXObject) {
+            if (imageCount >= WORD_LIMITS.maxImages || imageBytes > 24 * 1024 * 1024) { skippedImages++; continue; }
+            try {
+              let image: WordBitmap;
+              if (fn === open.pdfjs.OPS.paintInlineImageXObject) image = args[0] as WordBitmap;
+              else {
+                const id = String(args[0]);
+                const available = await readWordBitmap(page, id, options.signal);
+                if (!available) { skippedImages++; continue; }
+                image = available;
+              }
+              const png = await wordImagePng(image, matrix, viewport.transform, viewport.width, viewport.height); check();
+              if (png) { images.push(png); imageCount++; imageBytes += png.data.length; } else skippedImages++;
+            } catch { check(); skippedImages++; }
+          } else if ([open.pdfjs.OPS.paintImageXObjectRepeat, open.pdfjs.OPS.paintImageMaskXObject, open.pdfjs.OPS.paintInlineImageXObjectGroup].includes(fn!)) skippedImages++;
+        }
+      }
+      pages.push({ width: viewport.width, height: viewport.height, rows: groupWordPieces(pieces), images });
+      page.cleanup();
+    }
+    options.onProgress?.(pages.length, pages.length);
+    return { pages, skippedImages };
+  } catch (err) { check(); throw err; }
+  finally { options.signal.removeEventListener("abort", abort); await open?.close(); }
+}
+
 export async function rasterizePdf(file: File, settings: CompressSettings, options: RasterOptions = {}): Promise<RasterResult> {
   const { onProgress, signal } = options;
   const cancelled = () => signal?.aborted === true;
@@ -152,6 +287,8 @@ export async function rasterizePdf(file: File, settings: CompressSettings, optio
 
 export interface PageThumbnailer {
   pageCount: number;
+  /** Whether a page already has non-whitespace text, including a previous OCR layer. */
+  hasText(pageIndex: number): Promise<boolean>;
   /** Draws one page (zero-based) as a JPEG with its longer side `maxSide` pixels (default: the size given to `createThumbnailer`), turned the way the PDF itself says. Draws happen one at a time. */
   render(pageIndex: number, maxSide?: number): Promise<Blob>;
   /** The lines of selectable text on one page, in points on the page as shown, with the page colour behind each and the colour of its letters. */
@@ -178,6 +315,12 @@ export async function createThumbnailer(file: File, maxSide = 160): Promise<Page
 
   return {
     pageCount: open.pdf.numPages,
+    async hasText(pageIndex) {
+      if (disposed) throw new Error("The previews were closed.");
+      const page = await open.pdf.getPage(pageIndex + 1);
+      const content = await page.getTextContent();
+      return content.items.some((item) => "str" in item && item.str.trim().length > 0);
+    },
     render(pageIndex, size = maxSide) {
       const job = queue.then(async () => {
         if (disposed) throw new Error("The previews were closed.");

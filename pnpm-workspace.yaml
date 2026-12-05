@@ -3,4 +3,6 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: true
+  # Optional fundraising postinstall; OCR's prebuilt runtime needs no build script.
+  tesseract.js: false
   unrs-resolver: true

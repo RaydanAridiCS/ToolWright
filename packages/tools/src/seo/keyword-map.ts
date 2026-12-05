@@ -47,6 +47,18 @@ export const SERP_CLUSTERS: Record<Cluster, string> = {
 };
 
 export const KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "pdf-to-word": { primary: "pdf to word", intent: "do", volume: "very-high", difficulty: "very-high", serp: "pdf",
+    secondary: ["pdf to docx", "convert pdf to word", "editable word from pdf", "scanned pdf to word", "arabic pdf to word", "pdf word converter"],
+    modifiers: ["free", "online", "no upload", "browser"],
+    edge: "Produces real editable paragraphs, basic tables and supported images, with local English and Arabic OCR and honest layout limits." },
+  "ocr-pdf": { primary: "ocr pdf", intent: "do", volume: "high", difficulty: "high", serp: "pdf",
+    secondary: ["searchable pdf", "make pdf searchable", "scanned pdf ocr", "arabic pdf ocr", "search text in scanned pdf", "select text in scanned pdf"],
+    modifiers: ["free", "online", "no upload", "browser"],
+    edge: "Adds an invisible English or Arabic OCR layer while preserving original PDF pages and skipping pages with existing text by default." },
+  "image-to-text": { primary: "image to text", intent: "do", volume: "high", difficulty: "high", serp: "image",
+    secondary: ["picture to text", "screenshot to text", "arabic ocr", "english ocr", "scanned pdf to text", "extract text from image"],
+    modifiers: ["free", "online", "no upload", "browser"],
+    edge: "English and Arabic OCR for images and scanned PDFs, processed locally with editable plain text and no third-party engine downloads." },
   "alternate-mix-pdf": { primary: "interleave pdf pages", intent: "do", volume: "medium", difficulty: "low", serp: "pdf",
     secondary: ["alternate and mix pdf", "merge front and back scans", "combine odd and even pages pdf", "interleave two pdfs", "collate scanned pages", "mix pdf pages", "one-sided scanner double-sided"],
     modifiers: ["free", "online", "no upload", "no sign-up"],

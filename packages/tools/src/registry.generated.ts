@@ -51,6 +51,7 @@ import meta_image_resizer from "./tools/image-resizer/meta";
 import meta_image_target_size from "./tools/image-target-size/meta";
 import meta_image_to_base64 from "./tools/image-to-base64/meta";
 import meta_image_to_svg from "./tools/image-to-svg/meta";
+import meta_image_to_text from "./tools/image-to-text/meta";
 import meta_images_to_pdf from "./tools/images-to-pdf/meta";
 import meta_insert_pdf_pages from "./tools/insert-pdf-pages/meta";
 import meta_json_csv_converter from "./tools/json-csv-converter/meta";
@@ -75,6 +76,7 @@ import meta_mime_types from "./tools/mime-types/meta";
 import meta_mortgage_affordability_calculator from "./tools/mortgage-affordability-calculator/meta";
 import meta_number_base_converter from "./tools/number-base-converter/meta";
 import meta_number_to_words from "./tools/number-to-words/meta";
+import meta_ocr_pdf from "./tools/ocr-pdf/meta";
 import meta_palette_generator from "./tools/palette-generator/meta";
 import meta_password_generator from "./tools/password-generator/meta";
 import meta_pdf_booklet from "./tools/pdf-booklet/meta";
@@ -85,6 +87,7 @@ import meta_pdf_organizer from "./tools/pdf-organizer/meta";
 import meta_pdf_page_numbers from "./tools/pdf-page-numbers/meta";
 import meta_pdf_to_images from "./tools/pdf-to-images/meta";
 import meta_pdf_to_text from "./tools/pdf-to-text/meta";
+import meta_pdf_to_word from "./tools/pdf-to-word/meta";
 import meta_pdf_watermark from "./tools/pdf-watermark/meta";
 import meta_pdf417_generator from "./tools/pdf417-generator/meta";
 import meta_percentage_calculator from "./tools/percentage-calculator/meta";
@@ -191,6 +194,7 @@ export const tools: readonly ToolMeta[] = [
   meta_image_target_size,
   meta_image_to_base64,
   meta_image_to_svg,
+  meta_image_to_text,
   meta_images_to_pdf,
   meta_insert_pdf_pages,
   meta_json_csv_converter,
@@ -215,6 +219,7 @@ export const tools: readonly ToolMeta[] = [
   meta_mortgage_affordability_calculator,
   meta_number_base_converter,
   meta_number_to_words,
+  meta_ocr_pdf,
   meta_palette_generator,
   meta_password_generator,
   meta_pdf_booklet,
@@ -225,6 +230,7 @@ export const tools: readonly ToolMeta[] = [
   meta_pdf_page_numbers,
   meta_pdf_to_images,
   meta_pdf_to_text,
+  meta_pdf_to_word,
   meta_pdf_watermark,
   meta_pdf417_generator,
   meta_percentage_calculator,

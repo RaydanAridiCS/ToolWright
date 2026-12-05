@@ -1,0 +1,97 @@
+import { checkOcrFile, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
+import { createThumbnailer, type PageThumbnailer } from "./pdf-raster";
+
+export interface OcrProgress { label: string; percent: number }
+export interface OcrResult { pages: string[]; textLayers: (Uint8Array | null)[]; skippedPages: number }
+export interface OcrOptions { pdfTextOnly?: boolean; skipExistingText?: boolean }
+
+/** Use Tesseract's serial worker protocol so cancellation can terminate even engine initialization.
+ * Runtime assets come from the lockfile's package; browser tests exercise this protocol end to end. */
+export async function recognizeDocument(file: File, language: OcrLanguage, isPdf: boolean, signal: AbortSignal, onProgress: (progress: OcrProgress) => void, options: OcrOptions = {}): Promise<OcrResult> {
+  checkOcrFile(file.size);
+  const stopped = () => { if (signal.aborted) throw new DOMException("Cancelled", "AbortError"); };
+  stopped();
+  onProgress({ label: "Loading the text recognition engine", percent: 0 });
+  const worker = new Worker("/ocr/worker.min.js");
+  let renderer: PageThumbnailer | undefined;
+  let pageIndex = 0;
+  let pageCount = 1;
+  let serial = 0;
+  let fatalError: Error | null = null;
+  let pending: { id: string; resolve: (data: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> } | null = null;
+  const fail = (error: Error) => {
+    if (pending) { clearTimeout(pending.timer); pending.reject(error); pending = null; }
+  };
+  const terminate = () => { worker.terminate(); renderer?.dispose(); fail(new DOMException("Cancelled", "AbortError")); };
+  signal.addEventListener("abort", terminate, { once: true });
+  worker.onerror = () => { fatalError = new Error("The OCR engine could not load. Check your connection and try again."); fail(fatalError); };
+  worker.onmessageerror = () => { fatalError = new Error("The OCR engine returned unreadable data. Try again."); fail(fatalError); };
+  worker.onmessage = ({ data: message }) => {
+    if (signal.aborted || message.jobId !== pending?.id) return;
+    if (message.status === "progress") {
+      const reading = message.data.status === "recognizing text";
+      onProgress({
+        label: reading ? `Reading page ${pageIndex + 1} of ${pageCount}` : "Loading the engine and selected language",
+        percent: reading ? Math.round(((pageIndex + Math.max(0, Math.min(1, Number(message.data.progress) || 0))) / pageCount) * 100) : 0,
+      });
+    } else if (message.status === "reject") {
+      fail(new Error("Text recognition failed. Check your connection, try a clearer image, or choose a smaller document."));
+    } else if (message.status === "resolve" && pending) {
+      clearTimeout(pending.timer);
+      pending.resolve(message.data);
+      pending = null;
+    }
+  };
+  function job(action: string, payload: unknown): Promise<unknown> {
+    stopped();
+    if (fatalError) throw fatalError;
+    const id = String(++serial);
+    return new Promise((resolve, reject) => {
+      pending = { id, resolve, reject, timer: setTimeout(() => fail(new Error("Recognition took too long. Try a smaller document or reload the page.")), 120_000) };
+      worker.postMessage({ workerId: "ocr", jobId: id, action, payload });
+    });
+  }
+  try {
+    if (isPdf) {
+      renderer = await createThumbnailer(file, OCR_LIMITS.pdfSide);
+      stopped();
+      pageCount = renderer.pageCount;
+      checkOcrFile(file.size, pageCount);
+    }
+    const skip: boolean[] = [];
+    if (renderer && options.skipExistingText) {
+      for (let index = 0; index < pageCount; index++) {
+        stopped();
+        onProgress({ label: `Checking existing text on page ${index + 1} of ${pageCount}`, percent: 0 });
+        skip.push(await renderer.hasText(index));
+      }
+      if (skip.every(Boolean)) return { pages: Array(pageCount).fill(""), textLayers: Array(pageCount).fill(null), skippedPages: pageCount };
+    }
+    const assets = `${window.location.origin}/ocr`;
+    await job("load", { options: { lstmOnly: true, corePath: `${assets}/core`, logging: false } });
+    await job("loadLanguage", { langs: language, options: { langPath: `${assets}/lang`, gzip: true, lstmOnly: true, cacheMethod: "write" } });
+    await job("initialize", { langs: language, oem: 1, config: {} });
+    stopped();
+    const pages: string[] = [];
+    const textLayers: (Uint8Array | null)[] = [];
+    for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+      stopped();
+      if (skip[pageIndex]) { pages.push(""); textLayers.push(null); continue; }
+      const image = renderer ? await renderer.render(pageIndex) : file;
+      stopped();
+      const pixels = new Uint8Array(await image.arrayBuffer());
+      const result = await job("recognize", { image: pixels, options: { pdfTextOnly: true }, output: { text: true, pdf: !!options.pdfTextOnly } }) as { text: string; pdf?: Uint8Array };
+      stopped();
+      pages.push(result.text);
+      if (options.pdfTextOnly && !result.pdf) throw new Error("The searchable text layer could not be created. Try again.");
+      textLayers.push(result.pdf ? new Uint8Array(result.pdf) : null);
+    }
+    onProgress({ label: "Finished reading", percent: 100 });
+    return { pages, textLayers, skippedPages: skip.filter(Boolean).length };
+  } finally {
+    signal.removeEventListener("abort", terminate);
+    fail(new DOMException("Cancelled", "AbortError"));
+    renderer?.dispose();
+    worker.terminate();
+  }
+}

@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/.next/**", "**/coverage/**", "**/dist/**", "**/*.generated.ts", "**/next-env.d.ts", "playwright-report/**", "test-results/**", "apps/web/public/sw.js", "apps/web/public/pdfjs/**"],
+    ignores: ["**/node_modules/**", "**/.next/**", "**/coverage/**", "**/dist/**", "**/*.generated.ts", "**/next-env.d.ts", "playwright-report/**", "test-results/**", "apps/web/public/sw.js", "apps/web/public/pdfjs/**", "apps/web/public/ocr/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

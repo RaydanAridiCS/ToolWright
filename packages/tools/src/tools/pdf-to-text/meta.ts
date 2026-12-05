@@ -28,7 +28,7 @@ export default defineTool({
     },
     {
       question: "Why is the text empty for my PDF?",
-      answer: "The PDF is probably a scan or a set of pictures. It looks like text but contains only images, so there is nothing to copy. Reading text from pictures needs OCR, which this tool does not do. The page tells you when this is the case.",
+      answer: "The PDF is probably a scan or a set of pictures. It looks like text but contains only images, so there is nothing to copy. Use Image to Text (OCR) to read English or Arabic text from scanned pages.",
     },
     {
       question: "Why are the columns or tables jumbled?",
@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "word-counter", text: "Next, count the words in the text you extracted." },
-  related: ["pdf-to-images", "compress-pdf", "word-counter", "readability-score", "extract-pdf-pages", "html-to-markdown"],
+  related: ["pdf-to-word", "image-to-text", "pdf-to-images", "compress-pdf", "word-counter", "readability-score", "extract-pdf-pages", "html-to-markdown"],
 });

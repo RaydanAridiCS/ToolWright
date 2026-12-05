@@ -49,6 +49,9 @@ export const HANDOFF_TARGETS: readonly { slug: string; label: string }[] = [
   { slug: "pdf-metadata-editor", label: "Edit metadata" },
   { slug: "pdf-to-images", label: "Convert to images" },
   { slug: "pdf-to-text", label: "Copy the text" },
+  { slug: "image-to-text", label: "Read scanned text (OCR)" },
+  { slug: "ocr-pdf", label: "Make scans searchable" },
+  { slug: "pdf-to-word", label: "Convert to Word" },
   { slug: "extract-pdf-images", label: "Extract images" },
 ];
 

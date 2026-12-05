@@ -20,6 +20,7 @@
     "@scure/bip39": "^2.4.0",
     "cronstrue": "^3.33.0",
     "diff": "^8.0.2",
+    "docx": "9.16.0",
     "gifenc": "1.0.3",
     "graphql": "^17.0.2",
     "imagetracerjs": "1.2.6",

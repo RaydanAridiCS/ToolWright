@@ -16,6 +16,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@toolwright/core": "workspace:*",
     "@toolwright/ui": "workspace:*",
     "bwip-js": "^4.11.4",
@@ -24,7 +26,8 @@
     "fflate": "^0.8.3",
     "lucide-react": "^0.545.0",
     "mermaid": "12.2.0",
-    "pdfjs-dist": "6.4.299"
+    "pdfjs-dist": "6.4.299",
+    "tesseract.js": "^7.0.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

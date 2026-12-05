@@ -21,6 +21,12 @@ function walk(dir: string): string[] {
 const FILES = ["apps/web/src", "packages/core/src", "packages/tools/src", "packages/ui/src"].flatMap((d) => walk(join(ROOT, d))).map((file) => ({ rel: relative(ROOT, file).replaceAll("\\", "/"), src: readFileSync(file, "utf8") }));
 
 describe("PDF.js stays out of shared bundles", () => {
+  it("keeps the Word library inside its worker's core exporter", () => {
+    const imports = FILES.filter((file) => /from\s+["']docx["']/.test(file.src)).map((file) => file.rel);
+    expect(imports).toEqual(["packages/core/src/pdf-to-word.ts"]);
+    const consumers = FILES.filter((file) => /^import\s+(?!type\b)[^;]*from\s+["']@toolwright\/core\/pdf-to-word["']/m.test(file.src)).map((file) => file.rel);
+    expect(consumers).toEqual(["packages/tools/src/shared/word.worker.ts"]);
+  });
   it("is mentioned only by the lazy renderer", () => {
     const mentions = FILES.filter((f) => f.src.includes("pdfjs-dist")).map((f) => f.rel).sort();
     expect(mentions).toEqual(["packages/tools/src/shared/pdf-raster.ts"]);

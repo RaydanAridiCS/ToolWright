@@ -15,6 +15,9 @@ test-results
 # Copied from pdfjs-dist by scripts/copy-pdfjs-assets.mjs
 apps/web/public/pdfjs/
 
+# OCR worker, engine and language assets generated from pinned npm packages
+apps/web/public/ocr/
+
 # Copied from @fontsource/noto-sans by scripts/copy-font-assets.mjs
 apps/web/public/fonts/
 

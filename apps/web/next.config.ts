@@ -55,6 +55,11 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Only the OCR worker needs WebAssembly. Keep the page policy unchanged and allow compilation on the worker response.
+      { source: "/ocr/:path*", headers: [
+        { key: "Content-Security-Policy", value: csp.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") },
+        { key: "Cache-Control", value: "public, max-age=86400" },
+      ] },
       // The request-board API is not for search engines.
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // PDF.js files are copied from the npm package and are not content-hashed, so cache them for a day, not forever.
