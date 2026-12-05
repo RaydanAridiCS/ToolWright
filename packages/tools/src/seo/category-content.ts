@@ -96,6 +96,16 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "A few honest notes: a barcode generator can draw any valid-looking number, but real product numbers come from GS1, and the strength of a generated password is shown as entropy in bits, so you can judge it yourself.",
     ],
   },
+  markdown: {
+    h1: "Free Markdown tools for AI chats and docs",
+    seoTitle: "Free Markdown Converters for AI and Docs",
+    seoDescription: "Convert PDF, Word, HTML and CSV to clean Markdown, count AI tokens and preview the result. Free, no upload: files stay on your device.",
+    intro: [
+      "Markdown is plain text with a little structure: # for headings, - for lists, | for tables. AI assistants such as ChatGPT, Claude and Gemini read it well, and it carries far less markup than HTML or a Word file, so the same content usually takes fewer tokens.",
+      "These tools turn PDFs, Word documents, web page HTML and CSV data into clean Markdown, and the token counter shows how many tokens a text uses before you paste it. Where a converter can compare, it shows the count before and after on your own file, so you see the saving instead of taking our word for it.",
+      "Everything runs in your browser. Your files are read on your device and nothing is uploaded, which matters when the document is a contract or a report you would rather not hand to another website.",
+    ],
+  },
   calculators: {
     h1: "Free online calculators and converters",
     seoTitle: "Free Online Calculators and Converters",

@@ -11,7 +11,7 @@
 `| Flag | Default | Meaning |
 `| --- | --- | --- |
 `| `--name` | Title-cased slug | Display name |
-`| `--category` | `developer` | One of `text`, `developer`, `data`, `encoding`, `image`, `pdf`, `design`, `generators`, `calculators` |
+`| `--category` | `developer` | One of `text`, `developer`, `data`, `encoding`, `image`, `pdf`, `markdown`, `design`, `generators`, `calculators` |
 `| `--icon` | `Wrench` | Any [lucide-react](https://lucide.dev/icons) icon name |
 `| `--template` | `transform` | `transform` (text in → text out) or `custom` (free-form UI) |
 `| `--no-core` | off | Skip creating a logic module and test (only for pure-UI tools) |

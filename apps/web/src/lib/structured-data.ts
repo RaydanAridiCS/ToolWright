@@ -21,6 +21,7 @@ const APPLICATION_CATEGORY: Record<CategoryId, string> = {
   encoding: "DeveloperApplication",
   image: "MultimediaApplication",
   pdf: "BusinessApplication",
+  markdown: "UtilitiesApplication",
   design: "DesignApplication",
   generators: "UtilitiesApplication",
   calculators: "UtilitiesApplication",

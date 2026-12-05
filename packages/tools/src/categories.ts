@@ -1,4 +1,4 @@
-import { Binary, Braces, Calculator, FileText, Image as ImageIcon, Palette, Sparkles, Table2, Type, type LucideIcon } from "lucide-react";
+import { Binary, Braces, Calculator, FileCode2, FileText, Image as ImageIcon, Palette, Sparkles, Table2, Type, type LucideIcon } from "lucide-react";
 import type { CategoryId } from "./define";
 
 export interface Category {
@@ -15,6 +15,7 @@ export const CATEGORIES: Category[] = [
   { id: "encoding", name: "Encoders & hashes", description: "Base64, URL encoding, hashes and escapes.", icon: Binary },
   { id: "image", name: "Image", description: "Compress, convert, resize and clean up images.", icon: ImageIcon },
   { id: "pdf", name: "PDF", description: "Merge, split, rotate and edit PDF files.", icon: FileText },
+  { id: "markdown", name: "Markdown", description: "Turn files into clean Markdown for AI chats and docs.", icon: FileCode2 },
   { id: "design", name: "Color & design", description: "Colors, contrast, palettes and QR codes.", icon: Palette },
   { id: "generators", name: "Generators", description: "Passwords, unique IDs and placeholder text.", icon: Sparkles },
   { id: "calculators", name: "Calculators", description: "Units, dates, percentages, loans and more.", icon: Calculator },

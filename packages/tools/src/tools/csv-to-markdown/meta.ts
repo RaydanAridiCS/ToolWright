@@ -12,7 +12,7 @@ export default defineTool({
     "Turn CSV, TSV or cells copied from a spreadsheet into a GitHub-flavored Markdown table. Free, no sign-up, runs in your browser.",
   answer:
     "CSV to Markdown Table converts CSV, TSV or cells pasted from a spreadsheet into a GitHub-flavored Markdown table. Pipes are escaped and short rows are padded. Everything runs in your browser.",
-  category: "data",
+  category: "markdown",
   keywords: ["csv to markdown", "markdown table generator", "excel to markdown", "tsv to markdown", "table to markdown"],
   icon: Table2,
   howTo: ["Paste CSV, TSV or cells copied from a spreadsheet.", "Read the Markdown table in the output.", "Copy the Markdown."],

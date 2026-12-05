@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-export type CategoryId = "text" | "developer" | "data" | "encoding" | "image" | "pdf" | "design" | "generators" | "calculators";
+export type CategoryId = "text" | "developer" | "data" | "encoding" | "image" | "pdf" | "markdown" | "design" | "generators" | "calculators";
 
 export interface ToolFaq {
   question: string;

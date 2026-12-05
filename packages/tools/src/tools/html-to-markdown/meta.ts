@@ -13,7 +13,7 @@ export default defineTool({
     "Turn HTML from a web page, email or CMS into clean GitHub-flavored Markdown. Scripts and styles are dropped. Free, runs in your browser.",
   answer:
     "HTML to Markdown Converter turns pasted HTML into tidy GitHub-flavored Markdown, keeping headings, lists, links, code blocks and tables and dropping scripts and styles. It runs in your browser, so nothing is uploaded.",
-  category: "text",
+  category: "markdown",
   keywords: ["html to markdown", "convert html to markdown", "html to md", "web page to markdown", "html table to markdown", "turndown alternative"],
   icon: FileCode,
   howTo: [

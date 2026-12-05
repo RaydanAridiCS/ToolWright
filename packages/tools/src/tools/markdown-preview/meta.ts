@@ -13,7 +13,7 @@ export default defineTool({
     "Write GitHub-flavored Markdown and see it rendered live, with tables, task lists and code blocks. Copy the HTML. Free, in your browser.",
   answer:
     "Markdown Previewer is a live GitHub-flavored Markdown editor with tables, task lists and code blocks. The output is sanitized, and you can copy or download the generated HTML. Nothing is uploaded.",
-  category: "text",
+  category: "markdown",
   keywords: ["markdown editor", "markdown preview", "markdown to html", "gfm", "readme editor"],
   icon: BookOpen,
   howTo: ["Type or paste Markdown on the left.", "Watch the preview update.", "Copy the Markdown or the generated HTML."],

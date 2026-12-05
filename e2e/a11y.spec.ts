@@ -101,6 +101,8 @@ for (const scheme of ["light", "dark"] as const) {
 }
 
 test("the command palette is accessible", async ({ page }) => {
+  // The backdrop fades in; without this, axe samples colours mid-fade and reports false contrast failures.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("button", { name: /^Search/ }).first().click();
   await expect(page.getByRole("dialog")).toBeVisible();

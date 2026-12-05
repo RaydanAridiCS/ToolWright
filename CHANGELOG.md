@@ -4,6 +4,15 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Markdown section and AI Token Counter
+
+- **New category: Markdown (`/category/markdown`)**, for turning files into clean Markdown for AI chats and docs. Markdown Preview, HTML to Markdown and CSV to Markdown move into it; their URLs are unchanged.
+- **New tool: `/tools/ai-token-counter`.** Counts tokens with the o200k encoding (GPT-4o and newer) through `gpt-tokenizer`, and shows how much of an 8K to 1M context window the text fills. Claude and Gemini are not claimed: the page says their tokenizers differ.
+- **Measured token savings.** HTML to Markdown shows the tokens before and after, and says "Larger by" when the result is bigger. Shared `TokenSavings` panel and `useTokenCounts` hook in `packages/tools/src/shared/token-savings.tsx`.
+- **Tokenizer stays out of page bundles.** The 2.4 MB rank table loads only inside `shared/tokenizer.worker.ts`, on the first count; `bundle-isolation.test.ts` enforces it.
+- **Core:** `packages/core/src/ai-tokens.ts` (`tokenChange`, `contextShare`, `CONTEXT_SIZES`).
+- **Tests:** `packages/core/tests/ai-tokens.test.ts`, `packages/tools/tests/token-count.test.ts`, browser spec `e2e/markdown-tokens.spec.ts` (real counts under the production CSP, nothing sent, axe in light and dark, the category page). The command palette and OCR accessibility checks now use reduced motion, so axe no longer samples colours mid-fade.
+
 ### Added: Sanitize PDF
 
 - **New tool: `/tools/sanitize-pdf`.** Lists what each PDF carries besides its pages, then removes it: JavaScript (document scripts, open actions, page, field and annotation actions, XFA), actions that launch programs, open other files, submit or import data or play media, attached files (name tree, file attachment annotations, associated files, portfolios), metadata (document details, XMP anywhere, applications' private data, EXIF, XMP, IPTC and comments inside photos, the file ID), and content on layers that are off when the file opens. Comments, form fields (flattened, so answers stay) and web links can go too. Earlier saved versions, page thumbnails and unused objects are always left out. Many files at once; the new file is read back to confirm.

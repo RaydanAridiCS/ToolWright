@@ -2,6 +2,7 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { htmlToMarkdown } from "@toolwright/core/html-to-markdown";
+import { TokenSavings } from "../../shared/token-savings";
 
 const SAMPLE = `<h1>Release notes</h1>
 <p>Version <strong>2.0</strong> is out. Read the <a href="https://example.com/changelog">full changelog</a> or <em>skim</em> the list:</p>
@@ -42,6 +43,7 @@ export default function Tool() {
         { type: "toggle", key: "links", label: "Keep links", default: true },
         { type: "toggle", key: "images", label: "Keep images", default: true },
       ]}
+      renderExtra={({ input, output }) => <TokenSavings before={input} after={output} beforeLabel="HTML" afterLabel="Markdown" />}
       transform={(input, o) =>
         htmlToMarkdown(input, {
           bullet: o.bullet as "-" | "*" | "+",

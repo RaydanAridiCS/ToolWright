@@ -74,6 +74,13 @@ describe("PDF.js stays out of shared bundles", () => {
     expect(valueImporters("image-trace")).toEqual(["packages/tools/src/shared/image-trace.worker.ts"]);
   });
 
+  it("keeps the 2.4 MB tokenizer inside its worker", () => {
+    const only = (needle: RegExp) => FILES.filter((f) => needle.test(f.src)).map((f) => f.rel);
+    expect(only(/["']gpt-tokenizer/)).toEqual(["packages/tools/src/shared/token-count.ts"]);
+    expect(only(/^import\s+(?!type\b)[^;]*from\s+["']\.\/token-count["']/m)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
+    expect(only(/["'][./]*(shared\/)?token-count["']/)).toEqual(["packages/tools/src/shared/tokenizer.worker.ts"]);
+  });
+
   it("keeps DOM and network APIs out of the pure compression module", () => {
     const core = FILES.find((f) => f.rel === "packages/core/src/pdf-compress.ts")!.src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
     expect(core).not.toMatch(/\b(document|window|fetch|OffscreenCanvas|createImageBitmap|localStorage)\b/);
