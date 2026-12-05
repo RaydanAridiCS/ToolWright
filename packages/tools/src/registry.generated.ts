@@ -70,6 +70,8 @@ import meta_line_tools from "./tools/line-tools/meta";
 import meta_loan_calculator from "./tools/loan-calculator/meta";
 import meta_lorem_ipsum from "./tools/lorem-ipsum/meta";
 import meta_markdown_preview from "./tools/markdown-preview/meta";
+import meta_markdown_to_pdf from "./tools/markdown-to-pdf/meta";
+import meta_markdown_to_word from "./tools/markdown-to-word/meta";
 import meta_meeting_planner from "./tools/meeting-planner/meta";
 import meta_merge_pdf from "./tools/merge-pdf/meta";
 import meta_mermaid_editor from "./tools/mermaid-editor/meta";
@@ -216,6 +218,8 @@ export const tools: readonly ToolMeta[] = [
   meta_loan_calculator,
   meta_lorem_ipsum,
   meta_markdown_preview,
+  meta_markdown_to_pdf,
+  meta_markdown_to_word,
   meta_meeting_planner,
   meta_merge_pdf,
   meta_mermaid_editor,

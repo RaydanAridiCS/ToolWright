@@ -23,9 +23,12 @@ const FILES = ["apps/web/src", "packages/core/src", "packages/tools/src", "packa
 describe("PDF.js stays out of shared bundles", () => {
   it("keeps the Word library inside its worker's core exporter", () => {
     const imports = FILES.filter((file) => /from\s+["']docx["']/.test(file.src)).map((file) => file.rel);
-    expect(imports).toEqual(["packages/core/src/pdf-to-word.ts"]);
-    const consumers = FILES.filter((file) => /^import\s+(?!type\b)[^;]*from\s+["']@toolwright\/core\/pdf-to-word["']/m.test(file.src)).map((file) => file.rel);
-    expect(consumers).toEqual(["packages/tools/src/shared/word.worker.ts"]);
+    expect(imports.sort()).toEqual(["packages/core/src/markdown-to-word.ts", "packages/core/src/pdf-to-word.ts"]);
+    for (const name of ["pdf-to-word", "markdown-to-word"]) {
+      const pattern = new RegExp(`^import\\s+(?!type\\b)[^;]*from\\s+["']@toolwright/core/${name}["']`, "m");
+      const consumers = FILES.filter((file) => pattern.test(file.src) || file.src.includes(`import("@toolwright/core/${name}")`)).map((file) => file.rel);
+      expect(consumers).toEqual(["packages/tools/src/shared/word.worker.ts"]);
+    }
   });
   it("is mentioned only by the lazy renderer", () => {
     const mentions = FILES.filter((f) => f.src.includes("pdfjs-dist")).map((f) => f.rel).sort();

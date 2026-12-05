@@ -4,6 +4,14 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Markdown to PDF and Markdown to Word
+
+- **New tool: `/tools/markdown-to-pdf`.** Lays out Markdown (an AI chat answer, a README) as a PDF of real, selectable text: headings with bookmarks, wrapped paragraphs, bulleted, numbered and task lists, code blocks, quotes, tables whose columns size to their content and that repeat the header row when they break across pages, clickable links, A4 or US Letter, three text sizes and optional page numbers, with a first-page preview. Latin, Vietnamese, Cyrillic and Greek print (Noto Sans from the site for non-Western letters); emoji are left out and listed; Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean are refused with a pointer to Markdown to Word. Images become their description, so nothing is fetched.
+- **New tool: `/tools/markdown-to-word`.** Builds an editable .docx with Word's own Heading 1–6 styles (navigation pane and tables of contents work), real numbered and bulleted lists that keep their start number, tables with a repeating header row and column alignment, links, inline code and code blocks, quotes, and right-to-left paragraphs for Arabic and Hebrew. Runs in the existing Word worker, so the docx library stays out of the page bundle.
+- **Shared model.** `packages/core/src/markdown-document.ts` reads Markdown once (with `marked`) into blocks both makers lay out. Raw HTML is kept as plain text and only http, https and mailto links survive.
+- **Core:** `markdown-document.ts`, `markdown-to-pdf.ts`, `markdown-to-word.ts`. The Word worker takes a `kind` (`pdf` or `markdown`); `bundle-isolation.test.ts` now allows the docx library in both Word makers and still only from the worker.
+- **Tests:** `packages/core/tests/markdown-document.test.ts`, `packages/core/tests/markdown-to-pdf.test.ts` (text read back with PDF.js, link annotation, bookmarks, right-aligned columns, page breaks with a repeated table header, long words, Noto Sans, refused scripts), `packages/tools/tests/markdown-to-word.test.ts` (the .docx XML, and a round trip through Word to Markdown), and browser spec `e2e/markdown-export.spec.ts` (both tools under the production CSP, nothing sent, font fetched from the site, axe in light and dark, 360 px width).
+
 ### Added: Word to Markdown
 
 - **New tool: `/tools/word-to-markdown`.** Converts a .docx (Word, Google Docs, LibreOffice) to GitHub-flavored Markdown with headings (including Title and Subtitle), lists, tables, links, bold and italic, and shows the tokens of the document as clean HTML against the Markdown. Pictures are counted and left out; links can be dropped to save tokens. Old .doc files, other files and damaged documents get a message that says what to do.
