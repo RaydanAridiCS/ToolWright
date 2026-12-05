@@ -4,6 +4,14 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: PDF to Markdown
+
+- **New tool: `/tools/pdf-to-markdown`.** Converts a PDF to GitHub-flavored Markdown in the browser. Text clearly larger than the body becomes `#` or `##`, a short bold line becomes `###`, bullets and numbers become lists, three or more aligned rows become a table, monospaced lines become a code block, and bold, italic and code stay inline. Running headers, footers and page numbers in the page margins are removed when they repeat on most pages. Optional `<!-- page N -->` markers let an AI cite pages. Scanned pages are read with English or Arabic OCR. Shows the token count of the result; the FAQ says plainly that Markdown is not smaller than plain text from a PDF.
+- **Shared reading step.** `readPdfLayout` in `shared/pdf-word-convert.ts` (text, then OCR for pages without text) now serves both PDF to Word and PDF to Markdown. PDF to Markdown is a "Continue with" target for PDFs.
+- **Fixed: words running together.** PDF.js often reports the space between two differently styled runs as its own item, which was dropped, so "grew in **every region**" came out as "grew inevery region". The reader now keeps that space; PDF to Word benefits too.
+- **Core:** `packages/core/src/pdf-to-markdown.ts` (`pdfToMarkdown`, `removeRepeatedRows`, `spansToMarkdown`, `escapeMarkdown`). The page-limit message in `word-layout.ts` no longer names PDF to Word.
+- **Tests:** `packages/core/tests/pdf-to-markdown.test.ts` (headings, emphasis, wrapped lines, bullet and numbered lists, tables with escaped pipes, bold sub-headings, code blocks, running headers and page numbers, escaping, OCR and Arabic text). Browser spec `e2e/pdf-to-markdown.spec.ts` (a real three-page PDF through PDF.js, nothing sent, the download matches, axe in light and dark).
+
 ### Added: Markdown section and AI Token Counter
 
 - **New category: Markdown (`/category/markdown`)**, for turning files into clean Markdown for AI chats and docs. Markdown Preview, HTML to Markdown and CSV to Markdown move into it; their URLs are unchanged.

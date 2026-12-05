@@ -1,10 +1,16 @@
-import { checkWordFile, WORD_LIMITS, wordPageFromOcr } from "@toolwright/core/word-layout";
+import { checkWordFile, WORD_LIMITS, wordPageFromOcr, type WordPage } from "@toolwright/core/word-layout";
 import type { OcrLanguage } from "@toolwright/core/ocr";
 import { recognizeDocument, type OcrProgress } from "./ocr-client";
 import { buildWord } from "./word-client";
 
 export type WordReadMode = "auto" | "text" | "ocr";
-export async function convertPdfToWord(file: File, options: { mode: WordReadMode; language: OcrLanguage; includeImages: boolean; detectTables: boolean; signal: AbortSignal; onProgress: (progress: OcrProgress) => void }) {
+interface ReadOptions { mode: WordReadMode; language: OcrLanguage; includeImages: boolean; signal: AbortSignal; onProgress: (progress: OcrProgress) => void }
+
+/**
+ * Reads positioned text from every page. Pages without text (scans) go through OCR in automatic mode, and every page
+ * does in OCR mode. Shared by PDF to Word and PDF to Markdown.
+ */
+export async function readPdfLayout(file: File, options: ReadOptions): Promise<{ pages: WordPage[]; ocrPages: number; skippedImages: number }> {
   checkWordFile(file.size);
   const check = () => { if (options.signal.aborted) throw new DOMException("Cancelled", "AbortError"); };
   const { readWordPages } = await import("./pdf-raster");
@@ -24,8 +30,14 @@ export async function convertPdfToWord(file: File, options: { mode: WordReadMode
       }
     }
   }
-  check(); options.onProgress({ label: "Creating editable Word paragraphs and tables", percent: 100 });
-  const output = await buildWord(read.pages, file.name.replace(/\.pdf$/i, ""), options.detectTables, options.signal);
   check();
-  return { ...output, ocrPages, emptyPages: read.pages.filter((page) => !page.rows.length).length, skippedImages: read.skippedImages };
+  return { pages: read.pages, ocrPages, skippedImages: read.skippedImages };
+}
+
+export async function convertPdfToWord(file: File, options: ReadOptions & { detectTables: boolean }) {
+  const read = await readPdfLayout(file, options);
+  options.onProgress({ label: "Creating editable Word paragraphs and tables", percent: 100 });
+  const output = await buildWord(read.pages, file.name.replace(/\.pdf$/i, ""), options.detectTables, options.signal);
+  if (options.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+  return { ...output, ocrPages: read.ocrPages, emptyPages: read.pages.filter((page) => !page.rows.length).length, skippedImages: read.skippedImages };
 }

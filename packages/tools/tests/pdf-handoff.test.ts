@@ -13,7 +13,7 @@ describe("Continue with… hand-off", () => {
   it("only lists real PDF consumers, once each", () => {
     const slugs = HANDOFF_TARGETS.map((t) => t.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-    for (const slug of slugs) expect(getTool(slug)?.category, slug).toBe(slug === "image-to-text" ? "image" : "pdf");
+    for (const slug of slugs) expect(getTool(slug)?.category, slug).toBe(({ "image-to-text": "image", "pdf-to-markdown": "markdown" } as Record<string, string>)[slug] ?? "pdf");
   });
 
   it("lists only tools that pick the file up", () => {

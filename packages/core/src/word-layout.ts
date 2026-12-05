@@ -22,7 +22,7 @@ export function rightToLeft(text: string): boolean {
 export function checkWordFile(bytes: number, pages = 1): void {
   if (!Number.isFinite(bytes) || bytes <= 0) throw new Error("Choose a PDF with content.");
   if (bytes > WORD_LIMITS.maxFileMB * 1024 * 1024) throw new Error(`Choose a PDF smaller than ${WORD_LIMITS.maxFileMB} MB.`);
-  if (!Number.isInteger(pages) || pages < 1 || pages > WORD_LIMITS.maxPages) throw new Error(`PDF to Word supports up to ${WORD_LIMITS.maxPages} pages. Split the PDF first.`);
+  if (!Number.isInteger(pages) || pages < 1 || pages > WORD_LIMITS.maxPages) throw new Error(`This converter supports up to ${WORD_LIMITS.maxPages} pages. Split the PDF first.`);
 }
 
 /** Group nearby runs, preserving their individual font emphasis. Widely separated cells stay separate. */

@@ -171,7 +171,13 @@ export async function readWordPages(file: File, options: { includeImages: boolea
       const operators = await page.getOperatorList(); check();
       const pieces: WordPiece[] = [];
       for (const item of content.items) {
-        if (!("str" in item) || !item.str.trim()) continue;
+        if (!("str" in item)) continue;
+        if (!item.str.trim()) {
+          // PDF.js often reports the space between two styled runs as its own item; keep it, or the words run together.
+          const last = pieces.at(-1);
+          if (item.str && last && !/\s$/.test(last.text)) last.text += " ";
+          continue;
+        }
         characters += item.str.length;
         pieceCount++;
         if (characters > WORD_LIMITS.maxCharacters || pieceCount > WORD_LIMITS.maxPieces) throw new PdfError("This PDF contains too much text. Split it into smaller documents first.");

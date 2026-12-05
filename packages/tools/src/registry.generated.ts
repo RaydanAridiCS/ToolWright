@@ -87,6 +87,7 @@ import meta_pdf_n_up from "./tools/pdf-n-up/meta";
 import meta_pdf_organizer from "./tools/pdf-organizer/meta";
 import meta_pdf_page_numbers from "./tools/pdf-page-numbers/meta";
 import meta_pdf_to_images from "./tools/pdf-to-images/meta";
+import meta_pdf_to_markdown from "./tools/pdf-to-markdown/meta";
 import meta_pdf_to_text from "./tools/pdf-to-text/meta";
 import meta_pdf_to_word from "./tools/pdf-to-word/meta";
 import meta_pdf_watermark from "./tools/pdf-watermark/meta";
@@ -231,6 +232,7 @@ export const tools: readonly ToolMeta[] = [
   meta_pdf_organizer,
   meta_pdf_page_numbers,
   meta_pdf_to_images,
+  meta_pdf_to_markdown,
   meta_pdf_to_text,
   meta_pdf_to_word,
   meta_pdf_watermark,

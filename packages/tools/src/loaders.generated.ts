@@ -91,6 +91,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "pdf-organizer": () => import("./tools/pdf-organizer/Tool"),
   "pdf-page-numbers": () => import("./tools/pdf-page-numbers/Tool"),
   "pdf-to-images": () => import("./tools/pdf-to-images/Tool"),
+  "pdf-to-markdown": () => import("./tools/pdf-to-markdown/Tool"),
   "pdf-to-text": () => import("./tools/pdf-to-text/Tool"),
   "pdf-to-word": () => import("./tools/pdf-to-word/Tool"),
   "pdf-watermark": () => import("./tools/pdf-watermark/Tool"),
