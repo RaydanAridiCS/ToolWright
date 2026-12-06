@@ -63,10 +63,59 @@ describe("security headers", () => {
     expect(sw?.headers).toEqual(expect.arrayContaining([{ key: "Cache-Control", value: "no-cache" }]));
   });
 
+  it("keeps social preview images out of search results", async () => {
+    const { rules } = await loadHeaders("production");
+    for (const source of ["/opengraph-image", "/:path+/opengraph-image"]) {
+      expect(rules.find((r) => r.source === source)?.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex" }]);
+    }
+  });
+
   it("does not advertise the framework", async () => {
     vi.resetModules();
     const config = (await import("../next.config")).default;
     expect(config.poweredByHeader).toBe(false);
+  });
+});
+
+describe("legacy redirects", () => {
+  async function loadRedirects(env: "production" | "development") {
+    vi.stubEnv("NODE_ENV", env);
+    vi.resetModules();
+    const config = (await import("../next.config")).default;
+    return config.redirects!();
+  }
+
+  it("sends every old URL to a page that exists, permanently", async () => {
+    const rules = await loadRedirects("production");
+    const legacy = rules.filter((r) => !r.has);
+    expect(legacy.length).toBeGreaterThan(0);
+    const slugs = new Set(tools.map((t) => t.slug));
+    const categories = new Set(CATEGORIES.map((c) => c.id as string));
+    for (const r of legacy) {
+      expect(r.permanent, r.source).toBe(true);
+      const [, kind, name] = r.destination.split("/");
+      if (r.destination === "/") continue;
+      if (kind === "tools") expect(slugs.has(name), `${r.source} -> ${r.destination}`).toBe(true);
+      else if (kind === "category") expect(categories.has(name), `${r.source} -> ${r.destination}`).toBe(true);
+      else throw new Error(`unexpected destination ${r.destination}`);
+    }
+  });
+
+  it("covers the old URLs Search Console reports as 404", async () => {
+    const sources = (await loadRedirects("production")).map((r) => r.source);
+    for (const s of ["/text-tools/readability-score", "/developer-tools/uuid-generator", "/image-tools/compressor", "/text-tools/:slug*", "/text-tools", "/register", "/login"]) {
+      expect(sources).toContain(s);
+    }
+  });
+
+  it("matches exact old tool URLs before the category catch-all", async () => {
+    const sources = (await loadRedirects("production")).map((r) => r.source);
+    expect(sources.indexOf("/text-tools/word-counter")).toBeLessThan(sources.indexOf("/text-tools/:slug*"));
+  });
+
+  it("keeps the www redirect first in production and applies legacy redirects in development too", async () => {
+    expect((await loadRedirects("production"))[0].has).toBeDefined();
+    expect((await loadRedirects("development")).some((r) => r.source === "/register")).toBe(true);
   });
 });
 

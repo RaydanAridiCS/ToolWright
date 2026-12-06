@@ -38,6 +38,43 @@ const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://toolwright.
 // The preferred host is the one in SITE.url (the apex). The "www." form of it is redirected there for good.
 const wwwHost = siteUrl.hostname.startsWith("www.") ? null : `www.${siteUrl.hostname}`;
 
+/**
+ * URLs from the previous version of the site that Google still crawls (Search Console "Not found (404)").
+ * Old tool pages go to the same tool where it still exists, otherwise to its category.
+ */
+const legacyTools: Record<string, Record<string, string>> = {
+  "text-tools": {
+    "readability-score": "/tools/readability-score",
+    "word-counter": "/tools/word-counter",
+  },
+  "developer-tools": {
+    "hash-generator": "/tools/hash-generator",
+    "json-formatter": "/tools/json-formatter",
+    "url-encoder": "/tools/url-encoder",
+    "password-generator": "/tools/password-generator",
+    "uuid-generator": "/tools/unique-id-generator",
+    "html-entities": "/tools/html-entities",
+  },
+  "image-tools": {
+    "color-picker": "/tools/image-color-picker",
+    compressor: "/tools/image-compressor",
+  },
+};
+const legacyCategory: Record<string, string> = { "text-tools": "/category/text", "developer-tools": "/category/developer", "image-tools": "/category/image" };
+
+const legacyRedirects = [
+  ...Object.entries(legacyTools).flatMap(([section, slugs]) =>
+    Object.entries(slugs).map(([slug, destination]) => ({ source: `/${section}/${slug}`, destination, permanent: true })),
+  ),
+  // Anything else under an old section (a tool that no longer exists) lands on its category.
+  ...Object.entries(legacyCategory).flatMap(([section, destination]) => [
+    { source: `/${section}`, destination, permanent: true },
+    { source: `/${section}/:slug*`, destination, permanent: true },
+  ]),
+  // The old site had accounts; this one does not.
+  ...["/register", "/login", "/dashboard"].map((source) => ({ source, destination: "/", permanent: true })),
+];
+
 const config: NextConfig = {
   // Only the container build sets this: it emits a minimal self-contained server (see /Dockerfile).
   // Regular `next build` / `next start` (and the e2e tests) are unaffected.
@@ -49,8 +86,8 @@ const config: NextConfig = {
   transpilePackages: ["@toolwright/core", "@toolwright/db", "@toolwright/tools", "@toolwright/ui"],
   serverExternalPackages: ["postgres"],
   async redirects() {
-    if (isDev || !wwwHost) return [];
-    return [{ source: "/:path*", has: [{ type: "host", value: wwwHost }], destination: `${siteUrl.origin}/:path*`, permanent: true }];
+    if (isDev || !wwwHost) return legacyRedirects;
+    return [{ source: "/:path*", has: [{ type: "host", value: wwwHost }], destination: `${siteUrl.origin}/:path*`, permanent: true }, ...legacyRedirects];
   },
   async headers() {
     return [
@@ -64,6 +101,10 @@ const config: NextConfig = {
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // PDF.js files are copied from the npm package and are not content-hashed, so cache them for a day, not forever.
       { source: "/pdfjs/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      // Social preview images are for link cards, not search results (Search Console listed them as "Crawled - currently not indexed").
+      // They stay crawlable in robots.txt because social crawlers must fetch them.
+      { source: "/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      { source: "/:path+/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // The offline fallback page should never show up in search results.
       { source: "/offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // The service worker must always be revalidated so updates roll out.
