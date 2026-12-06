@@ -107,10 +107,9 @@ Suggest a tool or vote on ideas on the [request board](https://toolwright.com/re
 
 New tools and short how-tos are posted here:
 
-<!-- Placeholder handles: replace @toolwright once the accounts exist. -->
-- YouTube: [@toolwright](https://www.youtube.com/@toolwright)
-- Instagram: [@toolwright](https://www.instagram.com/toolwright)
-- TikTok: [@toolwright](https://www.tiktok.com/@toolwright)
+- YouTube: [@tool_wright](https://www.youtube.com/@tool_wright)
+- Instagram: [@tool_wright](https://www.instagram.com/tool_wright/)
+- TikTok: [@tool_wright](https://www.tiktok.com/@tool_wright)
 
 ## Privacy model in one paragraph
 

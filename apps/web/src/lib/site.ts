@@ -10,6 +10,14 @@ export const SITE = {
   description:
     "Toolwright is a free, open-source toolbox of online tools for PDFs, images, developers and text: compress and merge PDFs, shrink images, format JSON, generate passwords and more. Everything runs in your browser, so your files and text never leave your device.",
   repo: process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/RaydanAridiCS/toolwright",
+  /** Other ways people write the name. "Tool Wright" (two words) otherwise reads as an unrelated wrench brand. */
+  alternateNames: ["Tool Wright"],
+  /** The brand's own social profiles, listed in the Organization's sameAs so search engines connect them to the site. */
+  social: {
+    youtube: "https://www.youtube.com/@tool_wright",
+    instagram: "https://www.instagram.com/tool_wright/",
+    tiktok: "https://www.tiktok.com/@tool_wright",
+  },
   license: "MIT",
   author: { name: "raydan.dev", url: "https://raydan.dev" },
 } as const;

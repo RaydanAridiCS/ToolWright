@@ -33,10 +33,11 @@ export function organizationLd(): Ld {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: SITE.name,
+    alternateName: [...SITE.alternateNames],
     url: SITE.url,
     logo: absoluteUrl("/icons/512"),
     description: SITE.description,
-    sameAs: [SITE.repo],
+    sameAs: [SITE.repo, ...Object.values(SITE.social)],
   };
 }
 
@@ -46,6 +47,8 @@ export function websiteLd(): Ld {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: SITE.name,
+    // Google reads the site name in results from WebSite name and alternateName.
+    alternateName: [...SITE.alternateNames],
     url: absoluteUrl("/"),
     description: SITE.description,
     inLanguage: "en",

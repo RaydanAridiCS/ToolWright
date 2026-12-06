@@ -109,8 +109,13 @@ describe("structured data", () => {
   it("the home page carries an Organization with the repository and a WebSite with a real search URL", () => {
     const org = roundTrip(organizationLd());
     expect(org.sameAs).toContain(SITE.repo);
+    expect(org.sameAs).toEqual(expect.arrayContaining(["https://www.youtube.com/@tool_wright", "https://www.instagram.com/tool_wright/", "https://www.tiktok.com/@tool_wright"]));
+    // @toolwright on Instagram belongs to someone else: only the brand's own @tool_wright profiles belong here.
+    expect(org.sameAs.join(" ")).not.toMatch(/@toolwright\b|instagram\.com\/toolwright\b/);
     expect(org["@id"]).toBe(`${SITE.url}/#organization`);
+    expect(org.alternateName).toContain("Tool Wright");
     const site = roundTrip(websiteLd());
+    expect(site.alternateName).toContain("Tool Wright");
     expect(site.potentialAction.target).toBe(`${absoluteUrl("/tools")}?q={search_term_string}`);
     expect(JSON.stringify([org, site])).not.toMatch(INVENTED);
   });
