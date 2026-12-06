@@ -59,7 +59,7 @@ export function cspProblems(csp) {
 export const DATABASE_HINTS = {
   unreachable: "The server cannot reach Postgres. Check DATABASE_URL (host and port), that the database is running, and that its firewall allows this server.",
   rejected: "Postgres refused the connection. Check the user, password and database name in DATABASE_URL, and add ?sslmode=require if your provider needs SSL.",
-  not_migrated: "The database is empty. Run the migrations once: docker build --target migrate -t toolwright-migrate . && docker run --rm -e DATABASE_URL=... toolwright-migrate (or DATABASE_URL=... pnpm run db:migrate).",
+  not_migrated: "The database is empty. Redeploy or restart the container (it migrates on start), or run node migrator/migrate.mjs in the server's terminal and read the line it prints.",
   error: "The database answered with an error. Read the server log line that starts with 'Request board database problem'.",
 };
 

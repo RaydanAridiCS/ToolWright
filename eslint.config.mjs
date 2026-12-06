@@ -23,11 +23,11 @@ export default tseslint.config(
   },
   {
     // Next's page/route modules and Playwright fixtures have conventional shapes.
-    files: ["e2e/**", "scripts/**", "**/*.config.*", "vitest.setup.ts"],
+    files: ["e2e/**", "scripts/**", "packages/*/scripts/**", "**/*.config.*", "vitest.setup.ts"],
     rules: { "no-console": "off" },
   },
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "packages/*/scripts/**/*.mjs"],
     languageOptions: { globals: { process: "readonly", console: "readonly" } },
   },
 );

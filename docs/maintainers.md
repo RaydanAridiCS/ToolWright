@@ -70,12 +70,28 @@ What you get: a multi-stage build (~350 MB), running as a non-root user (`nextjs
 
 ### Migrations
 
-The runtime image does not contain migration tooling. Apply migrations as a one-off job from the `migrate` build target, before starting a new version:
+The container applies new migrations every time it starts, before the server: `node migrator/migrate.mjs` runs, then `node apps/web/server.js`. A redeploy or restart is therefore enough after a release that adds a migration.
+
+- It is safe to repeat. Drizzle records each applied migration in `drizzle.__drizzle_migrations` and skips it next time, so a normal start logs `applied: the database was already up to date`.
+- If it fails (database down, wrong password, a migration Postgres rejects), it logs one `failed: …` line and the site **starts anyway**, because the tools never touch the database. `/api/health` then reports the problem. Without `DATABASE_URL` it logs that there is nothing to migrate.
+- It never prints the connection string, host or user.
+
+To run it by hand, open the server's terminal (the prompt is `/app $`) and run:
+
+```bash
+node migrator/migrate.mjs
+```
+
+It exits 0 and prints `applied: …` on success, or prints `failed: …` and exits 1. The image has no pnpm or drizzle-kit: the migrator (`packages/db/scripts/migrate.mjs`) needs only `drizzle-orm` and `postgres`, which the image copies into `/app/migrator/node_modules` together with the committed SQL in `/app/migrator/drizzle`.
+
+From a checkout, without the server's terminal, either run `DATABASE_URL=… node packages/db/scripts/migrate.mjs` or the one-off job from the `migrate` build target (the database must accept connections from your machine):
 
 ```bash
 docker build --target migrate -t toolwright-migrate .
 docker run --rm -e DATABASE_URL=postgres://… toolwright-migrate
 ```
+
+Do not paste the SQL files into a provider's SQL console: drizzle would not record them, and the next run would try to create the same tables again and fail.
 
 ### Verifying an image
 
@@ -109,7 +125,7 @@ Remember to place a TLS-terminating reverse proxy or platform load balancer in f
 
 1. Create a Postgres database with any provider.
 2. Set `DATABASE_URL` as a **runtime** variable on the server (not a build argument), with `?sslmode=require` if the provider needs SSL.
-3. Run the migrations once, and again after any release that adds one (see [Migrations](#migrations)).
+3. Deploy or restart the container: it applies the migrations on start (see [Migrations](#migrations)).
 4. Restart the app, then `curl https://toolwright.com/api/health`. A healthy board answers `{"ok":true,"database":{"mode":"postgres","state":"ok","persistent":true}}`.
 
 `/api/health` never returns the connection string, the host or an error message. It answers 200 when the board works and 503 when it does not, so an uptime monitor can watch it. `state` says what is wrong:
@@ -118,7 +134,7 @@ Remember to place a TLS-terminating reverse proxy or platform load balancer in f
 | --- | --- | --- |
 | `unreachable` | The server cannot reach Postgres (refused, timed out, name not found, too many connections, starting up) | Check the host and port in `DATABASE_URL`, that the database is running, and its firewall or allow-list. |
 | `rejected` | Postgres refused the login or the database name, or requires SSL | Check user, password and database name. Add `?sslmode=require`. |
-| `not_migrated` | The connection works but the tables are missing | Run the migrations. |
+| `not_migrated` | The connection works but the tables are missing | Restart the container, or run `node migrator/migrate.mjs` in its terminal, and read the line it prints. |
 | `error` | Anything else | Look for the log line that starts with `Request board database problem`. |
 
 With `"mode":"memory"` there is no `DATABASE_URL`: the board works but keeps ideas in the server's memory, resets on every restart and shows visitors a "Demo mode" note. That is fine for local work and wrong for the live site.

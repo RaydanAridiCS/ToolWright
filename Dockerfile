@@ -7,7 +7,9 @@
 #     --build-arg NEXT_PUBLIC_REPO_URL=https://github.com/your-org/toolwright .
 #   docker run -p 3000:3000 -e DATABASE_URL=postgres://... toolwright
 #
-# Database migrations (optional one-off job, needs DATABASE_URL):
+# Database migrations run on every start, before the server (a no-op when there is nothing new; if they fail the
+# site starts anyway). To run them by hand in the server's terminal: node migrator/migrate.mjs
+# As a one-off job from a checkout instead:
 #   docker build --target migrate -t toolwright-migrate .
 #   docker run --rm -e DATABASE_URL=postgres://... toolwright-migrate
 #
@@ -44,6 +46,13 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_OUTPUT=standalone
 RUN pnpm run build
 
+# The runtime migrator: the script, the committed SQL and its two dependencies, in a folder of their own so they
+# do not depend on what Next.js traced into the standalone output. -L copies pnpm's symlinked packages as real files.
+RUN mkdir -p /migrator/node_modules \
+ && cp packages/db/scripts/migrate.mjs /migrator/ \
+ && cp -r packages/db/drizzle /migrator/drizzle \
+ && cp -rL packages/db/node_modules/drizzle-orm packages/db/node_modules/postgres /migrator/node_modules/
+
 # ---------- migrate: optional one-off job that applies SQL migrations ----------
 FROM build AS migrate
 ENV NODE_ENV=production
@@ -66,6 +75,7 @@ COPY --from=build --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 # Static assets and public files are not part of the standalone trace.
 COPY --from=build --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+COPY --from=build --chown=nextjs:nodejs /migrator ./migrator
 
 USER nextjs
 EXPOSE 3000
@@ -73,4 +83,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "apps/web/server.js"]
+# Apply new migrations, then serve. The tools never touch the database, so a failed migration is logged and the
+# site starts anyway (/api/health then says what is wrong). exec keeps the server as PID 1 so it receives signals.
+CMD ["sh", "-c", "node migrator/migrate.mjs || echo 'migrate: starting the site anyway; the request board needs the database fixed'; exec node apps/web/server.js"]

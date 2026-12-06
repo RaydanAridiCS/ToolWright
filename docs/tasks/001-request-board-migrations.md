@@ -1,6 +1,7 @@
 # 001 Request board: create the database tables on the live site
 
-Status: todo
+Status: Part A done (2026-12-06): the container migrates on start, and `node migrator/migrate.mjs` works in its terminal.
+Part B waiting on the owner: deploy, then check the "Done when" list.
 
 ## Problem
 
