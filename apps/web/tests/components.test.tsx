@@ -212,3 +212,21 @@ describe("JsonLd", () => {
     expect(JSON.parse(script.textContent!)).toEqual({ name: "</script><script>alert(1)</script>" });
   });
 });
+
+describe("SiteFooter", () => {
+  it("links the brand's own social profiles, opening in a new tab", async () => {
+    const { SiteFooter } = await import("../src/components/site-footer");
+    render(<SiteFooter />);
+    const project = screen.getByRole("navigation", { name: "Project" });
+    for (const [name, href] of [
+      ["YouTube", "https://www.youtube.com/@tool_wright"],
+      ["Instagram", "https://www.instagram.com/tool_wright/"],
+      ["TikTok", "https://www.tiktok.com/@tool_wright"],
+    ]) {
+      const a = within(project).getByRole("link", { name: new RegExp(`^${name}`) });
+      expect(a).toHaveAttribute("href", href);
+      expect(a).toHaveAttribute("target", "_blank");
+      expect(a.getAttribute("rel")).toContain("noopener");
+    }
+  });
+});

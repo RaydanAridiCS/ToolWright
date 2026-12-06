@@ -13,6 +13,12 @@ const PROJECT_LINKS = [
   { href: "/contribute", label: "Contribute" },
 ] as const;
 
+const SOCIAL_LINKS = [
+  { href: SITE.social.youtube, label: "YouTube" },
+  { href: SITE.social.instagram, label: "Instagram" },
+  { href: SITE.social.tiktok, label: "TikTok" },
+] as const;
+
 const link = "hover:bg-marker hover:text-marker-foreground";
 
 export function SiteFooter() {
@@ -59,6 +65,13 @@ export function SiteFooter() {
                 Source on GitHub <span aria-hidden>↗</span>
               </a>
             </li>
+            {SOCIAL_LINKS.map((s) => (
+              <li key={s.href} className="border-b border-border">
+                <a href={s.href} target="_blank" rel="me noopener noreferrer" className={`block py-2 ${link}`}>
+                  {s.label} <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
