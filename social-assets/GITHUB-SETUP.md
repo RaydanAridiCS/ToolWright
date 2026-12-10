@@ -15,7 +15,7 @@ Steps to do by hand on github.com for https://github.com/RaydanAridiCS/toolwrigh
    It leaves out the tool count on purpose so it does not go stale. If you want the count, use this one (113 characters) and update it when tools are added:
 
    ```
-   138 free, open-source tools for PDFs, images, code and text. They run in your browser, so files are not uploaded.
+   151 free, open-source tools for PDFs, images, code and text. They run in your browser, so files are not uploaded.
    ```
 
 4. **Website**: `https://toolwright.com`
@@ -48,7 +48,7 @@ This is the picture shown when the repository link is shared on X, LinkedIn, Sla
 5. The preview appears in the box. There is no save button: it is stored as soon as the upload finishes.
 6. To check it, paste the repository link into a new X or LinkedIn post draft (do not publish). Sites cache previews, so an old picture can stay for a while.
 
-The image shows the tool count (138 on 2026-11-23). When the count changes, update the number in `social-assets/src/social-preview.html`, run `node scripts/render-brand-assets.mjs` and upload the new PNG again.
+The image shows the tool count (151 on 2026-12-10). When the count changes, update the number in `social-assets/src/social-preview.html`, run `node scripts/render-brand-assets.mjs` and upload the new PNG again.
 
 ## 3. Pin the repository on your profile
 
