@@ -13,7 +13,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 007 | SEO | [Thin tool pages: more real questions, missing next steps](007-thin-tool-pages.md) | agent | done (2026-12-11) |
 | 008 | SEO | [Popular tool pages: "Good to know", common uses and a visible updated date](008-popular-tool-depth.md) | agent | todo |
 | 009 | SEO | [Image format pages: JPG to PNG, WebP to JPG and the other common pairs](009-image-format-pages.md) | agent | done (2026-12-11) |
-| 010 | SEO | [Four guides for PDF and image jobs](010-guides-pdf-and-image.md) | agent | todo |
+| 010 | SEO | [Four guides for PDF and image jobs](010-guides-pdf-and-image.md) | agent | done (2026-12-11) |
 | 011 | SEO | [Four guides for developer tools](011-guides-developer.md) | agent | done (2026-12-11) |
 | 012 | SEO | [A `/changelog` page and a feed](012-changelog-page-and-feed.md) | agent | done (2026-12-11) |
 | 013 | SEO | [Category pages: FAQ, guides and a "most used" row](013-category-page-depth.md) | agent | done (2026-12-11) |

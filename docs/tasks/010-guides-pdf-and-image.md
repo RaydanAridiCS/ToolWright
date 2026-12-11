@@ -1,6 +1,6 @@
 # 010 Four guides for PDF and image jobs
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

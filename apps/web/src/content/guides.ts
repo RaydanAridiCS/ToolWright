@@ -610,6 +610,171 @@ export const GUIDES: Guide[] = [
       { question: "How much bigger does a file get in Base64?", answer: "About 33 percent larger (4 output bytes for every 3 input bytes), plus any optional line breaks or data URI prefix." },
     ],
   },
+  {
+    slug: "sign-pdf-without-uploading",
+    seoTitle: "How to Sign a PDF Without Uploading It",
+    h1: "How to sign a PDF without uploading it",
+    seoDescription: "Sign a PDF in your browser by drawing, typing or uploading a signature image. Plainly explains visual vs digital signatures. No upload.",
+    answer: "To sign a PDF without uploading it, use a browser-based tool that embeds your signature directly into the file on your device. Toolwright's Sign PDF lets you draw, type or upload a signature image, place it on one or many pages and download the signed copy — with an honest reminder that this is a visual signature, not a certificate-based digital signature.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["sign-pdf", "fill-pdf-form", "protect-pdf"],
+    sections: [
+      {
+        heading: "What a drawn signature is — and is not",
+        blocks: [
+          { type: "p", text: "Before signing an important document, know the difference between a visual signature and a cryptographic digital signature. Toolwright's Sign PDF places a transparent PNG image of your signature onto the page, much like signing a printed sheet with a pen and scanning it back." },
+          { type: "table", caption: "Visual signature vs certificate-based digital signature", head: ["Property", "Visual signature (Sign PDF)", "Certificate-based digital signature"], rows: [["Visible mark on the page", "Yes (drawn, typed or uploaded image)", "Optional visual appearance plus hidden cryptographic block"], ["Uses a signing certificate", "No", "Yes (X.509 certificate tied to a signer or authority)"], ["Detects later edits to the file", "No", "Yes — any byte change invalidates the signature"], ["Can another person copy the mark?", "Yes, anyone with the PDF can copy the image", "Copying the picture does not forge the cryptographic proof"], ["Best used for", "Everyday forms, permissions, rental or HR acknowledgements where a visual mark is accepted", "Regulated contracts, filings or agreements where the law or counterparty requires certified e-signatures"]] },
+          { type: "p", text: "One technical warning: if the PDF you open already carries a cryptographic digital signature, Sign PDF detects it and warns you. Adding a signature image modifies the PDF, which invalidates any existing digital signature on the file." },
+        ],
+      },
+      {
+        heading: "Sign a PDF in three steps",
+        blocks: [
+          { type: "ol", items: ["Open Sign PDF and drop your PDF into the box. If it has an open password, unlock it locally in your browser first.", "Make your signature using one of three modes: Draw (with a mouse, finger or stylus), Type (choosing Flowing script, Casual hand or Italic serif using local system fonts), or Upload a picture (PNG, JPG or WebP, with Remove the paper and keep only the ink turned on to strip a white background). Choose Black, Blue or Green ink.", "Drag the signature onto the page preview, resize it with the corner handle (or nudge with the arrow keys and + or -), choose This page, Last page, Every page or Choose pages (for example 1, 3-4), optionally print a date line underneath (up to 80 characters), and click Sign PDF."] },
+          { type: "tool", slug: "sign-pdf", text: "Draw, type or upload a signature image and place it on your PDF locally." },
+        ],
+      },
+      {
+        heading: "Fill out fields first, and lock the finished copy if needed",
+        blocks: [
+          { type: "p", text: "Most contracts and forms need more than a signature: dates, addresses, checkboxes and printed names. Fill those in first with Fill PDF Form, which lists interactive form fields by page and also lets you type directly onto flat PDFs that have no form fields. Turning on Flatten the form bakes your entries into permanent page content so they look identical in every PDF viewer." },
+          { type: "tool", slug: "fill-pdf-form", text: "Fill interactive PDF form fields or type onto flat pages before signing." },
+          { type: "p", text: "If you need to email the finished signed document and want a password on it, pass the signed PDF to Protect PDF. It encrypts the file in your browser with AES-256 and never sends your document or password to a server." },
+          { type: "tool", slug: "protect-pdf", text: "Add an AES-256 open password to your signed PDF locally." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Is a visual signature added in the browser legally binding?", answer: "That depends on your jurisdiction and what the other party accepts. A visual signature works like signing a printout for everyday forms, but where the law or counterparty requires a certificate-based digital signature or an audit trail, use a certified e-signature service." },
+      { question: "Can I sign a photo of my handwritten signature on paper?", answer: "Yes. In Sign PDF choose Upload a picture, drop a clear photo of your signature on white paper, and keep Remove the paper and keep only the ink turned on so only the ink strokes are embedded." },
+      { question: "Does signing a PDF upload my contract or my signature?", answer: "No. Page rendering, signature creation and PDF assembly run inside your browser tab, and nothing is sent to a server." },
+    ],
+  },
+  {
+    slug: "pdf-to-jpg-which-dpi-to-pick",
+    seoTitle: "PDF to JPG: Which DPI Should You Pick?",
+    h1: "PDF to JPG: which DPI should you pick?",
+    seoDescription: "Choose the right DPI when converting PDF pages to JPG, PNG or WebP. Includes exact A4 pixel sizes for 72 to 300 DPI and file-size tips.",
+    answer: "Pick 72 or 96 DPI for quick on-screen thumbnails, 150 DPI for sharing readable documents by email or chat, 200 DPI for dense small print, and 300 DPI for printing. On a standard A4 page (210 by 297 mm), 150 DPI produces a 1,240 by 1,754 pixel image, while 300 DPI produces 2,480 by 3,508 pixels — four times as many pixels.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["pdf-to-images", "image-compressor"],
+    sections: [
+      {
+        heading: "What DPI means when converting a PDF",
+        blocks: [
+          { type: "p", text: "PDF pages are measured in points, where 72 points equal 1 inch. An A4 page is 595.28 by 841.89 points (8.27 by 11.69 inches). When you export a page as an image, the DPI (dots per inch) setting decides how many pixels are drawn for every inch of page." },
+          { type: "p", text: "Doubling the DPI doubles both the width and the height, which multiplies the pixel count by four. Going from 150 DPI to 300 DPI makes every page four times larger in pixels, slower to draw in a browser tab and much heavier to email." },
+        ],
+      },
+      {
+        heading: "A4 pixel sizes for every DPI choice",
+        blocks: [
+          { type: "p", text: "Toolwright's PDF to Images offers five resolution settings: 72, 96, 150, 200 and 300 DPI. Every pixel dimension below is calculated by the tool's own page-sizing code for an upright A4 page (595.28 by 841.89 points)." },
+          { type: "table", caption: "Exact A4 pixel sizes for each DPI setting in PDF to Images", head: ["DPI", "A4 size in pixels", "Megapixels", "Recommended use"], rows: [["72 DPI (screen)", "595 × 842 px", "0.50 MP", "Quick thumbnails, small previews and drafts"], ["96 DPI", "794 × 1,123 px", "0.89 MP", "Slides, web embeds and lightweight previews"], ["150 DPI (sharing)", "1,240 × 1,754 px", "2.17 MP", "Default choice for emailing, messaging and reading on phones or laptops"], ["200 DPI", "1,654 × 2,339 px", "3.87 MP", "Dense spreadsheets, invoices or pages with fine print"], ["300 DPI (print)", "2,480 × 3,508 px", "8.70 MP", "Printing, archiving or feeding pages into OCR"]] },
+          { type: "tool", slug: "pdf-to-images", text: "Convert PDF pages to JPG, PNG or WebP at 72 to 300 DPI in your browser." },
+        ],
+      },
+      {
+        heading: "JPG, PNG or WebP — and browser memory limits",
+        blocks: [
+          { type: "p", text: "Resolution is only half of file size; format matters just as much. PDF to Images exports three formats: PNG (lossless, sharpest for text and diagrams, largest files), JPG (lossy, smaller files with a quality slider from 40 to 100, default 90), and WebP (usually the smallest lossy files)." },
+          { type: "ul", items: ["Choose JPG or WebP at 150 DPI and quality 80 to 90 when you need readable pages under an email attachment limit.", "Choose PNG at 150 or 200 DPI for diagrams, CAD drawings or crisp small text where JPEG artifacts would stand out.", "PDF to Images caps each page at 16 million pixels so huge architectural posters do not exhaust browser memory (for example, an A1 poster at 300 DPI is scaled down automatically with a note). Runs also cap at 200 MB input, 500 pages per run and 400 MB total output."] },
+          { type: "p", text: "If you exported high-resolution images and later need smaller copies for an upload form, run the finished pictures through Image Compressor without re-rendering the PDF." },
+          { type: "tool", slug: "image-compressor", text: "Shrink exported JPG, PNG or WebP images further in batch." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Is 150 DPI enough to read text on a phone or laptop?", answer: "Yes. On an A4 page, 150 DPI produces 1,240 by 1,754 pixels, which keeps normal body text crisp on screens while keeping file sizes manageable for email and chat." },
+      { question: "Why did a very large poster page come out smaller than 300 DPI?", answer: "Browsers limit canvas memory, so PDF to Images caps every rendered page at 16 million pixels. Standard A4 and US Letter pages render at full 300 DPI without hitting that cap, while poster-sized pages are scaled down with a warning." },
+      { question: "Can I convert only specific pages instead of the whole PDF?", answer: "Yes. Type ranges such as 1-3, 5, last into the Pages box in PDF to Images to export only the pages you need." },
+    ],
+  },
+  {
+    slug: "how-to-redact-a-pdf-properly",
+    seoTitle: "How to Redact a PDF Properly (Not Just Hide)",
+    h1: "How to redact a PDF properly",
+    seoDescription: "Why drawing a black box over PDF text fails, how rasterising pages removes covered words, and how to verify the redacted file yourself.",
+    answer: "Drawing a black rectangle on top of a PDF does not redact it: the covered words stay inside the file and can still be searched, selected and copied. Toolwright's Redact PDF rebuilds every marked page as a flat picture with the boxes painted into the pixels so the covered words are no longer present on those pages, and omits document properties, bookmarks and form fields.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["redact-pdf", "sanitize-pdf", "pdf-metadata-editor"],
+    sections: [
+      {
+        heading: "Why a black rectangle on top is not redaction",
+        blocks: [
+          { type: "p", text: "A PDF stores text, vector shapes and images as separate drawing instructions. If you open a PDF in an annotation tool and draw a solid black rectangle over a name or account number, the viewer paints the black box after the text — it does not delete the text instructions underneath." },
+          { type: "p", text: "Anyone who receives that file can press Ctrl+F (or Cmd+F), drag to select text behind the black box, copy and paste it into a plain text editor, or read it with a PDF-to-text tool. Many public data leaks have happened exactly this way." },
+        ],
+      },
+      {
+        heading: "What Toolwright's Redact PDF actually does",
+        blocks: [
+          { type: "p", text: "To remove covered text reliably in a browser, Toolwright's Redact PDF does not layer boxes over live text. Instead, every page that has a redaction box is rendered to pixels, the boxes (expanded by 1 point on each side and rounded outward to whole pixels) are painted directly into those pixels, and the output PDF replaces that page with the flattened image alone." },
+          { type: "table", caption: "Quality presets and limits verified in Redact PDF", head: ["Setting", "Output per rebuilt page", "Trade-off"], rows: [["Smaller file", "150 DPI JPEG (quality 0.85)", "Smallest file; suitable for on-screen review"], ["Balanced", "200 DPI JPEG (quality 0.92)", "Default; crisp text at moderate file size"], ["Sharpest", "300 DPI PNG (lossless)", "Sharpest for printing; largest file size"]] },
+          { type: "ul", items: ["Text on rebuilt pages is no longer selectable or searchable because the original text stream and fonts are not copied onto those pages.", "Because Redact PDF builds a fresh PDF document, document properties (title, author, subject, keywords), bookmarks, form fields, attachments and scripts from the original are not carried over.", "By default (Turn every page into a picture off), pages without a redaction box are copied unchanged so their text stays selectable. Turn Turn every page into a picture on if you want unredacted pages flattened as well (up to 300 rasterised pages and 2,000 boxes per run).", "The Find text to cover panel can search for exact words, email addresses, or phone, ID and account numbers on pages that have selectable text — it cannot search scanned pages without text, and character positions inside a line are an estimate, so always inspect every box visually before running."] },
+          { type: "tool", slug: "redact-pdf", text: "Mark sensitive areas, rebuild redacted pages as flat pictures and download locally." },
+        ],
+      },
+      {
+        heading: "Check the redacted file before you share it",
+        blocks: [
+          { type: "ol", items: ["Open the downloaded -redacted.pdf in a separate PDF viewer and look at every redacted page. Make sure no edge of a letter peeks out past a box.", "Press Ctrl+F (or Cmd+F) and search for every word, email address or number you redacted. Confirm zero matches appear on the redacted pages.", "Try dragging across the black boxes to select and copy text, then paste into a blank text editor to verify nothing copies out.", "Check Document Properties in your viewer (or drop the file into PDF Metadata Editor) to confirm no author name, title or hidden comment remains."] },
+          { type: "p", text: "If you do not need to black out visible words, but want to strip hidden risks such as scripts, risky actions, attachments, XMP metadata, hidden layers or earlier saved versions while keeping text selectable, use Sanitize PDF instead." },
+          { type: "tool", slug: "sanitize-pdf", text: "Inspect and remove scripts, attachments, metadata and hidden layers from a PDF." },
+          { type: "tool", slug: "pdf-metadata-editor", text: "Inspect, edit or strip the standard document properties of a PDF." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Can anyone recover text hidden with Redact PDF?", answer: "On pages rebuilt as pictures, the covered words and their text operators are not in the output file at all. Still, always inspect the result visually so no partial letter sits outside your box, and turn on Turn every page into a picture if unredacted pages might contain hidden annotations or text." },
+      { question: "Why did Redact PDF's search miss text on a scanned page?", answer: "Find text to cover reads the PDF's selectable text layer. A scanned page is only an image with no text layer, so you need to draw redaction boxes on scanned pages by hand." },
+      { question: "Does Redact PDF remove document metadata like author and title?", answer: "Yes. Redact PDF writes the output into a new PDF without copying the original title, author, subject, keywords, bookmarks, form fields or attachments." },
+    ],
+  },
+  {
+    slug: "remove-location-data-from-photos",
+    seoTitle: "Remove Location Data From Photos Privately",
+    h1: "Remove location data from a photo before sharing it",
+    seoDescription: "Check a photo for GPS coordinates and camera EXIF data, then strip metadata losslessly from JPEG, PNG and WebP files in your browser.",
+    answer: "To remove location data from a photo before sharing it, inspect the file in EXIF Viewer to see whether GPS coordinates are present, then run it through EXIF & Metadata Remover to strip EXIF, GPS, XMP and IPTC blocks losslessly without recompressing the image pixels. Everything runs in your browser and nothing is uploaded.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["exif-remover", "exif-viewer"],
+    sections: [
+      {
+        heading: "What location and device data sits inside a photo",
+        blocks: [
+          { type: "p", text: "Modern phone cameras write an EXIF header — and often XMP or IPTC blocks — directly into every picture file. If location tagging was enabled on your phone, that header can hold exact latitude and longitude coordinates down to a few metres, along with the camera make and model, lens, timestamp (DateTimeOriginal) and editing software." },
+          { type: "p", text: "You can inspect any photo in seconds without uploading it by dropping it into EXIF Viewer. It reads EXIF, GPS, XMP, IPTC and JFIF fields locally (including JPEG, PNG, WebP and HEIC/HEIF files), flags whether GPS coordinates are present, and lists every field so you know what the file reveals." },
+          { type: "tool", slug: "exif-viewer", text: "Check whether a photo contains GPS coordinates, timestamps or camera details." },
+        ],
+      },
+      {
+        heading: "Why you should strip metadata yourself before sharing",
+        blocks: [
+          { type: "p", text: "Some social networks and chat apps strip EXIF metadata automatically when they recompress an uploaded photo, while email attachments, cloud-drive links, forums, classifieds and messaging apps sent in \"document\" or \"original quality\" mode frequently keep the original file bytes — GPS coordinates included." },
+          { type: "p", text: "Because platform behaviour changes over time and differs between \"send as photo\" and \"send as file\", the reliable habit is to strip metadata yourself before attaching or uploading any photo you care about." },
+        ],
+      },
+      {
+        heading: "Strip GPS and EXIF losslessly in two steps",
+        blocks: [
+          { type: "ol", items: ["Open EXIF & Metadata Remover and drop one or many JPEG, PNG or WebP photos into the box. Nothing is uploaded.", "Leave Keep the embedded color profile turned on so colors look identical (or turn it off if you want ICC color profiles stripped too), review the list of removed metadata blocks and bytes for each file, and download individual cleaned files or Download all (ZIP)."] },
+          { type: "table", caption: "What EXIF & Metadata Remover strips per format without re-encoding pixels", head: ["Format", "Metadata removed", "Optional color profile"], rows: [["JPEG", "EXIF and XMP (APP1), Photoshop/IPTC (APP13), comments (COM) and other APP metadata markers", "ICC profile (APP2) kept by default; toggle off to remove"], ["PNG", "eXIf, tEXt, zTXt, iTXt, tIME, pHYs, dSIG and iDOT chunks", "iCCP chunk kept by default; toggle off to remove"], ["WebP", "EXIF and XMP chunks (with VP8X feature flags updated)", "ICCP chunk kept by default; toggle off to remove"]] },
+          { type: "p", text: "Because EXIF & Metadata Remover operates on raw container markers and chunks rather than redrawing the image on a canvas, the compressed pixel data is copied byte for byte with zero quality loss. Afterwards, drop the cleaned copy back into EXIF Viewer to confirm it reports No GPS location and No metadata found." },
+          { type: "tool", slug: "exif-remover", text: "Strip GPS, EXIF, XMP and comments from JPEG, PNG and WebP photos losslessly." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Does removing GPS location data reduce photo quality?", answer: "No. EXIF & Metadata Remover copies the image pixel data byte for byte and removes only the metadata markers or chunks, so sharpness and compression are unchanged." },
+      { question: "Can I clean a whole folder of photos at once?", answer: "Yes. Drop multiple JPEG, PNG or WebP files into EXIF & Metadata Remover and click Download all (ZIP) to save every cleaned copy together." },
+      { question: "What if my phone photo is in HEIC format?", answer: "EXIF Viewer can read metadata from HEIC/HEIF files directly, while lossless stripping in EXIF & Metadata Remover supports JPEG, PNG and WebP. Export or save HEIC photos as JPEG or PNG first if you need to strip them here." },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
