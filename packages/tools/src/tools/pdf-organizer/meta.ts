@@ -38,7 +38,7 @@ export default defineTool({
     },
     {
       question: "How is this different from Extract PDF Pages?",
-      answer: "Extract PDF Pages takes a typed list of page numbers. This tool is a visual list where you can also turn and duplicate individual pages, which suits a few hands-on fixes.",
+      answer: "Extract PDF Pages picks pages to keep, by clicking previews or typing ranges. This tool also lets you reorder, turn and duplicate individual pages, which suits a few hands-on fixes.",
     },
   ],
   nextStep: { slug: "merge-pdf", text: "Need to add pages from other files? Merge the PDFs." },

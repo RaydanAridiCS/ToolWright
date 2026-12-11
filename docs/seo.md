@@ -111,7 +111,7 @@ Prefer improving the title and copy. If a slug must change:
 1. Rename the folder `packages/tools/src/tools/<old>` to `<new>` and change `slug:` in its `meta.ts`.
 2. Add a permanent redirect to `redirects()` in `apps/web/next.config.ts`: `{ source: "/tools/<old>", destination: "/tools/<new>", permanent: true }`. **Keep it forever**: old links and old search results keep arriving.
 3. Search for the old slug in `related`, `nextStep`, `FEATURED_SLUGS`, `guides.ts`, `keyword-map.ts` and the docs, and update each.
-4. Run `node scripts/gen-registry.mjs`, `npm run docs:tools` and `npm run docs:seo`. The sitemap follows the registry on its own.
+4. Run `node scripts/gen-registry.mjs`, `pnpm run docs:tools` and `pnpm run docs:seo`. The sitemap follows the registry on its own.
 5. Add a line to `e2e/seo.spec.ts` that requests the old URL without following redirects and expects a 308 to the new one.
 
 ## Adding a guide

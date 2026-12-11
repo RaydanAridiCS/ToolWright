@@ -154,16 +154,12 @@ const test = `import { describe, expect, it } from "vitest";
 import { ${fn} } from "../src/${slug}";
 
 describe("${fn}", () => {
-  it("returns the input unchanged by default", () => {
+  it("replaces the scaffold placeholder before merging", () => {
+    expect.fail("Replace packages/core/src/${slug}.ts and this test with the real implementation, or delete both if the tool uses another core module.");
+  });
+
+  it("handles real input", () => {
     expect(${fn}("hello")).toBe("hello");
-  });
-
-  it("applies options", () => {
-    expect(${fn}("hello", { uppercase: true })).toBe("HELLO");
-  });
-
-  it("handles empty input", () => {
-    expect(${fn}("")).toBe("");
   });
 
   // Add the edge cases that matter for this tool: unicode, very long input, malformed input, etc.

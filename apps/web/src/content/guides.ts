@@ -41,7 +41,7 @@ export const GUIDES: Guide[] = [
     seoDescription: "Shrink a PDF on your own device in three steps. Learn what makes PDFs big and when to keep text or use the smallest file. Nothing is uploaded.",
     answer: "To compress a PDF without uploading it, use a tool that runs in your browser: your file is read from your disk, shrunk inside the page and saved back, and no copy goes to a server. In Toolwright's Compress PDF, choose Keep text to recompress the photos inside, or Smallest file to turn each page into a picture for the biggest saving.",
     published: "2026-10-31",
-    updated: "2026-10-31",
+    updated: "2026-12-11",
     tools: ["compress-pdf", "split-pdf", "merge-pdf"],
     sections: [
       {
@@ -75,7 +75,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Limits worth knowing",
         blocks: [
-          { type: "ul", items: ["Password-protected PDFs are refused. Remove the password first.", "A digitally signed PDF can be compressed, but any change makes its signature invalid.", "Files up to 200 MB are accepted, and up to 1,000 pages for Smallest file, because a browser tab has limited memory.", "Compression is not magic: a PDF that is already small or has no images may not shrink at all."] },
+          { type: "ul", items: ["Password-protected PDFs ask for their password and are opened in your browser; the compressed copy is saved without a password.", "A digitally signed PDF can be compressed, but any change makes its signature invalid.", "Files up to 200 MB are accepted, and up to 1,000 pages for Smallest file, because a browser tab has limited memory.", "Compression is not magic: a PDF that is already small or has no images may not shrink at all."] },
           { type: "p", text: "If a file is too large to handle, split it into parts, compress each part and merge them again." },
           { type: "tool", slug: "split-pdf", text: "Split a large PDF into parts first." },
         ],

@@ -1,6 +1,6 @@
 # 032 Accuracy sweep: copy and docs that no longer match the code
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

@@ -35,7 +35,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 029 | New tool | [HTML, CSS and JavaScript formatters and minifiers](029-html-css-js-formatters.md) | agent | todo |
 | 030 | Tools | [Compress PDF to a target size](030-compress-pdf-to-target-size.md) | agent | todo |
 | 031 | Tools | [Arabic and Hebrew text in the PDF tools](031-arabic-and-hebrew-text-in-pdf-tools.md) | agent, owner checks the Arabic | todo |
-| 032 | Tools | [Accuracy sweep: copy and docs that no longer match the code](032-accuracy-sweep.md) | agent | todo |
+| 032 | Tools | [Accuracy sweep: copy and docs that no longer match the code](032-accuracy-sweep.md) | agent | done (2026-12-11) |
 | 033 | Tools | [Batch mode for Image Compressor, Image Converter and Image Resizer](033-batch-mode-for-image-tools.md) | agent | todo |
 | 034 | Tools | [Roadmap leftovers: JSON to TOML, three barcode types, page previews in Extract PDF Pages](034-roadmap-leftovers.md) | agent | todo |
 | 035 | Tools | [Send an image result to the next image tool](035-image-handoff.md) | agent | todo |
@@ -46,6 +46,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 040 | Security | [Supply chain: updates, audits and pinned actions](040-supply-chain.md) | agent | todo |
 | 041 | Security | [Hostile files: limits, timeouts and safer SVG output](041-hostile-files.md) | agent | todo |
 | 042 | Security | [Review the tools that make security promises, and write the threat model](042-security-review-and-threat-model.md) | agent | todo |
+| 043 | Tools | [Extract PDF Images: show a note when unsupported images are skipped](043-extract-pdf-images-skipped-note.md) | agent | todo |
 
 ## Recommended order
 

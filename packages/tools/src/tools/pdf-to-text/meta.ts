@@ -44,7 +44,7 @@ export default defineTool({
     },
     {
       question: "Can it open a password-protected PDF?",
-      answer: "No. Remove the password first, then drop the file here.",
+      answer: "Yes. Drop the file and the tool asks for the password to open it in this tab.",
     },
   ],
   nextStep: { slug: "word-counter", text: "Next, count the words in the text you extracted." },

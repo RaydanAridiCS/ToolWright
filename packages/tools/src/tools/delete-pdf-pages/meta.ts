@@ -19,8 +19,8 @@ export default defineTool({
   faq: [
     { question: "How do I remove pages from a PDF?", answer: "Drop the PDF, type the page numbers or ranges to delete, such as 2, 5-7, and download the new file." },
     { question: "Is the original file changed?", answer: "No. You get a new PDF and your original stays as it was." },
-    { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted files are refused. Remove the password first, then try again." },
+    { question: "Does it work on password-protected PDFs?", answer: "Yes. Drop the file and the tool asks for the password to open it in this tab. The new PDF is saved without a password." },
   ],
-  nextStep: { slug: "pdf-organizer", text: "Want to see the pages while you decide? Use the PDF Page Organizer." },
+  nextStep: { slug: "pdf-organizer", text: "Need to reorder or rotate pages as well? Use the PDF Page Organizer." },
   related: ["remove-blank-pages", "extract-pdf-pages", "split-pdf", "merge-pdf"],
 });

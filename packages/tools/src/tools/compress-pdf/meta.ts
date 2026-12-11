@@ -43,7 +43,7 @@ export default defineTool({
     },
     {
       question: "What about password-protected and signed PDFs?",
-      answer: "Password-protected files are refused: remove the password first. A digitally signed PDF can be compressed, but any change makes the signature invalid, and the tool warns you before you start.",
+      answer: "Password-protected files ask for their password and are opened in this tab; the compressed copy is saved without a password. A digitally signed PDF can be compressed, but any change makes the signature invalid, and the tool warns you before you start.",
     },
     {
       question: "Will the colors change?",
