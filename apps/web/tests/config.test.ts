@@ -50,11 +50,37 @@ describe("security headers", () => {
 
   it("sets the other protective headers", async () => {
     const { get } = await loadHeaders("production");
+    expect(get("Strict-Transport-Security")).toBe("max-age=31536000");
+    expect(get("Strict-Transport-Security")).not.toMatch(/includeSubDomains|preload/i);
     expect(get("X-Content-Type-Options")).toBe("nosniff");
     expect(get("X-Frame-Options")).toBe("DENY");
     expect(get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(get("Cross-Origin-Opener-Policy")).toBe("same-origin");
+    expect(get("Cross-Origin-Resource-Policy")).toBe("same-origin");
     for (const feature of ["camera", "microphone", "geolocation", "payment"]) expect(get("Permissions-Policy")).toContain(`${feature}=()`);
+
+    const dev = await loadHeaders("development");
+    expect(dev.get("Strict-Transport-Security")).toBe("");
+    expect(dev.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+  });
+
+  it("serves /.well-known/security.txt with RFC 9116 fields and a future expiry", async () => {
+    const { buildSecurityTxt } = await import("../src/lib/security-txt");
+    const { GET } = await import("../src/app/.well-known/security.txt/route");
+    const fixed = buildSecurityTxt(new Date("2026-12-11T00:00:00Z"));
+    expect(fixed).toContain("Contact: https://github.com/RaydanAridiCS/toolwright/security/advisories/new");
+    expect(fixed).toContain("Expires: 2027-12-11T00:00:00Z");
+    expect(fixed).toContain("Preferred-Languages: en");
+    expect(fixed).toContain("Canonical: https://toolwright.com/.well-known/security.txt");
+    expect(fixed).toContain("Policy: https://github.com/RaydanAridiCS/toolwright/blob/main/SECURITY.md");
+
+    const res = GET();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    const text = await res.text();
+    const expires = /^Expires:\s*(.+)$/m.exec(text)?.[1];
+    expect(expires).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(Date.parse(expires!)).toBeGreaterThan(Date.now());
   });
 
   it("always revalidates the service worker", async () => {

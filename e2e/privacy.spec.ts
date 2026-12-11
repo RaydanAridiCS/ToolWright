@@ -13,9 +13,26 @@ test.describe("privacy guarantees", () => {
       expect(csp, path).toContain("connect-src 'self'");
       expect(csp, path).toContain("object-src 'none'");
       expect(csp, path).toContain("frame-ancestors 'none'");
+      expect(response.headers()["strict-transport-security"]).toBe("max-age=31536000");
+      expect(response.headers()["cross-origin-opener-policy"]).toBe("same-origin");
+      expect(response.headers()["cross-origin-resource-policy"]).toBe("same-origin");
       expect(response.headers()["x-content-type-options"]).toBe("nosniff");
       expect(response.headers()["permissions-policy"]).toContain("camera=()");
     }
+  });
+
+  test("serves /.well-known/security.txt with contact, policy and a future expiry", async ({ request }) => {
+    const res = await request.get("/.well-known/security.txt");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/plain");
+    const body = await res.text();
+    expect(body).toContain("Contact: https://github.com/RaydanAridiCS/toolwright/security/advisories/new");
+    expect(body).toContain("Policy: https://github.com/RaydanAridiCS/toolwright/blob/main/SECURITY.md");
+    expect(body).toContain("Preferred-Languages: en");
+    expect(body).toContain("Canonical: https://toolwright.com/.well-known/security.txt");
+    const expires = /^Expires:\s*(.+)$/m.exec(body)?.[1];
+    expect(expires).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(Date.parse(expires!)).toBeGreaterThan(Date.now());
   });
 
   test("the CSP is actually enforced by the browser", async ({ page, baseURL }) => {

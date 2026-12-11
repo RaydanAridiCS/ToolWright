@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: plain ESM script without type declarations
-import { DATABASE_HINTS, cspProblems, externalScripts, findIndexNowKey, metaContent, pngSize } from "../../../scripts/check-deploy.mjs";
+import { DATABASE_HINTS, cspProblems, externalScripts, findIndexNowKey, metaContent, pngSize, securityTxtProblems } from "../../../scripts/check-deploy.mjs";
 // The same policy the site sends, so this test fails if next.config.ts and the deploy check drift apart.
 import config from "../next.config";
 
@@ -45,5 +45,18 @@ describe("deploy check helpers", () => {
 
   it("finds the IndexNow key only when there is exactly one", () => {
     expect(findIndexNowKey("/definitely/not/a/folder")).toBeNull();
+  });
+
+  it("validates security.txt fields and expiry", () => {
+    const valid = [
+      "Contact: https://github.com/RaydanAridiCS/toolwright/security/advisories/new",
+      "Expires: 2027-12-11T00:00:00Z",
+      "Preferred-Languages: en",
+      "Canonical: https://toolwright.com/.well-known/security.txt",
+      "Policy: https://github.com/RaydanAridiCS/toolwright/blob/main/SECURITY.md",
+    ].join("\n");
+    expect(securityTxtProblems(valid, new Date("2026-12-11T00:00:00Z"))).toEqual([]);
+    expect(securityTxtProblems(valid, new Date("2028-01-01T00:00:00Z"))).toEqual([expect.stringContaining("in the past")]);
+    expect(securityTxtProblems("Contact: mailto:x\n")).not.toEqual([]);
   });
 });

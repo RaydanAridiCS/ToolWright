@@ -143,14 +143,39 @@ While the database is down the rest of the site is unaffected. The board shows "
 
 ### If the site is behind Cloudflare
 
-Checked on the live site on 31 October 2026: the page HTML carried no injected script, and the security headers arrived unchanged. Settings to review:
+Live header measurement on `https://toolwright.com` (2026-12-11, HEAD on `/`, `/tools/merge-pdf`,
+`/ocr/worker.min.js`, `/api/health`):
 
-- *Always Use HTTPS* on, so plain HTTP goes to HTTPS (a 301 is better than the 302 it sent then).
-- *Browser Cache TTL* = *Respect Existing Headers*. At the default it rewrote `/sw.js` to `max-age=14400`.
-- Web Analytics auto-install, Rocket Loader and Email Address Obfuscation off.
-- Do not add a *Cache Everything* rule for HTML. Next.js sends `s-maxage=31536000` on pages, so cached HTML would outlive a deploy unless you purge it each time.
-- If link previews stop working, look at *Security > Events* for blocks on WhatsApp, Facebook or Twitter user agents.
-- Cloudflare adds `NEL` and `Report-To` headers. They make a visitor's browser report failed connections to Cloudflare (the browser does this itself, only on failures, and no page code is involved). Turn off *Network Error Logging* in the Network settings if you want no third-party reporting at all.
+- App headers arriving intact on all four: `Content-Security-Policy` (`script-src 'self' 'wasm-unsafe-eval'
+  'unsafe-inline'` scoped to `/ocr/worker.min.js` only), `Cross-Origin-Opener-Policy: same-origin`,
+  `Permissions-Policy`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, plus `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store` on `/api/health`.
+- Edge headers added by Cloudflare: `Server: cloudflare`, `CF-RAY`, `cf-cache-status` (`DYNAMIC` on HTML and
+  `/api/health`, `MISS` on `/ocr/worker.min.js`), `alt-svc: h3=":443"; ma=86400`, `Nel` (`cf-nel`) and `Report-To`.
+- Missing prior to this release: `Strict-Transport-Security` and `Cross-Origin-Resource-Policy` (now set in
+  `apps/web/next.config.ts`).
+
+#### CDN dashboard checklist (owner confirmation)
+
+Compare each item below against the Cloudflare dashboard for `toolwright.com` and tick once confirmed:
+
+- [ ] **TLS mode:** *SSL/TLS > Overview* set to **Full (strict)** with a valid origin certificate.
+- [ ] **Minimum TLS version:** *SSL/TLS > Edge Certificates > Minimum TLS Version* set to **TLS 1.2** (or higher).
+- [ ] **HTTP to HTTPS redirect:** *SSL/TLS > Edge Certificates > Always Use HTTPS* enabled (301/308 permanent redirect).
+- [ ] **HSTS:** App sends `Strict-Transport-Security: max-age=31536000`. Decide whether to add `includeSubDomains`
+      (only after confirming every subdomain serves HTTPS); do not enable `preload` until `includeSubDomains` is proven.
+- [ ] **Headers added by the edge:** Confirm Cloudflare does not strip or rewrite `Content-Security-Policy`,
+      `Strict-Transport-Security`, `Cross-Origin-Resource-Policy`, `Cross-Origin-Opener-Policy`,
+      `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` or `Permissions-Policy`. Decide whether to disable
+      *Network > Network Error Logging* so Cloudflare stops adding `NEL` and `Report-To` headers.
+- [ ] **Script injection features off:** Confirm *Web Analytics* auto-install, *Rocket Loader* and *Email Address
+      Obfuscation* are all disabled (any injected script violates the CSP and the privacy promise).
+- [ ] **Caching rules:** *Caching > Configuration > Browser Cache TTL* = **Respect Existing Headers**; bypass cache for
+      `/sw.js` (so service-worker updates roll out); do **not** enable *Cache Everything* on HTML (Next.js sends
+      `s-maxage=31536000` on static pages, which would outlive a deploy unless purged every time).
+- [ ] **Bot and WAF rules for link-preview crawlers:** Confirm *Security > Bots / WAF* does not block `WhatsApp`,
+      `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `TelegramBot`, `Slackbot` or `Discordbot` from fetching HTML
+      or `/opengraph-image` cards (verify with `pnpm run check:deploy`).
 
 ### Backups and monitoring
 

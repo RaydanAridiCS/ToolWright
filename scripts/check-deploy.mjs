@@ -55,6 +55,19 @@ export function cspProblems(csp) {
   return problems;
 }
 
+/** Problems with a security.txt body. An empty list means required RFC 9116 fields are present and unexpired. */
+export function securityTxtProblems(text, now = new Date()) {
+  if (!text) return ["/.well-known/security.txt is empty or missing"];
+  const problems = [];
+  if (!/^Contact:\s*https:\/\//m.test(text)) problems.push("missing Contact field");
+  if (!/^Policy:\s*https:\/\//m.test(text)) problems.push("missing Policy field");
+  if (!/^Canonical:\s*https:\/\//m.test(text)) problems.push("missing Canonical field");
+  const expires = /^Expires:\s*(\S+)/m.exec(text)?.[1];
+  if (!expires) problems.push("missing Expires field");
+  else if (Number.isNaN(Date.parse(expires)) || Date.parse(expires) <= now.getTime()) problems.push(`Expires (${expires}) is invalid or in the past`);
+  return problems;
+}
+
 /** What to do about each database state that /api/health can report. */
 export const DATABASE_HINTS = {
   unreachable: "The server cannot reach Postgres. Check DATABASE_URL (host and port), that the database is running, and that its firewall allows this server.",
@@ -128,10 +141,29 @@ async function run(site) {
     const problems = cspProblems(home.headers.get("content-security-policy"));
     if (problems.length) fail("Content-Security-Policy is intact", problems.join("; "), "Something in front of the app changed or removed it. The app must be served with the headers in next.config.ts unmodified.");
     else pass("Content-Security-Policy is intact", "own origin only, no outside hosts");
-    const others = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin" };
+    const others = {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-resource-policy": "same-origin",
+    };
     const wrong = Object.entries(others).filter(([k, v]) => home.headers.get(k) !== v).map(([k]) => k);
     if (wrong.length) warn("Other security headers", `missing or changed: ${wrong.join(", ")}`, "They come from next.config.ts; check what the proxy rewrites.");
     else pass("Other security headers");
+
+    if (origin.startsWith("https://")) {
+      const hsts = home.headers.get("strict-transport-security") ?? "";
+      if (/max-age=\d+/.test(hsts) && Number(/max-age=(\d+)/.exec(hsts)?.[1] ?? 0) >= 31536000) pass("Strict-Transport-Security", hsts);
+      else warn("Strict-Transport-Security", hsts ? `weak value '${hsts}'` : "missing", "Deploy the latest build (next.config.ts sets max-age=31536000) or enable HSTS at the CDN.");
+    }
+
+    // 4b. security.txt.
+    const secTxt = await get(`${origin}/.well-known/security.txt`);
+    const secBody = secTxt.failed || secTxt.status !== 200 ? "" : await secTxt.text();
+    const secProblems = secTxt.failed || secTxt.status !== 200 ? [`returned ${secTxt.failed ?? secTxt.status}`] : securityTxtProblems(secBody);
+    if (secProblems.length) warn("security.txt", secProblems.join("; "), "Served by apps/web/src/app/.well-known/security.txt/route.ts; redeploy if expired or missing.");
+    else pass("security.txt", "Contact, Policy, Canonical and unexpired Expires present");
 
     // 5. Nothing was injected into the page.
     const outside = externalScripts(html, origin);

@@ -39,7 +39,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 033 | Tools | [Batch mode for Image Compressor, Image Converter and Image Resizer](033-batch-mode-for-image-tools.md) | agent | dropped (already built) |
 | 034 | Tools | [Roadmap leftovers: JSON to TOML and three barcode types](034-roadmap-leftovers.md) | agent | todo |
 | 035 | Tools | [Send an image result to the next image tool](035-image-handoff.md) | agent | todo |
-| 036 | Security | [Security headers and edge settings](036-security-headers-and-edge.md) | agent, owner confirms the edge settings | todo |
+| 036 | Security | [Security headers and edge settings](036-security-headers-and-edge.md) | agent, owner confirms the edge settings | waiting on owner: confirm CDN edge settings checklist |
 | 037 | Security | [Content security policy: try to drop `'unsafe-inline'` from scripts](037-csp-without-unsafe-inline.md) | agent | todo |
 | 038 | Security | [Request board API: stricter requests and real limits](038-request-board-api-hardening.md) | agent, owner sets the edge rule | todo |
 | 039 | Security | [Request board moderation: a maintainer command, no new public route](039-request-board-moderation-cli.md) | agent builds, owner runs it | todo |

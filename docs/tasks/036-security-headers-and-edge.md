@@ -1,6 +1,6 @@
 # 036 Security headers and edge settings
 
-Status: todo
+Status: waiting on owner: confirm CDN edge settings checklist in docs/maintainers.md (app headers, security.txt, privacy note, deploy check and tests done 2026-12-11)
 
 Owner: agent, owner confirms the edge settings
 
