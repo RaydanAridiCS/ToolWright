@@ -34,7 +34,7 @@ export function GuideBlocks({ blocks }: { blocks: readonly GuideBlock[] }) {
             );
           case "table":
             return (
-              <div key={i} className="overflow-x-auto border-y border-foreground">
+              <div key={i} tabIndex={0} role="region" aria-label={block.caption} className="overflow-x-auto border-y border-foreground">
                 <table className="w-full min-w-[32rem] border-collapse text-left text-base">
                   <caption className="label-plate py-2 text-left">{block.caption}</caption>
                   <thead>

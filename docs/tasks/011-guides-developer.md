@@ -1,6 +1,6 @@
 # 011 Four guides for developer tools
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

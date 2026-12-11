@@ -416,6 +416,200 @@ export const GUIDES: Guide[] = [
       { question: "Does IPv6 use subnet masks?", answer: "IPv6 uses the same prefix-length notation, such as 2001:db8::/32, and has no broadcast address or dotted mask." },
     ],
   },
+  {
+    slug: "how-to-read-a-jwt-safely",
+    seoTitle: "How to Read a JWT Safely Without Uploading",
+    h1: "How to read a JWT safely",
+    seoDescription: "Inspect a JWT header, payload and claims without leaking secrets. Learn why decoding is not verification and how to check tokens locally.",
+    answer: "A JSON Web Token (JWT) is three Base64URL-encoded segments separated by dots: header, payload and signature. Anyone can decode the header and payload without a secret key, which is why you should never put passwords in a JWT and never paste a live production token into a website that uploads it to a server.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["jwt-decoder", "jwt-generator", "base64-encoder"],
+    sections: [
+      {
+        heading: "The three parts of a JWT",
+        blocks: [
+          { type: "p", text: "A signed JWT (JWS, defined in RFC 7519) consists of three strings joined by periods: header.payload.signature. Neither the header nor the payload is encrypted; both are JSON objects encoded with Base64URL without trailing = padding." },
+          { type: "p", text: "Consider this example token created with Toolwright's JWT Generator using HS256 and the throwaway secret example-secret-do-not-use: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIiwicm9sZSI6ImVkaXRvciIsImlhdCI6MTc5Njk0NzIwMCwiZXhwIjoxNzk2OTUwODAwfQ.Ka05kgRUG_8DhtsRf8nRWJk7bjefZjMVFQNXg2G2JCE." },
+          { type: "table", caption: "What each segment of the example JWT decodes to", head: ["Part", "Encoded value (shortened)", "Decoded meaning"], rows: [["Header", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", '{"alg":"HS256","typ":"JWT"} — signing algorithm and token type'], ["Payload", "eyJzdWIiOiJ1c2VyXzQyIiwicm9sZSI6ImVkaXRvciIs...", '{"sub":"user_42","role":"editor","iat":1796947200,"exp":1796950800}'], ["Signature", "Ka05kgRUG_8DhtsRf8nRWJk7bjefZjMVFQNXg2G2JCE", "HMAC-SHA256 over header.payload using the shared secret"]] },
+          { type: "p", text: "Because the first two parts are plain Base64URL, you can also decode either part on its own with a Base64 decoder and see the exact JSON text." },
+          { type: "tool", slug: "base64-encoder", text: "Decode individual Base64URL segments directly in your browser." },
+        ],
+      },
+      {
+        heading: "Why decoding is not verifying",
+        blocks: [
+          { type: "p", text: "Decoding a JWT only reverses Base64URL so you can read the JSON. It does not prove who created the token or whether anyone modified the payload after it was issued. Anyone can change role from editor to admin, re-encode the payload and leave the signature untouched." },
+          { type: "p", text: "Verification checks the signature against the issuer's secret (for HS256, HS384 or HS512) or public key (for RS256, ES256 and other asymmetric algorithms). In Toolwright's JWT Decoder, pasting the example token above with example-secret-do-not-use reports a valid signature, while wrong-secret reports invalid. Asymmetric algorithms such as RS256 and ES256 can be decoded in the tool, and their headers and claims inspected, though signature verification in the tool currently covers HS256, HS384 and HS512 only." },
+          { type: "tool", slug: "jwt-decoder", text: "Inspect a JWT's header, payload, expiry times and HMAC signature locally." },
+        ],
+      },
+      {
+        heading: "Claims worth checking first",
+        blocks: [
+          { type: "p", text: "When debugging an authentication failure, start with the registered claims in RFC 7519 before looking at custom application fields. In the example token above, iat 1796947200 decodes to 2026-12-11T00:00:00.000Z and exp 1796950800 decodes to 2026-12-11T01:00:00.000Z." },
+          { type: "table", caption: "Registered JWT claims to inspect when debugging", head: ["Claim", "Name", "What to check"], rows: [["exp", "Expiration time", "Unix timestamp in seconds; a token past exp must be rejected."], ["nbf", "Not before", "Unix timestamp before which the token is not yet valid; check for clock skew."], ["iat", "Issued at", "When the token was minted; useful for spotting stale cached tokens."], ["iss", "Issuer", "Must match the exact identity provider your server trusts."], ["aud", "Audience", "Must match your API or service; prevents tokens meant for another app being replayed."], ["sub", "Subject", "The user or service identifier the token represents."]] },
+          { type: "p", text: "Always check alg in the header on your server as well: reject unexpected algorithms (especially none) rather than trusting whatever alg header the incoming token declares." },
+        ],
+      },
+      {
+        heading: "Why uploading a production token is a risk",
+        blocks: [
+          { type: "p", text: "A live bearer token is a temporary password. If you paste an active session or API token into a web debugger that sends requests to its backend, logs URLs or loads third-party analytics scripts, that token can end up in server logs, crash reports or browser history." },
+          { type: "ul", items: ["Toolwright's JWT Decoder and JWT Generator run strictly in your browser using the Web Crypto API.", "Sharing via URL is disabled on both tools, so tokens and secrets are never written into the address bar or browser history.", "You can verify this yourself: open your browser's Network tab before pasting a token, decode and verify it, and confirm zero outbound requests are sent.", "Even in a local tool, treat any real token or signing secret with care: prefer test tokens minted for development when reproducing bugs."] },
+          { type: "tool", slug: "jwt-generator", text: "Mint HS256, HS384 or HS512 test tokens locally with Web Crypto." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Can anyone read the contents of a JWT without the secret key?", answer: "Yes. Standard signed JWTs (JWS) only encode the header and payload with Base64URL. They are signed to detect tampering, not encrypted to hide data." },
+      { question: "Does decoding a JWT verify that it is authentic?", answer: "No. Decoding only displays the JSON inside. Authenticity requires verifying the signature against the issuer's secret or public key and checking claims such as exp, iss and aud." },
+      { question: "Are tokens pasted into Toolwright sent to a server or saved in the URL?", answer: "No. Both JWT Decoder and JWT Generator run in your browser with sharing disabled, so nothing is uploaded and nothing is written to the URL." },
+    ],
+  },
+  {
+    slug: "regex-cheat-sheet-for-javascript",
+    seoTitle: "JavaScript Regex Cheat Sheet and Examples",
+    h1: "Regex cheat sheet for JavaScript",
+    seoDescription: "JavaScript regular expression reference table covering flags, named capture groups, lookbehind and ten tested patterns you can try live.",
+    answer: "JavaScript regular expressions follow the ECMAScript RegExp engine built into your browser, supporting flags (g, i, m, s, u, y), named capture groups (?<name>...), lookahead and lookbehind assertions, and Unicode property escapes with the u flag. Toolwright's Regex Tester runs your browser's own JavaScript engine directly.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["regex-tester"],
+    sections: [
+      {
+        heading: "JavaScript regex syntax reference",
+        blocks: [
+          { type: "p", text: "Regular expression engines differ in subtle ways. Toolwright's Regex Tester uses your browser's JavaScript RegExp engine, not PCRE or Python. Features like possessive quantifiers (++) or atomic groups (?>...) are not part of JavaScript regex, while named capture groups, variable-length lookbehind and Unicode property escapes (\\p{...} with the u flag) are built in." },
+          { type: "table", caption: "Core JavaScript regular expression tokens", head: ["Token", "Matches", "Example"], rows: [[".", "Any character except newline (or any character with the s flag)", "a.c matches abc"], ["\\d / \\D", "ASCII digit 0-9 / non-digit", "\\d{4} matches 2026"], ["\\w / \\W", "ASCII word char [A-Za-z0-9_] / non-word", "\\w+ matches user_42"], ["\\s / \\S", "Whitespace (space, tab, newline) / non-whitespace", "\\s+ collapses runs of spaces"], ["^ and $", "Start and end of string (or each line with the m flag)", "^## matches a heading start"], ["\\b / \\B", "Word boundary / non-boundary", "\\bcat\\b skips scatter"], ["[abc] / [^abc]", "Character class / negated class", "[0-9a-fA-F] matches hex"], ["*, +, ?, {n,m}", "0+, 1+, 0-1, or n to m repetitions (add ? for lazy)", "\\d{2,4} matches 2 to 4 digits"], ["(...) and (?:...)", "Capturing group and non-capturing group", "(?:https?) matches http or https"], ["(?<name>...)", "Named capture group (reference in replace with $<name>)", "(?<year>\\d{4}) captures year"], ["(?=...) / (?!...)", "Positive and negative lookahead", "\\b\\d+\\b(?!%) skips percentages"], ["(?<=...) / (?<!...)", "Positive and negative lookbehind", "(?<=\\$)\\d+ matches digits after $"]] },
+        ],
+      },
+      {
+        heading: "Flags in JavaScript RegExp",
+        blocks: [
+          { type: "p", text: "Flags sit after the closing slash (for example /pattern/gi) and change how the engine scans the text. Toolwright's Regex Tester exposes the six core JavaScript flags as toggles below the pattern field." },
+          { type: "table", caption: "JavaScript regex flags supported in Regex Tester", head: ["Flag", "Name", "What it changes"], rows: [["g", "global", "Finds every match in the text instead of stopping at the first."], ["i", "ignore case", "Matches uppercase and lowercase letters without distinction."], ["m", "multiline", "Makes ^ and $ match the start and end of every line, not only the whole string."], ["s", "dotAll", "Allows . to match line breaks such as \\n."], ["u", "unicode", "Treats the pattern as Unicode code points and enables \\p{...} property escapes."], ["y", "sticky", "Matches only starting at the exact lastIndex position."]] },
+          { type: "tool", slug: "regex-tester", text: "Open Regex Tester to try patterns, flags, named groups and replacements live." },
+        ],
+      },
+      {
+        heading: "Ten worked patterns tested in JavaScript",
+        blocks: [
+          { type: "p", text: "Every pattern below was run through Toolwright's JavaScript regex engine against the sample text shown. Paste any row into Regex Tester to inspect group positions or try a replacement." },
+          { type: "table", caption: "Ten JavaScript regex patterns and their verified matches", head: ["Job", "Pattern and flags", "Sample input", "Verified output"], rows: [["ISO date (named groups)", "/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/g", "Released on 2026-12-11 and 2027-01-05.", "Matches: 2026-12-11, 2027-01-05 (year, month, day groups)"], ["Email addresses", "/[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+/gi", "Contact ada@example.com or grace.hopper@navy.mil.", "Matches: ada@example.com, grace.hopper@navy.mil"], ["Prices after $ (lookbehind)", "/(?<=\\$)\\d+(?:\\.\\d{2})?/g", "Items cost $12.50, €9.00 and $4.", "Matches: 12.50, 4 (skips €9.00)"], ["Numbers not followed by % (lookahead)", "/\\b\\d+\\b(?!%)/g", "50% off, 25 items, 100%, 8 left", "Matches: 25, 8 (skips 50% and 100%)"], ["Repeated words (backreference)", "/\\b(\\w+)\\s+\\1\\b/gi", "Check the the config before deploy.", "Matches: the the"], ["3- or 6-digit hex colours", "/#(?:[0-9a-fA-F]{3}){1,2}\\b/g", "Palette: #fff, #1a2b3c, #12.", "Matches: #fff, #1a2b3c (skips #12)"], ["Semantic version (named groups)", "/\\bv?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\b/g", "Upgrade v1.4.2 to 2.0.0.", "Matches: v1.4.2, 2.0.0"], ["Level-2 Markdown headings", "/^##\\s+(.+)$/gm", "# Title\\n## Setup\\nBody\\n## Usage", "Matches: ## Setup, ## Usage"], ["Unicode words (u flag)", "/\\p{L}+/gu", "café naïve 123 résumé", "Matches: café, naïve, résumé"], ["Swap Last, First (replace)", "/(\\w+),\\s*(\\w+)/g with replacement $2 $1", "Lovelace, Ada; Hopper, Grace", "Result: Ada Lovelace; Grace Hopper"]] },
+        ],
+      },
+      {
+        heading: "Engine differences and catastrophic backtracking",
+        blocks: [
+          { type: "p", text: "Because JavaScript uses a backtracking engine, nested quantifiers such as (a+)+ on a long non-matching string can stall the browser tab. Keep character classes specific, prefer negated classes such as [^\"]+ over greedy .* when matching delimited text, and avoid repeating a group that already contains a repetition." },
+          { type: "p", text: "Also note that \\w in JavaScript only matches ASCII letters, digits and underscore. For accented or non-Latin letters, switch to the u flag and use \\p{L}+ as shown in pattern 9 above." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Does JavaScript support lookbehind assertions?", answer: "Yes. Positive lookbehind (?<=...) and negative lookbehind (?<!...) are part of modern JavaScript and work in all current browsers, including variable-length patterns." },
+      { question: "How do I reference a named capture group in a replacement string?", answer: "Use $<name> in JavaScript replacements (for example $<year>). Numbered groups use $1, $2 and so on, and $& inserts the entire match." },
+      { question: "Why does \\w not match accented letters like é in JavaScript?", answer: "JavaScript defines \\w strictly as ASCII [A-Za-z0-9_]. Turn on the u (unicode) flag and use \\p{L} to match letters across all scripts." },
+    ],
+  },
+  {
+    slug: "cron-syntax-with-examples",
+    seoTitle: "Cron Syntax Guide With 20 Working Examples",
+    h1: "Cron syntax with examples",
+    seoDescription: "Learn the five cron fields, the day-of-month and day-of-week trap, time zone pitfalls and twenty working cron schedules explained plainly.",
+    answer: "A standard five-field cron expression specifies minute, hour, day of month, month and day of week in that order, separated by spaces. Toolwright's Cron Explainer parses standard five-field cron plus common macros (@hourly, @daily, @weekly, @monthly, @yearly) and computes upcoming run times in UTC or your local time zone.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["cron-explainer"],
+    sections: [
+      {
+        heading: "The five fields in order",
+        blocks: [
+          { type: "p", text: "Every standard Unix crontab schedule has five space-separated fields. Six-field schedules with a leading seconds field (used by Quartz and Spring) or a trailing year field are extensions; Toolwright's Cron Explainer follows standard five-field Vixie cron." },
+          { type: "table", caption: "The five fields of a standard cron expression", head: ["Position", "Field", "Allowed values", "Special operators"], rows: [["1", "Minute", "0–59", "* , - /"], ["2", "Hour", "0–23 (24-hour clock)", "* , - /"], ["3", "Day of month", "1–31", "* , - /"], ["4", "Month", "1–12 or JAN–DEC", "* , - /"], ["5", "Day of week", "0–7 or SUN–SAT (0 and 7 are both Sunday)", "* , - /"]] },
+          { type: "ul", items: ["* means every allowed value in that field.", ", lists discrete values, such as 1,4,7,10 for quarterly months.", "- defines an inclusive range, such as 1-5 for Monday through Friday.", "/ sets a step interval, such as */15 for every 15 minutes or 0 */2 for every 2 hours."] },
+          { type: "tool", slug: "cron-explainer", text: "Test any five-field expression and preview its next run times." },
+        ],
+      },
+      {
+        heading: "Two mistakes that catch almost everyone",
+        blocks: [
+          { type: "p", text: "First, day-of-month and day-of-week are combined with OR, not AND, when both are restricted. In standard Unix cron (and in Toolwright's Cron Explainer), 0 0 13 * 5 does not mean only Friday the 13th. Starting from 2026-12-11T00:00Z, its next two runs are 2026-12-13T00:00Z (the 13th, a Sunday) and 2026-12-18T00:00Z (the next Friday). Some schedulers such as Quartz require ? in one of the two day fields to prevent that ambiguity, so always check your target scheduler's rules." },
+          { type: "p", text: "Second, cron has no time zone inside the expression itself. A schedule runs in whatever time zone the host daemon or cloud runner uses (often UTC on servers, or a configured zone in GitHub Actions and Kubernetes CronJobs). If your runner uses a local zone with daylight saving time, jobs scheduled between 01:00 and 03:00 can be skipped on spring-forward days or run twice on fall-back days. Running production cron jobs in UTC avoids daylight saving surprises." },
+        ],
+      },
+      {
+        heading: "Twenty working cron schedules",
+        blocks: [
+          { type: "p", text: "Every schedule below was parsed and explained directly by Toolwright's Cron Explainer." },
+          { type: "table", caption: "Twenty common five-field cron schedules", head: ["Expression", "Plain-English schedule"], rows: [["* * * * *", "Every minute"], ["*/5 * * * *", "Every 5 minutes"], ["*/15 * * * *", "Every 15 minutes"], ["0 * * * *", "Every hour"], ["30 * * * *", "At 30 minutes past the hour"], ["0 */2 * * *", "On the hour, every 2 hours"], ["0 0 * * *", "At 00:00"], ["30 2 * * *", "At 02:30"], ["0 9 * * *", "At 09:00"], ["0 9,17 * * *", "At 09:00 and 17:00"], ["0 9-17 * * 1-5", "Every hour, between 09:00 and 17:00, Monday through Friday"], ["0 9 * * 1-5", "At 09:00, Monday through Friday"], ["0 0 * * 0", "At 00:00, only on Sunday"], ["0 18 * * 5", "At 18:00, only on Friday"], ["0 0 1 * *", "At 00:00, on day 1 of the month"], ["0 0 15 * *", "At 00:00, on day 15 of the month"], ["0 0 1 1,4,7,10 *", "At 00:00, on day 1 of the month, only in January, April, July, and October"], ["0 12 1 1 *", "At 12:00, on day 1 of the month, only in January"], ["0 0 13 * 5", "At 00:00, on day 13 of the month, and on Friday"], ["@hourly", "Every hour"]] },
+        ],
+      },
+      {
+        heading: "Macros and scheduler differences",
+        blocks: [
+          { type: "p", text: "Standard Vixie cron also defines shorthand macros that expand to five-field expressions: @hourly (0 * * * *), @daily and @midnight (0 0 * * *), @weekly (0 0 * * 0), @monthly (0 0 1 * *), and @yearly or @annually (0 0 1 1 *). Toolwright's Cron Explainer supports all seven macros." },
+          { type: "p", text: "If your platform uses AWS EventBridge, Quartz or Spring, check whether it expects six fields (seconds first) or uses 1–7 for Sunday–Saturday instead of 0–6. Standard Unix cron, Linux crontab, Kubernetes CronJob and GitHub Actions all use the five-field format covered here." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Is Sunday 0 or 7 in cron?", answer: "In standard five-field cron, both 0 and 7 represent Sunday, and 1 through 6 represent Monday through Saturday. Named days (SUN through SAT) are also accepted." },
+      { question: "Why did my schedule with both day-of-month and day-of-week fire too often?", answer: "Standard cron treats both day fields as an OR condition when neither is *. For example, 0 0 13 * 5 fires on every 13th of the month and on every Friday, not only Friday the 13th." },
+      { question: "Does cron support seconds?", answer: "Standard five-field Unix cron runs at one-minute resolution. Only specific schedulers such as Quartz or Spring add a sixth seconds field." },
+    ],
+  },
+  {
+    slug: "base64-explained",
+    seoTitle: "Base64 Explained: Size, URL-Safe and Data URIs",
+    h1: "Base64 explained",
+    seoDescription: "What Base64 encoding is for, why it is not encryption, the 4/3 size overhead, URL-safe Base64 without padding, and when to use data URIs.",
+    answer: "Base64 represents arbitrary binary bytes using 64 printable ASCII characters (A-Z, a-z, 0-9, + and /, with = padding) so binary data can travel safely through text-only channels such as JSON, email and HTML. It is an encoding, not encryption, and it expands data by about 33 percent.",
+    published: "2026-12-11",
+    updated: "2026-12-11",
+    tools: ["base64-encoder", "image-to-base64", "url-encoder"],
+    sections: [
+      {
+        heading: "What Base64 is for (and why it is not encryption)",
+        blocks: [
+          { type: "p", text: "Many protocols and file formats expect plain text: JSON strings, HTTP headers, email bodies (MIME), XML and CSS. Raw binary bytes contain null bytes, control characters and invalid UTF-8 sequences that break those formats. Base64 solves that transport problem by mapping every group of 3 bytes (24 bits) onto four 6-bit characters from a safe ASCII alphabet." },
+          { type: "p", text: "Base64 provides zero confidentiality. There is no key and no secret: anyone who sees a Base64 string can reverse it back to the original bytes in milliseconds. Never use Base64 to hide passwords, API keys or personal data." },
+          { type: "tool", slug: "base64-encoder", text: "Encode or decode UTF-8 text and URL-safe Base64 locally." },
+        ],
+      },
+      {
+        heading: "How the 4/3 size overhead and padding work",
+        blocks: [
+          { type: "p", text: "Each Base64 character carries 6 bits instead of 8, so every 3 input bytes become 4 output characters — an increase of 33.3 percent before line breaks or headers. When the input byte length is not a multiple of 3, standard Base64 pads the final 4-character block with one or two = signs." },
+          { type: "table", caption: "Verified UTF-8 byte lengths and Base64 outputs from Toolwright", head: ["Input text", "UTF-8 bytes", "Standard Base64", "Padding notes"], rows: [["Man", "3", "TWFu", "Divisible by 3, so no padding"], ["Ma", "2", "TWE=", "16 bits -> 3 chars + one ="], ["M", "1", "TQ==", "8 bits -> 2 chars + two =="], ["café", "5", "Y2Fmw6k=", "é takes 2 bytes in UTF-8, so 5 bytes total"]] },
+          { type: "p", text: "Notice that Base64 operates on bytes, not JavaScript characters. Because é encodes to two UTF-8 bytes (0xC3 0xA9), the four-letter word café is 5 bytes and encodes to Y2Fmw6k= (8 characters). Toolwright's Base64 Encoder uses UTF-8 encoding via TextEncoder rather than the older browser btoa function, which fails on non-Latin characters." },
+        ],
+      },
+      {
+        heading: "URL-safe Base64 and why + and / break links",
+        blocks: [
+          { type: "p", text: "Standard Base64 uses +, / and =, all of which carry special meaning in URLs and query strings (+ is often decoded as a space, / separates path segments, and = separates keys from values). RFC 4648 section 5 defines URL-safe Base64 (Base64URL), which swaps + for -, swaps / for _, and commonly omits trailing = padding." },
+          { type: "p", text: "Running subjects?_d=1>>>?? through Toolwright's Base64 Encoder produces c3ViamVjdHM/X2Q9MT4+Pj8/ in standard Base64 and c3ViamVjdHM_X2Q9MT4-Pj8_ with URL-safe enabled and padding disabled. JWT headers and payloads always use Base64URL without padding so tokens can travel cleanly in query parameters and headers." },
+          { type: "p", text: "If you still need to put arbitrary text or standard Base64 inside a URL query parameter, percent-encode it first." },
+          { type: "tool", slug: "url-encoder", text: "Percent-encode strings safely for query parameters and links." },
+        ],
+      },
+      {
+        heading: "Data URIs: when to inline and when not to",
+        blocks: [
+          { type: "p", text: "A data URI embeds a file directly inside HTML or CSS using the format data:<mime-type>;base64,<data>. Inlining a tiny 1 KB icon can save an extra HTTP request in an email template or a standalone HTML document." },
+          { type: "p", text: "For larger images on a web page, data URIs usually hurt performance: the payload grows by a third, the image cannot be cached separately from the HTML or CSS file, and the browser must parse the text before decoding the pixels. Use data URIs sparingly for very small assets or self-contained documents, and serve normal images as separate files." },
+          { type: "tool", slug: "image-to-base64", text: "Convert a small image into a Base64 string or data URI in your browser." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Is Base64 encryption?", answer: "No. Base64 is a reversible text encoding with no key. Anyone can decode a Base64 string back to the original bytes immediately." },
+      { question: "Why do Base64 strings often end with = or ==?", answer: "Base64 encodes input in 3-byte (24-bit) blocks of 4 characters. When the final block has only 1 or 2 bytes, one or two = characters pad the output to a multiple of 4." },
+      { question: "How much bigger does a file get in Base64?", answer: "About 33 percent larger (4 output bytes for every 3 input bytes), plus any optional line breaks or data URI prefix." },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
