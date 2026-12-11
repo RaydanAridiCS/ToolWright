@@ -1,6 +1,6 @@
 # 009 Image format pages: JPG to PNG, WebP to JPG and the other common pairs
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

@@ -10,7 +10,8 @@
     "./loaders": "./src/loaders.generated.ts",
     "./define": "./src/define.ts",
     "./categories": "./src/categories.ts",
-    "./handoff": "./src/shared/pdf-handoff.ts"
+    "./handoff": "./src/shared/pdf-handoff.ts",
+    "./image-converter": "./src/tools/image-converter/Tool.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

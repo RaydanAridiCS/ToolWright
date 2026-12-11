@@ -1,7 +1,9 @@
 "use client";
 
-import { ImageWorkbench } from "../../shared/image-workbench";
+import { ImageWorkbench, type ImageWorkbenchProps } from "../../shared/image-workbench";
 
-export default function Tool() {
-  return <ImageWorkbench mode="convert" />;
+export type ImageConverterProps = Omit<ImageWorkbenchProps, "mode">;
+
+export default function Tool(props: ImageConverterProps = {}) {
+  return <ImageWorkbench mode="convert" {...props} />;
 }

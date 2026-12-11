@@ -94,8 +94,24 @@ const FORMAT_LABELS: { value: FormatChoice; label: string }[] = [
   { value: "image/avif", label: "AVIF (if supported)" },
 ];
 
-export function ImageWorkbench({ mode }: { mode: WorkbenchMode }) {
-  const [settings, setSettings] = useState<Settings>({ ...DEFAULTS, ...PRESETS[mode] });
+export interface ImageWorkbenchProps {
+  mode: WorkbenchMode;
+  /** Preselect an output format (used by /convert/[pair] pages). */
+  initialFormat?: OutputFormat;
+  /** File accept attribute for the dropzone. Defaults to "image/*". */
+  accept?: string;
+  /** Custom dropzone prompt. */
+  dropLabel?: string;
+  /** Custom dropzone hint. */
+  dropHint?: string;
+}
+
+export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHint }: ImageWorkbenchProps) {
+  const [settings, setSettings] = useState<Settings>({
+    ...DEFAULTS,
+    ...PRESETS[mode],
+    ...(initialFormat ? { format: initialFormat } : {}),
+  });
   const [files, setFiles] = useState<File[]>([]);
   const [results, setResults] = useState<(Result | Failure)[]>([]);
   const [busy, setBusy] = useState(false);
@@ -177,10 +193,10 @@ export function ImageWorkbench({ mode }: { mode: WorkbenchMode }) {
   return (
     <div className="flex flex-col gap-5">
       <FileDropzone
-        accept="image/*"
+        accept={accept ?? "image/*"}
         multiple
-        label="Drop images here, or click to browse"
-        hint="JPG, PNG, WebP, GIF, BMP, AVIF and more. Images are processed on your device and never uploaded."
+        label={dropLabel ?? "Drop images here, or click to browse"}
+        hint={dropHint ?? "JPG, PNG, WebP, GIF, BMP, AVIF and more. Images are processed on your device and never uploaded."}
         onReject={setRejected}
         onFiles={(added) => {
           setRejected(null);

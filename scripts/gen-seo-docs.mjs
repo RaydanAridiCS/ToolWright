@@ -11,7 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const toolsDir = join(root, "packages/tools/src/tools");
 const out = join(root, "docs/keyword-map.md");
-const { KEYWORD_MAP, SERP_CLUSTERS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/keyword-map.ts")).href);
+const { KEYWORD_MAP, PAIR_KEYWORD_MAP, SERP_CLUSTERS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/keyword-map.ts")).href);
+const { IMAGE_PAIRS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/image-pairs.ts")).href);
 
 const field = (source, key) => {
   const m = new RegExp(`${key}:\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(source) ?? new RegExp(`${key}:\\s*\\n\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(source);
@@ -53,6 +54,15 @@ for (const c of categories) {
   for (const t of list) {
     const e = KEYWORD_MAP[t.slug];
     lines.push(`| [${cell(t.name)}](../packages/tools/src/tools/${t.slug}) | **${cell(e.primary)}** | ${e.intent} | ${e.volume} | ${e.difficulty} | ${cell(e.secondary.join(", "))} | ${cell(e.modifiers.join(", "))} | ${cell(e.edge)} |`);
+  }
+  lines.push("");
+}
+if (IMAGE_PAIRS.length) {
+  lines.push(`## Image format pairs (${IMAGE_PAIRS.length})`, "");
+  lines.push("| Pair | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
+  for (const p of IMAGE_PAIRS) {
+    const e = PAIR_KEYWORD_MAP[p.slug];
+    lines.push(`| ${cell(p.name)} (\`/convert/${p.slug}\`) | **${cell(e.primary)}** | ${e.intent} | ${e.volume} | ${e.difficulty} | ${cell(e.secondary.join(", "))} | ${cell(e.modifiers.join(", "))} | ${cell(e.edge)} |`);
   }
   lines.push("");
 }

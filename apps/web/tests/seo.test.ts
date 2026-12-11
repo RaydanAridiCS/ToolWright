@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the tests read arbitrary parsed JSON-LD */
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, getTool, tools, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
 import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowTrainingCrawlers } from "../src/lib/crawler-policy";
 import { HOME_FAQ } from "../src/lib/home-faq";
@@ -8,7 +8,7 @@ import { buildLlmsFullTxt, buildLlmsTxt } from "../src/lib/llms";
 import { cardPath, pageMetadata } from "../src/lib/seo";
 import { shortLine } from "../src/lib/og-card";
 import { SITE, absoluteUrl } from "../src/lib/site";
-import { aboutPageLd, articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, organizationLd, toolLd, webPageLd, websiteLd } from "../src/lib/structured-data";
+import { aboutPageLd, articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, imagePairLd, organizationLd, toolLd, webPageLd, websiteLd } from "../src/lib/structured-data";
 
 const BANNED = /gradient|blur|glow|backdrop-/i;
 const INVENTED = /aggregaterating|ratingvalue|reviewcount|trusted by|millions of (users|people)|#1\b|guaranteed? (to )?rank/i;
@@ -158,6 +158,20 @@ describe("structured data", () => {
     expect(JSON.stringify([about, page])).not.toMatch(INVENTED);
   });
 
+  it("image format pair pages emit valid WebApplication JSON-LD", () => {
+    for (const pair of IMAGE_PAIRS) {
+      const ld = roundTrip(imagePairLd(pair));
+      expect(ld["@type"]).toBe("WebApplication");
+      expect(ld.name).toBe(pair.name);
+      expect(ld.url).toBe(absoluteUrl(`/convert/${pair.slug}`));
+      expect(ld.description).toBe(pair.seoDescription);
+      expect(ld.applicationCategory).toBe("MultimediaApplication");
+      expect(ld.isAccessibleForFree).toBe(true);
+      expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
+      expect(JSON.stringify(ld)).not.toMatch(INVENTED);
+    }
+  });
+
   it("sitemap gives every indexable page a real date, including /requests", async () => {
     const entries = (await import("../src/app/sitemap")).default();
     expect(entries.length).toBeGreaterThan(100);
@@ -165,6 +179,9 @@ describe("structured data", () => {
       expect(entry.lastModified, entry.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(entries.find((e) => e.url === absoluteUrl("/requests"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const pair of IMAGE_PAIRS) {
+      expect(entries.find((e) => e.url === absoluteUrl(`/convert/${pair.slug}`))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 });
 
@@ -255,12 +272,17 @@ describe("llms.txt", () => {
     for (const c of CATEGORIES) expect(short).toContain(absoluteUrl(`/category/${c.id}`));
     expect(short).toContain(absoluteUrl("/llms-full.txt"));
     for (const g of GUIDES) expect(short).toContain(absoluteUrl(`/guides/${g.slug}`));
+    for (const p of IMAGE_PAIRS) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
   });
 
   it("the full file lists every tool with its answer", () => {
     for (const t of tools) {
       expect(full, t.slug).toContain(absoluteUrl(`/tools/${t.slug}`));
       expect(full, t.slug).toContain(t.answer ?? t.description);
+    }
+    for (const p of IMAGE_PAIRS) {
+      expect(full, p.slug).toContain(absoluteUrl(`/convert/${p.slug}`));
+      expect(full, p.slug).toContain(p.answer);
     }
   });
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, isCategoryId, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, isCategoryId, toolsByCategory } from "@toolwright/tools";
 import { JsonLd } from "../../../components/json-ld";
 import { Ledger } from "../../../components/ledger";
 import { pageMetadata } from "../../../lib/seo";
@@ -73,6 +73,29 @@ export default async function CategoryPage({ params }: Props) {
         The {list.length} tools in {c.name}
       </h2>
       <Ledger tools={list} sequential={false} glyphs className="mt-5" />
+
+      {category === "image" ? (
+        <section aria-labelledby="common-conversions" className="mt-16 max-w-3xl">
+          <h2 id="common-conversions" className="font-display text-3xl font-extrabold tracking-tight">
+            Common format conversions
+          </h2>
+          <ol className="mt-6 border-t border-foreground">
+            {IMAGE_PAIRS.map((p, i) => (
+              <li key={p.slug} className="flex items-baseline gap-5 border-b border-border py-3.5">
+                <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/convert/${p.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                    {p.name}
+                  </Link>
+                  <p className="mt-1 text-sm text-muted-foreground">{p.tagline}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       <nav aria-label="Other drawers" className="mt-16">
         <h2 className="label-plate mb-3 text-foreground">Other drawers</h2>

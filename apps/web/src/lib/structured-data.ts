@@ -1,4 +1,4 @@
-import { CATEGORY_BY_ID, type Category, type CategoryId, type ToolMeta } from "@toolwright/tools";
+import { CATEGORY_BY_ID, type Category, type CategoryId, type ImagePair, type ToolMeta } from "@toolwright/tools";
 import { SITE, absoluteUrl } from "./site";
 
 /**
@@ -90,6 +90,31 @@ export function toolLd(tool: ToolMeta): Ld {
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: features(tool),
+    inLanguage: "en",
+    license: "https://opensource.org/licenses/MIT",
+    publisher: PUBLISHER,
+  };
+}
+
+export function imagePairLd(pair: ImagePair): Ld {
+  const url = absoluteUrl(`/convert/${pair.slug}`);
+  const sentences = pair.seoDescription
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim().replace(/[.!?]$/, ""))
+    .filter((s) => s.length > 12 && !/^free\b/i.test(s));
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${url}#app`,
+    name: pair.name,
+    url,
+    description: pair.seoDescription,
+    applicationCategory: APPLICATION_CATEGORY.image,
+    operatingSystem: "Any",
+    browserRequirements: "Requires a modern web browser with JavaScript enabled",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    featureList: [...sentences, "Runs in your browser: nothing you add is uploaded", "No sign-up and no watermark"],
     inLanguage: "en",
     license: "https://opensource.org/licenses/MIT",
     publisher: PUBLISHER,

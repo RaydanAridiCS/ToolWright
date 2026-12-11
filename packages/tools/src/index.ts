@@ -99,3 +99,4 @@ export function categoriesWithCounts() {
 }
 
 export { CATEGORY_CONTENT, type CategoryContent } from "./seo/category-content";
+export { IMAGE_PAIRS, getImagePair, type ImagePair } from "./seo/image-pairs";

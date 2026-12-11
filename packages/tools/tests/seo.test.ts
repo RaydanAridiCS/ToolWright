@@ -135,3 +135,49 @@ describe("category landing copy", () => {
     expect(new Set(all.map((c) => c.seoDescription)).size).toBe(all.length);
   });
 });
+
+describe("image format pair pages", () => {
+  it("each pair has unique titles, descriptions, keywords and pair-specific FAQs", async () => {
+    const { IMAGE_PAIRS, getImagePair } = await import("../src");
+    expect(IMAGE_PAIRS.length).toBe(6);
+
+    const allPrimaries = [...tools.map((t) => t.primaryKeyword), ...IMAGE_PAIRS.map((p) => p.primaryKeyword)];
+    expect(new Set(allPrimaries).size).toBe(allPrimaries.length);
+
+    const allTitles = [...tools.map((t) => t.seoTitle), ...IMAGE_PAIRS.map((p) => p.seoTitle)];
+    expect(new Set(allTitles).size).toBe(allTitles.length);
+
+    const allDescriptions = [...tools.map((t) => t.seoDescription), ...IMAGE_PAIRS.map((p) => p.seoDescription)];
+    expect(new Set(allDescriptions).size).toBe(allDescriptions.length);
+
+    const allStarts = [...tools.map((t) => t.seoTitle ?? ""), ...IMAGE_PAIRS.map((p) => p.seoTitle)].map((s) => s.toLowerCase().split(/[:,]/)[0]!.trim());
+    expect(allStarts.filter((s, i) => allStarts.indexOf(s) !== i)).toEqual([]);
+
+    for (const p of IMAGE_PAIRS) {
+      expect(p.seoTitle.length, p.slug).toBeGreaterThanOrEqual(25);
+      expect(p.seoTitle.length, p.slug).toBeLessThanOrEqual(47);
+      expect(p.seoTitle, p.slug).not.toMatch(BRAND);
+      expect(p.seoDescription.length, p.slug).toBeGreaterThanOrEqual(110);
+      expect(p.seoDescription.length, p.slug).toBeLessThanOrEqual(160);
+      expect(/upload|browser|device|private|local/i.test(p.seoDescription), p.slug).toBe(true);
+      expect(p.answer.length, p.slug).toBeGreaterThanOrEqual(80);
+      expect(p.answer.length, p.slug).toBeLessThanOrEqual(320);
+      expect(p.howTo.length, p.slug).toBe(3);
+      expect(p.faq.length, p.slug).toBeGreaterThanOrEqual(4);
+      const questions = p.faq.map((f) => f.question.toLowerCase());
+      expect(new Set(questions).size, p.slug).toBe(questions.length);
+      for (const f of p.faq) {
+        expect(f.question.endsWith("?"), `${p.slug}: ${f.question}`).toBe(true);
+        expect(f.answer.length, `${p.slug}: ${f.question}`).toBeLessThanOrEqual(600);
+      }
+      for (const rel of p.relatedPairs) {
+        expect(getImagePair(rel), `${p.slug} -> ${rel}`).toBeDefined();
+        expect(rel).not.toBe(p.slug);
+      }
+      const text = JSON.stringify(p);
+      expect(text, p.slug).not.toMatch(BANNED);
+      expect(text, p.slug).not.toMatch(INVENTED);
+      expect(text, p.slug).not.toMatch(/self[- ]?host/i);
+    }
+  });
+});

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plate, StatusLine } from "@toolwright/ui";
-import { CATEGORY_BY_ID, getTool, relatedTools, tools } from "@toolwright/tools";
+import { CATEGORY_BY_ID, IMAGE_PAIRS, getTool, relatedTools, tools } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
 import { FavoriteButton } from "../../../components/favorite-button";
 import { JsonLd } from "../../../components/json-ld";
@@ -114,6 +114,29 @@ export default async function ToolPage({ params }: Props) {
                       {i + 1}
                     </span>
                     <span className="text-lg">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {tool.slug === "image-converter" ? (
+            <section aria-labelledby="popular-conversions">
+              <h2 id="popular-conversions" className="font-display text-3xl font-extrabold tracking-tight">
+                Popular conversions
+              </h2>
+              <ol className="mt-6 border-t border-foreground">
+                {IMAGE_PAIRS.map((p, i) => (
+                  <li key={p.slug} className="flex items-baseline gap-5 border-b border-border py-3.5">
+                    <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/convert/${p.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                        {p.name}
+                      </Link>
+                      <p className="mt-1 text-sm text-muted-foreground">{p.tagline}</p>
+                    </div>
                   </li>
                 ))}
               </ol>

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { getTool, tools } from "../src";
-import { KEYWORD_MAP, SERP_CLUSTERS } from "../src/seo/keyword-map";
+import { getImagePair, getTool, IMAGE_PAIRS, tools } from "../src";
+import { KEYWORD_MAP, PAIR_KEYWORD_MAP, SERP_CLUSTERS } from "../src/seo/keyword-map";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const TIERS = ["low", "medium", "high", "very-high"];
@@ -11,6 +11,10 @@ const TIERS = ["low", "medium", "high", "very-high"];
 describe("keyword map", () => {
   it("covers every tool and nothing else", () => {
     expect(Object.keys(KEYWORD_MAP).sort()).toEqual(tools.map((t) => t.slug).sort());
+  });
+
+  it("covers every image format pair and nothing else", () => {
+    expect(Object.keys(PAIR_KEYWORD_MAP).sort()).toEqual(IMAGE_PAIRS.map((p) => p.slug).sort());
   });
 
   it.each(tools.map((t) => [t.slug] as const))("%s: primary matches the tool, and the entry is complete", (slug) => {
@@ -28,10 +32,35 @@ describe("keyword map", () => {
     expect(e.edge.length).toBeGreaterThan(20);
   });
 
-  it("no tool lists another tool's primary query as a secondary one (no cannibalisation)", () => {
-    const owner = new Map(Object.entries(KEYWORD_MAP).map(([slug, e]) => [e.primary, slug]));
-    for (const [slug, e] of Object.entries(KEYWORD_MAP)) {
-      for (const s of e.secondary) expect(owner.has(s) ? `${s} is the primary query of ${owner.get(s)}` : "ok", `${slug}`).toBe("ok");
+  it.each(IMAGE_PAIRS.map((p) => [p.slug] as const))("pair %s: primary matches the pair, and the entry is complete", (slug) => {
+    const e = PAIR_KEYWORD_MAP[slug]!;
+    expect(e.primary).toBe(getImagePair(slug)!.primaryKeyword);
+    expect(["do", "learn", "look-up"]).toContain(e.intent);
+    expect(TIERS).toContain(e.volume);
+    expect(TIERS).toContain(e.difficulty);
+    expect(Object.keys(SERP_CLUSTERS)).toContain(e.serp);
+    expect(e.secondary.length, `${slug} secondary`).toBeGreaterThanOrEqual(5);
+    expect(e.secondary.length, `${slug} secondary`).toBeLessThanOrEqual(15);
+    expect(new Set(e.secondary).size).toBe(e.secondary.length);
+    expect(e.secondary, `${slug} lists its own primary as secondary`).not.toContain(e.primary);
+    expect(e.modifiers.length).toBeGreaterThanOrEqual(1);
+    expect(e.edge.length).toBeGreaterThan(20);
+  });
+
+  it("no two tools or pair pages share a primary query, and none lists another's primary as secondary (no cannibalisation)", () => {
+    const allEntries: [string, (typeof KEYWORD_MAP)[string]][] = [
+      ...Object.entries(KEYWORD_MAP).map(([slug, e]): [string, (typeof KEYWORD_MAP)[string]] => [`tool:${slug}`, e]),
+      ...Object.entries(PAIR_KEYWORD_MAP).map(([slug, e]): [string, (typeof KEYWORD_MAP)[string]] => [`pair:${slug}`, e]),
+    ];
+    const owner = new Map<string, string>();
+    for (const [id, e] of allEntries) {
+      expect(owner.has(e.primary) ? `${e.primary} already owned by ${owner.get(e.primary)}` : "ok", id).toBe("ok");
+      owner.set(e.primary, id);
+    }
+    for (const [id, e] of allEntries) {
+      for (const s of e.secondary) {
+        expect(owner.has(s) ? `${s} is the primary query of ${owner.get(s)}` : "ok", id).toBe("ok");
+      }
     }
   });
 
@@ -41,7 +70,7 @@ describe("keyword map", () => {
   });
 
   it("makes no claim a page could not honour", () => {
-    const text = JSON.stringify(KEYWORD_MAP);
+    const text = JSON.stringify({ KEYWORD_MAP, PAIR_KEYWORD_MAP });
     expect(text).not.toMatch(/gradient|blur|glow|backdrop-|self[- ]?host|rank #?1\b|guaranteed/i);
   });
 });

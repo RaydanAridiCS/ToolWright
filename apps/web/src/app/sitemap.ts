@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CATEGORIES, tools, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, IMAGE_PAIRS, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
 import lastmod from "../lib/lastmod.generated.json";
 import { absoluteUrl } from "../lib/site";
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/tools", latest([pageDates["/tools"], ...allToolDates])),
     ...CATEGORIES.map((c) => entry(`/category/${c.id}`, latest(toolsByCategory(c.id).map((t) => toolDates[t.slug])))),
     ...tools.map((t) => entry(`/tools/${t.slug}`, toolDates[t.slug])),
+    ...IMAGE_PAIRS.map((p) => entry(`/convert/${p.slug}`, latest([pageDates["/convert"], toolDates["image-converter"]]))),
     entry("/guides", latest(GUIDES.map((g) => g.updated))),
     ...GUIDES.map((g) => entry(`/guides/${g.slug}`, g.updated)),
     entry("/privacy", pageDates["/privacy"]),

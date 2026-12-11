@@ -1,4 +1,4 @@
-import { CATEGORIES, popularTools, toolsByCategory, tools, type ToolMeta } from "@toolwright/tools";
+import { CATEGORIES, IMAGE_PAIRS, popularTools, toolsByCategory, tools, type ToolMeta } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
 import { SITE, absoluteUrl } from "./site";
 
@@ -26,6 +26,9 @@ export function buildLlmsTxt(): string {
   lines.push("", "## Popular tools", "");
   for (const t of popularTools(14)) lines.push(link(t.name, `/tools/${t.slug}`, t.tagline));
 
+  lines.push("", "## Image conversions", "");
+  for (const p of IMAGE_PAIRS) lines.push(link(p.name, `/convert/${p.slug}`, p.tagline));
+
   lines.push("", "## Guides", "");
   for (const g of GUIDES) lines.push(link(g.h1, `/guides/${g.slug}`));
 
@@ -47,6 +50,12 @@ export function buildLlmsFullTxt(): string {
   for (const c of CATEGORIES) {
     lines.push(`## ${c.name}`, "", c.description, "");
     for (const t of toolsByCategory(c.id)) lines.push(...toolSection(t));
+  }
+  lines.push("## Image conversions", "");
+  for (const p of IMAGE_PAIRS) {
+    lines.push(`### ${p.name}`, "", `URL: ${absoluteUrl(`/convert/${p.slug}`)}`, "", p.answer, "");
+    lines.push("How to use it:", "", ...p.howTo.map((s, i) => `${i + 1}. ${s}`), "");
+    for (const f of p.faq) lines.push(`Q: ${f.question}`, `A: ${f.answer}`, "");
   }
   lines.push("## Guides", "");
   for (const g of GUIDES) lines.push(`### ${g.h1}`, "", `URL: ${absoluteUrl(`/guides/${g.slug}`)}`, "", g.answer, "");
