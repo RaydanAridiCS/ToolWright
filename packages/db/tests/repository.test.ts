@@ -153,6 +153,20 @@ describe.each(factories)("ToolRequestRepository contract: %s", (_name, make) => 
     expect(await repo.countCreatedSince(HASH_C, dayAgo)).toBe(0);
     expect(await repo.countCreatedSince(HASH_A, new Date(Date.now() + 60_000))).toBe(0);
   });
+
+  it("counts votes cast by a voter within a window", async () => {
+    const repo = await make();
+    const a = await repo.create(input("Vote window 1", HASH_A));
+    const b = await repo.create(input("Vote window 2", HASH_A));
+    await repo.vote(a.id, HASH_B);
+    await repo.vote(b.id, HASH_B);
+    await repo.vote(a.id, HASH_C);
+    const dayAgo = new Date(Date.now() - 86_400_000);
+    expect(await repo.countVotesSince(HASH_B, dayAgo)).toBe(2);
+    expect(await repo.countVotesSince(HASH_C, dayAgo)).toBe(1);
+    expect(await repo.countVotesSince(HASH_A, dayAgo)).toBe(0);
+    expect(await repo.countVotesSince(HASH_B, new Date(Date.now() + 60_000))).toBe(0);
+  });
 });
 
 describe("normalizeTitle", () => {
@@ -173,5 +187,34 @@ describe("Postgres schema", () => {
   });
   it("enforces the status enum", async () => {
     await expect(pg.query("insert into tool_requests (title, normalized_title, creator_hash, status) values ('x', 'x', $1, 'bogus')", [HASH_A])).rejects.toThrow();
+  });
+
+  it("runs the read-only board-health burst query cleanly", async () => {
+    await pg.exec("truncate table tool_request_votes, tool_requests cascade");
+    const repo = new DrizzleToolRequestRepository(drizzle(pg, { schema }));
+    const { id } = await repo.create({ title: "Burst target idea", description: "", creatorHash: HASH_A });
+    for (let i = 0; i < 6; i++) {
+      await repo.vote(id, String(i).padStart(64, "0"));
+    }
+    const { rows } = await pg.query<{ request_id: string; title: string; single_vote_tokens: number }>(
+      `with voter_totals as (
+         select voter_hash, count(*)::int as total_votes
+         from tool_request_votes
+         group by voter_hash
+       )
+       select r.id as request_id,
+              r.title,
+              date_trunc('hour', v.created_at) as hour_utc,
+              count(*)::int as single_vote_tokens
+       from tool_request_votes v
+       join voter_totals vt on vt.voter_hash = v.voter_hash and vt.total_votes = 1
+       join tool_requests r on r.id = v.request_id
+       where v.created_at >= now() - interval '7 days'
+       group by r.id, r.title, date_trunc('hour', v.created_at)
+       having count(*) >= 5
+       order by single_vote_tokens desc, hour_utc desc`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ request_id: id, title: "Burst target idea", single_vote_tokens: 6 });
   });
 });

@@ -115,6 +115,14 @@ export class DrizzleToolRequestRepository implements ToolRequestRepository {
     return Number(row?.n ?? 0);
   }
 
+  async countVotesSince(voterHash: string, since: Date): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(toolRequestVotes)
+      .where(and(eq(toolRequestVotes.voterHash, voterHash), gte(toolRequestVotes.createdAt, since)));
+    return Number(row?.n ?? 0);
+  }
+
   async setStatus(id: string, status: RequestStatus): Promise<boolean> {
     if (!(await this.exists(id))) return false;
     await this.db.update(toolRequests).set({ status: status as DbStatus }).where(eq(toolRequests.id, id));

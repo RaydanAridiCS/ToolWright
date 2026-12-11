@@ -34,6 +34,23 @@ delete from tool_requests where id = '…';
 select r.title, count(v.*) as votes
 from tool_requests r left join tool_request_votes v on v.request_id = r.id
 group by r.id order by votes desc limit 20;
+-- board health: spot bursts of single-use tokens voting on one idea in the same hour
+with voter_totals as (
+  select voter_hash, count(*)::int as total_votes
+  from tool_request_votes
+  group by voter_hash
+)
+select r.id as request_id,
+       r.title,
+       date_trunc('hour', v.created_at) as hour_utc,
+       count(*)::int as single_vote_tokens
+from tool_request_votes v
+join voter_totals vt on vt.voter_hash = v.voter_hash and vt.total_votes = 1
+join tool_requests r on r.id = v.request_id
+where v.created_at >= now() - interval '7 days'
+group by r.id, r.title, date_trunc('hour', v.created_at)
+having count(*) >= 5
+order by single_vote_tokens desc, hour_utc desc;
 ```
 
 ## Hosting requirements
@@ -176,6 +193,14 @@ Compare each item below against the Cloudflare dashboard for `toolwright.com` an
 - [ ] **Bot and WAF rules for link-preview crawlers:** Confirm *Security > Bots / WAF* does not block `WhatsApp`,
       `facebookexternalhit`, `Twitterbot`, `LinkedInBot`, `TelegramBot`, `Slackbot` or `Discordbot` from fetching HTML
       or `/opengraph-image` cards (verify with `pnpm run check:deploy`).
+- [ ] **Request board edge rate-limit rule (owner to create):** In *Security > WAF > Rate limiting rules*, create a
+      rule so IP-based throttling lives at the edge (the app never stores IP addresses):
+      - **When incoming requests match:** URI Path starts with `/api/requests` **AND** Request Method is in
+        `POST`, `DELETE`.
+      - **With the same characteristics:** IP address.
+      - **When rate exceeds:** `20` requests per `1 minute` (or `10` requests per `1 minute` if spam appears).
+      - **Action:** Block (HTTP `429`) for `60 seconds`.
+      - After creating it, confirm a normal vote and idea submission on `/requests` still succeed.
 
 ### Backups and monitoring
 

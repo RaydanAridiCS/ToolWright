@@ -1,6 +1,6 @@
 # 038 Request board API: stricter requests and real limits
 
-Status: todo
+Status: waiting on owner: create CDN edge rate-limit rule in Cloudflare (app API hardening, daily vote limit, board-health query and tests done 2026-12-11)
 
 Owner: agent, owner sets the edge rule
 

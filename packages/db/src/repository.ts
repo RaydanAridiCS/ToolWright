@@ -55,6 +55,7 @@ export interface ToolRequestRepository {
   vote(requestId: string, voterHash: string): Promise<VoteResult | null>;
   unvote(requestId: string, voterHash: string): Promise<VoteResult | null>;
   countCreatedSince(creatorHash: string, since: Date): Promise<number>;
+  countVotesSince(voterHash: string, since: Date): Promise<number>;
   setStatus(id: string, status: RequestStatus): Promise<boolean>;
 }
 

@@ -83,18 +83,102 @@ describe("POST /api/requests", () => {
     }
   });
 
-  it("requires a browser token", async () => {
+  it("requires a browser token in the header and ignores a token in the body", async () => {
     const res = await create({ title: "No token provided" }, null);
     expect(res.status).toBe(400);
     expect(((await res.json()) as Json).error.message).toMatch(/token/i);
+
+    const bodyOnly = await create({ title: "Body token only", token: TOKEN_A }, null);
+    expect(bodyOnly.status).toBe(400);
+    expect(((await bodyOnly.json()) as Json).error.message).toMatch(/token/i);
   });
 
-  it("rejects malformed JSON and oversized bodies", async () => {
+  it("rejects wrong Origin and cross-site Sec-Fetch-Site headers", async () => {
+    const badOrigin = await POST(
+      req("/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ title: "Cross-origin idea" }),
+        token: TOKEN_A,
+        headers: { origin: "https://evil.example" },
+      }),
+    );
+    expect(badOrigin.status).toBe(403);
+    expect(((await badOrigin.json()) as Json).error.code).toBe("forbidden");
+
+    const crossSite = await POST(
+      req("/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ title: "Cross-site idea" }),
+        token: TOKEN_A,
+        headers: { "sec-fetch-site": "cross-site" },
+      }),
+    );
+    expect(crossSite.status).toBe(403);
+
+    const sameOrigin = await POST(
+      req("/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ title: "Same-origin idea" }),
+        token: TOKEN_A,
+        headers: { origin: "http://localhost", "sec-fetch-site": "same-origin" },
+      }),
+    );
+    expect(sameOrigin.status).toBe(201);
+  });
+
+  it("requires application/json Content-Type", async () => {
+    const res = await POST(
+      new Request("http://localhost/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ title: "Plain text body" }),
+        headers: { "content-type": "text/plain", "x-tw-token": TOKEN_A },
+      }),
+    );
+    expect(res.status).toBe(415);
+
+    const form = await POST(
+      new Request("http://localhost/api/requests", {
+        method: "POST",
+        body: "title=Form+submission",
+        headers: { "content-type": "application/x-www-form-urlencoded", "x-tw-token": TOKEN_A },
+      }),
+    );
+    expect(form.status).toBe(415);
+  });
+
+  it("rejects malformed JSON and oversized bodies, including streamed bodies without Content-Length", async () => {
     const bad = await POST(req("/api/requests", { method: "POST", body: "{nope", token: TOKEN_A }));
     expect(bad.status).toBe(400);
     expect(((await bad.json()) as Json).error.message).toMatch(/JSON/);
     const big = await POST(req("/api/requests", { method: "POST", body: JSON.stringify({ title: "a".repeat(20_000) }), token: TOKEN_A }));
     expect(big.status).toBe(413);
+
+    let pulled = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        if (pulled > 10) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(new Uint8Array(4096).fill(0x61));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const streamed = new Request("http://localhost/api/requests", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-tw-token": TOKEN_A },
+      body: stream,
+      // @ts-expect-error Node fetch requires duplex for ReadableStream bodies
+      duplex: "half",
+    });
+    const res = await POST(streamed);
+    expect(res.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThan(10);
   });
 
   it("treats the honeypot as spam", async () => {
@@ -139,5 +223,36 @@ describe("vote endpoints", () => {
     const { id } = await idea();
     const noToken = await VOTE(req(`/api/requests/${id}/vote`, { method: "POST" }), ctx(id));
     expect(noToken.status).toBe(400);
+  });
+
+  it("rejects cross-origin vote and unvote requests", async () => {
+    const { id } = await idea();
+    const badPost = await VOTE(
+      req(`/api/requests/${id}/vote`, { method: "POST", token: TOKEN_B, headers: { origin: "https://evil.example" } }),
+      ctx(id),
+    );
+    expect(badPost.status).toBe(403);
+
+    const badDelete = await DELETE(
+      req(`/api/requests/${id}/vote`, { method: "DELETE", token: TOKEN_B, headers: { "sec-fetch-site": "cross-site" } }),
+      ctx(id),
+    );
+    expect(badDelete.status).toBe(403);
+  });
+
+  it("rate limits a browser to 30 votes per day", async () => {
+    const ids: string[] = [];
+    for (let i = 0; i < 31; i++) {
+      const creator = `creator-${String(i).padStart(16, "0")}`;
+      const created = (await (await create({ title: `Vote cap target ${i}` }, creator)).json()) as Json;
+      ids.push(created.request.id as string);
+    }
+    for (let i = 0; i < 30; i++) {
+      const res = await VOTE(req(`/api/requests/${ids[i]}/vote`, { method: "POST", token: TOKEN_B }), ctx(ids[i]!));
+      expect(res.status, `vote #${i + 1}`).toBe(200);
+    }
+    const over = await VOTE(req(`/api/requests/${ids[30]}/vote`, { method: "POST", token: TOKEN_B }), ctx(ids[30]!));
+    expect(over.status).toBe(429);
+    expect(((await over.json()) as Json).error.code).toBe("rate_limited");
   });
 });

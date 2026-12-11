@@ -7,7 +7,9 @@ The request board (`/requests`) lets visitors suggest tools and vote on ideas. I
 - Anyone can submit an idea (title 4–120 characters, optional description up to 1,000) and vote once per idea.
 - No account. The browser creates a random token (`tw-token` in `localStorage`); the server stores only a **SHA-256 hash** of it, with separate hashes for "creator" and "voter" roles.
 - Duplicate titles (case- and whitespace-insensitive) are rejected with a pointer to the existing idea.
-- Each browser token may create **3 ideas per 24 hours**. Titles containing links are rejected. A hidden **honeypot** field catches simple bots.
+- Each browser token may create **3 ideas per 24 hours** and cast **30 votes per 24 hours**. Titles containing links are rejected. A hidden **honeypot** field catches simple bots.
+- State-changing endpoints (`POST` and `DELETE`) require same-origin requests (`Origin` and `Sec-Fetch-Site`), accept `x-tw-token` from the request header only (never the body), require `Content-Type: application/json` for requests with a body, and cancel streamed request bodies as soon as they pass 10 KB.
+- IP-based rate limiting is configured at the CDN edge (Cloudflare, `POST`/`DELETE` on `/api/requests*`, see [maintainers.md](maintainers.md#cdn-dashboard-checklist-owner-confirmation)), never in the app or database, so the app stores no IP addresses.
 - A creator's own idea starts with their vote.
 - Statuses: `open`, `planned`, `building`, `shipped`, `declined`. Maintainers change status directly in the database (or via `RequestService.setStatus`). The board can be filtered to Open, Planned, In progress or Shipped, so visitors can see what got built.
 - Ideas can also be added from the home page: the "Tool N is yours to name" ticket (N is the next free number) sends a real idea (4 characters or more) straight to this API and confirms it in place. With an empty or too-short field it just opens the board. If the server cannot take the idea, the ticket keeps what was typed and links to the board with it prefilled.
@@ -49,9 +51,10 @@ Add or remove the caller's vote. Both are idempotent and return `{ "votes": numb
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `invalid` | 400 / 413 | Validation failed, body not JSON, or too large (> 10 KB) |
+| `invalid` | 400 / 413 / 415 | Validation failed, body not JSON, wrong `Content-Type`, or body too large (> 10 KB) |
+| `forbidden` | 403 | Cross-origin state-changing request rejected (`Origin` or `Sec-Fetch-Site`) |
 | `duplicate` | 409 | Same normalized title already exists |
-| `rate_limited` | 429 | Too many new ideas from this browser in 24 h |
+| `rate_limited` | 429 | Too many new ideas (3/24 h) or votes (30/24 h) from this browser |
 | `not_found` | 404 | Unknown request id |
 | `unavailable` | 503 | The database cannot be reached or has no tables yet. Sent with `Retry-After: 60`. The cause is logged (`Request board database problem (...)`), never returned |
 | `internal` | 500 | Unexpected error (details are logged, not returned) |

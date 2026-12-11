@@ -8,7 +8,7 @@ interface Stored {
   status: RequestStatus;
   creatorHash: string;
   createdAt: Date;
-  voters: Set<string>;
+  voters: Map<string, Date>;
 }
 
 /** Volatile repository used when no database is configured, and for fast tests. */
@@ -55,7 +55,7 @@ export class InMemoryToolRequestRepository implements ToolRequestRepository {
       status: "open",
       creatorHash: input.creatorHash,
       createdAt: this.now(),
-      voters: new Set(),
+      voters: new Map(),
     };
     this.rows.set(row.id, row);
     return this.view(row);
@@ -65,7 +65,7 @@ export class InMemoryToolRequestRepository implements ToolRequestRepository {
     const row = this.rows.get(requestId);
     if (!row) return null;
     const changed = !row.voters.has(voterHash);
-    row.voters.add(voterHash);
+    if (changed) row.voters.set(voterHash, this.now());
     return { votes: row.voters.size, changed };
   }
 
@@ -78,6 +78,15 @@ export class InMemoryToolRequestRepository implements ToolRequestRepository {
 
   async countCreatedSince(creatorHash: string, since: Date): Promise<number> {
     return [...this.rows.values()].filter((r) => r.creatorHash === creatorHash && r.createdAt >= since).length;
+  }
+
+  async countVotesSince(voterHash: string, since: Date): Promise<number> {
+    let total = 0;
+    for (const row of this.rows.values()) {
+      const votedAt = row.voters.get(voterHash);
+      if (votedAt && votedAt >= since) total++;
+    }
+    return total;
   }
 
   async setStatus(id: string, status: RequestStatus): Promise<boolean> {

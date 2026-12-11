@@ -78,6 +78,22 @@ describe("RequestService.vote", () => {
     await expect(service.vote(id, { token: "x" })).rejects.toMatchObject({ code: "invalid", status: 400 });
     await expect(service.vote("00000000-0000-4000-8000-000000000000", { token: TOKEN_B })).rejects.toMatchObject({ code: "not_found", status: 404 });
   });
+
+  it("rate limits votes per browser token within the window", async () => {
+    const now = new Date("2026-12-11T10:00:00Z");
+    const { service } = setup({ maxVotesPerWindow: 2, now: () => now });
+    const a = await service.create({ title: "Vote limit idea one", token: TOKEN_A });
+    const b = await service.create({ title: "Vote limit idea two", token: TOKEN_A });
+    const c = await service.create({ title: "Vote limit idea three", token: TOKEN_A });
+    expect(await service.vote(a.id, { token: TOKEN_B })).toEqual({ votes: 2, hasVoted: true });
+    expect(await service.vote(b.id, { token: TOKEN_B })).toEqual({ votes: 2, hasVoted: true });
+    // Repeating an existing vote remains idempotent.
+    expect(await service.vote(a.id, { token: TOKEN_B })).toEqual({ votes: 2, hasVoted: true });
+    // A third distinct vote within the window is rate-limited.
+    await expect(service.vote(c.id, { token: TOKEN_B })).rejects.toMatchObject({ code: "rate_limited", status: 429 });
+    // Unvoting still works.
+    expect(await service.vote(a.id, { token: TOKEN_B }, true)).toEqual({ votes: 1, hasVoted: false });
+  });
 });
 
 describe("RequestService.list", () => {

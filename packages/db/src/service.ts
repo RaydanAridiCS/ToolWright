@@ -27,7 +27,7 @@ export type CreateRequestInput = z.input<typeof createRequestSchema>;
 
 export class ServiceError extends Error {
   constructor(
-    readonly code: "invalid" | "duplicate" | "rate_limited" | "not_found" | "unavailable",
+    readonly code: "invalid" | "forbidden" | "duplicate" | "rate_limited" | "not_found" | "unavailable",
     message: string,
     readonly status: number,
     readonly details?: Record<string, unknown>,
@@ -47,12 +47,15 @@ export async function hashToken(token: string, purpose: "creator" | "voter"): Pr
 export interface ServiceOptions {
   /** Maximum new requests per browser token within the window. */
   maxCreatesPerWindow?: number;
+  /** Maximum votes cast per browser token within the window. */
+  maxVotesPerWindow?: number;
   windowMs?: number;
   now?: () => Date;
 }
 
 export class RequestService {
   private readonly max: number;
+  private readonly maxVotes: number;
   private readonly windowMs: number;
   private readonly now: () => Date;
 
@@ -61,6 +64,7 @@ export class RequestService {
     options: ServiceOptions = {},
   ) {
     this.max = options.maxCreatesPerWindow ?? 3;
+    this.maxVotes = options.maxVotesPerWindow ?? 30;
     this.windowMs = options.windowMs ?? 24 * 60 * 60 * 1000;
     this.now = options.now ?? (() => new Date());
   }
@@ -99,6 +103,15 @@ export class RequestService {
     const parsed = voteSchema.safeParse(input);
     if (!parsed.success) throw new ServiceError("invalid", parsed.error.issues[0]?.message ?? "Invalid vote.", 400);
     const voterHash = await hashToken(parsed.data.token, "voter");
+    if (!remove) {
+      const existing = await this.repo.getById(requestId, voterHash);
+      if (!existing) throw new ServiceError("not_found", "That request no longer exists.", 404);
+      if (existing.hasVoted) return { votes: existing.votes, hasVoted: true };
+      const since = new Date(this.now().getTime() - this.windowMs);
+      if ((await this.repo.countVotesSince(voterHash, since)) >= this.maxVotes) {
+        throw new ServiceError("rate_limited", `You can cast up to ${this.maxVotes} votes per day. Please try again tomorrow.`, 429);
+      }
+    }
     const result = remove ? await this.repo.unvote(requestId, voterHash) : await this.repo.vote(requestId, voterHash);
     if (!result) throw new ServiceError("not_found", "That request no longer exists.", 404);
     return { votes: result.votes, hasVoted: !remove };

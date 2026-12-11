@@ -87,7 +87,7 @@ export default function PrivacyPage() {
           <strong>Loading the site.</strong> Like every website, the server that delivers our pages and scripts sees the request, and standard web-server logs may include your IP address and browser type. A content delivery network (Cloudflare) sits in front of the site to deliver pages and protect against abuse, so it also sees those HTTP requests. Tool input is not part of those requests.
         </li>
         <li>
-          <strong>The tool request board.</strong> If you suggest or vote for an idea, we store the idea text you wrote and a one-way SHA-256 hash of your anonymous browser code to count votes and limit spam. We do not store your email, name or IP address in that data.
+          <strong>The tool request board.</strong> If you suggest or vote for an idea, we store the idea text you wrote and a one-way SHA-256 hash of your anonymous browser code to count votes and limit spam. We do not store your email, name or IP address in that data. Cloudflare may keep short-lived rate-limit counters by network address at the edge to protect the request board API from automated bursts.
         </li>
         <li>
           <strong>Links you click.</strong> A few tools offer optional links to outside sites (for example, showing a photo&rsquo;s coordinates on OpenStreetMap). Nothing is sent unless you click them.

@@ -1,5 +1,5 @@
 import { getRequestService, REQUEST_STATUSES, type RequestStatus } from "@toolwright/db";
-import { errorResponse, json, readJson, tokenFrom } from "../../../lib/api";
+import { assertSameOrigin, errorResponse, json, readJson, tokenFrom } from "../../../lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +21,12 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const service = await getRequestService();
-    const body = (await readJson(request)) as Record<string, unknown>;
-    const created = await service.create({ ...body, token: tokenFrom(request) ?? body.token });
+    const raw = await readJson(request);
+    const body = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+    // Accept the browser token from the x-tw-token header only, never from the body.
+    const created = await service.create({ ...body, token: tokenFrom(request) });
     return json({ request: created }, { status: 201 });
   } catch (err) {
     return errorResponse(err);
