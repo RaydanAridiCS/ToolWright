@@ -1,6 +1,6 @@
 # 040 Supply chain: updates, audits and pinned actions
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

@@ -1,0 +1,67 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    groups:
+      development-tools:
+        applies-to: version-updates
+        dependency-type: development
+        patterns:
+          - "@axe-core/*"
+          - "@electric-sql/pglite"
+          - "@eslint/*"
+          - "@playwright/*"
+          - "@testing-library/*"
+          - "@types/*"
+          - "@vitest/*"
+          - "drizzle-kit"
+          - "eslint"
+          - "eslint-config-next"
+          - "jsdom"
+          - "typescript"
+          - "typescript-eslint"
+          - "vitest"
+      framework:
+        applies-to: version-updates
+        patterns:
+          - "@tailwindcss/*"
+          - "next"
+          - "react"
+          - "react-dom"
+          - "tailwindcss"
+      tool-libraries:
+        applies-to: version-updates
+        dependency-type: production
+        patterns:
+          - "*"
+        exclude-patterns:
+          # Heavy or pinned libraries: keep as separate PRs so the tool they power is tested manually.
+          - "@fontsource/noto-sans"
+          - "@pdf-lib/fontkit"
+          - "docx"
+          - "gifenc"
+          - "gpt-tokenizer"
+          - "imagetracerjs"
+          - "mammoth"
+          - "mermaid"
+          - "next"
+          - "omggif"
+          - "pdfjs-dist"
+          - "react"
+          - "react-dom"
+          - "svgo"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5

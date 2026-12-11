@@ -21,6 +21,17 @@ Please **do not open a public issue** for vulnerabilities. Use GitHub's *"Report
 
 We aim to acknowledge reports within 3 working days and to ship a fix or mitigation for confirmed issues as quickly as practical. We're happy to credit you in the release notes unless you'd rather stay anonymous.
 
+## Dependency vulnerability reports
+
+- Production dependencies are audited in CI on every push and pull request (`pnpm run check:audit`, backed by
+  `pnpm audit --prod`) and fail the build on high or critical findings.
+- Confirmed reachable vulnerabilities in direct or transitive production dependencies are fixed with the smallest
+  patched upgrade (or a temporary `overrides` entry in `pnpm-workspace.yaml` until upstream updates), followed by
+  re-testing the affected tools and the full end-to-end suite.
+- If a high or critical advisory is verified unreachable in Toolwright, it may be temporarily allowlisted in
+  `scripts/check-audit.mjs` with a written reason and a mandatory review date (`reviewBy`); expired entries fail CI.
+- Dependabot opens security pull requests immediately and grouped version updates weekly.
+
 ## Scope notes
 
 - Toolwright has no user accounts and stores no personal data. The only server-side data is the request board (idea text and a one-way hash of an anonymous browser code).

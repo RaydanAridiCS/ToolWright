@@ -175,6 +175,40 @@ Checked on the live site on 31 October 2026: the page HTML carried no injected s
 - Anything that handles untrusted input (`marked`, `dompurify`, `js-yaml`, `pdf-lib`, `exifr`) deserves prompt security updates. The XML reader is our own code; its tests include a billion-laughs file, an external-entity file and 50,000-deep nesting, so run them before changing it.
 - `pnpm audit` runs against the lockfile; investigate anything reachable from user input.
 
+### Supply-chain checks in CI
+
+The `supply-chain` job in `.github/workflows/ci.yml` and the separate `.github/workflows/codeql.yml` workflow guard
+dependencies and GitHub Actions:
+
+- **Automated updates (`.github/dependabot.yml`):** Dependabot was chosen over Renovate because it is built into GitHub
+  and needs no external app or extra token. It opens weekly grouped PRs for `development-tools`, `framework` and
+  `tool-libraries`, plus weekly `github-actions` updates to refresh pinned commit hashes. Security updates open
+  immediately and ungrouped. Pinned heavy libraries (`pdfjs-dist`, `mermaid`, `mammoth`, `gpt-tokenizer`, `svgo`,
+  `docx`, `gifenc`, `omggif`, `imagetracerjs`, `@pdf-lib/fontkit`, `@fontsource/noto-sans`) are excluded from groups so
+  each gets its own PR and manual tool check.
+- **Production audit (`pnpm run check:audit` / `scripts/check-audit.mjs`):** Runs `pnpm audit --prod --json` and fails
+  on `high` or `critical` findings (local installs keep `audit=false` in `.npmrc` because CI enforces this). When an
+  audit fails, upgrade to the smallest patched version and test the tools it touches. If an advisory is proven
+  unreachable, add it to `AUDIT_ALLOWLIST` in `scripts/check-audit.mjs` with a `reason` and an ISO `reviewBy` date;
+  expired entries fail CI automatically.
+- **Licence check (`pnpm run check:licenses` / `scripts/check-licenses.mjs`):** Checks every installed production
+  package against an MIT-compatible SPDX allow list. Pre-existing exceptions (`khroma`, `elkjs`, `@ltd/j-toml`, and
+  Next.js's optional server-side `@img/sharp*` native binaries) are recorded in `LICENSE_EXCEPTIONS` with their reasons.
+  If a new dependency fails this check, do not add an exception without owner approval.
+- **Pinned GitHub Actions and permissions:** Every `uses:` reference in `.github/workflows/*.yml` is pinned to a full
+  40-character commit hash with a trailing version comment, and workflows declare minimal `permissions:` at the top.
+- **CodeQL (`.github/workflows/codeql.yml`):** Runs GitHub CodeQL static analysis for JavaScript and TypeScript on
+  pushes to `main`, pull requests, and weekly on Monday mornings.
+- **Release age (`pnpm-workspace.yaml`):** `minimumReleaseAge: 4320` tells pnpm 11 to refuse package versions published
+  less than 3 days (4,320 minutes) ago during resolution. For an urgent security patch published more recently, add the
+  specific `<pkg>@<version>` temporarily to `minimumReleaseAgeExclude` and remove it once the window passes.
+- **Install scripts (`allowBuilds` in `pnpm-workspace.yaml`):** pnpm blocks lifecycle build scripts by default. Only
+  three packages are listed:
+  - `esbuild: true` — downloads/links the platform binary needed by Vitest and build tooling.
+  - `tesseract.js: false` — explicitly disabled because its postinstall is only an optional fundraising message; the
+    prebuilt OCR runtime needs no build script.
+  - `unrs-resolver: true` — installs the native module resolution binary used by ESLint (`eslint-plugin-import`).
+
 ## Monitoring ideas
 
 The app intentionally has no telemetry. For uptime, a simple external check on `/` and `/api/requests` is enough. Build-time and bundle-size regressions can be watched with `next build` output in CI.

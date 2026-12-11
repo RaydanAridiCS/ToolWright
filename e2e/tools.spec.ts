@@ -189,6 +189,15 @@ test.describe("tool pages", () => {
     await expect(output).not.toHaveValue(/\]\(https/);
   });
 
+  test("Markdown Preview renders formatted Markdown and strips unsafe HTML", async ({ page }) => {
+    await page.goto("/tools/markdown-preview");
+    await page.getByLabel("Markdown", { exact: true }).fill('# Safe heading\n\n<script>window.__xss=1</script><img src=x onerror="window.__xss=2">');
+    const preview = page.getByRole("article", { name: "Preview" });
+    await expect(preview.getByRole("heading", { name: "Safe heading" })).toBeVisible();
+    expect(await preview.innerHTML()).not.toMatch(/<script|onerror=/i);
+    expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
+  });
+
   test("HTTP header explainer explains headers, grades them and keeps them out of the URL", async ({ page }) => {
     await page.goto("/tools/http-header-explainer");
     await page.getByRole("button", { name: "Sample response" }).click();
