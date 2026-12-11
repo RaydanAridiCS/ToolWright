@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, isCategoryId, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, isCategoryId, toolsByCategory, type ToolMeta } from "@toolwright/tools";
+import { GUIDES } from "../../../content/guides";
+import { FaqList } from "../../../components/faq-list";
 import { JsonLd } from "../../../components/json-ld";
 import { Ledger } from "../../../components/ledger";
 import { pageMetadata } from "../../../lib/seo";
-import { breadcrumbLd, categoryLd } from "../../../lib/structured-data";
+import { breadcrumbLd, categoryLd, faqLd } from "../../../lib/structured-data";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -32,6 +34,13 @@ export default async function CategoryPage({ params }: Props) {
   const list = toolsByCategory(category);
   const drawerNo = String(CATEGORIES.findIndex((x) => x.id === c.id) + 1).padStart(2, "0");
 
+  const startHere = content.mostUsed
+    .map((slug) => getTool(slug))
+    .filter((t): t is ToolMeta => Boolean(t) && t?.category === category);
+
+  const categorySlugs = new Set(list.map((t) => t.slug));
+  const guides = GUIDES.filter((g) => g.tools.some((slug) => categorySlugs.has(slug)));
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <JsonLd
@@ -42,6 +51,7 @@ export default async function CategoryPage({ params }: Props) {
             { name: "Tools", path: "/tools" },
             { name: c.name, path: `/category/${c.id}` },
           ]),
+          faqLd(content.faq),
         ]}
       />
       <nav aria-label="Breadcrumb" className="label-plate flex items-center gap-2">
@@ -69,10 +79,22 @@ export default async function CategoryPage({ params }: Props) {
         </p>
       </header>
 
-      <h2 className="mt-10 font-display text-3xl font-extrabold tracking-tight">
-        The {list.length} tools in {c.name}
-      </h2>
-      <Ledger tools={list} sequential={false} glyphs className="mt-5" />
+      <section aria-labelledby="start-here" className="mt-12">
+        <h2 id="start-here" className="font-display text-3xl font-extrabold tracking-tight">
+          Start here
+        </h2>
+        <p className="mt-2 max-w-[62ch] text-base text-muted-foreground">
+          Our editorial picks for common jobs in {c.name}.
+        </p>
+        <Ledger tools={startHere} sequential compact showCategory={false} className="mt-5" />
+      </section>
+
+      <section aria-labelledby="all-category-tools" className="mt-16">
+        <h2 id="all-category-tools" className="font-display text-3xl font-extrabold tracking-tight">
+          The {list.length} tools in {c.name}
+        </h2>
+        <Ledger tools={list} sequential={false} glyphs className="mt-5" />
+      </section>
 
       {category === "image" ? (
         <section aria-labelledby="common-conversions" className="mt-16 max-w-3xl">
@@ -96,6 +118,50 @@ export default async function CategoryPage({ params }: Props) {
           </ol>
         </section>
       ) : null}
+
+      <section aria-labelledby="category-guides" className="mt-16 max-w-3xl">
+        <h2 id="category-guides" className="font-display text-3xl font-extrabold tracking-tight">
+          Guides for this category
+        </h2>
+        {guides.length > 0 ? (
+          <ol className="mt-6 border-t border-foreground">
+            {guides.map((g, i) => (
+              <li key={g.slug} className="flex items-baseline gap-5 border-b border-border py-3.5">
+                <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/guides/${g.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                    {g.h1}
+                  </Link>
+                  <p className="mt-1 text-sm text-muted-foreground">{g.seoDescription}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-4 border-t border-foreground pt-4 text-base text-muted-foreground">
+            No guide is dedicated to {c.name} yet. You can read{" "}
+            <Link href="/guides/how-to-tell-if-an-online-tool-uploads-your-files" className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+              how to tell whether an online tool uploads your files
+            </Link>{" "}
+            or browse{" "}
+            <Link href="/guides" className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+              all guides
+            </Link>
+            .
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="category-faq" className="mt-16 max-w-3xl">
+        <h2 id="category-faq" className="font-display text-3xl font-extrabold tracking-tight">
+          Frequently asked questions
+        </h2>
+        <div className="mt-6">
+          <FaqList items={content.faq} />
+        </div>
+      </section>
 
       <nav aria-label="Other drawers" className="mt-16">
         <h2 className="label-plate mb-3 text-foreground">Other drawers</h2>

@@ -1,8 +1,9 @@
-import type { CategoryId } from "../define";
+import type { CategoryId, ToolFaq } from "../define";
 
 /**
  * Search-facing copy for each category landing page. These pages aim at head terms such as "free pdf tools".
  * `intro` is 100-200 words in total, written for people (and answer engines) who have not seen the tools yet.
+ * `mostUsed` is an editorial "Start here" pick (up to 6 slugs from this category), not a usage measurement.
  */
 export interface CategoryContent {
   /** Page H1. */
@@ -13,6 +14,10 @@ export interface CategoryContent {
   seoDescription: string;
   /** Paragraphs shown under the H1. */
   intro: string[];
+  /** Up to 6 editorial starting tools belonging to this category. */
+  mostUsed: readonly string[];
+  /** 3 to 5 honest, category-wide questions and answers. */
+  faq: readonly ToolFaq[];
 }
 
 export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
@@ -25,6 +30,29 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Everything runs in your browser. Your PDF is read from your disk into the page's memory, changed there and saved back to your disk, so nothing is uploaded, you do not sign up, and the results carry no watermark of ours.",
       "Because the work happens on your device, very large files are limited by your device's memory, and a few jobs have honest limits that each tool page spells out: Compress PDF cannot make a file bigger, PDF to Text cannot read a scan, and Sign PDF adds a visible signature, not a certified digital one.",
     ],
+    mostUsed: ["merge-pdf", "compress-pdf", "split-pdf", "edit-pdf", "sign-pdf", "pdf-organizer"],
+    faq: [
+      {
+        question: "Are PDF files uploaded to a server?",
+        answer:
+          "No. Every PDF tool reads your file into your browser tab, processes it locally and saves the result back to your disk. You can verify this in your browser's Network tab while running any tool.",
+      },
+      {
+        question: "Is there a file size or page limit?",
+        answer:
+          "There are no account quotas or paywalls, though your device's memory sets a practical limit. Some heavier tools enforce explicit browser caps: Compress PDF accepts files up to 200 MB (and 1,000 pages in Smallest file mode), and Remove Blank Pages checks up to 1,000 pages.",
+      },
+      {
+        question: "Do the PDF tools work with password-protected files?",
+        answer:
+          "Yes. Tools that read PDFs prompt for the open password in your browser, decrypt the file locally and continue. Protect PDF and Unlock PDF also add or remove AES-256 and RC4 passwords without sending the password anywhere.",
+      },
+      {
+        question: "Do the PDF tools work offline?",
+        answer:
+          "Yes, once the page and any assets a tool needs (such as PDF.js for page previews or local OCR language data for Searchable PDF) have been loaded by your browser.",
+      },
+    ],
   },
   image: {
     h1: "Free online image tools with no upload",
@@ -34,6 +62,29 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "This drawer covers the common picture jobs: compress JPG, PNG and WebP files, resize photos, crop and straighten them, convert between formats, read or remove the hidden EXIF data, turn a picture into Base64 or SVG, convert SVG to PNG, and make or edit animated GIFs.",
       "Your pictures are opened by your own browser and processed in the page, so they are never uploaded. There is no account, and nothing is added to the result. You can check this in your browser's Network tab while you work.",
       "A few things are worth knowing. JPG and WebP are lossy, so each save at a lower quality loses some detail. PNG is lossless, so it only gets smaller if you resize or switch format. And limits such as the largest picture a browser can draw depend on your device, so very large images can be refused.",
+    ],
+    mostUsed: ["image-compressor", "image-converter", "image-resizer", "image-crop", "exif-remover", "image-target-size"],
+    faq: [
+      {
+        question: "Are my photos uploaded when I compress, resize or convert them?",
+        answer:
+          "No. Decoding, resizing, cropping, EXIF stripping and encoding all happen inside your browser on your own device. Nothing is uploaded and no watermark is added.",
+      },
+      {
+        question: "Which image formats are supported?",
+        answer:
+          "The core converter, compressor and resizer accept common browser formats including JPG, PNG, WebP, GIF, BMP and AVIF, and write JPG, PNG, WebP and AVIF where your browser supports AVIF encoding. Separate tools handle animated GIFs, APNG, SVG tracing and OCR.",
+      },
+      {
+        question: "Why can PNG files stay the same size when compressed?",
+        answer:
+          "PNG is a lossless format, so a quality slider does not apply to it. To make a PNG substantially smaller, resize its dimensions or convert it to WebP or JPEG.",
+      },
+      {
+        question: "Does removing EXIF data recompress my photo?",
+        answer:
+          "No. EXIF & Metadata Remover strips GPS and camera metadata from JPEG and PNG files losslessly without re-encoding the pixels. Tools that redraw pixels (such as Crop or Resize) also leave EXIF metadata out of the saved file.",
+      },
     ],
   },
   developer: {
@@ -45,6 +96,29 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "These are the tools people paste real work into: tokens, queries, configuration, headers. That is why they run in your browser and send nothing anywhere. The page can only talk to its own origin, which the browser enforces, and you can confirm it in the Network tab.",
       "Each tool says what it does not do. The XML formatter checks well-formedness, not schema validity. The JWT decoder verifies HMAC signatures, not RSA ones. The regex tester uses the JavaScript engine, so other flavors can differ in the details.",
     ],
+    mostUsed: ["json-formatter", "jwt-decoder", "regex-tester", "cron-explainer", "sql-formatter", "subnet-calculator"],
+    faq: [
+      {
+        question: "Is it safe to paste tokens, configs or queries here?",
+        answer:
+          "Every developer tool runs locally in your browser under a strict Content Security Policy that blocks outbound network calls. Tools that handle secrets — including JWT Decoder, JWT Generator, cURL to Fetch, Fetch to cURL and HTTP Header Explainer — also disable URL sharing so inputs are never written into the address bar.",
+      },
+      {
+        question: "Does JWT Decoder verify RS256 or ES256 signatures?",
+        answer:
+          "JWT Decoder decodes headers, payloads and expiry timestamps for any standard JWT, and verifies signatures for HMAC algorithms (HS256, HS384 and HS512) using Web Crypto. Asymmetric RSA and ECDSA signature verification is not built in.",
+      },
+      {
+        question: "Which regular expression flavor does Regex Tester use?",
+        answer:
+          "It runs your browser's built-in JavaScript RegExp engine, supporting g, i, m, s, u and y flags, named capture groups and lookbehind. PCRE-only or Python-only syntax can behave differently.",
+      },
+      {
+        question: "Do XML, YAML and JSON validators check schemas or only syntax?",
+        answer:
+          "JSON Formatter, YAML Validator, TOML Validator and XML Formatter check syntax (and common YAML pitfalls). For schema validation, use JSON Schema Validator or GraphQL Query Validator.",
+      },
+    ],
   },
   text: {
     h1: "Free online text tools",
@@ -54,6 +128,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Count words and characters, change text case, compare two versions of a document, find and replace in bulk, sort and deduplicate lists, clean up stray spaces and line breaks, reverse text, make URL slugs, check readability and turn HTML into Markdown.",
       "Text is often private: drafts, contracts, customer lists, code. These tools process it in your browser and never send it anywhere, so you can paste what you would not paste into a form on a website you do not know.",
       "They are plain tools for plain jobs, with sensible defaults so they work the moment you paste. Where a result is only a guide, such as a readability score, the tool page says so.",
+    ],
+    mostUsed: ["word-counter", "text-diff", "case-converter", "line-tools", "find-and-replace", "whitespace-cleaner"],
+    faq: [
+      {
+        question: "Does any text I paste leave my browser?",
+        answer:
+          "No. Counting, comparing, sorting, replacing and cleaning all run locally in JavaScript. For Text-to-Speech, your browser's built-in Web Speech API reads the text aloud (some operating systems label individual voices as network voices fetched by the OS, not by Toolwright).",
+      },
+      {
+        question: "Do the text tools handle accented characters and emoji accurately?",
+        answer:
+          "Yes. Tools such as Word & Character Counter and Text Reverser work with Unicode text, show UTF-8 byte counts alongside character counts, and keep multi-codepoint emoji intact.",
+      },
+      {
+        question: "Can I compare code as well as prose?",
+        answer:
+          "Yes. Text Diff Checker compares any plain text line by line, word by word or character by character, with side-by-side and inline views plus a copyable unified patch.",
+      },
     ],
   },
   data: {
@@ -65,6 +157,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "The conversion runs in your browser, so a configuration file with secrets in it, or a customer export, stays on your device. Quoting is kept intact, and each tool reports an error you can act on when the input is not valid.",
       "Converting between formats can lose information, because the formats do not hold the same things. CSV has no nesting, so nested JSON is flattened into dotted column names, and YAML comments do not survive a trip through JSON. The tool pages say what happens.",
     ],
+    mostUsed: ["json-csv-converter", "json-yaml-converter", "csv-delimiter-converter"],
+    faq: [
+      {
+        question: "Are CSV exports or configuration files uploaded?",
+        answer:
+          "No. All parsing and conversion run inside your browser tab, so customer exports and config files stay on your device.",
+      },
+      {
+        question: "What happens to nested JSON when converting to CSV?",
+        answer:
+          "Because CSV is flat, nested JSON objects are flattened into dotted column headers (such as user.email) so every field fits into a column. Going back from CSV to JSON keeps those column names as keys.",
+      },
+      {
+        question: "Do YAML comments survive converting YAML to JSON and back?",
+        answer:
+          "No. JSON has no comment syntax, so converting YAML to JSON strips comments permanently. Formatting and key order can also change.",
+      },
+    ],
   },
   encoding: {
     h1: "Free encoders, decoders and hash generators",
@@ -74,6 +184,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Encode and decode Base64 and URLs, escape and unescape HTML entities, strings and Unicode, turn text into hex or binary, compute MD5, SHA-1, SHA-256 and other hashes of text or files, and try classic puzzle ciphers such as ROT13 and Morse code.",
       "Encoding is not encryption. Base64, percent-encoding and the ciphers here hide nothing from anyone who wants to read the data, and MD5 and SHA-1 are not suitable for protecting passwords. The tool pages say when a result is only a representation.",
       "Hashes of files are computed in your browser, so a file never has to be uploaded to check its checksum.",
+    ],
+    mostUsed: ["base64-encoder", "hash-generator", "url-encoder", "html-entities", "string-escape", "hex-binary-converter"],
+    faq: [
+      {
+        question: "Is Base64, URL encoding or ROT13 a form of encryption?",
+        answer:
+          "No. Encodings and classic puzzle ciphers (ROT13, Caesar, Morse) have no secret key and can be reversed immediately by anyone. Do not use them to hide secrets.",
+      },
+      {
+        question: "Can Hash Generator check the checksum of a large file without uploading it?",
+        answer:
+          "Yes. File hashing reads the file directly in your browser and computes MD5, SHA-1, SHA-256, SHA-512, CRC-32 or HMAC locally without uploading a single byte.",
+      },
+      {
+        question: "Are MD5 and SHA-1 safe for storing passwords?",
+        answer:
+          "No. MD5 and SHA-1 are fast checksum hashes with known collision weaknesses and are unsuitable for password storage. Use them for legacy file checksums only.",
+      },
     ],
   },
   design: {
@@ -85,6 +213,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Your images and SVG files are processed in your browser and are never uploaded. QR codes are static, so they never expire and nothing redirects through a tracking service.",
       "A contrast ratio tells you whether text is legible against its background, but it does not replace testing with real users. The tools show you the numbers and what they mean.",
     ],
+    mostUsed: ["color-converter", "contrast-checker", "qr-code-generator", "svg-optimizer", "favicon-generator", "palette-generator"],
+    faq: [
+      {
+        question: "Do QR codes created here expire or track scans?",
+        answer:
+          "No. Every QR code encodes your link, text, Wi-Fi details or contact card directly into the static pattern. There is no redirect URL, no scan limit and no tracking.",
+      },
+      {
+        question: "Are my SVG files and brand images uploaded?",
+        answer:
+          "No. SVG optimization (via SVGO in a Web Worker), SVG editing, recoloring, color picking and favicon ZIP generation all run inside your browser.",
+      },
+      {
+        question: "Which color formats and accessibility standards are covered?",
+        answer:
+          "Color Converter supports HEX, RGB, HSL, HSV, CMYK and OKLCH, and WCAG Contrast Checker tests ratios against WCAG 2.1 AA and AAA thresholds for normal and large text.",
+      },
+    ],
   },
   generators: {
     h1: "Free generators: passwords, UUIDs, barcodes and text",
@@ -94,6 +240,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Make a strong random password or passphrase, generate UUIDs, ULIDs and NanoIDs in bulk, create Code 128, EAN and UPC barcodes as SVG or PNG, or produce placeholder text for a layout.",
       "Everything is generated on your device. Passwords and identifiers use your browser's cryptographic random number generator, and nothing you generate is sent or stored, so a password never leaves the page you made it on.",
       "A few honest notes: a barcode generator can draw any valid-looking number, but real product numbers come from GS1, and the strength of a generated password is shown as entropy in bits, so you can judge it yourself.",
+    ],
+    mostUsed: ["password-generator", "unique-id-generator", "barcode-generator", "lorem-ipsum", "data-matrix-generator", "pdf417-generator"],
+    faq: [
+      {
+        question: "How are passwords and UUIDs generated?",
+        answer:
+          "Password & Passphrase Generator and UUID, ULID & NanoID Generator use your browser's cryptographically secure random generator (crypto.getRandomValues). Nothing generated is logged, stored or sent to a server.",
+      },
+      {
+        question: "Can I generate real retail EAN or UPC product barcodes here?",
+        answer:
+          "Barcode Generator draws valid SVG and PNG barcodes (Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF-14 and more) with check digits, but official retail product numbers must be registered through GS1.",
+      },
+      {
+        question: "How many IDs or placeholder paragraphs can I generate at once?",
+        answer:
+          "UUID, ULID & NanoID Generator creates up to 1,000 IDs in one batch, Lorem Ipsum Generator creates up to 1,000 paragraphs, sentences or words, and Password Generator creates fresh passwords or passphrases on demand.",
+      },
     ],
   },
   markdown: {
@@ -105,6 +269,29 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "These tools turn PDFs, Word documents, web page HTML and CSV data into clean Markdown, and the token counter shows how many tokens a text uses before you paste it. Where a converter can compare, it shows the count before and after on your own file, so you see the saving instead of taking our word for it.",
       "Everything runs in your browser. Your files are read on your device and nothing is uploaded, which matters when the document is a contract or a report you would rather not hand to another website.",
     ],
+    mostUsed: ["pdf-to-markdown", "word-to-markdown", "html-to-markdown", "markdown-to-pdf", "markdown-table-generator", "ai-token-counter"],
+    faq: [
+      {
+        question: "Are documents uploaded when converting PDF, Word or PowerPoint to Markdown?",
+        answer:
+          "No. PDF, .docx, .pptx, HTML and image conversions run locally in your browser. Scanned pages and screenshots use on-device OCR (English and Arabic) served from this site.",
+      },
+      {
+        question: "Which AI tokenizer does AI Token Counter use?",
+        answer:
+          "It counts tokens with the o200k encoding used by GPT-4o and newer OpenAI models, running inside a local Web Worker. Claude and Gemini use different tokenizers, so the count is only a rough reference for those models.",
+      },
+      {
+        question: "Can Markdown to PDF handle non-Latin scripts?",
+        answer:
+          "Markdown to PDF supports Latin, Vietnamese, Cyrillic and Greek using Noto Sans font files served from this site. For Arabic or Hebrew right-to-left documents, use Markdown to Word instead.",
+      },
+      {
+        question: "Do Word to Markdown and PowerPoint to Markdown accept older .doc or .ppt files?",
+        answer:
+          "No, only modern Office Open XML formats (.docx and .pptx) are supported. Save older .doc or .ppt files as .docx or .pptx first in Word, PowerPoint or LibreOffice.",
+      },
+    ],
   },
   calculators: {
     h1: "Free online calculators and converters",
@@ -114,6 +301,24 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       "Work out a loan payment or what home you can afford, compound interest, a percentage, the days between two dates, a tip, a BMI, a unit price or an hourly rate. Convert units, time zones, number bases and Roman numerals, and spell numbers out in words.",
       "The numbers are calculated in your browser and are not stored or sent. Where a calculator can only illustrate, such as compound interest or affordability, the page says what it leaves out, like taxes, fees and inflation.",
       "These are quick calculators, not financial, legal or medical advice. Check anything important with a professional before you act on it.",
+    ],
+    mostUsed: ["unit-converter", "percentage-calculator", "loan-calculator", "date-calculator", "time-zone-converter", "salary-converter"],
+    faq: [
+      {
+        question: "Are my financial or health figures saved anywhere?",
+        answer:
+          "No. Calculations run in your browser and nothing is sent to a server. BMI Calculator also disables URL sharing so health inputs are never placed in the address bar.",
+      },
+      {
+        question: "Do the loan and mortgage calculators include property taxes and insurance?",
+        answer:
+          "Loan & Mortgage Calculator covers principal and interest only (with CSV amortization export). Use Mortgage Affordability Calculator when you want to factor in property tax, insurance, HOA dues and lender 28/36 ratios.",
+      },
+      {
+        question: "Do Time Zone Converter and Meeting Time Planner handle daylight saving time?",
+        answer:
+          "Yes. Both use your browser's built-in IANA time zone rules for the specific date you pick, so spring-forward and fall-back transitions are reflected accurately.",
+      },
     ],
   },
 };

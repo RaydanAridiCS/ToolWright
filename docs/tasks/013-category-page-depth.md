@@ -1,6 +1,6 @@
 # 013 Category pages: FAQ, guides and a "most used" row
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

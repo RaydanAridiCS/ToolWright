@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the tests read arbitrary parsed JSON-LD */
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
 import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowTrainingCrawlers } from "../src/lib/crawler-policy";
 import { HOME_FAQ } from "../src/lib/home-faq";
@@ -107,6 +107,8 @@ describe("structured data", () => {
       const ld = roundTrip(categoryLd(c, list));
       expect(ld.mainEntity.numberOfItems).toBe(list.length);
       expect(ld.mainEntity.itemListElement.map((i: any) => i.url)).toEqual(list.map((t) => absoluteUrl(`/tools/${t.slug}`)));
+      const faq = roundTrip(faqLd(CATEGORY_CONTENT[c.id].faq));
+      expect(faq.mainEntity.length).toBeGreaterThanOrEqual(3);
     }
   });
 

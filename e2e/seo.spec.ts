@@ -100,18 +100,32 @@ test.describe("tool pages without JavaScript", () => {
 });
 
 test.describe("category, catalogue and guide pages without JavaScript", () => {
-  test("a category page has its own H1, a unique intro and a link to every tool in the drawer", async ({ request }) => {
-    const page = await html(request, "/category/pdf");
-    const h = head(page);
-    expect(h.title).toBe("Free PDF Tools: Merge, Split, Compress, Sign | Toolwright");
-    expect(h.h1s).toEqual(["Free PDF tools that run in your browser"]);
-    expect(strip(page)).toContain("nothing is uploaded");
-    const links = new Set([...page.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]));
-    const ld = jsonLd(page);
-    const listed = ld.find((x) => x["@type"] === "CollectionPage")!.mainEntity.numberOfItems;
-    expect(listed).toBeGreaterThanOrEqual(10);
-    expect(links.size).toBe(listed);
-    expect(ld.some((x) => x["@type"] === "BreadcrumbList")).toBe(true);
+  test("every category page has its own H1, Start here row, guides section, FAQPage matching visible text and all drawer tools", async ({ request }) => {
+    const categories = ["text", "developer", "data", "encoding", "image", "pdf", "markdown", "design", "generators", "calculators"];
+    for (const id of categories) {
+      const page = await html(request, `/category/${id}`);
+      const h = head(page);
+      expect(h.h1s.length, id).toBe(1);
+      const text = strip(page);
+      expect(text, `${id} Start here`).toContain("Start here");
+      expect(text, `${id} Guides`).toContain("Guides for this category");
+      expect(text, `${id} FAQ`).toContain("Frequently asked questions");
+      expect(text, `${id} no analytics claim`).not.toMatch(/most popular/i);
+
+      const links = new Set([...page.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]));
+      const ld = jsonLd(page);
+      const listed = ld.find((x) => x["@type"] === "CollectionPage")!.mainEntity.numberOfItems;
+      expect(listed, id).toBeGreaterThanOrEqual(3);
+      expect(links.size, id).toBe(listed);
+      expect(ld.some((x) => x["@type"] === "BreadcrumbList"), id).toBe(true);
+
+      const faq = ld.find((x) => x["@type"] === "FAQPage");
+      expect(faq?.mainEntity?.length, `${id} FAQPage`).toBeGreaterThanOrEqual(3);
+      for (const q of faq!.mainEntity as { name: string; acceptedAnswer: { text: string } }[]) {
+        expect(text, `${id} visible question`).toContain(q.name);
+        expect(text, `${id} visible answer`).toContain(q.acceptedAnswer.text);
+      }
+    }
   });
 
   test("/tools lists every tool in the HTML, not only after JavaScript runs", async ({ request }) => {

@@ -16,7 +16,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 010 | SEO | [Four guides for PDF and image jobs](010-guides-pdf-and-image.md) | agent | todo |
 | 011 | SEO | [Four guides for developer tools](011-guides-developer.md) | agent | done (2026-12-11) |
 | 012 | SEO | [A `/changelog` page and a feed](012-changelog-page-and-feed.md) | agent | done (2026-12-11) |
-| 013 | SEO | [Category pages: FAQ, guides and a "most used" row](013-category-page-depth.md) | agent | todo |
+| 013 | SEO | [Category pages: FAQ, guides and a "most used" row](013-category-page-depth.md) | agent | done (2026-12-11) |
 | 014 | SEO | [Request board: put the ideas in the server HTML](014-request-board-server-html.md) | agent | todo |
 | 015 | SEO | [Search engines loop: verify, find what is not indexed, fix it, rewrite weak titles](015-search-engines-loop.md) | owner + agent | todo |
 | 016 | SEO | [Listings kit: ready-to-paste entries for directories and lists](016-listings-kit.md) | agent drafts, owner submits | todo |

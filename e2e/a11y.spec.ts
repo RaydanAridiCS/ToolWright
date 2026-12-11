@@ -10,6 +10,8 @@ const PAGES = [
   "/",
   "/tools",
   "/category/developer",
+  "/category/pdf",
+  "/category/data",
   "/guides",
   "/guides/compress-pdf-without-uploading",
   "/guides/cidr-notation-and-subnet-masks",

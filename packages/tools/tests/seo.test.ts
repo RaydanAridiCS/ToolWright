@@ -127,6 +127,22 @@ describe("category landing copy", () => {
     expect(JSON.stringify(c)).not.toMatch(BANNED);
     expect(JSON.stringify(c)).not.toMatch(INVENTED);
     expect(JSON.stringify(c)).not.toMatch(/self[- ]?host/i);
+    expect(c.mostUsed.length, `${id} mostUsed`).toBeGreaterThanOrEqual(1);
+    expect(c.mostUsed.length, `${id} mostUsed`).toBeLessThanOrEqual(6);
+    expect(new Set(c.mostUsed).size, `${id} duplicate mostUsed`).toBe(c.mostUsed.length);
+    for (const slug of c.mostUsed) {
+      const t = getTool(slug);
+      expect(t, `${id} mostUsed ${slug}`).toBeDefined();
+      expect(t?.category, `${id} mostUsed ${slug} wrong category`).toBe(id);
+    }
+    expect(c.faq.length, `${id} faq`).toBeGreaterThanOrEqual(3);
+    expect(c.faq.length, `${id} faq`).toBeLessThanOrEqual(5);
+    const questions = c.faq.map((f) => f.question.toLowerCase());
+    expect(new Set(questions).size, `${id} duplicate faq`).toBe(questions.length);
+    for (const f of c.faq) {
+      expect(f.question.endsWith("?"), `${id}: ${f.question}`).toBe(true);
+      expect(f.answer.length, `${id}: ${f.question}`).toBeLessThanOrEqual(600);
+    }
   });
   it("titles and descriptions are unique across categories", async () => {
     const { CATEGORY_CONTENT } = await import("../src");
