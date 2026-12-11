@@ -31,6 +31,19 @@ export interface ExtractedImage {
   height: number;
 }
 
+export interface SkippedImageGroup {
+  reason: string;
+  count: number;
+}
+
+export interface ExtractPdfImagesResult {
+  images: ExtractedImage[];
+  /** Grouped counts and reasons for embedded images that were skipped. */
+  skipped: SkippedImageGroup[];
+  /** Total number of embedded images skipped. */
+  skippedCount: number;
+}
+
 interface ImageRef {
   ref: PDFRef;
   stream: PDFRawStream | PDFStream;
@@ -261,8 +274,10 @@ function processImage(stream: PDFRawStream | PDFStream): ProcessResult {
  * Extract the embedded image assets from a PDF.
  * Returns one entry per unique image object; images reused across pages are deduplicated.
  * JPEGs are returned as-is; lossless images are returned as PNG.
+ * Any unsupported images are reported in `skipped` rather than failing the whole job,
+ * unless zero images could be extracted.
  */
-export async function extractPdfImages(bytes: Uint8Array): Promise<ExtractedImage[]> {
+export async function extractPdfImages(bytes: Uint8Array): Promise<ExtractPdfImagesResult> {
   const sizeCheck = checkFileSize(bytes.length);
   if (sizeCheck.refuse) throw new ExtractPdfImagesError(sizeCheck.refuse);
 
@@ -280,11 +295,11 @@ export async function extractPdfImages(bytes: Uint8Array): Promise<ExtractedImag
   }
 
   const images: ExtractedImage[] = [];
-  const skipped: string[] = [];
+  const skippedReasons: string[] = [];
   for (const { stream } of refs) {
     const result = processImage(stream);
     if (result.kind === "skipped") {
-      skipped.push(result.reason);
+      skippedReasons.push(result.reason);
       continue;
     }
     const index = images.length + 1;
@@ -295,9 +310,15 @@ export async function extractPdfImages(bytes: Uint8Array): Promise<ExtractedImag
   }
 
   if (images.length === 0) {
-    const reasons = [...new Set(skipped)].slice(0, 3).join("; ");
+    const reasons = [...new Set(skippedReasons)].slice(0, 3).join("; ");
     throw new ExtractPdfImagesError(`No images could be extracted. ${reasons ? `Reasons: ${reasons}.` : ""}`);
   }
 
-  return images;
+  const counts = new Map<string, number>();
+  for (const reason of skippedReasons) {
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  const skipped: SkippedImageGroup[] = Array.from(counts, ([reason, count]) => ({ reason, count }));
+
+  return { images, skipped, skippedCount: skippedReasons.length };
 }

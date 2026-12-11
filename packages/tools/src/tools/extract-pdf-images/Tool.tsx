@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, ImageIcon } from "lucide-react";
 import { Alert, Button, downloadBlob, formatFileSize } from "@toolwright/ui";
-import { extractPdfImages, type ExtractedImage } from "@toolwright/core/extract-pdf-images";
+import { extractPdfImages, type ExtractedImage, type ExtractPdfImagesResult } from "@toolwright/core/extract-pdf-images";
 import { PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource } from "../../shared/pdf-ui";
 import { createZip } from "../../shared/zip";
 import { errorMessage, pluralize } from "../../shared/format";
@@ -31,7 +31,7 @@ function Preview({ image }: { image: ExtractedImage }) {
 
 export default function Tool() {
   const pdf = usePdfSource();
-  const job = useJob<ExtractedImage[]>();
+  const job = useJob<ExtractPdfImagesResult>();
   const [zipping, setZipping] = useState(false);
   const [zipError, setZipError] = useState<string | null>(null);
 
@@ -51,7 +51,7 @@ export default function Tool() {
     if (!job.result) return;
     setZipping(true);
     try {
-      const entries = job.result.map((image) => ({ name: image.name, data: image.bytes }));
+      const entries = job.result.images.map((image) => ({ name: image.name, data: image.bytes }));
       const base = pdf.source?.file.name.replace(/\.pdf$/i, "") ?? "images";
       downloadBlob(createZip(entries), `${base}-images.zip`, "application/zip");
     } catch (err) {
@@ -61,7 +61,9 @@ export default function Tool() {
     }
   }
 
-  const images = job.result;
+  const images = job.result?.images;
+  const skipped = job.result?.skipped ?? [];
+  const skippedCount = job.result?.skippedCount ?? 0;
   const totalBytes = images?.reduce((sum, image) => sum + image.bytes.length, 0) ?? 0;
 
   return (
@@ -88,6 +90,17 @@ export default function Tool() {
 
       {images ? (
         <div className="flex flex-col gap-4" aria-live="polite">
+          {skippedCount > 0 ? (
+            <Alert tone="warning" title={`${pluralize(skippedCount, "embedded image")} skipped`}>
+              <p>
+                {skipped
+                  .map((item) => `${item.reason} (${item.count})`)
+                  .join("; ")}
+                .
+              </p>
+            </Alert>
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-3">
             {images.length > 1 ? (
               <Button variant="primary" size="md" disabled={zipping} onClick={() => void downloadZip()}>

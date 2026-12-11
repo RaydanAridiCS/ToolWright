@@ -1,6 +1,6 @@
 # 043 Extract PDF Images: show a note when unsupported images are skipped
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

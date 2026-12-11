@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import pkg from "@pdf-lib/upng";
 import { ExtractPdfImagesError, EXTRACT_PDF_IMAGES_LIMITS, checkFileSize, extractPdfImages } from "../src/extract-pdf-images";
 
@@ -77,11 +77,35 @@ describe("checkFileSize", () => {
   });
 });
 
+function attachUnsupportedImage(doc: PDFDocument, pageIndex: number, name: string, filter: "JPXDecode" | "CCITTFaxDecode" | "JBIG2Decode") {
+  const stream = doc.context.stream(new Uint8Array([0x00, 0x01, 0x02, 0x03]), {
+    Type: "XObject",
+    Subtype: "Image",
+    Width: 32,
+    Height: 32,
+    ColorSpace: "DeviceGray",
+    BitsPerComponent: 8,
+    Filter: filter,
+  });
+  const ref = doc.context.register(stream);
+  const page = doc.getPage(pageIndex);
+  const resources = page.node.Resources() ?? doc.context.obj({});
+  page.node.set(PDFName.of("Resources"), resources);
+  let xObjects = resources.lookupMaybe(PDFName.of("XObject"), PDFDict);
+  if (!xObjects) {
+    xObjects = doc.context.obj({});
+    resources.set(PDFName.of("XObject"), xObjects);
+  }
+  xObjects.set(PDFName.of(name), ref);
+}
+
 describe("extractPdfImages", () => {
   it("extracts a JPEG image from a PDF", async () => {
     const pdf = await makeImagePdf({ jpeg: true });
-    const images = await extractPdfImages(pdf);
+    const { images, skipped, skippedCount } = await extractPdfImages(pdf);
     expect(images).toHaveLength(1);
+    expect(skipped).toEqual([]);
+    expect(skippedCount).toBe(0);
     const jpeg = images[0]!;
     expect(jpeg).toMatchObject({
       name: "image-001.jpg",
@@ -96,8 +120,10 @@ describe("extractPdfImages", () => {
 
   it("extracts a PNG image from a PDF as a reconstructed PNG", async () => {
     const pdf = await makeImagePdf({ png: true });
-    const images = await extractPdfImages(pdf);
+    const { images, skipped, skippedCount } = await extractPdfImages(pdf);
     expect(images).toHaveLength(1);
+    expect(skipped).toEqual([]);
+    expect(skippedCount).toBe(0);
     const png = images[0]!;
     expect(png).toMatchObject({
       name: "image-001.png",
@@ -114,8 +140,36 @@ describe("extractPdfImages", () => {
 
   it("deduplicates an image used on multiple pages", async () => {
     const pdf = await makeImagePdf({ jpeg: true, pages: 3 });
-    const images = await extractPdfImages(pdf);
+    const { images } = await extractPdfImages(pdf);
     expect(images).toHaveLength(1);
+  });
+
+  it("returns extracted images alongside skipped counts and reasons for mixed PDFs", async () => {
+    const doc = await PDFDocument.create();
+    const jpg = await doc.embedJpg(makeJpeg());
+    const page = doc.addPage([200, 200]);
+    page.drawImage(jpg, { x: 10, y: 10, width: 100, height: 50 });
+    attachUnsupportedImage(doc, 0, "ImJpx", "JPXDecode");
+    attachUnsupportedImage(doc, 0, "ImCcitt", "CCITTFaxDecode");
+    attachUnsupportedImage(doc, 0, "ImJbig2", "JBIG2Decode");
+
+    const result = await extractPdfImages(await doc.save());
+    expect(result.images).toHaveLength(1);
+    expect(result.images[0]?.name).toBe("image-001.jpg");
+    expect(result.skippedCount).toBe(3);
+    expect(result.skipped).toEqual([
+      { reason: "JPEG 2000 images are not supported", count: 1 },
+      { reason: "CCITT and JBIG2 fax images are not supported", count: 2 },
+    ]);
+  });
+
+  it("throws a readable error listing reasons when every embedded image is unsupported", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    attachUnsupportedImage(doc, 0, "ImJpx", "JPXDecode");
+
+    await expect(extractPdfImages(await doc.save())).rejects.toThrow(ExtractPdfImagesError);
+    await expect(extractPdfImages(await doc.save())).rejects.toThrow(/JPEG 2000 images are not supported/);
   });
 
   it("reports a PDF with no images", async () => {

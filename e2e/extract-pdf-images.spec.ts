@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { PDFDocument } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import { unzipSync } from "fflate";
 import { appAlert, makeJpeg, makePng, trackRequests } from "./helpers";
 
@@ -58,6 +58,34 @@ test.describe("Extract PDF Images", () => {
       page.getByRole("button", { name: "Download image-001.png" }).click(),
     ]);
     expect(download.suggestedFilename()).toBe("image-001.png");
+  });
+
+  test("extracts supported images and displays a note when unsupported images are skipped", async ({ page }) => {
+    await page.goto("/tools/extract-pdf-images");
+    const doc = await PDFDocument.create();
+    const image = await doc.embedPng(new Uint8Array(await makePng(page, 60, 40)));
+    const pdfPage = doc.addPage([200, 200]);
+    pdfPage.drawImage(image, { x: 10, y: 10, width: 60, height: 40 });
+    const jpx = doc.context.register(
+      doc.context.stream(new Uint8Array([0x00, 0x01, 0x02, 0x03]), {
+        Type: "XObject",
+        Subtype: "Image",
+        Width: 32,
+        Height: 32,
+        ColorSpace: "DeviceGray",
+        BitsPerComponent: 8,
+        Filter: "JPXDecode",
+      }),
+    );
+    const xObjects = pdfPage.node.Resources()!.lookup(PDFName.of("XObject"), PDFDict)!;
+    xObjects.set(PDFName.of("ImJpx"), jpx);
+
+    await page.locator('input[type="file"]').setInputFiles({ name: "mixed-unsupported.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+    await page.getByRole("button", { name: "Extract images" }).click();
+    await expect(page.getByText("1 image found")).toBeVisible();
+    const skippedNote = page.getByRole("status");
+    await expect(skippedNote).toContainText("1 embedded image skipped");
+    await expect(skippedNote).toContainText("JPEG 2000 images are not supported (1)");
   });
 
   test("reports a PDF with no images", async ({ page }) => {
