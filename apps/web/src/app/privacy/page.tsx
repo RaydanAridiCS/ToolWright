@@ -1,14 +1,28 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
+import { JsonLd } from "../../components/json-ld";
 import { ProsePage } from "../../components/prose-page";
+import { pageMetadata } from "../../lib/seo";
 import { SITE } from "../../lib/site";
+import { breadcrumbLd, webPageLd } from "../../lib/structured-data";
 
-export const metadata: Metadata = pageMetadata({ title: "How Toolwright Keeps Your Files Private", description: "Toolwright tools run entirely in your browser. Here is exactly what that means, what is stored, and how you can verify it yourself.", path: "/privacy" });
+const DESCRIPTION = "Toolwright tools run entirely in your browser. Here is exactly what that means, what is stored, and how you can verify it yourself.";
+
+export const metadata: Metadata = pageMetadata({ title: "How Toolwright Keeps Your Files Private", description: DESCRIPTION, path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
-    <ProsePage kicker="The privacy model" title="How privacy works" intro="“Your data never leaves your device” is easy to say. This page explains how it is true, what the few exceptions are, and how to check for yourself.">
+    <>
+      <JsonLd
+        data={[
+          webPageLd({ name: "How privacy works", description: DESCRIPTION, path: "/privacy" }),
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Privacy", path: "/privacy" },
+          ]),
+        ]}
+      />
+      <ProsePage kicker="The privacy model" title="How privacy works" intro="“Your data never leaves your device” is easy to say. This page explains how it is true, what the few exceptions are, and how to check for yourself.">
       <h2>The short version</h2>
       <ul>
         <li>
@@ -102,5 +116,6 @@ export default function PrivacyPage() {
         . Privacy bugs are treated as top priority.
       </p>
     </ProsePage>
+    </>
   );
 }

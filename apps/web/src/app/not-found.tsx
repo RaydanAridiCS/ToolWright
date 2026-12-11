@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClasses } from "@toolwright/ui";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMetadata({
+  title: "Page not found",
+  description: "The link may be old, or the tool may have moved. Browse all Toolwright tools or request one.",
+  path: "/not-found",
+  image: { path: "/opengraph-image", alt: "Toolwright: Page not found" },
+  noindex: true,
+});
 
 export default function NotFound() {
   return (

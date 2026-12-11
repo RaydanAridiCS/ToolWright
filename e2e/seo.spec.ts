@@ -153,6 +153,25 @@ test.describe("category, catalogue and guide pages without JavaScript", () => {
     await page.waitForLoadState("networkidle");
     expect(tracker.external(baseURL!)).toEqual([]);
   });
+
+  test("the four static pages carry AboutPage or WebPage JSON-LD and a BreadcrumbList", async ({ request }) => {
+    const pages: { path: string; type: "AboutPage" | "WebPage" }[] = [
+      { path: "/about", type: "AboutPage" },
+      { path: "/privacy", type: "WebPage" },
+      { path: "/contribute", type: "WebPage" },
+      { path: "/requests", type: "WebPage" },
+    ];
+    for (const { path, type } of pages) {
+      const page = await html(request, path);
+      const h = head(page);
+      const ld = jsonLd(page);
+      const doc = ld.find((x) => x["@type"] === type);
+      expect(doc, `${path} ${type}`).toMatchObject({ name: h.h1s[0], description: h.description, url: h.canonical });
+      const crumbs = ld.find((x) => x["@type"] === "BreadcrumbList");
+      expect(crumbs?.itemListElement.map((i: any) => i.item), `${path} breadcrumbs`).toEqual([`${ORIGIN}/`, h.canonical]);
+      expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|ratingValue|review/i);
+    }
+  });
 });
 
 test.describe("crawler files", () => {
@@ -182,7 +201,9 @@ test.describe("crawler files", () => {
 
   test("the sitemap carries real dates, not a build timestamp, and no priority or changefreq", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     const dates = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]!);
+    expect(dates.length).toBe(urls.length);
     expect(dates.length).toBeGreaterThan(100);
     for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(xml).not.toMatch(/<priority>|<changefreq>/);

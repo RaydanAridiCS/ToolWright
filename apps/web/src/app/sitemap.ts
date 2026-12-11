@@ -25,6 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/privacy", pageDates["/privacy"]),
     entry("/about", pageDates["/about"]),
     entry("/contribute", pageDates["/contribute"]),
-    entry("/requests"),
+    entry("/requests", pageDates["/requests"]),
   ];
 }

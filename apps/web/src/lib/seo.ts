@@ -44,8 +44,9 @@ export function pageMetadata({ title, description, path, image, ogTitle, article
   return {
     title,
     description,
-    alternates: { canonical: path },
+    ...(noindex ? {} : { alternates: { canonical: path } }),
     openGraph: article ? { ...common, type: "article", publishedTime: article.published, modifiedTime: article.updated } : { ...common, type: "website" },
+    // No twitter:site yet: the brand has no X account. Add `site: "@..."` here if one is created.
     twitter: { card: "summary_large_image", title: social, description, images: [{ url: cardUrl, alt: card.alt }] },
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
   };

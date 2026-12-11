@@ -8,7 +8,7 @@ import { buildLlmsFullTxt, buildLlmsTxt } from "../src/lib/llms";
 import { cardPath, pageMetadata } from "../src/lib/seo";
 import { shortLine } from "../src/lib/og-card";
 import { SITE, absoluteUrl } from "../src/lib/site";
-import { articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, organizationLd, toolLd, websiteLd } from "../src/lib/structured-data";
+import { aboutPageLd, articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, organizationLd, toolLd, webPageLd, websiteLd } from "../src/lib/structured-data";
 
 const BANNED = /gradient|blur|glow|backdrop-/i;
 const INVENTED = /aggregaterating|ratingvalue|reviewcount|trusted by|millions of (users|people)|#1\b|guaranteed? (to )?rank/i;
@@ -33,7 +33,10 @@ describe("site metadata", () => {
     expect((m.openGraph as any).title).toBe("About Toolwright | Toolwright");
     expect((m.openGraph as any).images[0]).toMatchObject({ url: absoluteUrl("/x/opengraph-image"), width: 1200, height: 630, alt: "About card" });
     expect((m.twitter as any).images[0].alt).toBe("About card");
-    expect(pageMetadata({ title: "t", description: "d", path: "/", noindex: true }).robots).toMatchObject({ index: false });
+    const noindex = pageMetadata({ title: "Page not found", description: "Not found.", path: "/not-found", noindex: true });
+    expect(noindex.robots).toMatchObject({ index: false, follow: false });
+    expect(noindex.alternates).toBeUndefined();
+    expect((m.twitter as any).site).toBeUndefined();
   });
 
   it("gives every page its own card at <path>/opengraph-image, with the type and size link-preview crawlers read", () => {
@@ -126,6 +129,42 @@ describe("structured data", () => {
       expect(f.answer.length).toBeGreaterThan(40);
     }
     expect(JSON.stringify(HOME_FAQ)).not.toMatch(/self[- ]?host|gradient|blur|glow|backdrop-/i);
+  });
+
+  it("static page builders produce AboutPage and WebPage linked to the site and organization", () => {
+    const about = roundTrip(aboutPageLd({ name: "About Toolwright", description: "About the site.", path: "/about" }));
+    expect(about).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: "About Toolwright",
+      description: "About the site.",
+      url: absoluteUrl("/about"),
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE.url}/#website` },
+      mainEntity: { "@id": `${SITE.url}/#organization` },
+    });
+
+    const page = roundTrip(webPageLd({ name: "How privacy works", description: "Privacy details.", path: "/privacy" }));
+    expect(page).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "How privacy works",
+      description: "Privacy details.",
+      url: absoluteUrl("/privacy"),
+      inLanguage: "en",
+      isPartOf: { "@id": `${SITE.url}/#website` },
+    });
+    expect(page.mainEntity).toBeUndefined();
+    expect(JSON.stringify([about, page])).not.toMatch(INVENTED);
+  });
+
+  it("sitemap gives every indexable page a real date, including /requests", async () => {
+    const entries = (await import("../src/app/sitemap")).default();
+    expect(entries.length).toBeGreaterThan(100);
+    for (const entry of entries) {
+      expect(entry.lastModified, entry.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+    expect(entries.find((e) => e.url === absoluteUrl("/requests"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 

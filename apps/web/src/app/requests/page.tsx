@@ -1,13 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "../../lib/seo";
+import { JsonLd } from "../../components/json-ld";
 import { RequestBoard } from "../../components/request-board";
+import { pageMetadata } from "../../lib/seo";
+import { breadcrumbLd, webPageLd } from "../../lib/structured-data";
 
-export const metadata: Metadata = pageMetadata({ title: "Request a Tool", description: "Suggest the next Toolwright tool and vote on ideas from the community. No account needed.", path: "/requests" });
+const DESCRIPTION = "Suggest the next Toolwright tool and vote on ideas from the community. No account needed.";
+
+export const metadata: Metadata = pageMetadata({ title: "Request a Tool", description: DESCRIPTION, path: "/requests" });
 
 export default function RequestsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd
+        data={[
+          webPageLd({ name: "Request a tool", description: DESCRIPTION, path: "/requests" }),
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Request a tool", path: "/requests" },
+          ]),
+        ]}
+      />
       <p className="label-plate mb-3">The request board</p>
       <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.028em]">Request a tool</h1>
       <p className="mt-4 max-w-xl text-lg">

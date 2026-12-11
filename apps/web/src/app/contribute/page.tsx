@@ -1,14 +1,28 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
+import { JsonLd } from "../../components/json-ld";
 import { ProsePage } from "../../components/prose-page";
+import { pageMetadata } from "../../lib/seo";
 import { SITE } from "../../lib/site";
+import { breadcrumbLd, webPageLd } from "../../lib/structured-data";
 
-export const metadata: Metadata = pageMetadata({ title: "Contribute a Tool to Toolwright", description: "Add a tool, fix a bug or improve the docs. Every Toolwright tool is a single folder, and a generator scaffolds it for you.", path: "/contribute" });
+const DESCRIPTION = "Add a tool, fix a bug or improve the docs. Every Toolwright tool is a single folder, and a generator scaffolds it for you.";
+
+export const metadata: Metadata = pageMetadata({ title: "Contribute a Tool to Toolwright", description: DESCRIPTION, path: "/contribute" });
 
 export default function ContributePage() {
   return (
-    <ProsePage kicker="Join the workshop" title="Contribute" intro="The easiest way to add to Toolwright is to add a tool. Each one lives in its own folder, so you never need to touch the rest of the app.">
+    <>
+      <JsonLd
+        data={[
+          webPageLd({ name: "Contribute", description: DESCRIPTION, path: "/contribute" }),
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Contribute", path: "/contribute" },
+          ]),
+        ]}
+      />
+      <ProsePage kicker="Join the workshop" title="Contribute" intro="The easiest way to add to Toolwright is to add a tool. Each one lives in its own folder, so you never need to touch the rest of the app.">
       <h2>Add a tool in five steps</h2>
       <ol>
         <li>
@@ -72,5 +86,6 @@ pnpm run new-tool my-tool-name`}</code>
         . Thank you for helping build it.
       </p>
     </ProsePage>
+    </>
   );
 }

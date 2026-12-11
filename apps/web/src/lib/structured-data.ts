@@ -132,6 +132,30 @@ export function categoryLd(category: Category, list: readonly ToolMeta[]): Ld {
   return itemListLd(CATEGORY_BY_ID[category.id].name, `/category/${category.id}`, list.map((t) => ({ name: t.name, path: `/tools/${t.slug}` })));
 }
 
+export interface WebPageInput {
+  name: string;
+  description: string;
+  path: string;
+  type?: "WebPage" | "AboutPage";
+}
+
+export function webPageLd({ name, description, path, type = "WebPage" }: WebPageInput): Ld {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    name,
+    description,
+    url: absoluteUrl(path),
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(type === "AboutPage" ? { mainEntity: { "@id": ORGANIZATION_ID } } : {}),
+  };
+}
+
+export function aboutPageLd(input: Omit<WebPageInput, "type">): Ld {
+  return webPageLd({ ...input, type: "AboutPage" });
+}
+
 export interface ArticleInput {
   title: string;
   description: string;

@@ -74,6 +74,7 @@ Built by `lib/structured-data.ts` and tested by parsing the output (`apps/web/te
 | Tool | WebApplication (name, url, description, `applicationCategory`, `operatingSystem: Any`, `browserRequirements`, `isAccessibleForFree`, a price-0 Offer, `featureList`, publisher), BreadcrumbList, FAQPage, HowTo |
 | Category and `/tools` | CollectionPage with an ItemList of every tool, BreadcrumbList |
 | Guide | Article (true published and modified dates, Organization author), BreadcrumbList, FAQPage |
+| Static pages (`/about`, `/privacy`, `/contribute`, `/requests`) | `AboutPage` on `/about`, `WebPage` on the other three, BreadcrumbList |
 
 There is no `aggregateRating`, no review markup and no invented numbers. Google has limited the rich results it shows for FAQ and HowTo, but the markup still helps answer engines understand the page, so it is kept accurate: every question and step in the markup is also on the page.
 
@@ -90,7 +91,7 @@ There is no `aggregateRating`, no review markup and no invented numbers. Google 
 
 ## Sitemap and dates
 
-`sitemap.xml` lists every indexable URL: home, `/tools`, categories, tools, guides and the static pages (133 at the time of writing). `priority` and `changefreq` are left out because search engines ignore them. `lastmod` is the date the page's source last changed:
+`sitemap.xml` lists every indexable URL: home, `/tools`, categories, tools, guides and the static pages (run the sitemap test for the current count). `priority` and `changefreq` are left out because search engines ignore them. `lastmod` is the date the page's source last changed:
 
 - tools: the last commit that touched `packages/tools/src/tools/<slug>/` (or today, if it has uncommitted changes);
 - categories, `/tools` and `/`: the newest of their tools;

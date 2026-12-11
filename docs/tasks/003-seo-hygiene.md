@@ -1,6 +1,6 @@
 # 003 SEO hygiene: markup on the static pages, sitemap date, stale numbers
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 
