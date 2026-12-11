@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How is the monthly payment calculated?", answer: "It uses the standard amortization formula from the amount, the yearly interest rate and the number of payments." },
     { question: "What is an amortization schedule?", answer: "A table that shows, for every payment, how much goes to interest and how much reduces the balance." },
     { question: "Does it include taxes, insurance or fees?", answer: "No. It covers principal and interest only. For a home budget with taxes and insurance, use the Mortgage Affordability Calculator." },
+    { question: "Can I export the amortization schedule?", answer: "Yes. Use the CSV button above the schedule table to download every period's payment, principal, interest and remaining balance. You can also switch between monthly, bi-weekly, weekly, quarterly and yearly payments." },
   ],
   nextStep: { slug: "mortgage-affordability-calculator", text: "Not sure what you can borrow? Work out what home fits your income." },
   related: ["compound-interest-calculator", "percentage-calculator", "tip-calculator", "mortgage-affordability-calculator"],

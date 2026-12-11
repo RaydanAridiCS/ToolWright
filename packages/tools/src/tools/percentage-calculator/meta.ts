@@ -21,6 +21,7 @@ export default defineTool({
     { question: "How do I calculate a percentage of a number?", answer: "Multiply the number by the percentage and divide by 100. The calculator does it for you: enter the percentage and the number." },
     { question: "How do I calculate percentage change?", answer: "Subtract the old value from the new one, divide by the old value and multiply by 100. Enter both values and the calculator shows the change." },
     { question: "How do I increase a number by a percentage?", answer: "Use the increase mode, enter the number and the percentage, and read the new value." },
+    { question: "How do I calculate a discount?", answer: "Use the decrease block at the bottom: enter the original price as the value and the discount percentage in the decrease field to see the final price." },
   ],
   nextStep: { slug: "tip-calculator", text: "Splitting a bill? Work out the tip and each share." },
   related: ["tip-calculator", "unit-converter", "loan-calculator", "salary-converter"],

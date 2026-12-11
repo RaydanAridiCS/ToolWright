@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How does it handle several lines?", answer: "Each line is converted on its own, so a list of names or variables keeps its line breaks." },
     { question: "What is the difference between camelCase and PascalCase?", answer: "camelCase starts with a lowercase letter (userName). PascalCase capitalizes the first letter as well (UserName)." },
     { question: "Is my text uploaded?", answer: "No. The conversion runs in your browser and nothing is sent anywhere." },
+    { question: "Which case styles are included?", answer: "camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case, path/case, Title Case, Sentence case, UPPER CASE, lower case and sWAP cASE." },
   ],
   nextStep: { slug: "slug-generator", text: "Turning titles into URLs? Make clean slugs with the Slug Generator." },
   related: ["slug-generator", "line-tools", "word-counter"],

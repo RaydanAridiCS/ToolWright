@@ -22,6 +22,7 @@ export default defineTool({
     { question: "What does * mean in a cron expression?", answer: "An asterisk means every value of that field, so * in the minute field means every minute." },
     { question: "What do the five fields mean?", answer: "In order: minute, hour, day of month, month and day of week. For example, 30 2 * * 1 means 02:30 every Monday." },
     { question: "Which time zone are the next runs shown in?", answer: "You can choose UTC or your local time zone. Your server decides which zone the real schedule uses, so check it there." },
+    { question: "Does it support 6-field cron expressions with seconds?", answer: "No. This tool parses standard five-field Unix cron expressions (minute through day of week) and shortcuts such as @hourly, @daily, @weekly and @monthly." },
   ],
   nextStep: { slug: "timestamp-converter", text: "Debugging a schedule? Convert Unix timestamps to dates." },
   related: ["timestamp-converter", "time-zone-converter", "regex-tester"],

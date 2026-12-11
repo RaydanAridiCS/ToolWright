@@ -21,6 +21,7 @@ export default defineTool({
     { question: "What is lorem ipsum?", answer: "Placeholder text that fills a layout so you can judge the design without real copy. It is scrambled Latin and carries no meaning." },
     { question: "Can I get the text wrapped in HTML?", answer: "Yes. Turn on the option to wrap each paragraph in paragraph tags." },
     { question: "Is anything sent to a server?", answer: "No. The text is generated in your browser." },
+    { question: "How much placeholder text can I generate at once?", answer: "Up to 1,000 paragraphs, sentences or words in one run. You can also turn off the classic opening sentence if you want varied placeholder text from the first word." },
   ],
   nextStep: { slug: "word-counter", text: "Filling a layout? Count the words in your placeholder text." },
   related: ["word-counter", "unique-id-generator", "password-generator"],

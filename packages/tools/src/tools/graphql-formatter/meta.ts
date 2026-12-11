@@ -35,5 +35,6 @@ export default defineTool({
       answer: "It only changes spacing, line breaks and commas. The tests check that formatting and minifying keep every token, and that formatting twice gives the same result as once.",
     },
   ],
+  nextStep: { slug: "graphql-validator", text: "Want to check the query against a schema too? Use the GraphQL Validator." },
   related: ["json-formatter", "sql-formatter", "curl-to-fetch", "fetch-to-curl", "http-header-explainer"],
 });

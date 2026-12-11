@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I compare two texts?", answer: "Paste one version on each side and the differences are highlighted straight away." },
     { question: "Can it compare code?", answer: "Yes. It works on any text, and the line-by-line view suits code." },
     { question: "Is my text uploaded?", answer: "No. The comparison runs in your browser." },
+    { question: "Can I ignore capitalization or whitespace differences?", answer: "Yes. Turn on Ignore case in any mode, or Ignore whitespace in line mode, to focus on content changes. You can also copy the output as a standard unified patch." },
   ],
   nextStep: { slug: "json-diff", text: "Comparing JSON? Use the JSON Diff to ignore key order and spacing." },
   related: ["find-and-replace", "json-formatter", "line-tools", "json-diff"],

@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert PNG to JPG?", answer: "Drop the PNG, choose JPG as the output format and download the result. Transparent areas are filled with a background color, because JPG has no transparency." },
     { question: "Is AVIF supported?", answer: "AVIF output depends on your browser, so the option is marked (if supported)." },
     { question: "Are my images uploaded?", answer: "No. They are converted in your browser and never leave your device." },
+    { question: "Which input formats can it read?", answer: "Any image format your browser can decode, including JPG, PNG, WebP, GIF, BMP and AVIF, and outputs JPEG, PNG, WebP or AVIF where supported. Animated images are exported as a single frame." },
   ],
   nextStep: { slug: "image-compressor", text: "Converted and still too large? Compress the image further." },
   related: ["image-compressor", "image-resizer", "svg-to-png", "image-to-svg", "gif-maker", "image-crop"],

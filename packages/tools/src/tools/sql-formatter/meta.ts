@@ -22,6 +22,7 @@ export default defineTool({
     { question: "Which SQL dialects are supported?", answer: "PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, BigQuery and Snowflake." },
     { question: "Does formatting change what the query does?", answer: "No. Formatting only changes whitespace and keyword case, not the logic." },
     { question: "Are my queries uploaded?", answer: "No. Formatting runs in your browser." },
+    { question: "Can I change keyword casing and indentation?", answer: "Yes. Choose uppercase, lowercase or keep keywords as typed, set indentation to 2 spaces, 4 spaces or tabs, or switch to minify to collapse whitespace." },
   ],
   nextStep: { slug: "text-diff", text: "Comparing two versions of a query? Use the Text Diff Checker." },
   related: ["graphql-formatter", "json-formatter", "text-diff", "string-escape"],

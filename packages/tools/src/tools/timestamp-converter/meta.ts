@@ -20,6 +20,9 @@ export default defineTool({
   howTo: ["Paste a timestamp, or pick a date.", "Read the date in ISO 8601, UTC and the time zone you choose.", "Copy the value you need."],
   faq: [
     { question: "How does it know if a number is seconds or milliseconds?", answer: "By magnitude: values below 100 billion are treated as seconds, then milliseconds, microseconds and nanoseconds as the numbers grow. The detected unit is shown." },
+    { question: "What is a Unix timestamp?", answer: "It is the number of seconds (or milliseconds) elapsed since 1970-01-01 00:00:00 UTC, without leap seconds. Negative numbers represent dates before 1970." },
+    { question: "Can I convert a date in a specific time zone to a timestamp?", answer: "Yes. Choose any IANA time zone in the selector, then pick a date and time under Date to timestamp to get Unix seconds, milliseconds and ISO 8601 UTC." },
+    { question: "Are my timestamps or dates sent to a server?", answer: "No. Every conversion and the live clock run in your browser using your browser's built-in IANA time zone data." },
   ],
   nextStep: { slug: "time-zone-converter", text: "Need the same moment in several cities? Convert between time zones." },
   related: ["time-zone-converter", "date-calculator", "cron-explainer"],

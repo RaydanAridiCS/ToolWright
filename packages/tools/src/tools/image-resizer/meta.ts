@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I resize an image without losing quality?", answer: "Making an image smaller keeps it sharp, while making it bigger cannot add detail. Keep the aspect ratio locked and save to a lossless format such as PNG if you need to avoid extra compression." },
     { question: "Can I resize many images at once?", answer: "Yes. Drop several images, set the size once and download them together as a ZIP." },
     { question: "Are my images uploaded?", answer: "No. Resizing happens in your browser." },
+    { question: "Will Fit within a maximum size stretch smaller images?", answer: "No. Fit mode scales larger images down to fit inside your maximum width and height without upscaling smaller ones. Use Exact dimensions or Scale by percentage if you want to enlarge an image." },
   ],
   nextStep: { slug: "image-compressor", text: "Next, shrink the file size with the Image Compressor." },
   related: ["image-compressor", "image-converter", "exif-remover", "gif-editor", "favicon-generator", "image-crop"],

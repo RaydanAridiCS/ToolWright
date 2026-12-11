@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I remove duplicate lines?", answer: "Paste the list and turn on remove duplicates. Each line is kept once." },
     { question: "What is natural sort?", answer: "Natural sort puts numbers in numeric order, so item 2 comes before item 10 instead of after it." },
     { question: "Is my list uploaded?", answer: "No. The lines are processed in your browser." },
+    { question: "Can duplicate removal ignore letter case?", answer: "Yes. Turn on Ignore case and lines that differ only by uppercase or lowercase are treated as duplicates. You can also trim spaces on each line before deduplicating." },
   ],
   nextStep: { slug: "whitespace-cleaner", text: "Messy spacing too? Remove extra spaces and line breaks." },
   related: ["find-and-replace", "whitespace-cleaner", "word-frequency"],

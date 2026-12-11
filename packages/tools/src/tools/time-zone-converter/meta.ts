@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert time between time zones?", answer: "Pick a date and time in the first zone, add the other zones and read the same moment in each." },
     { question: "Does it handle daylight saving time?", answer: "Yes. The conversion uses the time zone rules for the date you pick." },
     { question: "Is it accurate for any date?", answer: "It relies on the time zone data in your browser, so very old or far-future dates follow the rules your browser knows." },
+    { question: "Does it show when another time zone is on a different day?", answer: "Yes. Each converted zone shows its UTC offset and a day shift indicator such as +1 day or -1 day whenever the equivalent time falls on the next or previous calendar date." },
   ],
   nextStep: { slug: "meeting-planner", text: "Scheduling a meeting? Find working hours that overlap." },
   related: ["meeting-planner", "timestamp-converter", "date-calculator", "cron-explainer"],

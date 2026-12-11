@@ -20,6 +20,9 @@ export default defineTool({
   howTo: ["Enter the text color and the background color.", "Read the contrast ratio and the AA and AAA results for normal and large text.", "Adjust a color until the checks you need pass."],
   faq: [
     { question: "What ratios do WCAG AA and AAA require?", answer: "AA needs 4.5:1 for normal text and 3:1 for large text (18pt, or 14pt bold). AAA needs 7:1 for normal text and 4.5:1 for large text." },
+    { question: "Which color formats can I enter?", answer: "HEX (such as #1b1a15 or #fff), rgb(), hsl() and standard CSS color names, or choose a color with the picker." },
+    { question: "How does it handle transparent colors?", answer: "Transparency is ignored: the ratio is calculated for fully opaque colors, and a note appears if either color has an alpha value below 1." },
+    { question: "What counts as large text in WCAG?", answer: "At least 18pt (about 24px) regular text, or 14pt (about 18.67px) bold text. Smaller text is checked against the normal text thresholds." },
   ],
   nextStep: { slug: "color-converter", text: "Need the color in another format? Convert HEX, RGB, HSL and more." },
   related: ["color-converter", "palette-generator", "image-color-picker"],

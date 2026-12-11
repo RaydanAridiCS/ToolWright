@@ -39,5 +39,6 @@ export default defineTool({
       answer: "It is the weights that give a BMI of 18.5 to 24.9 at your height, the WHO healthy range for adults. It is a guide, and a healthy weight for you depends on much more than this.",
     },
   ],
+  nextStep: { slug: "unit-converter", text: "Need to convert kilograms, pounds, centimetres or feet? Use the Unit Converter." },
   related: ["percentage-calculator", "unit-converter", "tip-calculator", "date-calculator", "word-counter"],
 });

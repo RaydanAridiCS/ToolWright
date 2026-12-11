@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert cm to inches?", answer: "Choose length, enter the value in centimeters and read the result in inches. One inch is exactly 2.54 centimeters." },
     { question: "How do I convert Celsius to Fahrenheit?", answer: "Choose temperature, enter the Celsius value and read Fahrenheit. The formula is multiply by 9/5 and add 32." },
     { question: "Which units are covered?", answer: "Length, mass, temperature, volume, area, speed, time, digital storage, energy, pressure and angle." },
+    { question: "Does it show conversions for other units at the same time?", answer: "Yes. Below the main result, a conversion table lists your input value in every other unit within the chosen category so you can compare and copy them without re-entering the number." },
   ],
   nextStep: { slug: "number-base-converter", text: "Converting numbers between bases? Use the Number Base Converter." },
   related: ["percentage-calculator", "number-base-converter", "date-calculator"],

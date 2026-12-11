@@ -27,6 +27,14 @@ export default defineTool({
       question: "Is MD5 secure?",
       answer: "No. MD5 and SHA-1 are broken for security purposes. Use them only for checksums and compatibility; prefer SHA-256 or better.",
     },
+    {
+      question: "How do I verify a downloaded file's checksum?",
+      answer: "Switch to File mode, drop the file, then paste the expected checksum into Compare with a known hash. The tool tells you immediately which algorithm matches.",
+    },
+    {
+      question: "Can I compute an HMAC for a file or only for text?",
+      answer: "HMAC-SHA digests are computed in Text mode when you enter a secret key. Your text and secret key stay in this tab and are never uploaded.",
+    },
   ],
   nextStep: { slug: "password-generator", text: "Need a strong secret to start from? Generate a password." },
   related: ["jwt-decoder", "base64-encoder", "password-generator"],

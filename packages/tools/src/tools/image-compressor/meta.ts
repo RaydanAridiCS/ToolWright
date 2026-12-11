@@ -21,6 +21,8 @@ export default defineTool({
   faq: [
     { question: "Is my image uploaded to a server?", answer: "No. Compression uses your browser's canvas, so the image stays on your device. You can verify this with your browser's network tab." },
     { question: "Will compression remove EXIF metadata?", answer: "Yes. Re-encoding through the canvas drops EXIF and other metadata, including GPS location. Use the EXIF Remover if you want to strip metadata without recompressing." },
+    { question: "Why did my PNG not get smaller?", answer: "PNG is lossless, so the quality slider does not apply to PNG output. To make a PNG significantly smaller, switch Output format to WebP or JPEG, or resize the image." },
+    { question: "Can I compress images to a specific size like 100 KB?", answer: "This tool lets you set a quality percentage and optional dimensions. To aim under an exact kilobyte cap, use Compress Image to Target Size." },
   ],
   nextStep: { slug: "image-resizer", text: "Still too big? Resize the image to smaller dimensions as well." },
   related: ["image-converter", "image-resizer", "exif-remover", "gif-editor", "svg-optimizer", "image-crop"],

@@ -21,6 +21,8 @@ export default defineTool({
   faq: [
     { question: "Will my QR code stop working?", answer: "No. These are static QR codes: the content is encoded directly in the image, with no redirect service in between. They keep working forever and nothing about scans is tracked." },
     { question: "What error correction level should I choose?", answer: "Medium (M) suits most uses. Choose Quartile or High if the code will be printed small, worn, or have a logo placed over it, at the cost of a denser pattern." },
+    { question: "Should I download SVG or PNG?", answer: "Choose SVG for print, posters or design software because it scales sharply to any size. Choose PNG for quick sharing, slides or apps that only accept raster images." },
+    { question: "Is my Wi-Fi password uploaded or put in the URL?", answer: "No. Wi-Fi QR codes are generated locally in your browser, and the Wi-Fi password is excluded from shareable links so it never appears in your address bar." },
   ],
   nextStep: { slug: "barcode-generator", text: "Labelling products? Make an EAN or Code 128 barcode." },
   related: ["utm-builder", "url-cleaner", "image-to-base64", "barcode-generator"],

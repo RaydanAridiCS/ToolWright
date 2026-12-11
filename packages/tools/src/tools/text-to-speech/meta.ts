@@ -41,6 +41,11 @@ export default defineTool({
       answer:
         "No. This tool is a preview for checking copy. Browsers do not expose the raw audio stream from speech synthesis.",
     },
+    {
+      question: "Can I adjust the voice speed and pitch?",
+      answer:
+        "Yes. Set speed from 0.1 to 10, pitch from 0 to 2 and volume from 0 to 100 percent, and pause, resume or stop playback while a passage is being read.",
+    },
   ],
   primaryKeyword: "text to speech",
   seoTitle: "Text to Speech Online, Free",

@@ -21,6 +21,8 @@ export default defineTool({
   faq: [
     { question: "Does removing metadata reduce image quality?", answer: "No. Unlike re-saving an image, this tool deletes only the metadata segments and copies the image data unchanged, so the picture is identical." },
     { question: "What gets removed?", answer: "EXIF (camera, date and GPS location), XMP, IPTC/Photoshop data and comments. By default the embedded color profile is kept so colors still look right; you can remove it too." },
+    { question: "Which image formats are supported?", answer: "JPEG, PNG and WebP files. Formats such as HEIC, GIF or RAW photos are not supported for lossless metadata stripping." },
+    { question: "Can I strip EXIF data from several photos at once?", answer: "Yes. Drop multiple photos and download them one by one or all together as a single ZIP file, all processed locally in your browser." },
   ],
   nextStep: { slug: "exif-viewer", text: "Want to see what a photo reveals first? Open it in the EXIF Viewer." },
   related: ["exif-viewer", "image-compressor", "pdf-metadata-editor", "image-crop"],

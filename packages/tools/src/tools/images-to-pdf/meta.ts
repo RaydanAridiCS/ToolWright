@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert JPG to PDF?", answer: "Drop your JPG files, put them in order, choose a page size and download the PDF." },
     { question: "Can I combine several images into one PDF?", answer: "Yes. Each image becomes a page, and you can reorder them before you save." },
     { question: "Are my images uploaded?", answer: "No. The PDF is built in your browser." },
+    { question: "Which page sizes and image formats work?", answer: "JPG, PNG, WebP, GIF and BMP images work (JPG and PNG are embedded directly; others are converted to PNG first). Choose A4, US Letter, US Legal, A5 or Fit to each image, in portrait or landscape." },
   ],
   nextStep: { slug: "compress-pdf", text: "PDF too large? Compress it next." },
   related: ["merge-pdf", "image-converter", "image-compressor", "compress-pdf", "pdf-to-images"],

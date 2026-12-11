@@ -1,6 +1,6 @@
 # 007 Thin tool pages: more real questions, missing next steps
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

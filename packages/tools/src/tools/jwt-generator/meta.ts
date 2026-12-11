@@ -35,6 +35,10 @@ export default defineTool({
       question: "Can I verify the generated token?",
       answer: "Yes! Use the 'Open in JWT Decoder' link to verify and inspect the token in Toolwright's JWT Decoder.",
     },
+    {
+      question: "Does it support RS256 or ES256 signing?",
+      answer: "No. It signs tokens with symmetric HMAC algorithms (HS256, HS384 and HS512) using a plain or Base64-encoded secret, or creates unsecured tokens with algorithm none.",
+    },
   ],
   nextStep: { slug: "jwt-decoder", text: "Want to inspect or verify an existing token? Try JWT Decoder." },
   related: ["jwt-decoder", "base64-encoder", "hash-generator", "json-formatter"],

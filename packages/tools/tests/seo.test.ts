@@ -73,10 +73,11 @@ describe("SEO fields", () => {
     }
   });
 
-  it("every tool has a how-to and at least one FAQ", () => {
+  it("every tool has a how-to and at least three FAQs (four for popular tools)", () => {
     for (const t of tools) {
       expect(t.howTo?.length ?? 0, `${t.slug} howTo`).toBeGreaterThanOrEqual(3);
-      expect(t.faq?.length ?? 0, `${t.slug} faq`).toBeGreaterThanOrEqual(1);
+      const minFaq = t.popular ? 4 : 3;
+      expect(t.faq?.length ?? 0, `${t.slug} faq`).toBeGreaterThanOrEqual(minFaq);
       const questions = (t.faq ?? []).map((f) => f.question.toLowerCase());
       expect(new Set(questions).size, `${t.slug} repeats a question`).toBe(questions.length);
       for (const f of t.faq ?? []) {
@@ -86,18 +87,15 @@ describe("SEO fields", () => {
     }
   });
 
-  it("next steps point at a real, different tool with a descriptive sentence", () => {
+  it("every tool has a next step pointing at a real, different tool with a descriptive sentence", () => {
     for (const t of tools) {
+      expect(t.nextStep, `${t.slug} nextStep`).toBeDefined();
       if (!t.nextStep) continue;
       expect(getTool(t.nextStep.slug), `${t.slug} nextStep`).toBeDefined();
       expect(t.nextStep.slug).not.toBe(t.slug);
       expect(t.nextStep.text.length).toBeGreaterThanOrEqual(15);
       expect(t.nextStep.text.length).toBeLessThanOrEqual(120);
     }
-  });
-
-  it("popular tools all have a next step", () => {
-    expect(tools.filter((t) => t.popular && !t.nextStep).map((t) => t.slug)).toEqual([]);
   });
 
   it("uses no banned design words, no self-hosting copy and no invented ratings in any SEO copy", () => {

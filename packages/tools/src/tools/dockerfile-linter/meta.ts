@@ -36,5 +36,6 @@ export default defineTool({
       answer: "If the last stage never sets USER, processes in the container run as root by default. A bug in your app then has more power than it needs. Create a user and switch to it with USER.",
     },
   ],
+  nextStep: { slug: "yaml-validator", text: "Working with Compose or Kubernetes files too? Validate your YAML next." },
   related: ["json-formatter", "yaml-validator", "cron-explainer", "regex-tester", "chmod-calculator"],
 });

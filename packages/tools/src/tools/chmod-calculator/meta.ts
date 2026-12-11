@@ -21,5 +21,6 @@ export default defineTool({
     { question: "What does chmod 644 mean?", answer: "The owner can read and write (6). The group and everyone else can only read (4). In symbolic form that is rw-r--r--, a common setting for ordinary files." },
     { question: "Is chmod 777 safe?", answer: "It lets every user read, write and execute the file, so it is rarely a good idea, especially on a shared server. Give the least access that works." },
   ],
+  nextStep: { slug: "dockerfile-linter", text: "Setting permissions inside a container? Check your Dockerfile next." },
   related: ["port-numbers", "number-base-converter", "http-status-codes"],
 });

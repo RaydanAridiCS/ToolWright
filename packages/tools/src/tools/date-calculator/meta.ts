@@ -21,6 +21,7 @@ export default defineTool({
     { question: "How many days are there between two dates?", answer: "Enter the start and end date and the tool shows the difference in days, and also in years, months and days." },
     { question: "Can it count business days?", answer: "Yes. It can count weekdays between two dates. It does not know public holidays, so subtract those yourself." },
     { question: "Is my data uploaded?", answer: "No. Dates are calculated in your browser and are not sent anywhere." },
+    { question: "Does the difference include the end date?", answer: "Both the date difference and business-days modes count from the start date up to, but not including, the end date." },
   ],
   nextStep: { slug: "time-zone-converter", text: "Working across countries? Convert a date and time between time zones." },
   related: ["timestamp-converter", "time-zone-converter", "cron-explainer"],

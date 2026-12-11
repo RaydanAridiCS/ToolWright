@@ -23,6 +23,18 @@ export default defineTool({
       question: "What is URL-safe Base64?",
       answer: "It swaps + and / for - and _ so the result can be used in URLs and filenames without escaping, and often drops the = padding. JWTs use this variant.",
     },
+    {
+      question: "Is Base64 encryption?",
+      answer: "No. Anyone can decode a Base64 string without a key. It encodes bytes into ASCII characters for transport in JSON, URLs or headers and provides no secrecy.",
+    },
+    {
+      question: "Does it handle emoji and non-English text?",
+      answer: "Yes. Text is encoded as UTF-8 bytes before Base64 encoding and decoded back as UTF-8, so accented letters, Arabic, CJK characters and emoji round-trip intact.",
+    },
+    {
+      question: "Is the text I paste uploaded?",
+      answer: "No. Encoding and decoding run in your browser tab, so API keys, tokens and headers never leave your device.",
+    },
   ],
   nextStep: { slug: "image-to-base64", text: "Want to embed a picture instead of text? Convert an image to a Base64 data URI." },
   related: ["image-to-base64", "jwt-decoder", "hex-binary-converter", "url-encoder"],

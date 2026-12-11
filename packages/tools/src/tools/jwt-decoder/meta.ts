@@ -21,6 +21,8 @@ export default defineTool({
   faq: [
     { question: "Is it safe to paste a real token here?", answer: "Decoding happens entirely in your browser and the page makes no network requests. Even so, treat production tokens as secrets and prefer test tokens when you can." },
     { question: "Does decoding mean the token is valid?", answer: "No. Anyone can decode a JWT. Only verifying the signature with the right key proves it was issued by a trusted party and was not modified." },
+    { question: "Which signature algorithms can be verified?", answer: "Symmetric HMAC tokens (HS256, HS384 and HS512) using your shared secret. Asymmetric tokens such as RS256 and ES256 are decoded and inspected, but their signatures are not verified here." },
+    { question: "Does the token get saved in the URL?", answer: "No. Tokens and secrets are never written into the address bar, browser history or storage, so you cannot accidentally share one in a link." },
   ],
   nextStep: { slug: "base64-encoder", text: "Want to see what the Base64 parts hold? Decode them by hand." },
   related: ["base64-encoder", "json-formatter", "timestamp-converter", "hash-generator"],

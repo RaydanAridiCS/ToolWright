@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I generate TypeScript types from JSON?", answer: "Paste a sample of the JSON, choose interfaces or type aliases and copy the result." },
     { question: "How does it handle arrays of objects?", answer: "The items are merged into one type. Keys that are missing from some items become optional." },
     { question: "Is my JSON uploaded?", answer: "No. The types are generated in your browser." },
+    { question: "Can it generate readonly properties or type aliases?", answer: "Yes. Switch Declaration style between interface and type alias, toggle export keywords on or off, and turn on Readonly properties if you want immutable types." },
   ],
   nextStep: { slug: "json-schema-generator", text: "Need a schema instead of types? Generate a JSON Schema." },
   related: ["json-formatter", "json-yaml-converter", "text-diff", "json-schema-generator"],

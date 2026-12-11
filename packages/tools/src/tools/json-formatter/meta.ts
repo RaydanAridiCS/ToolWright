@@ -21,6 +21,8 @@ export default defineTool({
   faq: [
     { question: "Is my JSON uploaded anywhere?", answer: "No. Parsing and formatting use your browser's built-in JSON engine, and the page makes no network requests with your data." },
     { question: "What does Repair fix?", answer: "It removes comments and trailing commas, converts single quotes to double quotes and quotes bare keys, so JSON5-style or hand-edited data becomes strict JSON." },
+    { question: "What is a good JSON indentation?", answer: "Two spaces is the most common choice for API payloads and config files because it keeps nested objects readable without wide lines. You can also choose four spaces or tabs." },
+    { question: "Can I sort keys or minify JSON?", answer: "Yes. Turn on Sort keys alphabetically to order object keys recursively, or choose Minify to strip whitespace and reduce byte size." },
   ],
   nextStep: { slug: "json-to-typescript", text: "Next, generate TypeScript interfaces from your JSON." },
   related: ["json-to-typescript", "json-yaml-converter", "json-csv-converter", "text-diff", "json-diff", "json-schema-generator", "jsonpath-tester", "xml-formatter"],

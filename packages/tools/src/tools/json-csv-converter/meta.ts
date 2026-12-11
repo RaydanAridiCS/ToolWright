@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert JSON to CSV?", answer: "Paste a JSON array of objects, choose the delimiter and copy or download the CSV." },
     { question: "What happens to nested objects?", answer: "They are flattened into columns with dotted names, such as address.city." },
     { question: "Can it convert CSV to JSON?", answer: "Yes. Switch direction and paste CSV or TSV to get a JSON array." },
+    { question: "Which delimiters are supported?", answer: "Comma, tab, semicolon and pipe for JSON to CSV, and automatic delimiter detection when converting CSV or TSV back to JSON." },
   ],
   nextStep: { slug: "json-formatter", text: "Want to check the JSON first? Validate and format it." },
   related: ["json-yaml-converter", "csv-to-markdown", "csv-delimiter-converter"],

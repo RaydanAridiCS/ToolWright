@@ -22,6 +22,7 @@ export default defineTool({
     { question: "How do I convert HEX to RGB?", answer: "Type or paste the HEX code. The RGB value appears next to the other formats, ready to copy." },
     { question: "Does it support transparency?", answer: "Yes. It supports an alpha (opacity) value alongside the color." },
     { question: "What is OKLCH?", answer: "OKLCH is a CSS color notation made of lightness, chroma and hue. Colors with the same lightness look about equally light, which helps when you build palettes." },
+    { question: "Why does Pick from screen not appear in my browser?", answer: "It uses the browser's EyeDropper API, which is available in Chromium-based desktop browsers such as Chrome and Edge, and is hidden in browsers that do not implement it." },
   ],
   nextStep: { slug: "contrast-checker", text: "Using this color for text? Check its contrast against the background." },
   related: ["contrast-checker", "palette-generator", "image-color-picker"],
