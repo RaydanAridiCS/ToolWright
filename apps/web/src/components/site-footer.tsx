@@ -7,6 +7,7 @@ import { Ruler } from "./ruler";
 
 const PROJECT_LINKS = [
   { href: "/guides", label: "Guides" },
+  { href: "/changelog", label: "Changelog" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "How privacy works" },
   { href: "/requests", label: "Request a tool" },

@@ -4,6 +4,7 @@ import { CATEGORIES, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolw
 import { GUIDES } from "../src/content/guides";
 import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowTrainingCrawlers } from "../src/lib/crawler-policy";
 import { HOME_FAQ } from "../src/lib/home-faq";
+import { buildSiteAtomFeed, getChangelogReleases } from "../src/lib/changelog";
 import { buildLlmsFullTxt, buildLlmsTxt } from "../src/lib/llms";
 import { cardPath, pageMetadata } from "../src/lib/seo";
 import { shortLine } from "../src/lib/og-card";
@@ -182,6 +183,7 @@ describe("structured data", () => {
     for (const pair of IMAGE_PAIRS) {
       expect(entries.find((e) => e.url === absoluteUrl(`/convert/${pair.slug}`))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
+    expect(entries.find((e) => e.url === absoluteUrl("/changelog"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 
@@ -273,6 +275,8 @@ describe("llms.txt", () => {
     expect(short).toContain(absoluteUrl("/llms-full.txt"));
     for (const g of GUIDES) expect(short).toContain(absoluteUrl(`/guides/${g.slug}`));
     for (const p of IMAGE_PAIRS) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
+    expect(short).toContain(absoluteUrl("/changelog"));
+    expect(short).toContain(absoluteUrl("/feed.xml"));
   });
 
   it("the full file lists every tool with its answer", () => {
@@ -293,5 +297,24 @@ describe("llms.txt", () => {
       expect(text).not.toMatch(/self[- ]?host/i);
     }
     expect(short).toContain(`${tools.length} online tools`);
+  });
+});
+
+describe("changelog and Atom feed", () => {
+  it("parses CHANGELOG.md releases and links mentioned tools", () => {
+    const releases = getChangelogReleases();
+    expect(releases.length).toBeGreaterThanOrEqual(2);
+    const json = JSON.stringify(releases);
+    expect(json).toContain("/tools/powerpoint-to-markdown");
+    expect(json).toContain("/tools/merge-pdf");
+  });
+
+  it("builds a valid Atom 1.0 feed listing every guide and changelog release with no tracking params", () => {
+    const xml = buildSiteAtomFeed();
+    expect(xml.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"')).toBe(true);
+    expect(xml).toContain(`href="${absoluteUrl("/feed.xml")}"`);
+    expect(xml).not.toMatch(/utm_|fbclid|gclid/i);
+    for (const g of GUIDES) expect(xml).toContain(`<link rel="alternate" type="text/html" href="${absoluteUrl(`/guides/${g.slug}`)}" />`);
+    for (const r of getChangelogReleases()) expect(xml).toContain(`<link rel="alternate" type="text/html" href="${absoluteUrl(`/changelog#${r.id}`)}" />`);
   });
 });

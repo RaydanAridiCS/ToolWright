@@ -1,6 +1,6 @@
 # 012 A `/changelog` page and a feed
 
-Status: todo
+Status: done (2026-12-11)
 
 ## Why
 

@@ -21,6 +21,7 @@ const PAGES = [
   "/privacy",
   "/about",
   "/contribute",
+  "/changelog",
   "/convert/jpg-to-png",
   "/convert/png-to-jpg",
   "/convert/webp-to-jpg",

@@ -154,12 +154,13 @@ test.describe("category, catalogue and guide pages without JavaScript", () => {
     expect(tracker.external(baseURL!)).toEqual([]);
   });
 
-  test("the four static pages carry AboutPage or WebPage JSON-LD and a BreadcrumbList", async ({ request }) => {
+  test("the five static pages carry AboutPage or WebPage JSON-LD and a BreadcrumbList", async ({ request }) => {
     const pages: { path: string; type: "AboutPage" | "WebPage" }[] = [
       { path: "/about", type: "AboutPage" },
       { path: "/privacy", type: "WebPage" },
       { path: "/contribute", type: "WebPage" },
       { path: "/requests", type: "WebPage" },
+      { path: "/changelog", type: "WebPage" },
     ];
     for (const { path, type } of pages) {
       const page = await html(request, path);
@@ -207,6 +208,24 @@ test.describe("crawler files", () => {
     expect(dates.length).toBeGreaterThan(100);
     for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(xml).not.toMatch(/<priority>|<changefreq>/);
+  });
+
+  test("the Atom feed at /feed.xml is valid Atom and advertised from the layout", async ({ request }) => {
+    const home = await html(request, "/");
+    expect(home).toMatch(/<link[^>]+rel="alternate"[^>]+type="application\/atom\+xml"[^>]+href="\/feed\.xml"/);
+
+    const res = await request.get("/feed.xml");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("application/atom+xml");
+    const xml = await res.text();
+    expect(xml).toContain('xmlns="http://www.w3.org/2005/Atom"');
+    expect(xml).toContain("<entry>");
+    expect(xml).toContain("/guides/how-to-read-a-jwt-safely");
+    expect(xml).toContain("/changelog#");
+    expect(xml).not.toMatch(/utm_|fbclid|gclid/i);
+
+    const changelog = await html(request, "/changelog");
+    expect(changelog).toContain('href="/tools/merge-pdf"');
   });
 });
 

@@ -33,8 +33,8 @@ export function buildLlmsTxt(): string {
   for (const g of GUIDES) lines.push(link(g.h1, `/guides/${g.slug}`));
 
   lines.push("", "## More", "");
-  lines.push(link("All tools", "/tools"), link("How privacy works", "/privacy", "how the no-upload promise is enforced and how to check it yourself"));
-  lines.push(link("Every tool with its steps and FAQ, as one file", "/llms-full.txt"), link("Sitemap", "/sitemap.xml"), "");
+  lines.push(link("All tools", "/tools"), link("Changelog", "/changelog", "new tools, fixes and improvements as they ship"), link("How privacy works", "/privacy", "how the no-upload promise is enforced and how to check it yourself"));
+  lines.push(link("Atom feed", "/feed.xml", "guides and changelog updates"), link("Every tool with its steps and FAQ, as one file", "/llms-full.txt"), link("Sitemap", "/sitemap.xml"), "");
   return lines.join("\n");
 }
 

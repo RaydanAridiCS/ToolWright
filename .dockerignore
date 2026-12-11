@@ -19,8 +19,9 @@ playwright-report
 .env.*
 !.env.example
 
-# Docs and container files do not affect the build.
+# Docs and container files do not affect the build (CHANGELOG.md feeds /changelog and /feed.xml).
 docs
 *.md
+!CHANGELOG.md
 Dockerfile
 .dockerignore
