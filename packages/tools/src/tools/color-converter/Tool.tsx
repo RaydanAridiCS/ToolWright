@@ -28,7 +28,7 @@ export default function Tool() {
           {formats?.hex ?? "Invalid color"}
         </div>
         <div className="flex flex-col gap-4">
-          <Field label="Color" hint="HEX (#0b6b55), rgb(11 107 85), hsl(166 81% 23%) or a name like seagreen.">
+          <Field label="Color" hint="HEX (#0b6b55), rgb(11 107 85), hsl(166 81% 23%) or a name like teal.">
             {(id) => (
               <div className="flex gap-2">
                 <input

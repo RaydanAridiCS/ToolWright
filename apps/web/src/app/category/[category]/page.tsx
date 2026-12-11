@@ -142,7 +142,7 @@ export default async function CategoryPage({ params }: Props) {
         ) : (
           <p className="mt-4 border-t border-foreground pt-4 text-base text-muted-foreground">
             No guide is dedicated to {c.name} yet. You can read{" "}
-            <Link href="/guides/how-to-tell-if-an-online-tool-uploads-your-files" className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+            <Link href="/guides/does-this-tool-upload-my-files" className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
               how to tell whether an online tool uploads your files
             </Link>{" "}
             or browse{" "}

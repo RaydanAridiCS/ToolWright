@@ -22,7 +22,7 @@ export default defineTool({
     { question: "Are these passwords stored or transmitted?", answer: "No. They are generated on your device with crypto.getRandomValues and exist only on this page until you close or refresh it." },
     { question: "How long should a password be?", answer: "For random passwords, 16 or more characters is a good default. For passphrases, use at least 5 words from the 2,048-word list (about 55 bits) and 6 or more for important accounts." },
     { question: "What is the difference between a password and a passphrase?", answer: "A random password combines letters, digits and symbols (4 to 128 characters). A passphrase joins 3 to 12 random words with a separator, which is easier to type and remember when long enough." },
-    { question: "Can I exclude ambiguous characters like O and 0?", answer: "Yes. Turn on Avoid look-alike characters in Random password mode to omit O, 0, l, 1 and I when you need to read or type a password by hand." },
+    { question: "Can I exclude ambiguous characters like O and 0?", answer: "Yes. Turn on Avoid look-alike characters in Random password mode to omit O, 0, o, I, l and 1 when you need to read or type a password by hand." },
   ],
   nextStep: { slug: "hash-generator", text: "Need to hash a value? Generate SHA-256, MD5 and more." },
   related: ["unique-id-generator", "hash-generator", "base64-encoder"],

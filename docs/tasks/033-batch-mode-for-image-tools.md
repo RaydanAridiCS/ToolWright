@@ -1,6 +1,23 @@
 # 033 Batch mode for Image Compressor, Image Converter and Image Resizer
 
-Status: todo
+Status: dropped (already built)
+
+## Note (2026-12-11)
+
+All three tools (`image-compressor`, `image-converter` and `image-resizer`) already wrap `ImageWorkbench`
+(`packages/tools/src/shared/image-workbench.tsx`), which passes `multiple` to `FileDropzone`, processes each file in a
+loop while catching per-file errors without stopping the batch, disposes decoded images in `finally`, shows per-file
+before and after sizes with individual downloads, and offers a `Download all (ZIP)` button via `createZip` when more
+than one file succeeds. Their `meta.ts` copy already describes batch mode and ZIP download.
+
+Small polish items from this original spec that are still not present (open a narrow follow-up task if wanted):
+
+- Per-file remove button and single-file retry (only "Clear" all exists today).
+- Live per-file progress counter (`i of N`) and a cancel button while a batch runs.
+- Keeping the original file unchanged when `compress` mode produces a larger output (currently only `target` mode keeps
+  the original; `compress` returns the larger encoding with a red `+N%` badge).
+- A 50-image batch e2e test with a corrupt file in the middle, a documented batch limit, and secondary keyword map
+  queries ("bulk image compressor", "batch resize images").
 
 ## Why
 

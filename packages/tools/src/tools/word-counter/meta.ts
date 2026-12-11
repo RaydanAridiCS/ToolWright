@@ -21,7 +21,7 @@ export default defineTool({
   faq: [
     { question: "How is reading time calculated?", answer: "Reading time assumes an average adult pace of 230 words per minute; speaking time assumes 130 words per minute." },
     { question: "Does it count emoji and accented letters correctly?", answer: "Yes. Characters are counted as Unicode code points, so an emoji counts as one character. The byte count shows the UTF-8 size." },
-    { question: "Is the text I paste uploaded?", answer: "No. Everything is counted locally in your browser as you type, so unpublished drafts and private notes never leave your device." },
+    { question: "Is the text I paste uploaded?", answer: "No. Nothing is sent to a server; counting runs locally in your browser as you type. Your input is kept in this page's link after the #, so do not share the link if it holds something private." },
     { question: "How are sentences and paragraphs counted?", answer: "Sentences are split on terminal punctuation such as periods, question marks and exclamation points. Paragraphs are non-empty blocks separated by blank lines." },
   ],
   nextStep: { slug: "word-frequency", text: "Want to see which words repeat most? Count word frequency." },

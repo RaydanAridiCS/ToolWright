@@ -33,7 +33,7 @@ export default defineTool({
     },
     {
       question: "Is the text I paste uploaded?",
-      answer: "No. Encoding and decoding run in your browser tab, so API keys, tokens and headers never leave your device.",
+      answer: "No. Nothing is sent to a server; encoding and decoding run in your browser tab. Your input is kept in this page's link after the #, so do not share the link if it holds something private.",
     },
   ],
   nextStep: { slug: "image-to-base64", text: "Want to embed a picture instead of text? Convert an image to a Base64 data URI." },

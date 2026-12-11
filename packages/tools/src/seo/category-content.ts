@@ -45,7 +45,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Do the PDF tools work with password-protected files?",
         answer:
-          "Yes. Tools that read PDFs prompt for the open password in your browser, decrypt the file locally and continue. Protect PDF and Unlock PDF also add or remove AES-256 and RC4 passwords without sending the password anywhere.",
+          "Yes. Tools that read PDFs prompt for the open password in your browser, decrypt the file locally and continue. Protect PDF adds AES-256 encryption, and Unlock PDF removes RC4 and AES passwords, all without sending the password anywhere.",
       },
       {
         question: "Do the PDF tools work offline?",
@@ -134,7 +134,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Does any text I paste leave my browser?",
         answer:
-          "No. Counting, comparing, sorting, replacing and cleaning all run locally in JavaScript. For Text-to-Speech, your browser's built-in Web Speech API reads the text aloud (some operating systems label individual voices as network voices fetched by the OS, not by Toolwright).",
+          "Nothing is sent to a server. Counting, comparing, sorting, replacing and cleaning run locally in JavaScript. Several text tools keep your input in this page's link after the #, so do not share the link if it holds something private. For Text-to-Speech, your browser's Web Speech API reads the text aloud (some OS voices are labelled as network voices by the OS, not Toolwright).",
       },
       {
         question: "Do the text tools handle accented characters and emoji accurately?",
@@ -195,7 +195,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Can Hash Generator check the checksum of a large file without uploading it?",
         answer:
-          "Yes. File hashing reads the file directly in your browser and computes MD5, SHA-1, SHA-256, SHA-512, CRC-32 or HMAC locally without uploading a single byte.",
+          "Yes. File hashing reads the file directly in your browser and computes MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 locally without uploading a single byte. HMAC digests are available for text input only.",
       },
       {
         question: "Are MD5 and SHA-1 safe for storing passwords?",

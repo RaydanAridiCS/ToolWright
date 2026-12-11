@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the tests read arbitrary parsed JSON-LD */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
@@ -318,5 +320,44 @@ describe("changelog and Atom feed", () => {
     expect(xml).not.toMatch(/utm_|fbclid|gclid/i);
     for (const g of GUIDES) expect(xml).toContain(`<link rel="alternate" type="text/html" href="${absoluteUrl(`/guides/${g.slug}`)}" />`);
     for (const r of getChangelogReleases()) expect(xml).toContain(`<link rel="alternate" type="text/html" href="${absoluteUrl(`/changelog#${r.id}`)}" />`);
+  });
+});
+
+describe("internal links in page source", () => {
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      return /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
+    });
+
+  it("every literal /guides/, /tools/, /convert/ and /category/ link in apps/web/src points to a real slug", () => {
+    const valid = {
+      guides: new Set(GUIDES.map((g) => g.slug)),
+      tools: new Set(tools.map((t) => t.slug)),
+      convert: new Set(IMAGE_PAIRS.map((p) => p.slug)),
+      category: new Set(CATEGORIES.map((c) => c.id)),
+    };
+    const srcRoot = path.resolve(import.meta.dirname, "../src");
+    const files = walk(srcRoot);
+    const linkPattern = /(["'`])\/(guides|tools|convert|category)\/([a-z0-9-]+)(?=[#?"'`/])/g;
+    const broken: string[] = [];
+    let checked = 0;
+
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      for (const match of text.matchAll(linkPattern)) {
+        const group = match[2] as keyof typeof valid;
+        const slug = match[3] as string;
+        if (slug === "opengraph-image") continue;
+        checked++;
+        if (!valid[group].has(slug)) {
+          broken.push(`${path.relative(srcRoot, file)} -> /${group}/${slug}`);
+        }
+      }
+    }
+
+    expect(checked).toBeGreaterThan(0);
+    expect(broken).toEqual([]);
   });
 });

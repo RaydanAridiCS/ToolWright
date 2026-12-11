@@ -36,8 +36,8 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 030 | Tools | [Compress PDF to a target size](030-compress-pdf-to-target-size.md) | agent | todo |
 | 031 | Tools | [Arabic and Hebrew text in the PDF tools](031-arabic-and-hebrew-text-in-pdf-tools.md) | agent, owner checks the Arabic | todo |
 | 032 | Tools | [Accuracy sweep: copy and docs that no longer match the code](032-accuracy-sweep.md) | agent | done (2026-12-11) |
-| 033 | Tools | [Batch mode for Image Compressor, Image Converter and Image Resizer](033-batch-mode-for-image-tools.md) | agent | todo |
-| 034 | Tools | [Roadmap leftovers: JSON to TOML, three barcode types, page previews in Extract PDF Pages](034-roadmap-leftovers.md) | agent | todo |
+| 033 | Tools | [Batch mode for Image Compressor, Image Converter and Image Resizer](033-batch-mode-for-image-tools.md) | agent | dropped (already built) |
+| 034 | Tools | [Roadmap leftovers: JSON to TOML and three barcode types](034-roadmap-leftovers.md) | agent | todo |
 | 035 | Tools | [Send an image result to the next image tool](035-image-handoff.md) | agent | todo |
 | 036 | Security | [Security headers and edge settings](036-security-headers-and-edge.md) | agent, owner confirms the edge settings | todo |
 | 037 | Security | [Content security policy: try to drop `'unsafe-inline'` from scripts](037-csp-without-unsafe-inline.md) | agent | todo |

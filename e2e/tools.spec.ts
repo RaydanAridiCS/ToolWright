@@ -29,7 +29,14 @@ test.describe("catalogue", () => {
   test("category pages list their tools", async ({ page }) => {
     await page.goto("/category/pdf");
     await expect(page.getByRole("heading", { level: 1, name: "PDF" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Split PDF" })).toBeVisible();
+    const allTools = page.getByRole("region", { name: /tools in PDF/i });
+    await expect(allTools.getByRole("link", { name: "Split PDF" })).toBeVisible();
+
+    await page.goto("/category/design");
+    const fallbackGuide = page.getByRole("link", { name: /how to tell whether an online tool uploads your files/i });
+    await expect(fallbackGuide).toHaveAttribute("href", "/guides/does-this-tool-upload-my-files");
+    const res = await page.request.get("/guides/does-this-tool-upload-my-files");
+    expect(res.status()).toBe(200);
   });
 });
 

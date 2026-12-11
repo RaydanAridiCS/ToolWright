@@ -22,7 +22,7 @@ export default defineTool({
     { question: "Which regex flavor does it use?", answer: "JavaScript, through your browser's built-in engine. Other flavors such as PCRE or Python can differ in details like lookbehind and named group syntax." },
     { question: "Can I test a replacement?", answer: "Yes. Enter a replacement string, including group references, and see the result." },
     { question: "Is my text uploaded?", answer: "No. Matching runs in your browser." },
-    { question: "Does it show capture groups and named groups?", answer: "Yes. Match details list every numbered group ($1, $2) and named group with its matched text, index and line and column position. You can reference them in replacements with $1 or $<name>." },
+    { question: "Does it show capture groups and named groups?", answer: "Yes. Match details show each match's index, line and column position, and list every numbered group ($1, $2) and named group with its matched text. You can reference them in replacements with $1 or $<name>." },
   ],
   nextStep: { slug: "find-and-replace", text: "Ready to apply the pattern? Run a bulk find and replace." },
   related: ["find-and-replace", "text-diff", "cron-explainer"],

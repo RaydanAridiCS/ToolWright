@@ -429,7 +429,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "The three parts of a JWT",
         blocks: [
-          { type: "p", text: "A signed JWT (JWS, defined in RFC 7519) consists of three strings joined by periods: header.payload.signature. Neither the header nor the payload is encrypted; both are JSON objects encoded with Base64URL without trailing = padding." },
+          { type: "p", text: "A signed JWT uses JSON Web Signature (JWS, RFC 7515) to carry JSON Web Token claims (JWT, RFC 7519) as three strings joined by periods: header.payload.signature. Neither the header nor the payload is encrypted; both are JSON objects encoded with Base64URL without trailing = padding." },
           { type: "p", text: "Consider this example token created with Toolwright's JWT Generator using HS256 and the throwaway secret example-secret-do-not-use: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQyIiwicm9sZSI6ImVkaXRvciIsImlhdCI6MTc5Njk0NzIwMCwiZXhwIjoxNzk2OTUwODAwfQ.Ka05kgRUG_8DhtsRf8nRWJk7bjefZjMVFQNXg2G2JCE." },
           { type: "table", caption: "What each segment of the example JWT decodes to", head: ["Part", "Encoded value (shortened)", "Decoded meaning"], rows: [["Header", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", '{"alg":"HS256","typ":"JWT"} — signing algorithm and token type'], ["Payload", "eyJzdWIiOiJ1c2VyXzQyIiwicm9sZSI6ImVkaXRvciIs...", '{"sub":"user_42","role":"editor","iat":1796947200,"exp":1796950800}'], ["Signature", "Ka05kgRUG_8DhtsRf8nRWJk7bjefZjMVFQNXg2G2JCE", "HMAC-SHA256 over header.payload using the shared secret"]] },
           { type: "p", text: "Because the first two parts are plain Base64URL, you can also decode either part on its own with a Base64 decoder and see the exact JSON text." },
@@ -536,7 +536,7 @@ export const GUIDES: Guide[] = [
         heading: "Two mistakes that catch almost everyone",
         blocks: [
           { type: "p", text: "First, day-of-month and day-of-week are combined with OR, not AND, when both are restricted. In standard Unix cron (and in Toolwright's Cron Explainer), 0 0 13 * 5 does not mean only Friday the 13th. Starting from 2026-12-11T00:00Z, its next two runs are 2026-12-13T00:00Z (the 13th, a Sunday) and 2026-12-18T00:00Z (the next Friday). Some schedulers such as Quartz require ? in one of the two day fields to prevent that ambiguity, so always check your target scheduler's rules." },
-          { type: "p", text: "Second, cron has no time zone inside the expression itself. A schedule runs in whatever time zone the host daemon or cloud runner uses (often UTC on servers, or a configured zone in GitHub Actions and Kubernetes CronJobs). If your runner uses a local zone with daylight saving time, jobs scheduled between 01:00 and 03:00 can be skipped on spring-forward days or run twice on fall-back days. Running production cron jobs in UTC avoids daylight saving surprises." },
+          { type: "p", text: "Second, cron has no time zone inside the expression itself. A schedule runs in whatever time zone the host daemon or cloud runner uses (often UTC on servers, or a configured zone where the scheduler supports one). If your runner uses a local zone with daylight saving time, jobs scheduled between 01:00 and 03:00 can be skipped on spring-forward days or run twice on fall-back days. Running production cron jobs in UTC avoids daylight saving surprises." },
         ],
       },
       {
