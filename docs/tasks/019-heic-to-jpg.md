@@ -1,6 +1,47 @@
 # 019 New tool: HEIC to JPG
 
-Status: todo
+Status: waiting on owner: decoder licence decision
+
+## Research findings (2026-12-12)
+
+### Native browser decoding (tested on Windows 11 with `strukturag/libheif/examples/example.heic`, 718,114 bytes)
+
+- **Chrome 159.0.8154.58 (Windows):** `createImageBitmap` failed; `<img>` failed; WebCodecs `VideoDecoder` reported
+  `hev1.1.6.L93.B0` supported (OS/GPU hardware path).
+- **Playwright Chromium 156.0.8078.4 (Windows):** `createImageBitmap` failed; `<img>` failed; WebCodecs HEVC not
+  supported.
+- **Microsoft Edge 159.0.4402.55 (Windows):** `createImageBitmap` failed; `<img>` failed; WebCodecs HEVC not supported
+  in default profile without Microsoft Store HEVC extensions.
+- **Firefox 159.0 (Playwright build, Windows):** `createImageBitmap` failed; `<img>` failed; WebCodecs HEVC not
+  supported.
+- **Playwright WebKit 27.2 (Windows WinCairo build):** `createImageBitmap` failed; `<img>` failed; no `VideoDecoder`.
+- **Safari on macOS/iOS (not tested on this Windows host):** Safari 17+ decodes HEIC natively through Apple ImageIO
+  (`<img>` and `createImageBitmap`). Must be confirmed on a macOS/iOS device when building the tool.
+
+### Decoder options (measured directly from npm tarballs on 2026-12-12; none installed)
+
+| Package | Version | Licence | Browser download (measured) | npm unpacked | Maintenance |
+| --- | --- | --- | --- | --- | --- |
+| `libheif-js` | `1.23.7` | `LGPL-3.0` | `libheif.wasm` + `libheif.js`: 1,511.9 KB raw / 511.2 KB gzip (`libheif/libheif.js` pure-JS: 3,148.3 KB raw / 764.8 KB gzip) | 9.06 MB (15 files) | Active (2026-12-07) |
+| `@su-engineering/heic` | `0.3.0` | `MIT` (optional peer `libheif-js` is `LGPL-3.0`) | `dist/index.js`: 66.8 KB raw / 17.4 KB gzip (uses native + WebCodecs; needs `libheif-js` fallback for Firefox/Edge/Linux) | 574 KB (21 files) | Active (2026-11-06) |
+| `heic-to` | `1.6.7` | `LGPL-3.0` | `dist/csp/heic-to.min.js`: 3,149.1 KB raw / 766.9 KB gzip | 26.21 MB (31 files) | Active (2026-10-27) |
+| `heic-decode` | `2.1.0` | `ISC` wrapper + `LGPL-3.0` dep (`libheif-js`) | Wrapper 2.6 KB tgz + `libheif-js` (~511.2 KB gzip WASM) | 6.7 KB + `libheif-js` | Maintained (2025-07-04) |
+| `heic2any` | `0.0.4` | Declares `MIT`, embeds `LGPL-3.0` `libheif`/`libde265` | `dist/heic2any.min.js`: 1,320.2 KB raw / 330.4 KB gzip | 2.72 MB (6 files) | Unmaintained (2023-03-29) |
+
+No mature, MIT/BSD/Apache-only HEIC/HEVC software WASM decoder exists on npm; every production open-source HEVC decoder
+(`libheif`/`libde265`, FFmpeg, OpenHEVC) is LGPL. `heic2any` is stale and carries a licence mismatch.
+
+### Recommendation
+
+1. Approve a recorded `LGPL-3.0` exception in `scripts/check-licenses.mjs` for `libheif-js` (`1.23.7`), copying only
+   `libheif.wasm`, `libheif.js` and its `LICENSE` (~511 KB gzip) into a scoped `/heic/` public directory (matching
+   `/ocr/`, with `'wasm-unsafe-eval'` scoped to `/heic/` only so pages stay WASM-free and the LGPL binary remains
+   separately replaceable with attribution).
+2. Try native `createImageBitmap` first (0 KB download on macOS/iOS Safari), then fall back to the `/heic/` worker
+   (optionally layering `@su-engineering/heic` for WebCodecs hardware decoding on Chrome if desired, though a direct
+   native-then-WASM worker is simpler and avoids GPU color-space inconsistencies).
+3. If `LGPL-3.0` is not acceptable, hold task 019 rather than shipping a tool that fails on Firefox and most Windows
+   browsers.
 
 ## Why
 
