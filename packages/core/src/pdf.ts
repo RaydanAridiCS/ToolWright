@@ -1,6 +1,7 @@
 /** PDF manipulation with pdf-lib. Everything operates on in-memory bytes; nothing is uploaded. */
 
 import { degrees, PDFDict, PDFDocument, PDFHexString, PDFName, rgb, StandardFonts, type PDFPage } from "pdf-lib";
+import { checkPdfPageCount, FileLimitError, precheckPdfStructure } from "./file-limits";
 import { createTextPainter, type FontLoader } from "./pdf-text";
 
 export class PdfError extends Error {
@@ -13,8 +14,12 @@ export class PdfError extends Error {
 /** `parseSpeed` is how many objects pdf-lib parses before yielding to the event loop; pass `Infinity` inside a worker. */
 export async function loadPdf(bytes: Uint8Array, label = "PDF", parseSpeed?: number): Promise<PDFDocument> {
   try {
-    return await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, ...(parseSpeed === undefined ? {} : { parseSpeed }) });
+    precheckPdfStructure(bytes, label);
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, ...(parseSpeed === undefined ? {} : { parseSpeed }) });
+    checkPdfPageCount(doc.getPageCount());
+    return doc;
   } catch (err) {
+    if (err instanceof FileLimitError || err instanceof PdfError) throw err;
     const message = err instanceof Error ? err.message : String(err);
     if (/encrypted/i.test(message)) throw new PdfError(`${label} is password-protected. Remove the password first.`);
     throw new PdfError(`${label} could not be read. It may be corrupted or not a PDF.`);

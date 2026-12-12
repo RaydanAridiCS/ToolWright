@@ -1,6 +1,7 @@
 import { checkOcrFile, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
 import type { OcrLine } from "@toolwright/core/ocr-layout";
 import { createThumbnailer, type PageThumbnailer } from "./pdf-raster";
+import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
 export interface OcrProgress { label: string; percent: number }
 export interface OcrResult { pages: string[]; textLayers: (Uint8Array | null)[]; skippedPages: number; /** Lines with word positions, when `layout` was asked for. */ layouts: (OcrLine[] | null)[] }
@@ -31,9 +32,9 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
   let pageCount = 1;
   let serial = 0;
   let fatalError: Error | null = null;
-  let pending: { id: string; resolve: (data: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> } | null = null;
+  let pending: { id: string; resolve: (data: unknown) => void; reject: (error: Error) => void; watchdog: WorkerWatchdog } | null = null;
   const fail = (error: Error) => {
-    if (pending) { clearTimeout(pending.timer); pending.reject(error); pending = null; }
+    if (pending) { pending.watchdog.clear(); pending.reject(error); pending = null; }
   };
   const terminate = () => { worker.terminate(); renderer?.dispose(); fail(new DOMException("Cancelled", "AbortError")); };
   signal.addEventListener("abort", terminate, { once: true });
@@ -42,6 +43,7 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
   worker.onmessage = ({ data: message }) => {
     if (signal.aborted || message.jobId !== pending?.id) return;
     if (message.status === "progress") {
+      pending?.watchdog.bump();
       const reading = message.data.status === "recognizing text";
       onProgress({
         label: reading ? `Reading page ${pageIndex + 1} of ${pageCount}` : "Loading the engine and selected language",
@@ -50,7 +52,7 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
     } else if (message.status === "reject") {
       fail(new Error("Text recognition failed. Check your connection, try a clearer image, or choose a smaller document."));
     } else if (message.status === "resolve" && pending) {
-      clearTimeout(pending.timer);
+      pending.watchdog.clear();
       pending.resolve(message.data);
       pending = null;
     }
@@ -60,7 +62,11 @@ export async function recognizeDocument(file: File, language: OcrLanguage, isPdf
     if (fatalError) throw fatalError;
     const id = String(++serial);
     return new Promise((resolve, reject) => {
-      pending = { id, resolve, reject, timer: setTimeout(() => fail(new Error("Recognition took too long. Try a smaller document or reload the page.")), 120_000) };
+      const watchdog = createWatchdog(WORKER_TIMEOUTS.ocrMs, () => {
+        worker.terminate();
+        fail(new Error("Recognition took too long without progress. Try a smaller document or reload the page."));
+      });
+      pending = { id, resolve, reject, watchdog };
       worker.postMessage({ workerId: "ocr", jobId: id, action, payload });
     });
   }

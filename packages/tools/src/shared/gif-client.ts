@@ -1,4 +1,5 @@
 import type { EditSettings, GifInfo, GifReply, GifRequest, MakeSettings } from "./gif.worker";
+import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
 export type { EditSettings, GifInfo, MakeSettings };
 
@@ -16,7 +17,7 @@ export class GifAborted extends Error {
 export class GifSession {
   private worker: Worker | null = null;
   private nextId = 1;
-  private pending: { id: number; resolve(reply: GifReply): void; reject(reason: unknown): void; onProgress?: (done: number, total: number) => void } | null = null;
+  private pending: { id: number; resolve(reply: GifReply): void; reject(reason: unknown): void; onProgress?: (done: number, total: number) => void; watchdog: WorkerWatchdog } | null = null;
   private loadedBytes: Uint8Array | null = null;
 
   private start(): Worker {
@@ -26,14 +27,21 @@ export class GifSession {
       const reply = event.data;
       const p = this.pending;
       if (!p || p.id !== reply.id) return;
-      if (reply.type === "progress") return p.onProgress?.(reply.done, reply.total);
+      if (reply.type === "progress") {
+        p.watchdog.bump();
+        return p.onProgress?.(reply.done, reply.total);
+      }
+      p.watchdog.clear();
       this.pending = null;
       if (reply.type === "error") p.reject(new Error(reply.message));
       else p.resolve(reply);
     };
     worker.onerror = () => {
       const p = this.pending;
+      p?.watchdog.clear();
       this.pending = null;
+      this.worker?.terminate();
+      this.worker = null;
       p?.reject(new Error("The GIF tools failed in this browser."));
     };
     this.worker = worker;
@@ -42,11 +50,22 @@ export class GifSession {
 
   private send(build: (id: number) => GifRequest, transfer: Transferable[], onProgress?: (done: number, total: number) => void): Promise<GifReply> {
     // A new request replaces an older one that is still running.
-    this.pending?.reject(new GifAborted());
+    if (this.pending) {
+      this.pending.watchdog.clear();
+      this.pending.reject(new GifAborted());
+      this.pending = null;
+    }
     const worker = this.start();
     const id = this.nextId++;
     return new Promise<GifReply>((resolve, reject) => {
-      this.pending = { id, resolve, reject, onProgress };
+      const watchdog = createWatchdog(WORKER_TIMEOUTS.gifMs, () => {
+        if (this.pending?.id !== id) return;
+        this.pending = null;
+        this.worker?.terminate();
+        this.worker = null;
+        reject(new Error("GIF processing timed out. Try fewer frames or a smaller width."));
+      });
+      this.pending = { id, resolve, reject, onProgress, watchdog };
       worker.postMessage(build(id), transfer);
     });
   }
@@ -83,6 +102,7 @@ export class GifSession {
 
   /** Stop at once. The loaded GIF is read again the next time it is needed. */
   async cancel(): Promise<void> {
+    this.pending?.watchdog.clear();
     this.worker?.terminate();
     this.worker = null;
     this.pending?.reject(new GifAborted());
@@ -94,6 +114,7 @@ export class GifSession {
   }
 
   dispose(): void {
+    this.pending?.watchdog.clear();
     this.worker?.terminate();
     this.worker = null;
     this.pending = null;

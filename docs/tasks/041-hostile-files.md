@@ -1,6 +1,6 @@
 # 041 Hostile files: limits, timeouts and safer SVG output
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

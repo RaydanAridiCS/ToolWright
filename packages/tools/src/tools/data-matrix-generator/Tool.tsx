@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Alert, Button, Field, Input, Panel, useShareableState, downloadBlob } from "@toolwright/ui";
 import { validateDataMatrixInput } from "@toolwright/core/data-matrix-generator";
 import { generate2dBarcode } from "../../shared/barcode-2d";
+import { SvgPreview } from "../../shared/svg-preview";
 
 export default function Tool() {
   const { state, setState } = useShareableState({ text: "" });
@@ -54,11 +55,7 @@ export default function Tool() {
 
       {svg ? (
         <Panel title="Data Matrix">
-          <div
-            className="inline-block rounded-md border border-border bg-white p-4"
-            dangerouslySetInnerHTML={{ __html: svg }}
-            aria-label={`Data Matrix barcode for ${state.text}`}
-          />
+          <SvgPreview svg={svg} label={`Data Matrix barcode for ${state.text}`} backdrop="white" className="inline-grid" />
         </Panel>
       ) : null}
     </div>

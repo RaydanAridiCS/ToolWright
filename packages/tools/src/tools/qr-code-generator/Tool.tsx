@@ -6,6 +6,7 @@ import { Alert, Button, Field, Input, Select, Textarea, Toggle, downloadBlob, us
 import { contrastRatio, parseColor } from "@toolwright/core/color";
 import { emailPayload, geoPayload, phonePayload, qrToSvg, smsPayload, vcardPayload, wifiPayload, type ErrorCorrection } from "@toolwright/core/qr";
 import { errorMessage } from "../../shared/format";
+import { SvgPreview } from "../../shared/svg-preview";
 
 type Kind = "text" | "wifi" | "vcard" | "email" | "sms" | "phone" | "geo";
 
@@ -231,7 +232,7 @@ export default function Tool() {
       <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
         <div className="flex items-center justify-center rounded-xl border border-border bg-card p-4" aria-label="QR code preview">
           {svg?.ok ? (
-            <div className="max-w-full [&>svg]:h-auto [&>svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg.markup }} role="img" aria-label="Generated QR code" />
+            <SvgPreview svg={svg.markup} label="Generated QR code" backdrop="transparent" className="min-h-0 border-0 p-0" maxHeight={state.size} />
           ) : (
             <p className="py-16 text-center text-sm text-muted-foreground">Your QR code appears here.</p>
           )}

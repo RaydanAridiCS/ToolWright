@@ -8,8 +8,8 @@ test.describe("Data Matrix Generator", () => {
     await page.getByRole("textbox", { name: "Text to encode", exact: true }).fill("TOOLWRIGHT-12345");
     await page.getByRole("button", { name: "Generate" }).click();
 
-    const svg = page.locator("svg").first();
-    await expect(svg).toBeVisible();
+    const img = page.getByRole("img", { name: /Data Matrix barcode for TOOLWRIGHT-12345/i });
+    await expect(img).toBeVisible();
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "SVG" }).click();

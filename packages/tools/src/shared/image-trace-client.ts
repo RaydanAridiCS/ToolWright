@@ -1,6 +1,7 @@
 import { MAX_TRACE_PIXELS } from "@toolwright/core/image-trace-limits";
 import type { TraceOptions, TraceResult } from "@toolwright/core/image-trace";
 import type { TraceReply, TraceRequest } from "./image-trace.worker";
+import { createWatchdog, WORKER_TIMEOUTS } from "./worker-watchdog";
 
 export class TraceAborted extends Error {
   constructor() {
@@ -43,18 +44,29 @@ export async function decodePicture(file: File): Promise<DecodedPicture> {
   }
 }
 
-/** Trace in a worker. `cancel()` stops it at once. */
-export function traceInWorker(picture: DecodedPicture, options: TraceOptions): { promise: Promise<TraceResult>; cancel(): void } {
+/** Trace in a worker. `cancel()` stops it at once; a stalled worker is terminated automatically. */
+export function traceInWorker(
+  picture: DecodedPicture,
+  options: TraceOptions,
+  timeoutMs: number = WORKER_TIMEOUTS.imageTraceMs,
+): { promise: Promise<TraceResult>; cancel(): void } {
   const worker = new Worker(new URL("./image-trace.worker.ts", import.meta.url), { type: "module" });
   let reject: (reason: unknown) => void = () => {};
+  let watchdog: ReturnType<typeof createWatchdog> | null = null;
   const promise = new Promise<TraceResult>((res, rej) => {
     reject = rej;
+    watchdog = createWatchdog(timeoutMs, () => {
+      worker.terminate();
+      rej(new Error("Tracing timed out. Try a smaller image or fewer colours."));
+    });
     worker.onmessage = (event: MessageEvent<TraceReply>) => {
+      watchdog?.clear();
       worker.terminate();
       if (event.data.type === "result") res(event.data.result);
       else rej(new Error(event.data.message));
     };
     worker.onerror = () => {
+      watchdog?.clear();
       worker.terminate();
       rej(new Error("Tracing failed in this browser."));
     };
@@ -65,6 +77,7 @@ export function traceInWorker(picture: DecodedPicture, options: TraceOptions): {
   return {
     promise,
     cancel() {
+      watchdog?.clear();
       worker.terminate();
       reject(new TraceAborted());
     },

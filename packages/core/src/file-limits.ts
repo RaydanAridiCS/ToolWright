@@ -1,0 +1,301 @@
+/**
+ * Shared safety limits for untrusted user files across Toolwright tools.
+ * Pure TypeScript: no React, no DOM, no network.
+ */
+
+import { inspectZip, ZIP_LIMITS, type ZipArchiveIndex } from "./zip-files";
+import { QR_SCAN_LIMITS } from "./qr-code-scanner";
+
+const MB = 1024 * 1024;
+
+export const FILE_LIMITS = {
+  pdf: {
+    maxBytes: 250 * MB,
+    maxPages: 5_000,
+    maxNestingDepth: 200,
+  },
+  docx: {
+    maxBytes: 100 * MB,
+    maxEntries: 5_000,
+    maxEntryBytes: 64 * MB,
+    maxTotalExtractedBytes: 200 * MB,
+    maxCompressionRatio: 100,
+  },
+  pptx: {
+    maxBytes: 100 * MB,
+    maxSlides: 500,
+    maxEntries: 5_000,
+    maxEntryBytes: 64 * MB,
+    maxXmlBytes: 120 * MB,
+    maxCompressionRatio: 100,
+  },
+  zip: ZIP_LIMITS,
+  svg: {
+    maxBytes: 20 * MB,
+  },
+  html: {
+    maxBytes: 20 * MB,
+  },
+  image: {
+    maxBytes: 100 * MB,
+    maxPixels: 50_000_000,
+    maxDimension: 16_384,
+  },
+  gif: {
+    maxBytes: 100 * MB,
+    maxFrames: 1_000,
+    maxPixels: 16_000_000,
+  },
+  qr: {
+    maxBytes: QR_SCAN_LIMITS.maxImageBytes,
+    maxPixels: 50_000_000,
+    maxDimension: 16_384,
+    maxDecodeDimension: QR_SCAN_LIMITS.maxDecodeDimension,
+  },
+  ocr: {
+    maxBytes: 30 * MB,
+    maxPages: 30,
+    maxImagePixels: 24_000_000,
+  },
+} as const;
+
+export type FileKind = "pdf" | "docx" | "pptx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
+
+export class FileLimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FileLimitError";
+  }
+}
+
+function maxBytesFor(kind: FileKind): number {
+  if (kind === "zip") return FILE_LIMITS.zip.maxArchiveBytes;
+  return FILE_LIMITS[kind].maxBytes;
+}
+
+/** Verifies that a file is non-empty and within the size cap for its kind. */
+export function checkFileSize(kind: FileKind, byteLength: number, label = "This file"): void {
+  if (byteLength <= 0) {
+    throw new FileLimitError(`${label} is empty.`);
+  }
+  const limit = maxBytesFor(kind);
+  if (byteLength > limit) {
+    throw new FileLimitError(
+      `${label} is ${(byteLength / MB).toFixed(1)} MB, which exceeds the ${Math.round(limit / MB)} MB browser limit.`,
+    );
+  }
+}
+
+/** Verifies that a PDF page count is within safe browser bounds. */
+export function checkPdfPageCount(pageCount: number, maxPages: number = FILE_LIMITS.pdf.maxPages): void {
+  if (!Number.isInteger(pageCount) || pageCount < 0) {
+    throw new FileLimitError("This PDF has an invalid page count.");
+  }
+  if (pageCount > maxPages) {
+    throw new FileLimitError(
+      `This PDF claims ${pageCount.toLocaleString("en-US")} pages, which exceeds the ${maxPages.toLocaleString("en-US")}-page browser limit.`,
+    );
+  }
+}
+
+/**
+ * Scans raw PDF bytes before full parsing to reject obvious hostile PDFs early:
+ * - Unreasonably huge declared `/Count N` values in page tree dictionaries (e.g. 1,000,000 pages)
+ * - Excessive dictionary/array nesting depth (`<<` / `[`) that can overflow recursive parsers.
+ */
+export function precheckPdfStructure(bytes: Uint8Array, label = "PDF"): void {
+  checkFileSize("pdf", bytes.length, label);
+  // Inspect ASCII structure in bounded slices (skipping binary stream bodies roughly by ignoring high bytes).
+  // Check declared /Count values in page trees without allocating a full decoded string for huge files.
+  const scanLimit = Math.min(bytes.length, 4 * MB);
+  const sample = new TextDecoder("latin1").decode(bytes.subarray(0, scanLimit));
+
+  // Reject hostile /Count values (e.g. `/Type /Pages /Count 1000000`).
+  for (const match of sample.matchAll(/\/Count\s+(\d{5,})/g)) {
+    const claimed = Number(match[1]);
+    if (Number.isFinite(claimed) && claimed > FILE_LIMITS.pdf.maxPages) {
+      checkPdfPageCount(claimed);
+    }
+  }
+
+  // Check bracket/dictionary nesting depth outside PDF literal strings `(...)`, comments `%...\n`,
+  // and binary `stream ... endstream` payloads. Reset depth at each `endobj` since indirect objects
+  // are independent.
+  let depth = 0;
+  let inLiteral = 0;
+  let escaped = false;
+  for (let i = 0; i < sample.length; i++) {
+    const ch = sample.charCodeAt(i);
+    if (inLiteral > 0) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === 0x5c) {
+        escaped = true;
+      } else if (ch === 0x28) {
+        inLiteral++;
+      } else if (ch === 0x29) {
+        inLiteral--;
+      }
+      continue;
+    }
+    // Skip PDF comments `% ... \n`
+    if (ch === 0x25) {
+      while (i < sample.length && sample.charCodeAt(i) !== 0x0a && sample.charCodeAt(i) !== 0x0d) {
+        i++;
+      }
+      continue;
+    }
+    // Skip binary `stream ... endstream` payloads so random image/compressed bytes are not parsed as brackets.
+    if (
+      ch === 0x73 &&
+      sample.startsWith("stream", i) &&
+      (i === 0 ||
+        sample.charCodeAt(i - 1) <= 0x20 ||
+        sample.charCodeAt(i - 1) === 0x3e)
+    ) {
+      const after = sample.charCodeAt(i + 6);
+      if (after === 0x0a || (after === 0x0d && sample.charCodeAt(i + 7) === 0x0a)) {
+        const endIdx = sample.indexOf("endstream", i + 7);
+        if (endIdx === -1) break;
+        i = endIdx + 8;
+        continue;
+      }
+    }
+    // Reset nesting depth at `endobj` boundaries.
+    if (
+      ch === 0x65 &&
+      sample.startsWith("endobj", i) &&
+      (i === 0 || sample.charCodeAt(i - 1) <= 0x20)
+    ) {
+      depth = 0;
+      i += 5;
+      continue;
+    }
+    if (ch === 0x28) {
+      inLiteral = 1;
+    } else if (ch === 0x5b) {
+      depth++;
+      if (depth > FILE_LIMITS.pdf.maxNestingDepth) {
+        throw new FileLimitError(
+          `${label} is nested too deeply (over ${FILE_LIMITS.pdf.maxNestingDepth} levels) and was refused for safety.`,
+        );
+      }
+    } else if (ch === 0x5d) {
+      if (depth > 0) depth--;
+    } else if (ch === 0x3c && sample.charCodeAt(i + 1) === 0x3c) {
+      depth++;
+      i++;
+      if (depth > FILE_LIMITS.pdf.maxNestingDepth) {
+        throw new FileLimitError(
+          `${label} is nested too deeply (over ${FILE_LIMITS.pdf.maxNestingDepth} levels) and was refused for safety.`,
+        );
+      }
+    } else if (ch === 0x3e && sample.charCodeAt(i + 1) === 0x3e) {
+      if (depth > 0) depth--;
+      i++;
+    }
+  }
+}
+
+/** Verifies image dimensions and total pixel count before canvas allocation. */
+export function checkImagePixels(
+  width: number,
+  height: number,
+  maxPixels: number = FILE_LIMITS.image.maxPixels,
+  maxDimension: number = FILE_LIMITS.image.maxDimension,
+): void {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
+    throw new FileLimitError("This image has invalid dimensions.");
+  }
+  if (width > maxDimension || height > maxDimension) {
+    throw new FileLimitError(
+      `This image is ${Math.round(width)} × ${Math.round(height)} px, which exceeds the ${maxDimension.toLocaleString("en-US")} px per-side browser limit.`,
+    );
+  }
+  const pixels = width * height;
+  if (pixels > maxPixels) {
+    throw new FileLimitError(
+      `This image is ${(pixels / 1_000_000).toFixed(1)} megapixels, which exceeds the ${Math.round(maxPixels / 1_000_000)} megapixel browser limit.`,
+    );
+  }
+}
+
+/**
+ * Refuses oversized SVGs and XML/SVG entity-expansion bombs (`<!ENTITY ...>` inside `<!DOCTYPE`)
+ * before any DOM or XML parser runs.
+ */
+export function checkSvgSafety(source: string, maxBytes: number = FILE_LIMITS.svg.maxBytes): void {
+  const byteLength = new TextEncoder().encode(source).length;
+  if (byteLength === 0) throw new FileLimitError("The SVG is empty.");
+  if (byteLength > maxBytes) {
+    throw new FileLimitError(
+      `This SVG is ${(byteLength / MB).toFixed(1)} MB, which exceeds the ${Math.round(maxBytes / MB)} MB browser limit.`,
+    );
+  }
+  if (/<!ENTITY\b/i.test(source)) {
+    throw new FileLimitError(
+      "This SVG declares XML entities (<!ENTITY>), which are refused to prevent entity-expansion attacks.",
+    );
+  }
+}
+
+/**
+ * Checks XML text extracted from Office containers (.docx / .pptx) for entity declarations
+ * before passing it to DOMParser.
+ */
+export function checkXmlEntitySafety(xmlText: string): void {
+  if (/<!ENTITY\b/i.test(xmlText)) {
+    throw new FileLimitError(
+      "This document declares XML entities (<!ENTITY>), which are refused for safety.",
+    );
+  }
+}
+
+/**
+ * Inspects a ZIP-based container (ZIP, DOCX or PPTX) via its Central Directory without decompressing
+ * any entry, refusing oversized archives, excessive entry counts, zip bombs (>100× ratio) or
+ * total uncompressed sizes above the per-format limit.
+ */
+export function checkArchiveSafety(bytes: Uint8Array, kind: "zip" | "docx" | "pptx"): ZipArchiveIndex {
+  checkFileSize(kind, bytes.length, `This ${kind.toUpperCase()} file`);
+  const opts =
+    kind === "docx"
+      ? {
+          maxArchiveBytes: FILE_LIMITS.docx.maxBytes,
+          maxEntries: FILE_LIMITS.docx.maxEntries,
+          maxEntryBytes: FILE_LIMITS.docx.maxEntryBytes,
+          maxTotalExtractedBytes: FILE_LIMITS.docx.maxTotalExtractedBytes,
+          maxCompressionRatio: FILE_LIMITS.docx.maxCompressionRatio,
+        }
+      : kind === "pptx"
+        ? {
+            maxArchiveBytes: FILE_LIMITS.pptx.maxBytes,
+            maxEntries: FILE_LIMITS.pptx.maxEntries,
+            maxEntryBytes: FILE_LIMITS.pptx.maxEntryBytes,
+            maxTotalExtractedBytes: FILE_LIMITS.pptx.maxXmlBytes * 2,
+            maxCompressionRatio: FILE_LIMITS.pptx.maxCompressionRatio,
+          }
+        : {
+            maxArchiveBytes: FILE_LIMITS.zip.maxArchiveBytes,
+            maxEntries: FILE_LIMITS.zip.maxEntries,
+            maxEntryBytes: FILE_LIMITS.zip.maxEntryBytes,
+            maxTotalExtractedBytes: FILE_LIMITS.zip.maxTotalExtractedBytes,
+            maxCompressionRatio: FILE_LIMITS.zip.maxCompressionRatio,
+          };
+
+  const index = inspectZip(bytes, opts);
+  if (kind !== "zip") {
+    if (index.exceedsTotalLimit) {
+      throw new FileLimitError(
+        `This ${kind.toUpperCase()} file expands beyond the ${Math.round(opts.maxTotalExtractedBytes / MB)} MB safety limit and was refused.`,
+      );
+    }
+    const bombEntry = index.entries.find((e) => !e.isDirectory && e.refusedReason && !e.encrypted);
+    if (bombEntry) {
+      throw new FileLimitError(
+        `This ${kind.toUpperCase()} file contains an unsafe entry ("${bombEntry.safePath}"): ${bombEntry.refusedReason}`,
+      );
+    }
+  }
+  return index;
+}

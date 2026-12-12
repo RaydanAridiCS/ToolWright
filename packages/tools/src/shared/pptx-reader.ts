@@ -1,5 +1,7 @@
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8 } from "fflate";
+import { checkArchiveSafety, checkXmlEntitySafety, FILE_LIMITS, FileLimitError } from "@toolwright/core/file-limits";
 import { checkPptxFile, type PptxBlock, type PptxRun, type PptxSlide } from "@toolwright/core/pptx-markdown";
+import { extractZipEntry, ZipError } from "@toolwright/core/zip-files";
 
 /**
  * Reads the slides of a PowerPoint (.pptx) file in the browser: the slide order from presentation.xml, then each slide's
@@ -14,6 +16,7 @@ const RELS_NOTES = /\/notesSlide$/;
 type Rels = Map<string, { type: string; target: string; external: boolean }>;
 
 function parseXml(text: string): Document {
+  checkXmlEntitySafety(text);
   const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.getElementsByTagName("parsererror").length) throw new Error("This presentation has a damaged part and could not be read.");
   return doc;
@@ -163,18 +166,28 @@ export interface PptxReadResult { slides: PptxSlide[]; charts: number }
 export function readPptx(name: string, bytes: Uint8Array): PptxReadResult {
   checkPptxFile(name, bytes.byteLength, bytes.subarray(0, 8));
   let total = 0;
-  let files: Record<string, Uint8Array>;
+  const files: Record<string, Uint8Array> = Object.create(null);
   try {
-    files = unzipSync(bytes, {
-      filter: (file) => {
-        if (!/^(\[Content_Types\]\.xml|ppt\/(presentation\.xml|_rels\/presentation\.xml\.rels|slides\/.+|notesSlides\/.+))$/.test(file.name) || !/\.(xml|rels)$/.test(file.name)) return false;
-        total += file.originalSize;
-        if (total > PPTX_LIMITS.xmlMB * 1024 * 1024) throw new Error("too-large");
-        return true;
-      },
-    });
+    const index = checkArchiveSafety(bytes, "pptx");
+    const maxXmlBytes = PPTX_LIMITS.xmlMB * 1024 * 1024;
+    for (const entry of index.entries) {
+      if (entry.isDirectory) continue;
+      if (!/^(\[Content_Types\]\.xml|ppt\/(presentation\.xml|_rels\/presentation\.xml\.rels|slides\/.+|notesSlides\/.+))$/.test(entry.safePath) || !/\.(xml|rels)$/.test(entry.safePath)) {
+        continue;
+      }
+      const extracted = extractZipEntry(bytes, entry, {
+        maxEntryBytes: FILE_LIMITS.pptx.maxEntryBytes,
+        maxCompressionRatio: FILE_LIMITS.pptx.maxCompressionRatio,
+      });
+      total += extracted.length;
+      if (total > maxXmlBytes) {
+        throw new FileLimitError("This presentation has more text and layout than this tool can read at once. Split it into smaller files.");
+      }
+      files[entry.safePath] = extracted;
+    }
   } catch (err) {
-    if (err instanceof Error && err.message === "too-large") throw new Error("This presentation has more text and layout than this tool can read at once. Split it into smaller files.");
+    if (err instanceof FileLimitError) throw err;
+    if (err instanceof ZipError && /zip bomb|ratio|limit/i.test(err.message)) throw err;
     throw new Error("This file could not be opened as a presentation. Save it again as .pptx and try once more.");
   }
   const presentation = files["ppt/presentation.xml"];

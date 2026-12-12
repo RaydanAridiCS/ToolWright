@@ -5,6 +5,7 @@
  * Needs a DOM (it runs in the browser, or in jsdom in tests).
  */
 import DOMPurify from "dompurify";
+import { checkSvgSafety } from "@toolwright/core/file-limits";
 import { parseSvg, SvgSyntaxError } from "@toolwright/core/svg-xml";
 
 const LOCAL_HREF = /^\s*(?:#|data:image\/(?:png|jpe?g|gif|webp|svg\+xml)[;,])/i;
@@ -26,6 +27,7 @@ export interface SanitizeOptions {
 /** Return a cleaned copy of the SVG. Throws a readable error for text that is not an SVG. */
 export function sanitizeSvg(source: string, options: SanitizeOptions = {}): string {
   const { keepStyles = true } = options;
+  checkSvgSafety(source);
   try {
     parseSvg(source);
   } catch (err) {

@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Alert, Button, Field, Input, Panel, useShareableState, downloadBlob } from "@toolwright/ui";
 import { validatePdf417Input } from "@toolwright/core/pdf417-generator";
 import { generate2dBarcode } from "../../shared/barcode-2d";
+import { SvgPreview } from "../../shared/svg-preview";
 
 export default function Tool() {
   const { state, setState } = useShareableState({ text: "" });
@@ -54,11 +55,7 @@ export default function Tool() {
 
       {svg ? (
         <Panel title="PDF417">
-          <div
-            className="inline-block rounded-md border border-border bg-white p-4"
-            dangerouslySetInnerHTML={{ __html: svg }}
-            aria-label={`PDF417 barcode for ${state.text}`}
-          />
+          <SvgPreview svg={svg} label={`PDF417 barcode for ${state.text}`} backdrop="white" className="inline-grid" />
         </Panel>
       ) : null}
     </div>

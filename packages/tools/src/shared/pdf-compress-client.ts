@@ -1,5 +1,6 @@
 import type { CompressProgress, CompressResult, CompressSettings, PdfAnalysis, PdfTargetProgress } from "@toolwright/core/pdf-compress";
 import type { TargetCompressWorkerResult, WorkerReply, WorkerRequest } from "./pdf-compress.worker";
+import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
 export class CompressAborted extends Error {
   constructor() {
@@ -42,10 +43,13 @@ export class CompressSession {
   ): CompressTask<T> {
     let settle: { resolve(value: T): void; reject(reason: unknown): void } | null = null;
     let cancelled = false;
+    let watchdog: WorkerWatchdog | null = null;
     const promise = new Promise<T>((resolve, reject) => {
       settle = { resolve, reject };
     });
     const finish = () => {
+      watchdog?.clear();
+      watchdog = null;
       if (this.abort === cancel) this.abort = null;
     };
     const cancel = () => {
@@ -62,11 +66,25 @@ export class CompressSession {
       (worker) => {
         if (cancelled) return;
         const id = this.nextId++;
+        watchdog = createWatchdog(WORKER_TIMEOUTS.pdfCompressMs, () => {
+          if (cancelled) return;
+          cancelled = true;
+          this.worker?.terminate();
+          this.worker = null;
+          finish();
+          settle?.reject(new Error("PDF compression timed out without progress. Try splitting the PDF into smaller files."));
+        });
         worker.onmessage = (event: MessageEvent<WorkerReply>) => {
           const reply = event.data;
           if (reply.id !== id) return;
-          if (reply.type === "progress") return onProgress?.({ done: reply.done, total: reply.total });
-          if (reply.type === "target-progress") return onTargetProgress?.(reply.progress);
+          if (reply.type === "progress") {
+            watchdog?.bump();
+            return onProgress?.({ done: reply.done, total: reply.total });
+          }
+          if (reply.type === "target-progress") {
+            watchdog?.bump();
+            return onTargetProgress?.(reply.progress);
+          }
           finish();
           if (reply.type === "error") return settle?.reject(new Error(reply.message));
           const value = pick(reply);
@@ -74,6 +92,7 @@ export class CompressSession {
         };
         worker.onerror = () => {
           finish();
+          this.worker?.terminate();
           this.worker = null;
           settle?.reject(new Error("Compression could not start in this browser. Try Smallest file instead."));
         };

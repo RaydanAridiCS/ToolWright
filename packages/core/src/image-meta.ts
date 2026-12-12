@@ -86,7 +86,11 @@ export function stripJpegMetadata(bytes: Uint8Array, options: StripOptions = {})
       i += 2;
       continue;
     }
+    if (i + 4 > bytes.length) throw new ImageFormatError("The JPEG structure is damaged.");
     const length = ((bytes[i + 2] as number) << 8) | (bytes[i + 3] as number);
+    if (length < 2 || i + 2 + length > bytes.length) {
+      throw new ImageFormatError("The JPEG structure is damaged.");
+    }
     const segment = bytes.slice(i, i + 2 + length);
     const payload = segment.slice(4);
     const isMetadata =

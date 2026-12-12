@@ -1,6 +1,7 @@
 /** Browser-side image helpers built on canvas. Nothing here touches the network. */
 
 import { squareLayout, type IconFit } from "@toolwright/core/favicon-generator";
+import { checkFileSize, checkImagePixels } from "@toolwright/core/file-limits";
 
 export type OutputFormat = "image/jpeg" | "image/png" | "image/webp" | "image/avif";
 
@@ -21,11 +22,19 @@ export interface LoadedImage {
 
 /** Decode an image file, honouring EXIF orientation. */
 export async function loadImage(file: Blob): Promise<LoadedImage> {
+  checkFileSize("image", file.size, "This image");
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      try {
+        checkImagePixels(bitmap.width, bitmap.height);
+      } catch (err) {
+        bitmap.close();
+        throw err;
+      }
       return { source: bitmap, width: bitmap.width, height: bitmap.height, dispose: () => bitmap.close() };
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.name === "FileLimitError") throw err;
       // fall back to <img> for formats createImageBitmap rejects (e.g. SVG in some browsers)
     }
   }
@@ -38,6 +47,7 @@ export async function loadImage(file: Blob): Promise<LoadedImage> {
       img.onerror = () => reject(new Error("This image could not be read. It may be corrupted or in an unsupported format."));
       img.src = url;
     });
+    checkImagePixels(img.naturalWidth, img.naturalHeight);
     return { source: img, width: img.naturalWidth, height: img.naturalHeight, dispose: () => URL.revokeObjectURL(url) };
   } catch (err) {
     URL.revokeObjectURL(url);

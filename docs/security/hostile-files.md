@@ -1,0 +1,52 @@
+# Hostile files: inventory, limits, timeouts and safe rendering
+
+Toolwright opens files supplied directly by the visitor inside their browser tab. Because the Content Security Policy
+(`connect-src 'self'`) prevents network exfiltration, the primary threats from hostile or malformed files are:
+
+1. **Memory exhaustion or tab freezes** (zip bombs, lying headers, billion-laughs XML entity expansion, deeply nested
+   PDF/HTML/JSON/XML trees, multi-hundred-megapixel image decodes, or stalled workers).
+2. **Script or markup injection** (active SVG content, HTML/Markdown XSS, phishing `<form>` injection, or reverse
+   tabnabbing on links).
+
+This document records every file-parsing path in the repository, its limits, its execution context, and its rendering
+safeguards.
+
+## File parser inventory
+
+| File kind / Tool(s) | Library / Parser | Runs in Worker? | Safety limits (`packages/core/src/file-limits.ts` and tool modules) |
+| --- | --- | --- | --- |
+| **PDF editing / info / merge / split / watermark / protect** | `pdf-lib` (`packages/core/src/pdf.ts`) | Main thread (interactive) / Worker (`pdf-compress.worker.ts`) | Max 250 MB, max 5,000 pages (`precheckPdfStructure` checks `/Count` and nesting depth `<= 200` before `PDFDocument.load`). |
+| **PDF rasterization / previews / PDF to Images / PDF to Text** | `pdfjs-dist` (`packages/tools/src/shared/pdf-raster.ts`, `/pdfjs/pdf.worker.min.mjs`) | Yes (PDF.js worker, pure JS, no WASM) | Same PDF size/page limits; canvas render capped per tool DPI/scale. |
+| **PDF Compression** | `pdf-lib` + `pdf-compress.worker.ts` | Yes (`pdf-compress-client.ts`) | 60 s inactivity timeout (resets on progress); cancel terminates & recreates worker. |
+| **Word (.docx) to Markdown** | `mammoth` (`packages/tools/src/shared/docx-markdown.ts`) | Main thread (dynamic `import()`) | `checkArchiveSafety(..., "docx")` inspects Central Directory before Mammoth runs: max 100 MB archive, max 5,000 entries, max 64 MB/entry, max 200 MB uncompressed, max 100× ratio. `externalFileAccess: false`. |
+| **Word (.docx) export** | `docx` (`packages/tools/src/shared/word.worker.ts`) | Yes (`word-client.ts`) | 120 s timeout + `AbortSignal` termination. |
+| **PowerPoint (.pptx) to Markdown** | `@toolwright/core/zip-files` + `DOMParser` (`packages/tools/src/shared/pptx-reader.ts`) | Main thread | `checkArchiveSafety(..., "pptx")` + sliced `extractZipEntry` on XML/rels parts only: max 100 MB archive, max 500 slides, max 120 MB XML, max 100× ratio, `<!ENTITY>` refused before `DOMParser`. |
+| **Unzip Files** | `@toolwright/core/zip-files` (`fflate.Inflate` in `zip-archive.worker.ts`) | Yes (`zip-archive-client.ts`) | Central Directory read first (zero decompression); max 250 MB archive, 5,000 entries, 128 MB/entry, 256 MB total extracted, 100× ratio; deflate fed in 512 B–64 KB slices stopping on first breach; path traversal stripped; HTML/SVG previewed only as plain text; 45 s inactivity timeout + cancel. |
+| **Zip Files** | `@toolwright/core/zip-files` (`fflate.zipSync` in `zip-archive.worker.ts`) | Yes (`zip-archive-client.ts`) | Max 250 MB total input, max 5,000 entries; sanitized deduplicated paths; 45 s inactivity timeout + cancel. |
+| **QR Code Scanner** | Native `BarcodeDetector` + lazy `jsqr` (`packages/tools/src/shared/qr-decode.ts`) | Main thread (dynamic `import("jsqr")`) | Max 25 MB image, max 50 MP / 16,384 px per side (`checkImagePixels`), scaled to max 1,600 px on long side before pixel scan, max 12 codes per image; decoded payloads rendered as text only (never auto-navigated). |
+| **Raster Images (Compress, Resize, Convert, Crop, Watermark, Compare, EXIF)** | Browser `createImageBitmap` / `<img>` + `canvas` (`packages/tools/src/shared/image.ts`), `exifr` | Main thread (native browser C++ decoders) | Max 100 MB (50 MB watermark), max 50 MP, max 16,384 px per side; object URLs revoked on replace/unmount. |
+| **Image to SVG (Tracing)** | `imagetracerjs` (`image-trace.worker.ts`) | Yes (`image-trace-client.ts`) | Downscaled to `MAX_TRACE_PIXELS` before worker; 45 s timeout + cancel terminates worker. |
+| **GIF Maker & GIF Editor** | `omggif` / `gifenc` (`gif.worker.ts`) | Yes (`gif-client.ts`) | Max 100 MB, max 1,000 frames, 60 s inactivity timeout (resets on frame progress) + cancel terminates & recreates worker. |
+| **SVG Sanitizer, Optimizer, Editor, SVG to PNG** | `DOMPurify` (`svg-sanitize.ts`), `svgo` (`svg-optimize.worker.ts`), `DOMParser` | Optimizer in Worker (`svg-optimize-client.ts`); sanitizer/preview on main thread (needs DOM) | Max 20 MB SVG, `<!ENTITY>` refused before parsing; optimizer has 45 s inactivity timeout + cancel; previews always render via `<SvgPreview>` (`<img>` blob URL). |
+| **HTML to Markdown & Markdown Preview** | `DOMParser`, `marked`, `DOMPurify` (`markdown-sanitize.ts`) | Main thread (needs DOM) | Iterative tree walk (no stack overflow on deep nesting); Markdown preview strips `<script>`, `<form>`, form controls, `<style>`, inline `style`, and sets `rel="noopener noreferrer"` on all links. |
+| **Code Formatters (HTML/CSS/JS)** | `prettier`, `csso`, `terser` (`code-format.worker.ts`) | Yes (`code-format-client.ts`) | 30 s timeout + `AbortSignal`; terminates & recreates worker on stall. |
+| **OCR (Image to Text, Searchable PDF)** | `tesseract.js` (`/ocr/worker.min.js`) | Yes (`ocr-client.ts`, scoped `/ocr/` WASM path) | Max 30 MB, max 30 pages, max 24 MP image; 120 s inactivity timeout (resets on progress) + cancel terminates worker. |
+
+### Why some parsers remain on the main thread
+
+- **Browser DOM / Canvas / `createImageBitmap` / `DOMParser` / `DOMPurify`:** SVG sanitization, Markdown sanitization,
+  HTML-to-Markdown, PPTX XML parsing, and interactive canvas editing (Crop, Watermark) require the browser DOM or 2D
+  canvas APIs. Each enforces strict size, pixel, nesting, or entity-expansion limits *before* parsing.
+- **Interactive `pdf-lib` edits and `mammoth` (.docx):** These run on demand after `precheckPdfStructure` or
+  `checkArchiveSafety` has already rejected oversized, deeply nested, or zip-bomb files in milliseconds.
+
+## Generated SVG and HTML rendering rules
+
+- **No tool passes user-influenced SVG to `dangerouslySetInnerHTML`.** QR Code Generator, Data Matrix Generator,
+  PDF417 Generator, Mermaid Editor, Image to SVG, SVG Optimizer, SVG Editor, SVG Sanitizer, SVG Recolor, SVG Path Tools
+  and SVG Shape Generator all display SVGs through `packages/tools/src/shared/svg-preview.tsx` (`<img src="blob:...">`),
+  which browsers isolate from scripts and external subresources.
+- **Markdown Preview** is the only tool using `dangerouslySetInnerHTML`, strictly on output returned by
+  `sanitizeMarkdownHtml()` (`packages/tools/src/shared/markdown-sanitize.ts`).
+- `packages/tools/tests/hostile-files.test.ts` scans every `packages/tools/src/tools/*/Tool.tsx` to enforce this rule in
+  CI.

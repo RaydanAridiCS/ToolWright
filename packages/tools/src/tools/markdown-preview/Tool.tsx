@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DOMPurify from "dompurify";
 import { Button, CopyButton, DownloadButton, Panel, SegmentedControl, Textarea, Toggle, useDebounced, useShareableState } from "@toolwright/ui";
 import { markdownToHtml, tableOfContents } from "@toolwright/core/markdown";
+import { sanitizeMarkdownHtml } from "../../shared/markdown-sanitize";
 
 const SAMPLE = `# Hello, Markdown
 
@@ -34,7 +34,7 @@ export default function Tool() {
   // DOMPurify needs a DOM, so sanitise on the client after render.
   useEffect(() => {
     const raw = markdownToHtml(md, { breaks: state.breaks });
-    setHtml(DOMPurify.sanitize(raw, { USE_PROFILES: { html: true } }));
+    setHtml(sanitizeMarkdownHtml(raw));
   }, [md, state.breaks]);
 
   const toc = tableOfContents(state.md);

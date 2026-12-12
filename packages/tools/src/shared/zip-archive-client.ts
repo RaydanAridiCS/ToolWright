@@ -5,6 +5,7 @@ import type {
   ZipCreateResult,
 } from "@toolwright/core/zip-files";
 import type { ZipWorkerReply, ZipWorkerRequest } from "./zip-archive.worker";
+import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
 export class ZipAborted extends Error {
   constructor() {
@@ -49,12 +50,15 @@ export class ZipWorkerSession {
   ): ZipTask<T> {
     const deferred: { resolve?: (value: T) => void; reject?: (reason: unknown) => void } = {};
     let cancelled = false;
+    let watchdog: WorkerWatchdog | null = null;
     const promise = new Promise<T>((resolve, reject) => {
       deferred.resolve = resolve;
       deferred.reject = reject;
     });
 
     const cleanup = () => {
+      watchdog?.clear();
+      watchdog = null;
       if (this.abortCurrent === cancel) this.abortCurrent = null;
     };
 
@@ -71,10 +75,19 @@ export class ZipWorkerSession {
     try {
       const worker = this.ensureWorker();
       const id = this.nextId++;
+      watchdog = createWatchdog(WORKER_TIMEOUTS.zipMs, () => {
+        if (cancelled) return;
+        cancelled = true;
+        this.worker?.terminate();
+        this.worker = null;
+        cleanup();
+        deferred.reject?.(new Error("ZIP operation timed out without progress. Try a smaller archive."));
+      });
       worker.onmessage = (event: MessageEvent<ZipWorkerReply>) => {
         const reply = event.data;
         if (reply.id !== id) return;
         if (reply.type === "progress") {
+          watchdog?.bump();
           onProgress?.({ done: reply.done, total: reply.total });
           return;
         }
@@ -88,6 +101,7 @@ export class ZipWorkerSession {
       };
       worker.onerror = () => {
         cleanup();
+        this.worker?.terminate();
         this.worker = null;
         deferred.reject?.(new Error("The ZIP worker could not start in this browser."));
       };

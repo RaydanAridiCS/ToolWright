@@ -4,6 +4,7 @@
  * JavaScript fallback (and for multi-code, inverted, low-contrast and rotated passes).
  * This is the only file permitted to import `jsqr` (enforced by bundle-isolation.test.ts).
  */
+import { checkImagePixels, FILE_LIMITS } from "@toolwright/core/file-limits";
 import {
   QR_SCAN_LIMITS,
   cropRgba,
@@ -176,7 +177,7 @@ export async function scanQrImageFile(file: Blob): Promise<QrScanOutcome> {
 
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
-    if (natW <= 0 || natH <= 0) throw new Error("This image has invalid dimensions.");
+    checkImagePixels(natW, natH, FILE_LIMITS.qr.maxPixels, FILE_LIMITS.qr.maxDimension);
 
     const scale = Math.min(1, QR_SCAN_LIMITS.maxDecodeDimension / Math.max(natW, natH));
     const width = Math.max(1, Math.round(natW * scale));

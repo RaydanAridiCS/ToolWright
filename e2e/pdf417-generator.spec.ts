@@ -8,8 +8,8 @@ test.describe("PDF417 Generator", () => {
     await page.getByRole("textbox", { name: "Text to encode", exact: true }).fill("SHIP-9876543210");
     await page.getByRole("button", { name: "Generate" }).click();
 
-    const svg = page.locator("svg").first();
-    await expect(svg).toBeVisible();
+    const img = page.getByRole("img", { name: /PDF417 barcode for SHIP-9876543210/i });
+    await expect(img).toBeVisible();
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "SVG" }).click();

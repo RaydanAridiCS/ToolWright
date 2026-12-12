@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, DownloadButton, Field, Panel, Select, Textarea, Toggle, readFileText } from "@toolwright/ui";
 import { FileUp } from "lucide-react";
+import { checkSvgSafety } from "@toolwright/core/file-limits";
 import { NumberField, num } from "../../shared/number-field";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
@@ -51,6 +52,13 @@ export default function Tool() {
     if (!svg.trim()) {
       setResult(null);
       setError(null);
+      return;
+    }
+    try {
+      checkSvgSafety(svg);
+    } catch (err) {
+      setResult(null);
+      setError(errorMessage(err));
       return;
     }
     if (!size) {
