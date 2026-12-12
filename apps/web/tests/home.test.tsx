@@ -17,6 +17,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+import { getTool } from "@toolwright/tools";
+import { detectDroppedFiles, detectPastedText } from "@toolwright/core/input-detect";
 import { HeroBench } from "../src/components/home/hero-bench";
 import { ProofLog } from "../src/components/home/proof-log";
 import { Ticket } from "../src/components/home/ticket";
@@ -129,33 +131,98 @@ describe("NetworkLedger", () => {
   });
 });
 
-describe("HeroBench", () => {
-  it("starts on Merge PDF and loads the real tool once the page is idle", async () => {
+describe("HeroBench (universal drop anything intake)", () => {
+  it("renders the drop zone, paste input, quick-start links and live 0-request counter", () => {
     render(<HeroBench />);
-    expect(screen.getByRole("radio", { name: "Merge PDF" })).toBeChecked();
-    expect(await screen.findByText(/Drop PDFs here/, undefined, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Drop any file/ })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Or paste text, JSON, code or a link/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Merge PDF" })).toHaveAttribute("href", "/tools/merge-pdf");
     expect(screen.getByTestId("outside-requests")).toHaveTextContent("0");
-  }, 20_000);
+  });
 
-  it("offers the most useful tools and links to the full page of the one you are on", async () => {
+  it("detects dropped PDFs and suggests Merge PDF first for batches, then clears cleanly", async () => {
     render(<HeroBench />);
-    for (const name of ["Merge PDF", "Compress PDF", "Organize pages", "Images to PDF", "Compress images"]) expect(screen.getByRole("radio", { name })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open the full Merge PDF page/ })).toHaveAttribute("href", "/tools/merge-pdf");
-    await userEvent.click(screen.getByRole("radio", { name: "Compress PDF" }));
-    expect(screen.getByRole("link", { name: /Open the full Compress PDF page/ })).toHaveAttribute("href", "/tools/compress-pdf");
-    await userEvent.click(screen.getByRole("radio", { name: "Organize pages" }));
-    expect(screen.getByRole("link", { name: /Open the full PDF Page Organizer page/ })).toHaveAttribute("href", "/tools/pdf-organizer");
-  }, 20_000);
+    const input = screen.getByLabelText("Drop or choose any file") as HTMLInputElement;
+    const pdf1 = new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])], "first.pdf", { type: "application/pdf" });
+    const pdf2 = new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])], "second.pdf", { type: "application/pdf" });
+    await userEvent.upload(input, [pdf1, pdf2]);
 
-  it("keeps a tab's tool mounted when you switch away, and loads each tab only when it is opened", async () => {
+    expect(await screen.findByText(/PDF · 2 FILES/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Merge PDF/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear detected input" }));
+    expect(screen.getByRole("button", { name: /Drop any file/ })).toBeInTheDocument();
+  });
+
+  it("detects pasted JSON and links to JSON Formatter", async () => {
     render(<HeroBench />);
-    const merge = await screen.findByText(/Drop PDFs here/, undefined, { timeout: 5000 });
-    expect(screen.queryByText(/Drop a PDF here/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "Compress PDF" }));
-    expect(await screen.findByText(/Drop a PDF here/, undefined, { timeout: 5000 })).toBeVisible();
-    expect(merge).toBeInTheDocument();
-    expect(merge).not.toBeVisible();
-  }, 20_000);
+    const box = screen.getByLabelText(/Or paste text, JSON, code or a link/i);
+    await userEvent.click(box);
+    await userEvent.paste('{"tool":"Toolwright","private":true}');
+
+    expect(await screen.findByText("JSON")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/tools/json-formatter");
+  });
+
+  it("every tool slug suggested by the detector exists in the live registry", () => {
+    const fileCases = [
+      [{ name: "a.pdf", type: "application/pdf", size: 100 }],
+      [
+        { name: "a.pdf", type: "application/pdf", size: 100 },
+        { name: "b.pdf", type: "application/pdf", size: 100 },
+      ],
+      [{ name: "photo.png", type: "image/png", size: 100 }],
+      [
+        { name: "a.png", type: "image/png", size: 100 },
+        { name: "b.jpg", type: "image/jpeg", size: 100 },
+      ],
+      [{ name: "anim.gif", type: "image/gif", size: 100 }],
+      [{ name: "IMG_1.heic", type: "image/heic", size: 100 }],
+      [{ name: "logo.svg", type: "image/svg+xml", size: 100 }],
+      [{ name: "report.docx", type: "", size: 100 }],
+      [{ name: "old.doc", type: "application/msword", size: 100 }],
+      [{ name: "pack.zip", type: "application/zip", size: 100 }],
+      [
+        { name: "a.pdf", type: "application/pdf", size: 100 },
+        { name: "b.png", type: "image/png", size: 100 },
+      ],
+      [{ name: "data.bin", type: "application/octet-stream", size: 100 }],
+    ];
+    for (const c of fileCases) {
+      const res = detectDroppedFiles(c);
+      expect(res).not.toBeNull();
+      for (const s of res!.suggestions) {
+        expect(getTool(s.slug), `unknown slug ${s.slug}`).toBeDefined();
+      }
+    }
+
+    const textCases = [
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.sig",
+      "curl https://example.com",
+      '{"a":1}',
+      "a,b\n1,2",
+      "<svg><rect /></svg>",
+      "<!doctype html><html><body>hi</body></html>",
+      '<?xml version="1.0"?><a/>',
+      ".x { color: red; }",
+      "export const x = 1;",
+      "SELECT * FROM users",
+      '[pkg]\nname = "a"',
+      "a: 1\nb: 2",
+      "# Title\n\n- item",
+      "https://example.com",
+      "#ff00aa",
+      "*/5 * * * *",
+      "SGVsbG8gd29ybGQgZnJvbSBUb29sd3JpZ2h0",
+      "Hello plain text",
+    ];
+    for (const t of textCases) {
+      const res = detectPastedText(t);
+      expect(res).not.toBeNull();
+      for (const s of res!.suggestions) {
+        expect(getTool(s.slug), `unknown slug ${s.slug}`).toBeDefined();
+      }
+    }
+  });
 });
 
 describe("ProofLog", () => {

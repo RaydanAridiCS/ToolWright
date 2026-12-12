@@ -19,7 +19,7 @@ describe("Continue with… hand-off", () => {
   it("lists only tools that pick the file up", () => {
     for (const { slug } of HANDOFF_TARGETS) {
       const src = readFileSync(join(TOOLS, slug, "Tool.tsx"), "utf8");
-      expect(/usePdfSource\(|usePdfHandoff\(/.test(src), slug).toBe(true);
+      expect(/usePdfSource\(|usePdfHandoff\(|useMultiPdfHandoff\(/.test(src), slug).toBe(true);
     }
   });
 

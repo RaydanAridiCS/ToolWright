@@ -41,34 +41,37 @@ test.describe("home page", () => {
     expect(offenders).toEqual([]);
   });
 
-  test("the bench runs the real tools: merge two PDFs on the home page, switch tabs, upload nothing", async ({ page, baseURL }) => {
+  test("the universal drop box detects files and text locally, hands off two PDFs straight into Merge PDF, and uploads nothing", async ({ page, baseURL }) => {
     const tracker = trackRequests(page);
     await page.goto("/");
-    await expect(page.getByRole("radio", { name: "Merge PDF" })).toBeChecked();
-    for (const name of ["Compress PDF", "Organize pages", "Images to PDF", "Compress images"]) await expect(page.getByRole("radio", { name })).toBeAttached();
 
-    // Merge PDF is the default tab; the file input appears once the tool has loaded.
-    const merge = page.locator('input[type="file"]').first();
-    await merge.setInputFiles([
+    // Pasting JSON detects JSON immediately without writing to the URL.
+    const pasteBox = page.getByLabel(/Or paste text, JSON, code or a link/i);
+    await pasteBox.fill('{"name":"Toolwright","uploads":0}');
+    await expect(page.getByText("Valid JSON detected.")).toBeVisible();
+    const suggestions = page.getByRole("list", { name: "Suggested tools" });
+    await expect(suggestions.getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/tools/json-formatter");
+    expect(new URL(page.url()).hash).toBe("");
+    await page.getByRole("button", { name: "Clear detected input" }).click();
+
+    // Dropping two PDFs detects a 2-PDF batch, suggests Merge PDF first, and hands both files straight into Merge PDF.
+    const intake = page.getByLabel("Drop or choose any file");
+    await intake.setInputFiles([
       { name: "first.pdf", mimeType: "application/pdf", buffer: await pdfWithPages(2) },
       { name: "second.pdf", mimeType: "application/pdf", buffer: await pdfWithPages(3) },
     ]);
+    await expect(page.getByText("PDF · 2 FILES")).toBeVisible();
+    await suggestions.getByRole("button", { name: /Merge PDF/ }).click();
+
+    await expect(page).toHaveURL(/\/tools\/merge-pdf$/);
+    await expect(page.getByRole("button", { name: /Merge 2 PDFs \(5 pages\)/ })).toBeVisible({ timeout: 15_000 });
     await page.getByRole("button", { name: /Merge 2 PDFs \(5 pages\)/ }).click();
     await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download" }).click()]);
     expect(download.suggestedFilename()).toBe("merged.pdf");
     expect((await PDFDocument.load(await readFile((await download.path())!))).getPageCount()).toBe(5);
 
-    // Switching tabs loads the next tool and keeps the first one's result.
-    await page.getByRole("radio", { name: "Compress PDF" }).check({ force: true });
-    await expect(page.getByText("Drop a PDF here, or click to browse").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /Open the full Compress PDF page/ })).toHaveAttribute("href", "/tools/compress-pdf");
-    await page.getByRole("radio", { name: "Merge PDF" }).check({ force: true });
-    await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
-
-    // Using the bench leaves no trace: nothing in the address bar, nothing in "recently used", nothing sent anywhere.
     expect(new URL(page.url()).hash).toBe("");
-    expect(await page.evaluate(() => localStorage.getItem("tw-recents"))).toBeNull();
     expect(tracker.external(baseURL!)).toEqual([]);
     expect(tracker.all.filter((r) => r.method() !== "GET" && !r.url().includes("/_next/"))).toEqual([]);
   });

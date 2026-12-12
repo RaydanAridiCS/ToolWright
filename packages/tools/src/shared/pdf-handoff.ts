@@ -7,9 +7,9 @@
  * anywhere. A full page reload drops it, which is the point.
  */
 import { useEffect, useRef } from "react";
-import { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff } from "./file-handoff";
+import { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff, type HandoffFile } from "./file-handoff";
 
-export { canHandOff, currentToolSlug, registerToolNavigator };
+export { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff, type HandoffFile };
 
 export interface PdfHandoff {
   /** Slug of the tool that should receive the file. */
@@ -84,5 +84,47 @@ export function usePdfHandoff(receive: (file: File) => void, enabled = true): vo
     const handoff = slug ? takePdfHandoff(slug) : null;
     if (handoff) receiveRef.current(new File([handoff.bytes as Uint8Array<ArrayBuffer>], handoff.name, { type: "application/pdf" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount; `enabled` is fixed per drop box
+  }, []);
+}
+
+/**
+ * Calls `receive` once with all handed-off PDFs waiting for the current tool (used by Merge PDF).
+ */
+export function useMultiPdfHandoff(receive: (files: File[]) => void, enabled = true): void {
+  const receiveRef = useRef(receive);
+  useEffect(() => {
+    receiveRef.current = receive;
+  });
+  useEffect(() => {
+    if (!enabled) return;
+    const slug = currentToolSlug();
+    const taken = slug ? takeFileHandoff(slug, (p) => p.files.length > 0 && p.files.every((f) => f.mime === "application/pdf")) : null;
+    if (taken) {
+      receiveRef.current(
+        taken.files.map((f) => new File([f.bytes as Uint8Array<ArrayBuffer>], f.name, { type: "application/pdf" })),
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount
+  }, []);
+}
+
+/**
+ * Calls `receive` once with any handed-off files waiting for the current tool (used by Word, ZIP and HEIC tools).
+ */
+export function useIncomingFileHandoff(receive: (files: File[]) => void, enabled = true): void {
+  const receiveRef = useRef(receive);
+  useEffect(() => {
+    receiveRef.current = receive;
+  });
+  useEffect(() => {
+    if (!enabled) return;
+    const slug = currentToolSlug();
+    const taken = slug ? takeFileHandoff(slug) : null;
+    if (taken && taken.files.length > 0) {
+      receiveRef.current(
+        taken.files.map((f) => new File([f.bytes as Uint8Array<ArrayBuffer>], f.name, { type: f.mime || "application/octet-stream" })),
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount
   }, []);
 }

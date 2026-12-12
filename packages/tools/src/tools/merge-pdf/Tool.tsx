@@ -6,7 +6,7 @@ import { Alert, Button, Field, FileDropzone, Input, SegmentedControl, Toggle, cn
 import { isPdf, parsePageRanges } from "@toolwright/core/pdf";
 import { mergeDocuments, sequenceFromFiles, type MergeEntry, type MergeResult } from "@toolwright/core/pdf-merge";
 import { DownloadResult, isLockedPdf, JobError, PdfLoadStatus, readPdfFile, RunButton, useJob, useLockedPdfs, type LockedPdf, type PdfSource } from "../../shared/pdf-ui";
-import { usePdfHandoff } from "../../shared/pdf-handoff";
+import { useMultiPdfHandoff } from "../../shared/pdf-handoff";
 import { PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
 import { moveInList, useDragReorder } from "../../shared/drag-reorder";
 import { errorMessage } from "../../shared/format";
@@ -87,8 +87,8 @@ export default function Tool() {
     locks.addLocked(waiting);
   };
 
-  // A file passed on from another tool ("Continue with…") becomes the first file to merge.
-  usePdfHandoff((file) => void addFiles([file]));
+  // Files passed on from another tool or the home intake box load straight into the merge queue.
+  useMultiPdfHandoff((files) => void addFiles(files));
 
   /** A change to the files that decides the page order again (it replaces a hand-made page order). */
   const changeFiles = (next: (current: Item[]) => Item[]) => {

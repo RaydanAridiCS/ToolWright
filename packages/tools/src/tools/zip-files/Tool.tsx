@@ -25,6 +25,7 @@ import {
 } from "@toolwright/core/zip-files";
 import { ZipAborted, ZipWorkerSession, type ZipProgress } from "../../shared/zip-archive-client";
 import { JobError, RunButton, RunProgress, useJob } from "../../shared/pdf-ui";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
 interface PendingFile {
@@ -95,6 +96,8 @@ export default function Tool() {
     },
     [job],
   );
+
+  useIncomingFileHandoff((incoming) => addFiles(incoming));
 
   const removeItem = (id: string) => {
     job.reset();

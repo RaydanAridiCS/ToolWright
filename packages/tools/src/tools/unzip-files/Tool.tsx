@@ -27,6 +27,7 @@ import {
 } from "@toolwright/core/zip-files";
 import { ZipAborted, ZipWorkerSession, type ZipProgress } from "../../shared/zip-archive-client";
 import { JobError, RunProgress } from "../../shared/pdf-ui";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
 type PreviewState =
@@ -120,6 +121,10 @@ export default function Tool() {
     },
     [release],
   );
+
+  useIncomingFileHandoff((incoming) => {
+    if (incoming[0]) void openArchive(incoming[0]);
+  });
 
   const fileEntries = useMemo(() => (index ? index.entries.filter((e) => !e.isDirectory) : []), [index]);
   const safeFileEntries = useMemo(() => fileEntries.filter((e) => !e.refusedReason), [fileEntries]);

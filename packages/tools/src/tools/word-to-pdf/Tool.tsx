@@ -6,6 +6,7 @@ import { DOCX_MAX_MB } from "@toolwright/core/word-to-markdown";
 import type { MarkdownPdfPageSize } from "@toolwright/core/markdown-to-pdf";
 import { WORD_PDF_MAX_FILES, wordPdfFilename, type WordPdfMarginPreset } from "@toolwright/core/word-to-pdf";
 import { ContinueWith, DownloadResult, JobError, RunButton, RunProgress, useJob } from "../../shared/pdf-ui";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { createThumbnailer } from "../../shared/pdf-raster";
 import { convertWordToPdf, type WordToPdfWorkerStats } from "../../shared/word-client";
 import { createZip } from "../../shared/zip";
@@ -134,6 +135,8 @@ export default function Tool() {
   }, [files, pageSize, margin, keepPageBreaks, pageNumbers, reset]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  useIncomingFileHandoff((incoming) => addFiles(incoming));
 
   function addFiles(incoming: File[]) {
     setDropError(null);

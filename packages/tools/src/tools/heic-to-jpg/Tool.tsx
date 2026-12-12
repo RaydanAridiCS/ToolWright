@@ -20,6 +20,7 @@ import {
 } from "@toolwright/core/heic-to-jpg";
 import { convertHeicFile, resetHeicWorker, type HeicDecoderEngine } from "../../shared/heic-decode";
 import { ContinueWithImage, type ContinueWithImageItem } from "../../shared/image-handoff-ui";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { createZip } from "../../shared/zip";
 import { errorMessage } from "../../shared/format";
 
@@ -72,6 +73,10 @@ export default function Tool() {
       resetHeicWorker();
     };
   }, [revokeAllUrls]);
+
+  useIncomingFileHandoff((incoming) => {
+    setFiles(incoming.slice(0, HEIC_LIMITS.maxFiles));
+  });
 
   const runConversion = useCallback(
     async (

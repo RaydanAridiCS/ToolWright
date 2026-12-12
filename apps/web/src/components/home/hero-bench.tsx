@@ -1,77 +1,384 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Plate, SegmentedControl, StatusLine } from "@toolwright/ui";
+import { useRouter } from "next/navigation";
+import { ArrowRight, FileUp, Loader2, X } from "lucide-react";
+import { Alert, Badge, Button, Plate, StatusLine, Textarea, cn, formatFileSize } from "@toolwright/ui";
+import {
+  detectDroppedFiles,
+  detectPastedText,
+  type DetectedInput,
+  type DroppedFileProbe,
+  type SuggestedTool,
+} from "@toolwright/core/input-detect";
+import { handOffFiles, registerToolNavigator, type HandoffFile } from "@toolwright/tools/handoff";
 import { NetworkLedger } from "../network-ledger";
-import { ToolLoader } from "../tool-loader";
 
-const TABS = [
-  { id: "merge-pdf", label: "Merge PDF", full: "Merge PDF" },
-  { id: "compress-pdf", label: "Compress PDF", full: "Compress PDF" },
-  { id: "pdf-organizer", label: "Organize pages", full: "PDF Page Organizer" },
-  { id: "images-to-pdf", label: "Images to PDF", full: "Images to PDF" },
-  { id: "image-compressor", label: "Compress images", full: "Image Compressor" },
+const QUICK_STARTS = [
+  { slug: "merge-pdf", label: "Merge PDF" },
+  { slug: "compress-pdf", label: "Compress PDF" },
+  { slug: "image-compressor", label: "Compress images" },
+  { slug: "json-formatter", label: "JSON Formatter" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+const MAX_INTAKE_FILES = 25;
+const MAX_HANDOFF_BYTES = 150 * 1024 * 1024; // 150 MB safety cap for in-memory hand-off
+
+const TEXT_LIKE_EXT = new Set([
+  "txt", "json", "csv", "tsv", "xml", "yaml", "yml", "toml", "html", "htm", "css",
+  "js", "mjs", "cjs", "jsx", "ts", "tsx", "sql", "md", "markdown", "mdown", "svg", "log",
+]);
+
+function extOf(name: string): string {
+  const dot = name.lastIndexOf(".");
+  return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
+
+async function probeFile(file: File): Promise<DroppedFileProbe> {
+  let head: Uint8Array | undefined;
+  try {
+    const slice = typeof file.slice === "function" ? file.slice(0, 64) : file;
+    if (typeof slice.arrayBuffer === "function") {
+      head = new Uint8Array(await slice.arrayBuffer());
+    }
+  } catch {
+    head = undefined;
+  }
+
+  let textSample: string | undefined;
+  const ext = extOf(file.name);
+  if (file.size <= 2 * 1024 * 1024 && (file.type.startsWith("text/") || TEXT_LIKE_EXT.has(ext) || !ext)) {
+    try {
+      const textSlice = typeof file.slice === "function" ? file.slice(0, 4096) : file;
+      if (typeof textSlice.text === "function") {
+        textSample = await textSlice.text();
+      }
+    } catch {
+      textSample = undefined;
+    }
+  }
+
+  return { name: file.name, type: file.type, size: file.size, head, textSample };
+}
+
+function inferredMime(file: File, kind: DetectedInput["kind"]): string {
+  if (file.type && file.type !== "application/octet-stream") return file.type;
+  const ext = extOf(file.name);
+  if (kind === "pdf" || ext === "pdf") return "application/pdf";
+  if (kind === "image-svg" || ext === "svg") return "image/svg+xml";
+  if (kind === "image-gif" || ext === "gif") return "image/gif";
+  if (kind === "image-heic" || ext === "heic" || ext === "heif") return "image/heic";
+  if (ext === "png") return "image/png";
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "webp") return "image/webp";
+  if (ext === "avif") return "image/avif";
+  if (ext === "bmp") return "image/bmp";
+  if (kind === "word-docx" || ext === "docx") return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if (kind === "zip" || ext === "zip") return "application/zip";
+  return "application/octet-stream";
+}
 
 /**
- * The Bench: the real tools, running on this page. Each tab is the same component as the full tool page, loaded on demand
- * (only after the page has settled, and only for tabs you open), with the network ledger underneath to show that
- * nothing goes anywhere. Tabs you have used stay mounted, so a file you dropped is still there when you come back.
+ * Universal home-page intake box: drop any file or paste text/code/links, inspect it locally in tab memory,
+ * guess the best matching tools and hand dropped files straight into the chosen tool without uploading anything.
  */
 export function HeroBench() {
-  const [tab, setTab] = useState<TabId>("merge-pdf");
-  const [opened, setOpened] = useState<ReadonlySet<TabId>>(new Set());
-  const [ready, setReady] = useState(false);
-  const current = TABS.find((t) => t.id === tab)!;
+  const router = useRouter();
+  const inputId = useId();
+  const pasteId = useId();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Keep the first paint light: the tool code arrives once the browser is idle.
+  const [dragging, setDragging] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [pastedText, setPastedText] = useState("");
+  const [detected, setDetected] = useState<DetectedInput | null>(null);
+  const [openingSlug, setOpeningSlug] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
-    const start = () => setReady(true);
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => window.cancelIdleCallback(id);
+    registerToolNavigator((href) => router.push(href));
+    return () => registerToolNavigator(null);
+  }, [router]);
+
+  const handleFiles = useCallback(async (incoming: File[]) => {
+    if (incoming.length === 0) return;
+    setError(null);
+    setPastedText("");
+    const capped = incoming.slice(0, MAX_INTAKE_FILES);
+    if (incoming.length > MAX_INTAKE_FILES) {
+      setError(`Showing the first ${MAX_INTAKE_FILES} files.`);
     }
-    const id = window.setTimeout(start, 200);
-    return () => window.clearTimeout(id);
+    setFiles(capped);
+    const probes = await Promise.all(capped.map(probeFile));
+    setDetected(detectDroppedFiles(probes));
   }, []);
 
-  useEffect(() => {
-    if (ready) setOpened((previous) => (previous.has(tab) ? previous : new Set(previous).add(tab)));
-  }, [ready, tab]);
+  const handleTextChange = useCallback((value: string) => {
+    setError(null);
+    setFiles([]);
+    setPastedText(value);
+    setDetected(detectPastedText(value));
+  }, []);
+
+  const clear = useCallback(() => {
+    setFiles([]);
+    setPastedText("");
+    setDetected(null);
+    setError(null);
+    setOpeningSlug(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, []);
+
+  const openSuggestion = useCallback(
+    async (suggestion: SuggestedTool) => {
+      if (!suggestion.handoff || files.length === 0) {
+        router.push(`/tools/${suggestion.slug}`);
+        return;
+      }
+
+      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+      if (totalBytes > MAX_HANDOFF_BYTES) {
+        setError("These files are too large to carry in memory at once. Open the tool directly and drop them there.");
+        return;
+      }
+
+      setOpeningSlug(suggestion.slug);
+      setError(null);
+      try {
+        const payload: HandoffFile[] = await Promise.all(
+          files.map(async (file) => ({
+            name: file.name,
+            mime: inferredMime(file, detected?.kind ?? "unknown-file"),
+            bytes: new Uint8Array(await file.arrayBuffer()),
+          })),
+        );
+        const navigated = handOffFiles(suggestion.slug, payload, {
+          fromSlug: null,
+          fromName: "Home intake",
+        });
+        if (!navigated) {
+          router.push(`/tools/${suggestion.slug}`);
+        }
+      } catch {
+        setOpeningSlug(null);
+        setError("Could not read the selected file. Try opening the tool directly.");
+      }
+    },
+    [files, detected, router],
+  );
+
+  const totalSize = files.reduce((sum, f) => sum + f.size, 0);
 
   return (
     <Plate
-      label="The bench · live"
+      label="Drop anything · local"
       className="rise"
       footer={
         <StatusLine>
           <NetworkLedger link={false} />
-          <span>Drop a file. Watch the counter.</span>
+          <span>Inspected in your browser.</span>
         </StatusLine>
       }
     >
-      <div className="flex flex-col gap-4">
-        <SegmentedControl label="Try a tool" value={tab} onValueChange={setTab} options={TABS.map((t) => ({ value: t.id, label: t.label }))} />
+      <div
+        className="flex flex-col gap-4"
+        onPaste={(e) => {
+          const clipFiles = Array.from(e.clipboardData?.files ?? []);
+          if (clipFiles.length > 0) {
+            e.preventDefault();
+            void handleFiles(clipFiles);
+            return;
+          }
+          // Let the textarea handle its own text paste natively; capture pastes elsewhere in the plate.
+          const target = e.target as HTMLElement | null;
+          if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT")) return;
+          const text = e.clipboardData?.getData("text/plain") ?? "";
+          if (text.trim()) {
+            e.preventDefault();
+            handleTextChange(text);
+          }
+        }}
+      >
+        <input
+          ref={fileInputRef}
+          id={inputId}
+          type="file"
+          multiple
+          className="sr-only"
+          aria-label="Drop or choose any file"
+          onChange={(e) => {
+            const picked = Array.from(e.target.files ?? []);
+            if (picked.length > 0) void handleFiles(picked);
+            e.target.value = "";
+          }}
+        />
 
-        <div className="min-h-44">
-          {TABS.map((t) =>
-            opened.has(t.id) ? (
-              <div key={t.id} hidden={t.id !== tab}>
-                <ToolLoader slug={t.id} track={false} />
+        {!detected ? (
+          <>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const dropped = Array.from(e.dataTransfer?.files ?? []);
+                if (dropped.length > 0) void handleFiles(dropped);
+              }}
+              className={cn(
+                "flex cursor-pointer flex-col items-center justify-center gap-2.5 border-2 border-dashed px-5 py-8 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                dragging ? "border-primary bg-marker/20" : "border-foreground/40 bg-background hover:border-foreground",
+              )}
+            >
+              <FileUp className="h-6 w-6 text-foreground" aria-hidden />
+              <p className="font-display text-lg font-bold leading-snug text-foreground">
+                Drop any file and we&rsquo;ll pick the tool
+              </p>
+              <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+                PDF, JPG, PNG, HEIC, SVG, Word .docx, ZIP, JSON, CSV or code — click to browse or press Ctrl+V.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={pasteId} className="label-plate">
+                Or paste text, JSON, code or a link
+              </label>
+              <Textarea
+                id={pasteId}
+                rows={2}
+                value={pastedText}
+                onChange={(e) => handleTextChange(e.target.value)}
+                placeholder='Paste {"json": true}, a JWT, cURL, CSV, SQL, Markdown, a URL or #color…'
+                className="min-h-[4.25rem] resize-none text-sm"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Quick start:</span>
+              {QUICK_STARTS.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/tools/${item.slug}`}
+                  className="border border-border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-marker hover:text-marker-foreground"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col gap-4" aria-live="polite">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-foreground pb-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge>{detected.badge}</Badge>
+                  {files.length > 0 ? (
+                    <span className="truncate font-mono text-xs text-muted-foreground">
+                      {files.length === 1 ? files[0]!.name : `${files[0]!.name} + ${files.length - 1} more`} ·{" "}
+                      {formatFileSize(totalSize)}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {pastedText.trim().length.toLocaleString("en-US")} chars
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 text-sm text-foreground">{detected.summary}</p>
               </div>
-            ) : null,
-          )}
-          {opened.has(tab) ? null : (
-            <div className="skeleton h-72 w-full" role="status" aria-label="Loading tool" />
-          )}
-        </div>
+              <Button size="sm" variant="ghost" onClick={clear} aria-label="Clear detected input">
+                <X aria-hidden /> Clear
+              </Button>
+            </div>
 
-        <Link href={`/tools/${current.id}`} className="self-start text-sm font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
-          Open the full {current.full} page →
-        </Link>
+            <ul aria-label="Suggested tools" className="flex flex-col border-t border-foreground">
+              {detected.suggestions.map((suggestion, index) => {
+                const isOpening = openingSlug === suggestion.slug;
+                const isPrimary = index === 0;
+                const rowNumber = String(index + 1).padStart(2, "0");
+
+                if (suggestion.handoff && files.length > 0) {
+                  return (
+                    <li key={suggestion.slug} className="border-b border-border">
+                      <button
+                        type="button"
+                        disabled={openingSlug !== null}
+                        onClick={() => void openSuggestion(suggestion)}
+                        className={cn(
+                          "group flex w-full items-center gap-3 px-2 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                          isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",
+                        )}
+                      >
+                        <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground group-hover:text-marker-foreground">
+                          {rowNumber}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-display text-base font-bold leading-tight">{suggestion.label}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground group-hover:text-marker-foreground/80">
+                            {suggestion.note}
+                          </span>
+                        </span>
+                        {isOpening ? (
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+                        ) : (
+                          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                        )}
+                      </button>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={suggestion.slug} className="border-b border-border">
+                    <Link
+                      href={`/tools/${suggestion.slug}`}
+                      className={cn(
+                        "group flex w-full items-center gap-3 px-2 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                        isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",
+                      )}
+                    >
+                      <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground group-hover:text-marker-foreground">
+                        {rowNumber}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-base font-bold leading-tight">{suggestion.label}</span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground group-hover:text-marker-foreground/80">
+                          {suggestion.note}
+                        </span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                Try another file
+              </Button>
+              <Link
+                href="/tools"
+                className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+              >
+                Browse all tools →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
     </Plate>
   );
