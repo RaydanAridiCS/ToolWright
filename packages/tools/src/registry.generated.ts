@@ -60,6 +60,7 @@ import meta_image_to_svg from "./tools/image-to-svg/meta";
 import meta_image_to_text from "./tools/image-to-text/meta";
 import meta_images_to_pdf from "./tools/images-to-pdf/meta";
 import meta_insert_pdf_pages from "./tools/insert-pdf-pages/meta";
+import meta_invoice_generator from "./tools/invoice-generator/meta";
 import meta_javascript_formatter from "./tools/javascript-formatter/meta";
 import meta_json_csv_converter from "./tools/json-csv-converter/meta";
 import meta_json_diff from "./tools/json-diff/meta";
@@ -221,6 +222,7 @@ export const tools: readonly ToolMeta[] = [
   meta_image_to_text,
   meta_images_to_pdf,
   meta_insert_pdf_pages,
+  meta_invoice_generator,
   meta_javascript_formatter,
   meta_json_csv_converter,
   meta_json_diff,

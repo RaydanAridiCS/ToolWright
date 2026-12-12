@@ -64,6 +64,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "image-to-text": () => import("./tools/image-to-text/Tool"),
   "images-to-pdf": () => import("./tools/images-to-pdf/Tool"),
   "insert-pdf-pages": () => import("./tools/insert-pdf-pages/Tool"),
+  "invoice-generator": () => import("./tools/invoice-generator/Tool"),
   "javascript-formatter": () => import("./tools/javascript-formatter/Tool"),
   "json-csv-converter": () => import("./tools/json-csv-converter/Tool"),
   "json-diff": () => import("./tools/json-diff/Tool"),

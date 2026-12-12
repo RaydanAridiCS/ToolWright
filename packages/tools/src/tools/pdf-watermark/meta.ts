@@ -24,5 +24,5 @@ export default defineTool({
     { question: "Can I watermark several PDFs at once?", answer: "Yes. Drop as many PDFs as you like. Every file gets the same watermark, and you download them together as one ZIP." },
   ],
   nextStep: { slug: "pdf-page-numbers", text: "Also need page numbers on the document? Add them next." },
-  related: ["sign-pdf", "pdf-page-numbers", "merge-pdf", "pdf-metadata-editor", "watermark-image"],
+  related: ["sign-pdf", "pdf-page-numbers", "merge-pdf", "pdf-metadata-editor", "watermark-image", "invoice-generator"],
 });

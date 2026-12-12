@@ -76,6 +76,7 @@ export default function PrivacyPage() {
         <li>Your theme choice (light, dark or system).</li>
         <li>Your favorite tools and recently used tools.</li>
         <li>A random anonymous code used by the tool request board (see below).</li>
+        <li>Your invoice draft (<code>tw-invoice-draft</code>) only if you turn on &ldquo;Remember draft in this browser&rdquo; in the Invoice Generator, which is off by default and has a Delete saved data button.</li>
         <li>For some tools, your input and settings in the page address after the <code>#</code> so you can share a link. The part of a URL after <code>#</code> is never sent to a server.</li>
         <li>Cached copies of the site&rsquo;s own files, so tools work offline.</li>
       </ul>

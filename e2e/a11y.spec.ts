@@ -104,6 +104,7 @@ const PAGES = [
   "/tools/pdf417-generator",
   "/tools/watermark-image",
   "/tools/encrypt-file",
+  "/tools/invoice-generator",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

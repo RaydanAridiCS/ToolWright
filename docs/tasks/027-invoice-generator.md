@@ -1,6 +1,6 @@
 # 027 New tool: invoice generator
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

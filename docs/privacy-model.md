@@ -93,6 +93,7 @@ All in `localStorage`, never transmitted:
 | `tw-theme` | Light / dark / system |
 | `tw-favorites`, `tw-recents` | Starred and recently used tools |
 | `tw-token` | Random anonymous code for the request board (created on first use) |
+| `tw-invoice-draft` | Opt-in invoice draft in Invoice Generator (off by default, removable with "Delete saved data") |
 | Service worker cache | Site files for offline use |
 
 Passwords for Protect PDF, Unlock PDF, Encrypt & Decrypt File or Text, and the "PDF password" prompt live in React state only. They are never mirrored into the URL hash, written to storage or sent; PDFs are encrypted in `packages/core/src/pdf-crypto.ts` and files/text in `packages/core/src/encrypt-file.ts` (Web Crypto AES-256-GCM + PBKDF2-HMAC-SHA-256; see [encryption-format.md](encryption-format.md)). `e2e/protect-unlock-pdf.spec.ts` and `e2e/encrypt-file.spec.ts` check that no request carries the password.
