@@ -102,6 +102,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "pdf-n-up": () => import("./tools/pdf-n-up/Tool"),
   "pdf-organizer": () => import("./tools/pdf-organizer/Tool"),
   "pdf-page-numbers": () => import("./tools/pdf-page-numbers/Tool"),
+  "pdf-to-excel": () => import("./tools/pdf-to-excel/Tool"),
   "pdf-to-images": () => import("./tools/pdf-to-images/Tool"),
   "pdf-to-markdown": () => import("./tools/pdf-to-markdown/Tool"),
   "pdf-to-text": () => import("./tools/pdf-to-text/Tool"),

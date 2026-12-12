@@ -98,6 +98,7 @@ import meta_pdf_metadata_editor from "./tools/pdf-metadata-editor/meta";
 import meta_pdf_n_up from "./tools/pdf-n-up/meta";
 import meta_pdf_organizer from "./tools/pdf-organizer/meta";
 import meta_pdf_page_numbers from "./tools/pdf-page-numbers/meta";
+import meta_pdf_to_excel from "./tools/pdf-to-excel/meta";
 import meta_pdf_to_images from "./tools/pdf-to-images/meta";
 import meta_pdf_to_markdown from "./tools/pdf-to-markdown/meta";
 import meta_pdf_to_text from "./tools/pdf-to-text/meta";
@@ -262,6 +263,7 @@ export const tools: readonly ToolMeta[] = [
   meta_pdf_n_up,
   meta_pdf_organizer,
   meta_pdf_page_numbers,
+  meta_pdf_to_excel,
   meta_pdf_to_images,
   meta_pdf_to_markdown,
   meta_pdf_to_text,

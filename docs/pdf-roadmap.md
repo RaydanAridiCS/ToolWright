@@ -9,7 +9,7 @@ Toolwright already covers merging, splitting, editing, compression, signatures, 
 | 1 | Image to Text / scanned PDF OCR | Recover copyable English and Arabic text from screenshots and scans. | Local processing, editable text, page order, readable errors and cancellation. This change implements this tool. |
 | 2 | Searchable PDF | Make scans searchable and selectable while retaining the original page appearance. | Adds an invisible OCR layer to original pages, with existing-text detection and English/Arabic recognition. Implemented at `/tools/ocr-pdf`. |
 | 3 | PDF to Word | Reuse a letter, report or contract as an editable DOCX. | Implemented at `/tools/pdf-to-word`: editable paragraphs, headings, simple tables, supported images, source page breaks and optional English/Arabic OCR. Reflows content; exact PDF layout is not promised. |
-| 4 | PDF tables to CSV / Excel | Reuse invoice lines, statements and report tables in a spreadsheet. | Let users select tables, preview and correct rows/columns, and preserve identifiers, decimals and dates. Validate scanned tables separately. |
+| 4 | PDF tables to CSV / Excel | Reuse invoice lines, statements and report tables in a spreadsheet. | Implemented at `/tools/pdf-to-excel`: detects aligned tables across pages, lets users select tables, merge multi-page continuations, adjust column boundaries with pointer or keyboard, and exports CSV (configurable decimal separator) or pure OpenXML `.xlsx` while keeping identifiers, leading zeros, dates and currencies intact. Scanned PDFs link to `/tools/ocr-pdf`. |
 
 Evidence and limits:
 

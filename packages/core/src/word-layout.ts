@@ -62,26 +62,129 @@ function bodySize(page: WordPage): number {
   return 11;
 }
 
+export interface DetectedTableSpan {
+  startIndex: number;
+  endIndex: number;
+  top: number;
+  bottom: number;
+  rows: WordRow[];
+  /** Sorted horizontal split positions (in PDF points) between adjacent columns. */
+  columnBounds: number[];
+}
+
+const TABLE_CELL_DATA = /^[\s\p{Sc}(+-]*[\p{Number}]+[\p{Number}\s.,%:/()-]*$/u;
+
+interface ColumnBand {
+  left: number;
+  right: number;
+}
+
+/**
+ * Match a candidate row's sorted cells to existing column bands (supporting left, right, or center alignment
+ * and sparse rows with blank cells). Returns the matched column indices or null if the row does not fit.
+ */
+function matchRowToBands(cells: readonly WordCell[], bands: readonly ColumnBand[]): number[] | null {
+  if (cells.length < 2 || cells.length > bands.length) return null;
+  const matched: number[] = [];
+  let minCol = 0;
+
+  for (const cell of cells) {
+    const cellLeft = cell.left;
+    const cellRight = cell.left + Math.max(cell.width, 1);
+    const cellMid = (cellLeft + cellRight) / 2;
+    let bestCol = -1;
+    let bestScore = Infinity;
+
+    for (let col = minCol; col < bands.length; col++) {
+      const band = bands[col]!;
+      const bandMid = (band.left + band.right) / 2;
+      const leftDiff = Math.abs(cellLeft - band.left);
+      const rightDiff = Math.abs(cellRight - band.right);
+      const midDiff = Math.abs(cellMid - bandMid);
+      const overlaps = cellLeft <= band.right + 6 && cellRight >= band.left - 6;
+
+      // Ensure matching this cell to `col` does not intrude into neighbouring bands.
+      const prevBand = col > 0 ? bands[col - 1]! : null;
+      const nextBand = col + 1 < bands.length ? bands[col + 1]! : null;
+      if (prevBand && cellLeft < prevBand.right - 2) continue;
+      if (nextBand && cellRight > nextBand.left + 2) continue;
+
+      if (leftDiff <= 10 || rightDiff <= 10 || midDiff <= 10 || overlaps) {
+        const score = Math.min(leftDiff, rightDiff, midDiff);
+        if (score < bestScore) {
+          bestScore = score;
+          bestCol = col;
+        }
+      }
+    }
+    if (bestCol === -1) return null;
+    matched.push(bestCol);
+    minCol = bestCol + 1;
+  }
+  return matched;
+}
+
+function detectTableAt(page: WordPage, startIndex: number): DetectedTableSpan | null {
+  const row = page.rows[startIndex]!;
+  if (row.cells.length < 2 || row.cells.length > 12) return null;
+  const firstSorted = [...row.cells].sort((a, b) => a.left - b.left);
+  const bands: ColumnBand[] = firstSorted.map((cell) => ({ left: cell.left, right: cell.left + Math.max(cell.width, 1) }));
+  const candidate: WordRow[] = [row];
+
+  for (let next = startIndex + 1; next < page.rows.length; next++) {
+    const other = page.rows[next]!;
+    if (other.baseline - candidate.at(-1)!.baseline > Math.max(row.size, other.size) * 3.2) break;
+    const sorted = [...other.cells].sort((a, b) => a.left - b.left);
+    const cols = matchRowToBands(sorted, bands);
+    if (!cols) break;
+    for (let i = 0; i < sorted.length; i++) {
+      const cell = sorted[i]!;
+      const band = bands[cols[i]!]!;
+      band.left = Math.min(band.left, cell.left);
+      band.right = Math.max(band.right, cell.left + Math.max(cell.width, 1));
+    }
+    candidate.push(other);
+  }
+
+  const header = row.cells.every((cell) => cell.spans.some((span) => span.bold));
+  const data = candidate.slice(1).some((item) => item.cells.some((cell) => TABLE_CELL_DATA.test(cellText(cell))));
+  const enoughRows = (candidate.length >= 3 && (header || data)) || (candidate.length === 2 && header && data);
+  if (!enoughRows) return null;
+  const bottom = candidate.at(-1)!.baseline;
+  if (page.images.some((image) => image.top > row.top && image.top < bottom)) return null;
+
+  const columnBounds: number[] = [];
+  for (let i = 0; i < bands.length - 1; i++) {
+    columnBounds.push(Math.round(((bands[i]!.right + bands[i + 1]!.left) / 2) * 10) / 10);
+  }
+  return { startIndex, endIndex: startIndex + candidate.length - 1, top: row.top, bottom, rows: candidate, columnBounds };
+}
+
+/** Detect all aligned tables on one PDF page, returning rows and editable column split boundaries. */
+export function detectPageTables(page: WordPage): DetectedTableSpan[] {
+  const tables: DetectedTableSpan[] = [];
+  for (let index = 0; index < page.rows.length; index++) {
+    const found = detectTableAt(page, index);
+    if (found) {
+      tables.push(found);
+      index = found.endIndex;
+    }
+  }
+  return tables;
+}
+
 const bulletPattern = /^[\u2022\u25cf\u25aa\u25e6\-\u2013]\s+/u;
 export function layoutWordPage(page: WordPage, detectTables = true): WordBlock[] {
   const base = bodySize(page);
   const blocks: WordBlock[] = [];
   for (let index = 0; index < page.rows.length; index++) {
     const row = page.rows[index]!;
-    if (detectTables && row.cells.length >= 2 && row.cells.length <= 8) {
-      const candidate = [row];
-      const positions = [...row.cells].sort((a, b) => a.left - b.left).map((cell) => cell.left);
-      for (let next = index + 1; next < page.rows.length; next++) {
-        const other = page.rows[next]!;
-        if (other.cells.length !== positions.length || other.baseline - candidate.at(-1)!.baseline > Math.max(row.size, other.size) * 3) break;
-        const sorted = [...other.cells].sort((a, b) => a.left - b.left);
-        if (sorted.some((cell, col) => Math.abs(cell.left - positions[col]!) > 8)) break;
-        candidate.push(other);
-      }
-      const header = row.cells.every((cell) => cell.spans.some((span) => span.bold));
-      const data = candidate.slice(1).some((item) => item.cells.some((cell) => /^[\s\p{Sc}]*[\p{Number}]+[\p{Number}\s.,%:/()-]*$/u.test(cellText(cell))));
-      if (candidate.length >= 3 && (header || data) && !page.images.some((image) => image.top > row.top && image.top < candidate.at(-1)!.baseline)) {
-        blocks.push({ kind: "table", top: row.top, rows: candidate }); index += candidate.length - 1; continue;
+    if (detectTables) {
+      const table = detectTableAt(page, index);
+      if (table) {
+        blocks.push({ kind: "table", top: table.top, rows: table.rows });
+        index = table.endIndex;
+        continue;
       }
     }
     for (const cell of row.cells) {

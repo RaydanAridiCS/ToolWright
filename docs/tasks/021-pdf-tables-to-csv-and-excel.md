@@ -1,6 +1,6 @@
 # 021 New tool: PDF tables to CSV and Excel
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 
