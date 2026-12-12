@@ -7,6 +7,7 @@ import { NumberField, num } from "../../shared/number-field";
 import { SvgPreview, useObjectUrl } from "../../shared/svg-preview";
 import { decodePicture, traceInWorker, TraceAborted, type DecodedPicture } from "../../shared/image-trace-client";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const MODES: { value: TraceMode; label: string }[] = [
   { value: "black-white", label: "Black and white" },
@@ -29,6 +30,9 @@ export default function Tool() {
   const [error, setError] = useState<string | null>(null);
 
   const original = useObjectUrl(file);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void load(incoming);
+  });
 
   const options = useMemo<TraceOptions>(
     () => ({
@@ -89,7 +93,15 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" label="Drop a picture here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. It is traced in this tab and never uploaded." maxSizeMB={25} onReject={setError} onFiles={([f]) => f && load(f)} />
+      <ImageHandoffBanner
+        state={handoff}
+        onClear={() => {
+          setFile(null);
+          setPicture(null);
+          setResult(null);
+        }}
+      />
+      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" label="Drop a picture here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. It is traced in this tab and never uploaded." maxSizeMB={25} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
 
       <Alert tone="info">Tracing works best on logos, icons, signatures and flat drawings. A photograph gives a huge, lumpy result.</Alert>
 
@@ -158,6 +170,9 @@ export default function Tool() {
             <Stat label="Paths" value={String(result.paths)} />
             <Stat label="Colours" value={String(result.colors)} />
           </StatGrid>
+          <ContinueWithImage
+            items={[{ name, bytes: new TextEncoder().encode(result.svg), mime: "image/svg+xml" }]}
+          />
         </>
       ) : null}
     </div>

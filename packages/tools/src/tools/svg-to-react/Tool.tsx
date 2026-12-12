@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Alert, TransformTool } from "@toolwright/ui";
 import { svgToJsx } from "@toolwright/core/svg-to-jsx";
 import { SvgPreview } from "../../shared/svg-preview";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" class="icon" style="margin-right: 4px">
   <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>
@@ -10,8 +12,15 @@ const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" v
 `;
 
 export default function Tool() {
+  const [initialSvg, setInitialSvg] = useState<string | undefined>(undefined);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void incoming.text().then(setInitialSvg);
+  });
   return (
-    <TransformTool
+    <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setInitialSvg("")} />
+      <TransformTool
+        initialInput={initialSvg}
       transform={(input, o) =>
         svgToJsx(input, {
           typescript: o.typescript as boolean,
@@ -69,5 +78,6 @@ export default function Tool() {
         );
       }}
     />
+    </div>
   );
 }

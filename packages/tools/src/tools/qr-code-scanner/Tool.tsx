@@ -15,6 +15,7 @@ import {
 import { QR_SCAN_LIMITS, type ParsedQrPayload } from "@toolwright/core/qr-code-scanner";
 import { scanQrImageFile, type DecodedQrCode } from "../../shared/qr-decode";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface ScanState {
   fileName: string;
@@ -243,6 +244,10 @@ export default function Tool() {
     [revokePreview],
   );
 
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void scanFile(incoming);
+  });
+
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
       const items = event.clipboardData?.items;
@@ -264,6 +269,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={clear} />
       {scan ? (
         <ul>
           <FileListItem

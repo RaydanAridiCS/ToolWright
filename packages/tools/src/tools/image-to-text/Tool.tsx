@@ -6,6 +6,7 @@ import { assembleOcrText, checkOcrFile, OCR_LANGUAGES, OCR_LIMITS, type OcrLangu
 import { recognizeDocument, type OcrProgress } from "../../shared/ocr-client";
 import { PdfLoadStatus, PdfSourceCard, RunProgress, usePdfSource } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 export default function Tool() {
   const pdf = usePdfSource();
@@ -19,6 +20,9 @@ export default function Tool() {
   const [opening, setOpening] = useState(false);
   const selection = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void choose(incoming);
+  });
   useEffect(() => () => { selection.current++; controller.current?.abort(); }, []);
   const file = image ?? pdf.source?.file;
   const busy = progress !== null;
@@ -79,7 +83,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-6">
-      {!file ? <FileDropzone accept=".png,.jpg,.jpeg,.webp,.pdf" maxSizeMB={OCR_LIMITS.maxFileMB} label="Drop an image or scanned PDF" hint="PNG, JPG, WebP or PDF. Up to 30 MB and 30 PDF pages. Files stay on your device." disabled={opening || pdf.loading} onFiles={(files) => { if (files[0]) void choose(files[0]); }} onReject={setError} />
+      <ImageHandoffBanner state={handoff} onClear={remove} />
+      {!file ? <FileDropzone accept=".png,.jpg,.jpeg,.webp,.pdf" maxSizeMB={OCR_LIMITS.maxFileMB} label="Drop an image or scanned PDF" hint="PNG, JPG, WebP or PDF. Up to 30 MB and 30 PDF pages. Files stay on your device." disabled={opening || pdf.loading} onFiles={(files) => { handoff.dismiss(); if (files[0]) void choose(files[0]); }} onReject={setError} />
         : image ? <ul><FileListItem name={image.name} size={image.size} onRemove={remove} /></ul>
           : pdf.source ? <PdfSourceCard source={pdf.source} onRemove={remove} /> : null}
       <PdfLoadStatus pdf={pdf} />

@@ -9,6 +9,7 @@ import { NumberField, num } from "../../shared/number-field";
 import { SvgPreview } from "../../shared/svg-preview";
 import { createZip } from "../../shared/zip";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface Item {
   id: number;
@@ -42,6 +43,9 @@ export default function Tool() {
   const [outcomes, setOutcomes] = useState<Map<number, Outcome>>(new Map());
   const [busy, setBusy] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
+  const handoff = useImageHandoff((incoming) => {
+    void addFiles(incoming);
+  });
 
   const options = useMemo<OptimizeOptions>(() => ({ precision: Math.round(num(precision)), ...flags }), [precision, flags]);
 
@@ -93,7 +97,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept=".svg,image/svg+xml" multiple label="Drop SVG files here, or click to browse" hint="One or many. They are optimized in this tab and never uploaded." maxSizeMB={20} onReject={setRejected} onFiles={addFiles} />
+      <ImageHandoffBanner state={handoff} onClear={() => (setItems([]), setSelected(null))} />
+      <FileDropzone accept=".svg,image/svg+xml" multiple label="Drop SVG files here, or click to browse" hint="One or many. They are optimized in this tab and never uploaded." maxSizeMB={20} onReject={setRejected} onFiles={(f) => (handoff.dismiss(), void addFiles(f))} />
       <div className="flex flex-wrap items-center gap-3">
         <Button size="sm" variant="ghost" onClick={addPasted}>
           Use a sample
@@ -170,6 +175,9 @@ export default function Tool() {
             }
           >
             <Textarea aria-label="Optimized SVG" readOnly rows={10} className="min-h-44 font-mono" value={outcome.result.svg} spellCheck={false} />
+            <ContinueWithImage
+              items={[{ name: outName(current.name), bytes: new TextEncoder().encode(outcome.result.svg), mime: "image/svg+xml" }]}
+            />
           </Panel>
           {done.length > 1 ? (
             <div>

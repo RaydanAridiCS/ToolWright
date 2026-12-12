@@ -7,6 +7,7 @@ import { blobPath, polygonPath, shapeSvg, starPath, wavePaths, type SvgLayer } f
 import { NumberField, num } from "../../shared/number-field";
 import { SvgPreview, svgToPngBlob } from "../../shared/svg-preview";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage } from "../../shared/image-handoff-ui";
 
 type Kind = "blob" | "wave" | "polygon" | "star";
 
@@ -150,6 +151,9 @@ export default function Tool() {
           </Panel>
           <Panel title="SVG code">
             <Textarea aria-label="SVG code" readOnly rows={6} className="font-mono" value={result.svg} spellCheck={false} />
+            <ContinueWithImage
+              items={[{ name: `${kind}.svg`, bytes: new TextEncoder().encode(result.svg), mime: "image/svg+xml" }]}
+            />
           </Panel>
         </>
       ) : null}

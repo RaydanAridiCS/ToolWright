@@ -7,6 +7,7 @@ import { detectImageKind } from "@toolwright/core/image-meta";
 import { blobToDataUrl } from "../../shared/image";
 import { ResultRow } from "../../shared/result-row";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 type Mode = "encode" | "decode";
 
@@ -16,6 +17,17 @@ export default function Tool() {
   const [dataUrl, setDataUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const handoff = useImageHandoff(([incoming]) => {
+    if (!incoming) return;
+    setMode("encode");
+    setError(null);
+    void blobToDataUrl(incoming)
+      .then((url) => {
+        setDataUrl(url);
+        setFile(incoming);
+      })
+      .catch((err) => setError(errorMessage(err)));
+  });
 
   const decoded = useMemo(() => {
     const text = input.trim();
@@ -38,6 +50,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => (setFile(null), setDataUrl(""))} />
       <SegmentedControl
         label="Direction"
         value={mode}
@@ -101,15 +114,18 @@ export default function Tool() {
           </Panel>
           {decoded && !decoded.ok ? <Alert tone="error">{decoded.error}</Alert> : null}
           {decoded?.ok ? (
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={decoded.url} alt="Decoded preview" className="max-h-56 max-w-full rounded border border-border object-contain" />
-              <div className="flex flex-col gap-2">
-                <p className="text-sm text-muted-foreground">
-                  {decoded.mime} · {formatFileSize(decoded.bytes.length)}
-                </p>
-                <DownloadButton data={decoded.bytes} filename={`image.${decoded.ext}`} mime={decoded.mime} label="Download image" variant="primary" size="md" />
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={decoded.url} alt="Decoded preview" className="max-h-56 max-w-full rounded border border-border object-contain" />
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    {decoded.mime} · {formatFileSize(decoded.bytes.length)}
+                  </p>
+                  <DownloadButton data={decoded.bytes} filename={`image.${decoded.ext}`} mime={decoded.mime} label="Download image" variant="primary" size="md" />
+                </div>
               </div>
+              <ContinueWithImage items={[{ name: `image.${decoded.ext}`, bytes: decoded.bytes, mime: decoded.mime }]} />
             </div>
           ) : null}
         </>

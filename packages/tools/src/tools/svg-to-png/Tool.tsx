@@ -5,6 +5,7 @@ import { Alert, Button, DownloadButton, Field, Panel, Select, Textarea, Toggle, 
 import { FileUp } from "lucide-react";
 import { NumberField, num } from "../../shared/number-field";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <rect width="120" height="120" rx="24" fill="#1b1a15"/>
@@ -38,6 +39,9 @@ export default function Tool() {
   const [background, setBackground] = useState("#ffffff");
   const [result, setResult] = useState<{ blob: Blob; url: string; width: number; height: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void readFileText(incoming).then(setSvg).catch((err) => setError(errorMessage(err)));
+  });
 
   const size = useMemo(() => (svg.trim() ? measure(svg) : null), [svg]);
 
@@ -105,6 +109,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setSvg("")} />
       <Panel
         title="SVG code"
         actions={
@@ -148,15 +153,18 @@ export default function Tool() {
 
       {error ? <Alert tone="error">{error}</Alert> : null}
       {result ? (
-        <div className="flex flex-wrap items-center gap-5 rounded-xl border border-border bg-card p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={result.url} alt="Rendered output" className="checker max-h-56 max-w-full border border-border object-contain" />
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-muted-foreground">
-              {result.width} × {result.height}px
-            </p>
-            <DownloadButton data={result.blob} filename={`image.${ext}`} mime={format} label={`Download ${ext.toUpperCase()}`} variant="primary" size="md" />
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={result.url} alt="Rendered output" className="checker max-h-56 max-w-full border border-border object-contain" />
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-muted-foreground">
+                {result.width} × {result.height}px
+              </p>
+              <DownloadButton data={result.blob} filename={`image.${ext}`} mime={format} label={`Download ${ext.toUpperCase()}`} variant="primary" size="md" />
+            </div>
           </div>
+          <ContinueWithImage items={[{ name: `image.${ext}`, blob: result.blob, mime: format }]} />
         </div>
       ) : null}
     </div>

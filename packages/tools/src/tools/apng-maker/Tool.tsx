@@ -7,6 +7,7 @@ import { makeApng } from "@toolwright/core/apng-maker";
 import { DownloadResult, JobError, RunButton, useJob } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { NumberField, num } from "../../shared/number-field";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface Frame {
   id: number;
@@ -23,6 +24,9 @@ export default function Tool() {
   const [delay, setDelay] = useState("100");
   const [loops, setLoops] = useState("0");
   const job = useJob<Uint8Array>();
+  const handoff = useImageHandoff((incoming) => {
+    void addFiles(incoming);
+  });
 
   const addFiles = async (files: File[]) => {
     setError(null);
@@ -56,13 +60,14 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => (setFrames([]), job.reset())} />
       <FileDropzone
         accept=".png,image/png"
         multiple
         label="Drop PNG frames here, or click to browse"
         hint="Add two or more PNG frames. They must all be the same size. Your images never leave your device."
         onReject={setError}
-        onFiles={addFiles}
+        onFiles={(f) => (handoff.dismiss(), void addFiles(f))}
       />
       {error ? <Alert tone="warning">{error}</Alert> : null}
 
@@ -118,7 +123,12 @@ export default function Tool() {
       ) : null}
 
       <JobError error={job.error} />
-      {job.result ? <DownloadResult data={job.result} filename="animation.png" mime="image/png" note="Animated PNG" /> : null}
+      {job.result ? (
+        <>
+          <DownloadResult data={job.result} filename="animation.png" mime="image/png" note="Animated PNG" />
+          <ContinueWithImage items={[{ name: "animation.png", bytes: job.result, mime: "image/png" }]} />
+        </>
+      ) : null}
     </div>
   );
 }

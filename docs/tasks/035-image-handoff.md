@@ -1,6 +1,6 @@
 # 035 Send an image result to the next image tool
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

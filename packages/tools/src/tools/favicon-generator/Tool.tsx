@@ -7,6 +7,7 @@ import { loadImage, renderSquareIcon } from "../../shared/image";
 import { NumberField, num } from "../../shared/number-field";
 import { createZip } from "../../shared/zip";
 import { DownloadResult, JobError, RunButton, useJob } from "../../shared/pdf-ui";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface Pack {
   zip: Uint8Array;
@@ -30,6 +31,9 @@ export default function Tool() {
   const [name, setName] = useState("");
   const [basePath, setBasePath] = useState("/");
   const job = useJob<Pack>();
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void choose(incoming);
+  });
 
   const choose = async (picked: File) => {
     job.reset();
@@ -82,6 +86,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => (setFile(null), setDims(null), job.reset())} />
       {file ? (
         <ul>
           <FileListItem

@@ -2,10 +2,14 @@
  * "Continue with…": passes a finished PDF straight into the next tool, so nobody has to download a file and
  * drop it in again.
  *
- * The file is held in a module variable for one client-side navigation and nothing else. It is never written
- * to storage, never put in the URL and never sent anywhere. A full page reload drops it, which is the point.
+ * Built on the shared in-memory engine in `./file-handoff.ts`. The file is held in a module variable for one
+ * client-side navigation and nothing else. It is never written to storage, never put in the URL and never sent
+ * anywhere. A full page reload drops it, which is the point.
  */
 import { useEffect, useRef } from "react";
+import { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff } from "./file-handoff";
+
+export { canHandOff, currentToolSlug, registerToolNavigator };
 
 export interface PdfHandoff {
   /** Slug of the tool that should receive the file. */
@@ -13,11 +17,6 @@ export interface PdfHandoff {
   name: string;
   bytes: Uint8Array;
 }
-
-type Navigate = (href: string) => void;
-
-let pending: PdfHandoff | null = null;
-let navigate: Navigate | null = null;
 
 /** Tools that take one PDF as input and can pick up a handed-off file. Order is the order shown to people. */
 export const HANDOFF_TARGETS: readonly { slug: string; label: string }[] = [
@@ -56,36 +55,17 @@ export const HANDOFF_TARGETS: readonly { slug: string; label: string }[] = [
   { slug: "extract-pdf-images", label: "Extract images" },
 ];
 
-/** Called once by the site with its router, so a hand-off keeps the page's memory (no full reload). */
-export function registerToolNavigator(fn: Navigate | null): void {
-  navigate = fn;
-}
-
-export function canHandOff(): boolean {
-  return navigate !== null;
-}
-
 /** Holds the file for `to` and moves there. Returns false when the site has not registered a navigator. */
 export function handOffPdf(to: string, name: string, bytes: Uint8Array): boolean {
-  if (!navigate) return false;
-  pending = { to, name, bytes };
-  navigate(`/tools/${to}`);
-  return true;
+  return handOffFiles(to, [{ name, mime: "application/pdf", bytes }]);
 }
 
-/** Takes the waiting file if it is meant for `slug`. It can be taken once. */
+/** Takes the waiting PDF file if it is meant for `slug`. It can be taken once. */
 export function takePdfHandoff(slug: string): PdfHandoff | null {
-  if (!pending || pending.to !== slug) return null;
-  const taken = pending;
-  pending = null;
-  return taken;
-}
-
-/** The slug of the tool page the visitor is on, or null outside /tools/<slug> (for example the home page bench). */
-export function currentToolSlug(): string | null {
-  if (typeof window === "undefined") return null;
-  const match = /^\/tools\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
-  return match?.[1] ?? null;
+  const taken = takeFileHandoff(slug, (p) => p.files[0]?.mime === "application/pdf");
+  const first = taken?.files[0];
+  if (!taken || !first) return null;
+  return { to: taken.to, name: first.name, bytes: first.bytes };
 }
 
 /**

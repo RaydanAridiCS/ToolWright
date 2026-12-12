@@ -8,6 +8,7 @@ import { NumberField, num } from "./number-field";
 import { blobToBytes, fitWithin, loadImage, outputName, renderImage, type LoadedImage, type OutputFormat } from "./image";
 import { createZip } from "./zip";
 import { errorMessage } from "./format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "./image-handoff-ui";
 
 export type WorkbenchMode = "compress" | "convert" | "resize" | "target";
 
@@ -117,6 +118,10 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
   const [busy, setBusy] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
+  const handoff = useImageHandoff((incoming) => {
+    setRejected(null);
+    setFiles(incoming);
+  });
   const set = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
   const debounced = useDebounced(settings, 350);
 
@@ -192,6 +197,7 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setFiles([])} />
       <FileDropzone
         accept={accept ?? "image/*"}
         multiple
@@ -199,6 +205,7 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
         hint={dropHint ?? "JPG, PNG, WebP, GIF, BMP, AVIF and more. Images are processed on your device and never uploaded."}
         onReject={setRejected}
         onFiles={(added) => {
+          handoff.dismiss();
           setRejected(null);
           setFiles((current) => [...current, ...added]);
         }}
@@ -273,7 +280,7 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
           actions={
             <>
               {good.length > 1 && zipData ? <DownloadButton data={zipData} filename="images.zip" mime="application/zip" label="Download all (ZIP)" variant="primary" size="sm" /> : null}
-              <Button size="sm" variant="ghost" onClick={() => setFiles([])}>
+              <Button size="sm" variant="ghost" onClick={() => (handoff.dismiss(), setFiles([]))}>
                 Clear
               </Button>
             </>
@@ -300,6 +307,9 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
               ),
             )}
           </ul>
+          {!busy && good.length > 0 ? (
+            <ContinueWithImage items={good.map((r) => ({ name: r.name, blob: r.blob, mime: r.blob.type }))} />
+          ) : null}
         </Panel>
       ) : null}
     </div>

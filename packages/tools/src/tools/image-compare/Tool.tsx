@@ -6,6 +6,7 @@ import { Alert, Badge, Button, FileDropzone, Panel, SegmentedControl, Stat, Stat
 import { diffPixels } from "@toolwright/core/image-compare";
 import { loadImage, type LoadedImage } from "../../shared/image";
 import { errorMessage } from "../../shared/format";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 type Mode = "slider" | "side" | "diff";
 
@@ -72,6 +73,10 @@ export default function Tool() {
   const [stats, setStats] = useState<Awaited<ReturnType<typeof diffPixels>> | null>(null);
   const [statError, setStatError] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
+  const handoff = useImageHandoff((incoming) => {
+    if (incoming[0]) void open("a", incoming[0]);
+    if (incoming[1]) void open("b", incoming[1]);
+  });
 
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   // Dispose the previous picture's decoder when a new one replaces it, or on unmount.
@@ -180,6 +185,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => (release("a"), release("b"))} />
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <div className="grid gap-4 md:grid-cols-2">

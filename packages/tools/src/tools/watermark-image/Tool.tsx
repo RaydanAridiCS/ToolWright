@@ -42,6 +42,7 @@ import {
 import { loadImage, outputName, type LoadedImage } from "../../shared/image";
 import { drawWatermarkedCanvas, renderWatermarkedFullRes } from "../../shared/watermark-render";
 import { createZip } from "../../shared/zip";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface SourceItem {
   id: string;
@@ -98,6 +99,9 @@ export default function Tool() {
   const itemsRef = useRef<SourceItem[]>([]);
   const logoRef = useRef<{ name: string; loaded: LoadedImage } | null>(null);
   const exportsRef = useRef<ExportItem[]>([]);
+  const handoff = useImageHandoff((incoming) => {
+    void handleAddFiles(incoming);
+  });
 
   useEffect(() => {
     itemsRef.current = items;
@@ -192,6 +196,7 @@ export default function Tool() {
   };
 
   const handleClearAll = () => {
+    handoff.dismiss();
     clearExports();
     for (const item of items) item.loaded.dispose();
     setItems([]);
@@ -350,10 +355,14 @@ export default function Tool() {
         ) : null}
       </div>
 
+      <ImageHandoffBanner state={handoff} onClear={handleClearAll} />
       <FileDropzone
         accept="image/jpeg,image/png,image/webp"
         multiple
-        onFiles={handleAddFiles}
+        onFiles={(files) => {
+          handoff.dismiss();
+          void handleAddFiles(files);
+        }}
         label={items.length > 0 ? "Add more images to this batch" : "Drop JPG, PNG or WebP images here"}
         hint={`Up to ${WATERMARK_LIMITS.maxBatchFiles} images, ${Math.round(WATERMARK_LIMITS.maxFileBytes / (1024 * 1024))} MB each. Processed locally at full resolution.`}
       />
@@ -986,6 +995,9 @@ export default function Tool() {
           </StatGrid>
 
           <p className="text-xs text-muted-foreground">{exports[0]!.metadataNote}</p>
+          <ContinueWithImage
+            items={exports.map((e) => ({ name: e.name, bytes: e.bytes, mime: e.blob.type }))}
+          />
 
           {exports.length > 1 ? (
             <ul className="divide-y divide-border border border-border">

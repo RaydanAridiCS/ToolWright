@@ -5,6 +5,7 @@ import { Alert, Badge, Button, DownloadButton, FileDropzone, Panel, Toggle, form
 import { stripImageMetadata, type RemovedItem } from "@toolwright/core/image-meta";
 import { createZip } from "../../shared/zip";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface Cleaned {
   id: string;
@@ -28,6 +29,10 @@ export default function Tool() {
   const [keepProfile, setKeepProfile] = useState(true);
   const [results, setResults] = useState<(Cleaned | Failed)[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
+  const handoff = useImageHandoff((incoming) => {
+    setRejected(null);
+    setFiles(incoming);
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +60,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple label="Drop photos here, or click to browse" hint="JPEG, PNG and WebP. Nothing is uploaded and image quality is untouched." onReject={setRejected} onFiles={(f) => (setRejected(null), setFiles((c) => [...c, ...f]))} />
+      <ImageHandoffBanner state={handoff} onClear={() => (setFiles([]), setResults([]))} />
+      <FileDropzone accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple label="Drop photos here, or click to browse" hint="JPEG, PNG and WebP. Nothing is uploaded and image quality is untouched." onReject={setRejected} onFiles={(f) => (handoff.dismiss(), setRejected(null), setFiles((c) => [...c, ...f]))} />
       {rejected ? <Alert tone="warning">{rejected}</Alert> : null}
       <Toggle label="Keep the embedded color profile" hint="Recommended: keeps colors looking identical. Turn off to remove it as well." checked={keepProfile} onCheckedChange={setKeepProfile} />
 
@@ -67,7 +73,7 @@ export default function Tool() {
               {cleaned.length > 1 ? (
                 <DownloadButton data={createZip(cleaned.map((c) => ({ name: cleanName(c.name), data: c.data })))} filename="clean-images.zip" mime="application/zip" label="Download all (ZIP)" variant="primary" size="sm" />
               ) : null}
-              <Button size="sm" variant="ghost" onClick={() => (setFiles([]), setResults([]))}>
+              <Button size="sm" variant="ghost" onClick={() => (handoff.dismiss(), setFiles([]), setResults([]))}>
                 Clear
               </Button>
             </>
@@ -105,6 +111,9 @@ export default function Tool() {
               ),
             )}
           </ul>
+          {cleaned.length > 0 ? (
+            <ContinueWithImage items={cleaned.map((c) => ({ name: cleanName(c.name), bytes: c.data, mime: c.mime }))} />
+          ) : null}
         </Panel>
       ) : null}
     </div>

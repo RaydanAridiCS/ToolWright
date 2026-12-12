@@ -20,6 +20,7 @@ import {
 import { NumberField, num } from "../../shared/number-field";
 import { SvgPreview } from "../../shared/svg-preview";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 type Operation = "none" | "absolute" | "relative" | "curves" | "reverse" | "transform";
 
@@ -52,6 +53,9 @@ export default function Tool() {
   const [scale, setScale] = useState("1");
   const [angle, setAngle] = useState("0");
   const [stroke, setStroke] = useState(true);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void incoming.text().then(setText);
+  });
 
   const result = useMemo(() => {
     const d = extractPath(text);
@@ -101,6 +105,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setText("")} />
       <Panel
         title="Path data"
         actions={
@@ -155,6 +160,11 @@ export default function Tool() {
               <Stat label="Length" value={fmt(result.info.length)} />
               <Stat label="Bounding box" value={result.info.bounds ? `${fmt(result.info.bounds.width)} × ${fmt(result.info.bounds.height)}` : "none"} />
             </StatGrid>
+          ) : null}
+          {preview ? (
+            <ContinueWithImage
+              items={[{ name: "path.svg", bytes: new TextEncoder().encode(preview), mime: "image/svg+xml" }]}
+            />
           ) : null}
         </>
       ) : null}

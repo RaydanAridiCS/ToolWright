@@ -5,6 +5,7 @@ import { Alert, Button, CopyButton, FileDropzone, Panel } from "@toolwright/ui";
 import { formatColor, readableTextColor, rgbToHex, type RGBA } from "@toolwright/core/color";
 import { loadImage } from "../../shared/image";
 import { errorMessage } from "../../shared/format";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const MAX_DISPLAY = 720;
 
@@ -43,6 +44,12 @@ export default function Tool() {
   const [hover, setHover] = useState<RGBA | null>(null);
   const [palette, setPalette] = useState<RGBA[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) {
+      setError(null);
+      setFile(incoming);
+    }
+  });
 
   useEffect(() => {
     if (!file) return;
@@ -85,7 +92,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      {file ? null : <FileDropzone accept="image/*" label="Drop an image here, or click to browse" hint="Colors are read on your device. The image is never uploaded." onReject={setError} onFiles={([f]) => (setError(null), f && setFile(f))} />}
+      <ImageHandoffBanner state={handoff} onClear={() => (setFile(null), setPicked([]), setPalette([]))} />
+      {file ? null : <FileDropzone accept="image/*" label="Drop an image here, or click to browse" hint="Colors are read on your device. The image is never uploaded." onReject={setError} onFiles={([f]) => (handoff.dismiss(), setError(null), f && setFile(f))} />}
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {file ? (

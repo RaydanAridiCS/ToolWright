@@ -9,6 +9,7 @@ import { GifAborted, GifSession, type EditSettings, type GifInfo } from "../../s
 import { createZip } from "../../shared/zip";
 import { RunProgress } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 2)} s`;
 
@@ -20,6 +21,9 @@ export default function Tool() {
   const [busy, setBusy] = useState<"edit" | "split" | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void load(incoming);
+  });
 
   const [from, setFrom] = useState("1");
   const [to, setTo] = useState("1");
@@ -133,7 +137,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept="image/gif" label="Drop an animated GIF here, or click to browse" hint="It is edited in this tab and never uploaded." maxSizeMB={100} onReject={setError} onFiles={([f]) => f && load(f)} />
+      <ImageHandoffBanner state={handoff} onClear={() => (setFile(null), setInfo(null), setResult(null))} />
+      <FileDropzone accept="image/gif" label="Drop an animated GIF here, or click to browse" hint="It is edited in this tab and never uploaded." maxSizeMB={100} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {file && !info && !error ? <p className="text-sm text-muted-foreground">Reading the GIF…</p> : null}
@@ -243,6 +248,7 @@ export default function Tool() {
               <div>
                 <DownloadButton data={result.blob} filename={outName} mime="image/gif" label="Download GIF" />
               </div>
+              <ContinueWithImage items={[{ name: outName, blob: result.blob, mime: "image/gif" }]} />
             </>
           ) : null}
         </>

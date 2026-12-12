@@ -6,6 +6,7 @@ import { Alert, Button, CopyButton, DownloadButton, FileDropzone, Input, Panel, 
 import { findColors, replaceColors, setSingleColor, transformColors, useCurrentColor as makeCurrentColor, type ColorOperation } from "@toolwright/core/svg-colors";
 import { BACKDROPS, SvgPreview, type Backdrop } from "../../shared/svg-preview";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">
   <rect width="120" height="80" fill="#f4efe3"/>
@@ -31,6 +32,9 @@ export default function Tool() {
   const [single, setSingle] = useState("#1d6b57");
   const [message, setMessage] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void incoming.text().then(load).catch((err) => setFileError(errorMessage(err)));
+  });
 
   const report = useMemo(() => {
     if (!text.trim()) return null;
@@ -60,6 +64,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => load("")} />
       <FileDropzone
         accept=".svg,image/svg+xml"
         label="Drop an SVG file here, or click to browse"
@@ -174,6 +179,9 @@ export default function Tool() {
                 Apply
               </Button>
             </div>
+            <ContinueWithImage
+              items={[{ name: "recolored.svg", bytes: new TextEncoder().encode(text), mime: "image/svg+xml" }]}
+            />
           </Panel>
         </>
       ) : null}

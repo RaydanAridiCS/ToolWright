@@ -5,6 +5,7 @@ import { parse } from "exifr";
 import { Alert, Badge, FileDropzone, Input, Panel, ScrollArea, formatFileSize } from "@toolwright/ui";
 import { ResultRow } from "../../shared/result-row";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 type Tags = Record<string, unknown>;
 
@@ -44,6 +45,12 @@ export default function Tool() {
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) {
+      setError(null);
+      setFile(incoming);
+    }
+  });
 
   useEffect(() => {
     if (!file) {
@@ -85,7 +92,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      {file ? null : <FileDropzone accept="image/*,.heic,.heif" label="Drop a photo here, or click to browse" hint="Read on your device. The photo is never uploaded." onReject={setError} onFiles={([f]) => (setError(null), f && setFile(f))} />}
+      <ImageHandoffBanner state={handoff} onClear={() => setFile(null)} />
+      {file ? null : <FileDropzone accept="image/*,.heic,.heif" label="Drop a photo here, or click to browse" hint="Read on your device. The photo is never uploaded." onReject={setError} onFiles={([f]) => (handoff.dismiss(), setError(null), f && setFile(f))} />}
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {file && tags ? (
@@ -106,9 +114,12 @@ export default function Tool() {
                 <Badge tone={hasGps ? "danger" : "success"}>{hasGps ? "Contains GPS location" : "No GPS location"}</Badge>
                 <Badge>{Object.keys(tags).length} fields</Badge>
               </div>
-              <button type="button" onClick={() => setFile(null)} className="mt-3 text-sm font-medium text-primary underline-offset-2 hover:underline">
+              <button type="button" onClick={() => (handoff.dismiss(), setFile(null))} className="mt-3 text-sm font-medium text-primary underline-offset-2 hover:underline">
                 Choose another photo
               </button>
+            </div>
+            <div className="w-full">
+              <ContinueWithImage items={[{ name: file.name, blob: file, mime: file.type }]} />
             </div>
           </div>
 

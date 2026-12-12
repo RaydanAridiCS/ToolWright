@@ -32,6 +32,7 @@ import { NumberField, num } from "../../shared/number-field";
 import { loadImage, outputName, type LoadedImage, type OutputFormat } from "../../shared/image";
 import { drawTurned, maskSilhouette, renderCropped } from "../../shared/image-crop-render";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 type FormatChoice = "same" | OutputFormat;
 
@@ -91,6 +92,9 @@ export default function Tool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<Drag | null>(null);
   const loadToken = useRef(0);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void open(incoming);
+  });
 
   const size = useMemo(() => (image ? { width: image.width, height: image.height } : { width: 1, height: 1 }), [image]);
   const turned = useMemo(() => turnedSize(size, turn), [size, turn]);
@@ -130,6 +134,7 @@ export default function Tool() {
 
   function close() {
     loadToken.current++;
+    handoff.dismiss();
     setFile(null);
     setImage(null);
     setOutput(null);
@@ -264,13 +269,14 @@ export default function Tool() {
   if (!file || !image) {
     return (
       <div className="flex flex-col gap-4">
+        <ImageHandoffBanner state={handoff} onClear={close} />
         <FileDropzone
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           label={loading ? "Opening picture…" : "Drop a picture here, or click to browse"}
           hint="JPG, PNG or WebP. Your picture is processed in this tab and never uploaded."
           disabled={loading}
           onReject={setError}
-          onFiles={([f]) => f && void open(f)}
+          onFiles={([f]) => f && (handoff.dismiss(), void open(f))}
         />
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
@@ -281,6 +287,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-6">
+      <ImageHandoffBanner state={handoff} onClear={close} />
       <ul>
         <FileListItem name={file.name} size={file.size} detail={`${image.width} × ${image.height} px`} onRemove={close} />
       </ul>
@@ -472,6 +479,7 @@ export default function Tool() {
             <DownloadButton data={output.blob} filename={output.name} mime={output.blob.type} label="Download" variant="primary" size="md" />
             {rendering ? <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Loader2 aria-hidden className="size-4 animate-spin" />Saving…</span> : null}
           </div>
+          {!rendering ? <ContinueWithImage items={[{ name: output.name, blob: output.blob, mime: output.blob.type }]} /> : null}
         </div>
       ) : rendering ? (
         <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Loader2 aria-hidden className="size-4 animate-spin" />Saving…</p>

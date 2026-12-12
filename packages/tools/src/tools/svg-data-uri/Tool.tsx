@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Panel, Stat, StatGrid, TransformTool, formatFileSize } from "@toolwright/ui";
 import { SNIPPETS, svgToDataUri, snippetFor, type SnippetKind, type DataUriEncoding } from "@toolwright/core/svg-data-uri";
 import { SvgPreview } from "../../shared/svg-preview";
+import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1d6b57" stroke-width="2">
   <circle cx="12" cy="12" r="9"/>
@@ -11,8 +13,15 @@ const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill
 `;
 
 export default function Tool() {
+  const [initialSvg, setInitialSvg] = useState<string | undefined>(undefined);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void incoming.text().then(setInitialSvg);
+  });
   return (
-    <TransformTool
+    <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setInitialSvg("")} />
+      <TransformTool
+        initialInput={initialSvg}
       transform={(input, o) => snippetFor(o.snippet as SnippetKind, svgToDataUri(input, { encoding: o.encoding as DataUriEncoding }), "")}
       options={[
         { key: "snippet", label: "Output as", type: "select", default: "css-background", options: SNIPPETS.map((s) => ({ value: s.id, label: s.label })) },
@@ -43,5 +52,6 @@ export default function Tool() {
         ) : null
       }
     />
+    </div>
   );
 }

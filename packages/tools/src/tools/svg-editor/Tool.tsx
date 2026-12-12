@@ -8,6 +8,7 @@ import { parseSvg, getAttr } from "@toolwright/core/svg-xml";
 import { NumberField, num } from "../../shared/number-field";
 import { BACKDROPS, SvgPreview, svgToPngBlob, type Backdrop } from "../../shared/svg-preview";
 import { errorMessage } from "../../shared/format";
+import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 const SAMPLE = `<svg viewBox="0 0 120 80">
   <rect width="120" height="80" fill="#f4efe3"/>
@@ -29,6 +30,9 @@ export default function Tool() {
   const [scale, setScale] = useState("2");
   const [action, setAction] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const handoff = useImageHandoff(([incoming]) => {
+    if (incoming) void incoming.text().then(setText).catch((err) => setFileError(errorMessage(err)));
+  });
 
   const debounced = useDebounced(text, 250);
   const analysis = useMemo(() => {
@@ -76,6 +80,7 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ImageHandoffBanner state={handoff} onClear={() => setText("")} />
       <FileDropzone
         accept=".svg,image/svg+xml"
         label="Drop an SVG file here, or click to browse"
@@ -194,6 +199,9 @@ export default function Tool() {
                 <Download /> {busy ? "Making PNG…" : "Download PNG"}
               </Button>
             </div>
+            <ContinueWithImage
+              items={[{ name: "picture.svg", bytes: new TextEncoder().encode(text), mime: "image/svg+xml" }]}
+            />
           </Panel>
         </>
       ) : null}
