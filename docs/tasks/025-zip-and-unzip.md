@@ -1,6 +1,6 @@
 # 025 New tools: Zip files and Unzip files
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

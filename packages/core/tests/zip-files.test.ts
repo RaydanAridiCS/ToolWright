@@ -1,0 +1,204 @@
+import { describe, expect, it } from "vitest";
+import { zipSync } from "fflate";
+import {
+  ZIP_LIMITS,
+  ZipError,
+  buildZipArchive,
+  classifyZipPreview,
+  extractZipEntry,
+  inspectZip,
+  repackSelectedEntries,
+  sanitizeZipPath,
+} from "../src/zip-files";
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+describe("sanitizeZipPath", () => {
+  it("neutralizes path traversal, absolute paths, drive letters and control chars", () => {
+    expect(sanitizeZipPath("../../etc/passwd")).toEqual({
+      safePath: "etc/passwd",
+      downloadName: "passwd",
+      hadTraversal: true,
+    });
+    expect(sanitizeZipPath("/var/log/auth.log")).toEqual({
+      safePath: "var/log/auth.log",
+      downloadName: "auth.log",
+      hadTraversal: true,
+    });
+    expect(sanitizeZipPath("C:\\Windows\\System32\\cmd.exe")).toEqual({
+      safePath: "Windows/System32/cmd.exe",
+      downloadName: "cmd.exe",
+      hadTraversal: true,
+    });
+    expect(sanitizeZipPath("safe/nested/report.txt")).toEqual({
+      safePath: "safe/nested/report.txt",
+      downloadName: "report.txt",
+      hadTraversal: false,
+    });
+    expect(sanitizeZipPath("bad\x00name\x1f.txt")).toEqual({
+      safePath: "badname.txt",
+      downloadName: "badname.txt",
+      hadTraversal: true,
+    });
+    expect(sanitizeZipPath("../../../")).toEqual({
+      safePath: "unnamed-entry",
+      downloadName: "unnamed-entry",
+      hadTraversal: true,
+    });
+  });
+});
+
+describe("buildZipArchive, inspectZip and extractZipEntry", () => {
+  it("round-trips files across compression levels and compares bytes", () => {
+    const text = encoder.encode("Hello Toolwright! ".repeat(200));
+    const bin = Uint8Array.from([0, 1, 2, 255, 128, 64, 32, 16]);
+    const built = buildZipArchive(
+      [
+        { name: "docs/readme.txt", data: text },
+        { name: "data.bin", data: bin },
+      ],
+      { level: 6 },
+    );
+
+    expect(built.entryCount).toBe(2);
+    expect(built.outputBytes).toBeLessThan(built.totalInputBytes);
+
+    const index = inspectZip(built.data);
+    expect(index.fileCount).toBe(2);
+    expect(index.encryptedCount).toBe(0);
+    expect(index.refusedCount).toBe(0);
+    expect(index.traversalCount).toBe(0);
+
+    const readmeEntry = index.entries.find((e) => e.safePath === "docs/readme.txt")!;
+    const binEntry = index.entries.find((e) => e.safePath === "data.bin")!;
+    expect(decoder.decode(extractZipEntry(built.data, readmeEntry))).toBe(decoder.decode(text));
+    expect(Array.from(extractZipEntry(built.data, binEntry))).toEqual(Array.from(bin));
+  });
+
+  it("supports a 500-file archive: opens from central directory and extracts accurately", () => {
+    const inputs = Array.from({ length: 500 }, (_, i) => ({
+      name: `folder-${Math.floor(i / 50)}/item-${String(i).padStart(3, "0")}.txt`,
+      data: encoder.encode(`File payload number ${i} with unique content ${i * 17}`),
+    }));
+    const built = buildZipArchive(inputs, { level: 1 });
+    const index = inspectZip(built.data);
+
+    expect(index.fileCount).toBe(500);
+    expect(index.refusedCount).toBe(0);
+
+    // Spot-check first, middle and last entries on demand.
+    for (const idx of [0, 249, 499]) {
+      const entry = index.entries[idx]!;
+      const bytes = extractZipEntry(built.data, entry);
+      expect(decoder.decode(bytes)).toBe(`File payload number ${idx} with unique content ${idx * 17}`);
+    }
+
+    // Repack a selection and verify it opens cleanly.
+    const subset = repackSelectedEntries(built.data, [index.entries[0]!, index.entries[499]!]);
+    const subIndex = inspectZip(subset);
+    expect(subIndex.fileCount).toBe(2);
+  });
+
+  it("refuses a crafted over-ratio zip bomb with a clear message", () => {
+    // 256 KB of zeros compresses to ~300 bytes (> 800x ratio), far over the 100x safety cap.
+    const zeros = new Uint8Array(256 * 1024);
+    const bomb = zipSync({ "bomb.bin": zeros }, { level: 9 });
+
+    const index = inspectZip(bomb);
+    expect(index.fileCount).toBe(1);
+    expect(index.refusedCount).toBe(1);
+    const entry = index.entries[0]!;
+    expect(entry.compressionRatio).toBeGreaterThan(ZIP_LIMITS.maxCompressionRatio);
+    expect(entry.refusedReason).toMatch(/safety limit|zip bomb/i);
+    expect(() => extractZipEntry(bomb, entry)).toThrow(/safety limit|zip bomb/i);
+  });
+
+  it("stops a lying-header zip bomb while streaming inflation", () => {
+    const zeros = new Uint8Array(256 * 1024);
+    const bomb = zipSync({ "sneaky.bin": zeros }, { level: 9 });
+    // Tamper with the central directory uncompressedSize to claim only 100 bytes.
+    const view = new DataView(bomb.buffer, bomb.byteOffset, bomb.byteLength);
+    let cdPos = -1;
+    for (let i = 0; i <= bomb.length - 4; i++) {
+      if (view.getUint32(i, true) === 0x02014b50) {
+        cdPos = i;
+        break;
+      }
+    }
+    expect(cdPos).toBeGreaterThan(0);
+    view.setUint32(cdPos + 24, 100, true);
+
+    const index = inspectZip(bomb);
+    expect(index.entries[0]!.refusedReason).toBeNull();
+    expect(() => extractZipEntry(bomb, index.entries[0]!)).toThrow(/zip bomb|ratio/i);
+  });
+
+  it("neutralizes path traversal entry names in crafted archives", () => {
+    const malicious = zipSync({ "../../evil.txt": encoder.encode("payload") }, { level: 6 });
+    const index = inspectZip(malicious);
+    expect(index.traversalCount).toBe(1);
+    expect(index.entries[0]!.rawName).toBe("../../evil.txt");
+    expect(index.entries[0]!.safePath).toBe("evil.txt");
+    expect(index.entries[0]!.downloadName).toBe("evil.txt");
+    expect(index.entries[0]!.hadTraversal).toBe(true);
+    expect(decoder.decode(extractZipEntry(malicious, index.entries[0]!))).toBe("payload");
+  });
+
+  it("detects password-protected entries and refuses them plainly", () => {
+    const archive = zipSync({ "secret.txt": encoder.encode("classified") }, { level: 0 });
+    const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+    // Set general-purpose bit 0 (encrypted) in the central directory header.
+    for (let i = 0; i <= archive.length - 4; i++) {
+      if (view.getUint32(i, true) === 0x02014b50) {
+        view.setUint16(i + 8, view.getUint16(i + 8, true) | 0x0001, true);
+        break;
+      }
+    }
+    const index = inspectZip(archive);
+    expect(index.encryptedCount).toBe(1);
+    expect(index.refusedCount).toBe(1);
+    expect(index.entries[0]!.encrypted).toBe(true);
+    expect(index.entries[0]!.refusedReason).toMatch(/Password-protected/i);
+    expect(() => extractZipEntry(archive, index.entries[0]!)).toThrow(/Password-protected/i);
+  });
+
+  it("rejects empty, corrupt, oversized inputs and invalid options", () => {
+    expect(() => inspectZip(new Uint8Array())).toThrow(ZipError);
+    expect(() => inspectZip(encoder.encode("short"))).toThrow(/too short/);
+    expect(() => inspectZip(encoder.encode("this is definitely not a zip archive at all"))).toThrow(/not a valid ZIP/);
+    expect(() => inspectZip(new Uint8Array(100), { maxArchiveBytes: 50 })).toThrow(/limit/);
+    expect(() => buildZipArchive([])).toThrow(/Add at least one file/);
+    expect(() =>
+      buildZipArchive([{ name: "a.txt", data: encoder.encode("hi") }], { level: 5 as 6 }),
+    ).toThrow(/Compression level/);
+    expect(() =>
+      buildZipArchive([{ name: "big.bin", data: new Uint8Array(200) }], { maxTotalInputBytes: 100 }),
+    ).toThrow(/limit/);
+  });
+
+  it("deduplicates duplicate entry names when building an archive", () => {
+    const built = buildZipArchive([
+      { name: "note.txt", data: encoder.encode("one") },
+      { name: "note.txt", data: encoder.encode("two") },
+    ]);
+    expect(built.names).toEqual(["note.txt", "note (2).txt"]);
+  });
+
+  it("detects CRC-32 corruption when extracting an entry", () => {
+    const archive = zipSync({ "check.txt": encoder.encode("original bytes") }, { level: 0 });
+    const index = inspectZip(archive);
+    // Flip a byte inside the stored payload.
+    const pos = index.entries[0]!.localHeaderOffset + 30 + "check.txt".length;
+    archive[pos] = archive[pos]! ^ 0xff;
+    expect(() => extractZipEntry(archive, index.entries[0]!)).toThrow(/Checksum mismatch/);
+  });
+
+  it("classifies HTML and SVG as text previews and raster formats as image previews", () => {
+    expect(classifyZipPreview("index.html", 500).kind).toBe("text");
+    expect(classifyZipPreview("icon.svg", 500).kind).toBe("text");
+    expect(classifyZipPreview("photo.png", 5000)).toEqual({ kind: "image", mime: "image/png" });
+    expect(classifyZipPreview("huge.txt", ZIP_LIMITS.maxTextPreviewBytes + 1).kind).toBe("none");
+    expect(classifyZipPreview("archive.bin", 100).kind).toBe("none");
+  });
+});

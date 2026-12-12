@@ -28,7 +28,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 022 | New tool | [Image background remover (research first)](022-background-remover.md) | agent researches, owner decides | todo |
 | 023 | New tool | [Video to GIF](023-video-to-gif.md) | agent | todo |
 | 024 | New tool | [Add text and a watermark to images](024-add-text-and-watermark-to-images.md) | agent | todo |
-| 025 | New tool | [Zip files and Unzip files](025-zip-and-unzip.md) | agent | todo |
+| 025 | New tool | [Zip files and Unzip files](025-zip-and-unzip.md) | agent | done (2026-12-12) |
 | 026 | New tool | [QR code scanner from an image](026-qr-code-scanner.md) | agent | todo |
 | 027 | New tool | [Invoice generator](027-invoice-generator.md) | agent | todo |
 | 028 | New tool | [Encrypt and decrypt a file or text with a password](028-encrypt-and-decrypt-files.md) | agent, needs an outside reader | todo |

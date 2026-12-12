@@ -141,6 +141,7 @@
     "unit-converter": "2026-12-11",
     "unit-price-comparison": "2026-10-31",
     "unlock-pdf": "2026-11-15",
+    "unzip-files": "2026-12-12",
     "url-cleaner": "2026-10-31",
     "url-encoder": "2026-12-11",
     "url-parser": "2026-10-31",
@@ -150,7 +151,8 @@
     "word-frequency": "2026-10-31",
     "word-to-markdown": "2026-12-05",
     "xml-formatter": "2026-10-31",
-    "yaml-validator": "2026-10-31"
+    "yaml-validator": "2026-10-31",
+    "zip-files": "2026-12-12"
   },
   "pages": {
     "/": "2026-10-31",

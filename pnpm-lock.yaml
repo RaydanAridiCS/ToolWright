@@ -141,6 +141,9 @@ importers:
       docx:
         specifier: 9.16.0
         version: 9.16.0
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       gifenc:
         specifier: 1.0.3
         version: 1.0.3

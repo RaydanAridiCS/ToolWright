@@ -611,6 +611,10 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
     secondary: ["price per ounce calculator", "price per 100g", "compare prices", "cheapest per unit", "grocery price comparison", "which is cheaper"],
     modifiers: ["free", "online"],
     edge: "Mixes metric and US units and handles multipacks." },
+  "unzip-files": { primary: "unzip files", intent: "do", volume: "high", difficulty: "high", serp: "dev",
+    secondary: ["unzip files online", "extract zip online", "open zip file online", "zip viewer online", "unzip no upload", "extract zip in browser", "preview zip contents"],
+    modifiers: ["free", "online", "no upload"],
+    edge: "Reads central directory first, extracts on demand in a worker, blocks zip bombs and path traversal, and previews HTML/SVG safely as text." },
   "url-cleaner": { primary: "remove utm parameters", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
     secondary: ["strip tracking parameters", "clean url", "remove fbclid", "link cleaner", "remove utm_source", "remove gclid"],
     modifiers: ["online", "free"],
@@ -651,6 +655,10 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
     secondary: ["yaml linter", "validate yaml", "yaml checker", "yaml syntax check", "yaml lint online", "yaml error line number"],
     modifiers: ["online", "free", "no upload"],
     edge: "Flags yes/no, leading zeros and 3.10-style version traps." },
+  "zip-files": { primary: "zip files", intent: "do", volume: "high", difficulty: "high", serp: "dev",
+    secondary: ["zip files online", "create zip online", "make zip file online", "compress files to zip", "zip folder online", "zip files no upload", "online zip maker"],
+    modifiers: ["free", "online", "no upload"],
+    edge: "Creates ZIPs from files or folders in a local Web Worker, lets you rename archive paths and pick compression level, with nothing uploaded." },
 };
 
 /** One primary query per image format pair page at /convert/<slug>. Estimates only, not measured. */

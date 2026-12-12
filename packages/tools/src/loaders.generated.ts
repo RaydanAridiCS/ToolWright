@@ -145,6 +145,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "unit-converter": () => import("./tools/unit-converter/Tool"),
   "unit-price-comparison": () => import("./tools/unit-price-comparison/Tool"),
   "unlock-pdf": () => import("./tools/unlock-pdf/Tool"),
+  "unzip-files": () => import("./tools/unzip-files/Tool"),
   "url-cleaner": () => import("./tools/url-cleaner/Tool"),
   "url-encoder": () => import("./tools/url-encoder/Tool"),
   "url-parser": () => import("./tools/url-parser/Tool"),
@@ -155,4 +156,5 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "word-to-markdown": () => import("./tools/word-to-markdown/Tool"),
   "xml-formatter": () => import("./tools/xml-formatter/Tool"),
   "yaml-validator": () => import("./tools/yaml-validator/Tool"),
+  "zip-files": () => import("./tools/zip-files/Tool"),
 };
