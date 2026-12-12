@@ -6,8 +6,10 @@
  *  - Reads only the Central Directory on open (O(entries), zero decompression).
  *  - Neutralizes path traversal (`..`, drive letters, leading slashes, control characters).
  *  - Detects encrypted entries (ZipCrypto bit 0 and WinZip AES method 99).
- *  - Enforces entry size, total extracted size and compression-ratio limits both on declared
- *    headers and while inflating streams (protects against zip bombs and lying headers).
+ *  - Enforces entry size, total extracted size and compression-ratio limits on declared
+ *    headers, and feeds deflate streams in bounded slices (512 B to 64 KB, sized from the
+ *    remaining output budget against deflate's ~1032× max expansion), checking size and ratio
+ *    after each slice and stopping on the first breach.
  */
 
 import { Inflate, zipSync } from "fflate";
@@ -53,6 +55,20 @@ export interface ZipSafetyOptions {
   maxTotalExtractedBytes?: number;
   maxCompressionRatio?: number;
   minBytesForRatioCheck?: number;
+}
+
+export interface ExtractZipOptions extends ZipSafetyOptions {
+  /** Optional observer called with cumulative inflated bytes after each decompressed chunk. */
+  onInflateProgress?: (bytesReceived: number) => void;
+}
+
+const INFLATE_MIN_SLICE_BYTES = 512;
+const INFLATE_MAX_SLICE_BYTES = 64 * 1024;
+/** RFC 1951 deflate theoretical maximum expansion ratio (~1032:1). */
+const DEFLATE_MAX_EXPANSION = 1032;
+
+function formatByteLimit(bytes: number): string {
+  return bytes >= MB ? `${Math.round(bytes / MB)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export interface SanitizedPath {
@@ -382,10 +398,11 @@ export function inspectZip(bytes: Uint8Array, options: ZipSafetyOptions = {}): Z
 
 /**
  * Extracts one file entry on demand from the archive bytes, enforcing size, ratio and CRC-32 checks.
- * Uses streaming inflation so a crafted stream whose actual output exceeds its declared header is
- * stopped before exhausting memory.
+ * Feeds compressed deflate bytes in small slices and checks size and ratio limits after each slice,
+ * stopping on the first breach so a crafted stream whose actual output exceeds its declared header
+ * cannot inflate an entire bomb into memory.
  */
-export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, options: ZipSafetyOptions = {}): Uint8Array {
+export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, options: ExtractZipOptions = {}): Uint8Array {
   const limits = resolveLimits(options);
   if (entry.isDirectory) throw new ZipError("Cannot extract a folder as a single file.");
   if (entry.refusedReason) throw new ZipError(entry.refusedReason);
@@ -394,7 +411,7 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
     throw new ZipError(`Unsupported compression method (${entry.compressionMethod}).`);
   }
   if (entry.uncompressedSize > limits.maxEntryBytes) {
-    throw new ZipError(`Entry exceeds the ${Math.round(limits.maxEntryBytes / MB)} MB per-file extraction limit.`);
+    throw new ZipError(`Entry exceeds the ${formatByteLimit(limits.maxEntryBytes)} per-file extraction limit.`);
   }
   if (entry.uncompressedSize >= limits.minBytesForRatioCheck && entry.compressionRatio > limits.maxCompressionRatio) {
     throw new ZipError(`Compression ratio exceeds the ${limits.maxCompressionRatio}× safety limit (refused as a possible zip bomb).`);
@@ -420,7 +437,7 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
 
   if (entry.compressionMethod === 0) {
     if (compressed.length > limits.maxEntryBytes) {
-      throw new ZipError(`Entry exceeds the ${Math.round(limits.maxEntryBytes / MB)} MB per-file extraction limit.`);
+      throw new ZipError(`Entry exceeds the ${formatByteLimit(limits.maxEntryBytes)} per-file extraction limit.`);
     }
     output = compressed.slice();
   } else {
@@ -430,8 +447,11 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
     const inflator = new Inflate((chunk) => {
       if (streamError) return;
       actualTotal += chunk.length;
+      options.onInflateProgress?.(actualTotal);
       if (actualTotal > limits.maxEntryBytes) {
-        streamError = new ZipError(`Entry "${entry.safePath}" expanded beyond the ${Math.round(limits.maxEntryBytes / MB)} MB limit.`);
+        streamError = new ZipError(
+          `Entry "${entry.safePath}" expanded beyond the ${formatByteLimit(limits.maxEntryBytes)} limit.`,
+        );
         return;
       }
       if (
@@ -445,8 +465,27 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
       }
       chunks.push(chunk.slice());
     });
+    const ratioBudget =
+      entry.compressedSize > 0
+        ? Math.max(limits.minBytesForRatioCheck, Math.floor(entry.compressedSize * limits.maxCompressionRatio))
+        : limits.minBytesForRatioCheck;
+    const effectiveMaxOutput = Math.min(limits.maxEntryBytes, ratioBudget);
     try {
-      inflator.push(compressed, true);
+      if (compressed.length === 0) {
+        inflator.push(compressed, true);
+      } else {
+        for (let offset = 0; offset < compressed.length; ) {
+          const remainingBudget = Math.max(0, effectiveMaxOutput - actualTotal);
+          const sliceSize = Math.min(
+            INFLATE_MAX_SLICE_BYTES,
+            Math.max(INFLATE_MIN_SLICE_BYTES, Math.floor(remainingBudget / DEFLATE_MAX_EXPANSION)),
+          );
+          const end = Math.min(offset + sliceSize, compressed.length);
+          inflator.push(compressed.subarray(offset, end), end === compressed.length);
+          offset = end;
+          if (streamError) break;
+        }
+      }
     } catch {
       if (!streamError) throw new ZipError(`Could not decompress "${entry.safePath}". The archive may be damaged.`);
     }

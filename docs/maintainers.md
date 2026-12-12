@@ -242,9 +242,9 @@ dependencies and GitHub Actions:
   unreachable, add it to `AUDIT_ALLOWLIST` in `scripts/check-audit.mjs` with a `reason` and an ISO `reviewBy` date;
   expired entries fail CI automatically.
 - **Licence check (`pnpm run check:licenses` / `scripts/check-licenses.mjs`):** Checks every installed production
-  package against an MIT-compatible SPDX allow list. Pre-existing exceptions (`khroma`, `elkjs`, `@ltd/j-toml`, and
-  Next.js's optional server-side `@img/sharp*` native binaries) are recorded in `LICENSE_EXCEPTIONS` with their reasons.
-  If a new dependency fails this check, do not add an exception without owner approval.
+  package against an MIT-compatible SPDX allow list. Pre-existing exceptions (`khroma`, `elkjs`, and Next.js's optional
+  server-side `@img/sharp*` native binaries) are recorded in `LICENSE_EXCEPTIONS` with their reasons. If a new
+  dependency fails this check, do not add an exception without owner approval.
 - **Pinned GitHub Actions and permissions:** Every `uses:` reference in `.github/workflows/*.yml` is pinned to a full
   40-character commit hash with a trailing version comment, and workflows declare minimal `permissions:` at the top.
 - **CodeQL (`.github/workflows/codeql.yml`):** Runs GitHub CodeQL static analysis for JavaScript and TypeScript on

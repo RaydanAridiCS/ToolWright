@@ -1,6 +1,6 @@
 /** Logic for the TOML Validator & Converter tool. Keep this file free of React, the DOM and the network. */
 
-import { parse } from "@ltd/j-toml";
+import { parse, TomlError } from "smol-toml";
 
 export interface TomlValidationError {
   message: string;
@@ -30,7 +30,7 @@ export function validateToml(input: string): TomlValidationResult {
   }
 
   try {
-    const value = parse(trimmed, 1.0, "\n", Number.MAX_SAFE_INTEGER);
+    const value = parse(input, { integersAsBigInt: "asNeeded" });
     return { valid: true, value };
   } catch (error) {
     return { valid: false, error: parseTomlError(error) };
@@ -61,13 +61,21 @@ function replacer(_key: string, value: unknown): unknown {
 }
 
 function parseTomlError(error: unknown): TomlValidationError {
+  if (error instanceof TomlError) {
+    const firstLine = error.message.split("\n", 1)[0] ?? error.message;
+    const clean = firstLine.replace(/^Invalid TOML document:\s*/i, "").trim();
+    return {
+      message: clean || firstLine,
+      line: error.line,
+      column: error.column,
+    };
+  }
+
   if (!(error instanceof Error)) {
     return { message: String(error) };
   }
 
   const message = error.message;
-
-  // j-toml errors often look like: "line 3, column 5: ..." or include "Line N, column M".
   const match = /line\s+(\d+)(?:\s*,\s*column\s+(\d+))?/i.exec(message);
   if (match) {
     const line = Number(match[1]);

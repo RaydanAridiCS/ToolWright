@@ -134,6 +134,72 @@ describe("buildZipArchive, inspectZip and extractZipEntry", () => {
     expect(() => extractZipEntry(bomb, index.entries[0]!)).toThrow(/zip bomb|ratio/i);
   });
 
+  it("stops early on a lying-header entry before inflating the full payload into memory", () => {
+    // 4 MB moderately compressible payload (~50 KB compressed, ~80x ratio, below 100x ratio cap).
+    const payload = new Uint8Array(4 * 1024 * 1024);
+    for (let i = 0; i < payload.length; i++) {
+      payload[i] = (i * 31 + (i >> 8)) & 0x7f;
+    }
+    const archive = zipSync({ "lying.bin": payload }, { level: 6 });
+
+    // Tamper the Central Directory uncompressed size to claim only 100 bytes.
+    const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+    let cdPos = -1;
+    for (let i = 0; i <= archive.length - 4; i++) {
+      if (view.getUint32(i, true) === 0x02014b50) {
+        cdPos = i;
+        break;
+      }
+    }
+    expect(cdPos).toBeGreaterThan(0);
+    view.setUint32(cdPos + 24, 100, true);
+
+    const limit = 256 * 1024;
+    const index = inspectZip(archive, { maxEntryBytes: limit });
+    expect(index.entries[0]!.refusedReason).toBeNull();
+
+    let maxBytesReceived = 0;
+    expect(() =>
+      extractZipEntry(archive, index.entries[0]!, {
+        maxEntryBytes: limit,
+        onInflateProgress: (bytes) => {
+          if (bytes > maxBytesReceived) maxBytesReceived = bytes;
+        },
+      }),
+    ).toThrow(/expanded beyond/i);
+
+    // Must have stopped close to the 256 KB limit, nowhere near the full 4 MB payload.
+    expect(maxBytesReceived).toBeGreaterThan(limit);
+    expect(maxBytesReceived).toBeLessThan(limit * 2);
+
+    // Also prove early stopping on a 16 MB zero-bomb hitting the 100x ratio cap.
+    const zeros = new Uint8Array(16 * 1024 * 1024);
+    const ratioBomb = zipSync({ "zeros.bin": zeros }, { level: 9 });
+    const zView = new DataView(ratioBomb.buffer, ratioBomb.byteOffset, ratioBomb.byteLength);
+    let zCdPos = -1;
+    for (let i = 0; i <= ratioBomb.length - 4; i++) {
+      if (zView.getUint32(i, true) === 0x02014b50) {
+        zCdPos = i;
+        break;
+      }
+    }
+    expect(zCdPos).toBeGreaterThan(0);
+    zView.setUint32(zCdPos + 24, 100, true);
+
+    const zIndex = inspectZip(ratioBomb);
+    expect(zIndex.entries[0]!.refusedReason).toBeNull();
+    let bombBytesReceived = 0;
+    expect(() =>
+      extractZipEntry(ratioBomb, zIndex.entries[0]!, {
+        onInflateProgress: (bytes) => {
+          if (bytes > bombBytesReceived) bombBytesReceived = bytes;
+        },
+      }),
+    ).toThrow(/compression ratio|zip bomb/i);
+    // 16 MB of zeros compresses to ~16 KB -> 100x cap is ~1.6 MB; must stop well before 16 MB.
+    expect(bombBytesReceived).toBeLessThan(4 * 1024 * 1024);
+  });
+
   it("neutralizes path traversal entry names in crafted archives", () => {
     const malicious = zipSync({ "../../evil.txt": encoder.encode("payload") }, { level: 6 });
     const index = inspectZip(malicious);

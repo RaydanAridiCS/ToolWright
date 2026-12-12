@@ -39,7 +39,7 @@ export default defineTool({
     },
     {
       question: "How does it protect against zip bombs and unsafe file names?",
-      answer: "It reads the central directory first, refuses entries over 128 MB or with a compression ratio above 100× (and checks actual bytes while inflating), caps total extraction at 256 MB, strips path traversal like ../ from names, and displays HTML or SVG previews only as plain text.",
+      answer: "It reads the central directory first, refuses entries over 128 MB or above a 100× compression ratio, feeds deflate data in small slices and stops on the first size or ratio breach, caps total extraction at 256 MB, strips ../ traversal from names, and displays HTML or SVG previews only as plain text.",
     },
     {
       question: "What archive size is supported?",

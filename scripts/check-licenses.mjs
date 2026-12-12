@@ -43,11 +43,6 @@ export const LICENSE_EXCEPTIONS = [
     reason: "Transitive dependency of mermaid (weak copyleft, dynamically loaded with the Mermaid Editor tool).",
   },
   {
-    match: (name) => name === "@ltd/j-toml",
-    licenses: new Set(["LGPL-3.0"]),
-    reason: "Pre-existing TOML parser in @toolwright/core; recorded pending owner decision on replacing with an MIT parser.",
-  },
-  {
     match: (name) => name.startsWith("@img/sharp"),
     licenses: new Set(["Apache-2.0 AND LGPL-3.0-or-later", "LGPL-3.0-or-later"]),
     reason: "Optional prebuilt server-side native sharp/libvips binaries pulled by Next.js; never bundled into browser JS.",
