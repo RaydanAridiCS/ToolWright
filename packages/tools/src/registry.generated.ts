@@ -16,6 +16,7 @@ import meta_compress_pdf from "./tools/compress-pdf/meta";
 import meta_contrast_checker from "./tools/contrast-checker/meta";
 import meta_cron_explainer from "./tools/cron-explainer/meta";
 import meta_crop_pdf from "./tools/crop-pdf/meta";
+import meta_css_formatter from "./tools/css-formatter/meta";
 import meta_csv_delimiter_converter from "./tools/csv-delimiter-converter/meta";
 import meta_csv_to_markdown from "./tools/csv-to-markdown/meta";
 import meta_curl_to_fetch from "./tools/curl-to-fetch/meta";
@@ -41,6 +42,7 @@ import meta_grayscale_pdf from "./tools/grayscale-pdf/meta";
 import meta_hash_generator from "./tools/hash-generator/meta";
 import meta_hex_binary_converter from "./tools/hex-binary-converter/meta";
 import meta_html_entities from "./tools/html-entities/meta";
+import meta_html_formatter from "./tools/html-formatter/meta";
 import meta_html_to_markdown from "./tools/html-to-markdown/meta";
 import meta_http_header_explainer from "./tools/http-header-explainer/meta";
 import meta_http_status_codes from "./tools/http-status-codes/meta";
@@ -57,6 +59,7 @@ import meta_image_to_svg from "./tools/image-to-svg/meta";
 import meta_image_to_text from "./tools/image-to-text/meta";
 import meta_images_to_pdf from "./tools/images-to-pdf/meta";
 import meta_insert_pdf_pages from "./tools/insert-pdf-pages/meta";
+import meta_javascript_formatter from "./tools/javascript-formatter/meta";
 import meta_json_csv_converter from "./tools/json-csv-converter/meta";
 import meta_json_diff from "./tools/json-diff/meta";
 import meta_json_formatter from "./tools/json-formatter/meta";
@@ -172,6 +175,7 @@ export const tools: readonly ToolMeta[] = [
   meta_contrast_checker,
   meta_cron_explainer,
   meta_crop_pdf,
+  meta_css_formatter,
   meta_csv_delimiter_converter,
   meta_csv_to_markdown,
   meta_curl_to_fetch,
@@ -197,6 +201,7 @@ export const tools: readonly ToolMeta[] = [
   meta_hash_generator,
   meta_hex_binary_converter,
   meta_html_entities,
+  meta_html_formatter,
   meta_html_to_markdown,
   meta_http_header_explainer,
   meta_http_status_codes,
@@ -213,6 +218,7 @@ export const tools: readonly ToolMeta[] = [
   meta_image_to_text,
   meta_images_to_pdf,
   meta_insert_pdf_pages,
+  meta_javascript_formatter,
   meta_json_csv_converter,
   meta_json_diff,
   meta_json_formatter,

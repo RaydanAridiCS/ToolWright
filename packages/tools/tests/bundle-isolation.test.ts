@@ -106,4 +106,15 @@ describe("PDF.js stays out of shared bundles", () => {
     expect(loader).toMatch(/await import\("jsqr"\)/);
     expect(loader).not.toMatch(/^\s*import\s[^;(]*from\s+["']jsqr["']/m);
   });
+
+  it("keeps Prettier, CSSO and Terser inside the shared code-format worker only", () => {
+    const only = (needle: RegExp) => FILES.filter((f) => needle.test(f.src)).map((f) => f.rel);
+    expect(only(/from\s+["']prettier(\/[^"']+)?["']/)).toEqual(["packages/core/src/code-format-engine.ts"]);
+    expect(only(/from\s+["']csso["']/)).toEqual(["packages/core/src/code-format-engine.ts"]);
+    expect(only(/from\s+["']terser["']/)).toEqual(["packages/core/src/code-format-engine.ts"]);
+    const index = FILES.find((f) => f.rel === "packages/core/src/index.ts")!.src;
+    expect(index).not.toContain("code-format-engine");
+    const consumers = FILES.filter((f) => /^import\s+(?!type\b)[^;]*from\s+["']@toolwright\/core\/code-format-engine["']/m.test(f.src)).map((f) => f.rel);
+    expect(consumers).toEqual(["packages/tools/src/shared/code-format.worker.ts"]);
+  });
 });

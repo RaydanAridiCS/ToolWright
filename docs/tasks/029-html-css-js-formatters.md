@@ -1,6 +1,6 @@
 # 029 New tools: HTML, CSS and JavaScript formatters and minifiers
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 
