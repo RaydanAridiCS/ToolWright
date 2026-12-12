@@ -48,6 +48,7 @@ updates:
           - "gifenc"
           - "gpt-tokenizer"
           - "imagetracerjs"
+          - "libheif-js"
           - "mammoth"
           - "mermaid"
           - "next"

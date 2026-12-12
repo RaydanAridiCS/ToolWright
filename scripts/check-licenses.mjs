@@ -47,6 +47,12 @@ export const LICENSE_EXCEPTIONS = [
     licenses: new Set(["Apache-2.0 AND LGPL-3.0-or-later", "LGPL-3.0-or-later"]),
     reason: "Optional prebuilt server-side native sharp/libvips binaries pulled by Next.js; never bundled into browser JS.",
   },
+  {
+    match: (name) => name === "libheif-js",
+    licenses: new Set(["LGPL-3.0"]),
+    reason:
+      "Owner-approved exception for HEIC to JPG: unmodified libheif.wasm, libheif.js and LICENSE are served separately under /heic/, loaded only by a worker on that path, never bundled into application code.",
+  },
 ];
 
 /**

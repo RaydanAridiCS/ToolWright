@@ -15,6 +15,7 @@ export const WORKER_TIMEOUTS = {
   imageTraceMs: 45_000,
   zipMs: 45_000,
   gifMs: 60_000,
+  heicMs: 60_000,
   pdfCompressMs: 60_000,
   wordMs: 120_000,
   ocrMs: 120_000,

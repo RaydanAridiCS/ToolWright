@@ -41,6 +41,7 @@ import meta_graphql_formatter from "./tools/graphql-formatter/meta";
 import meta_graphql_validator from "./tools/graphql-validator/meta";
 import meta_grayscale_pdf from "./tools/grayscale-pdf/meta";
 import meta_hash_generator from "./tools/hash-generator/meta";
+import meta_heic_to_jpg from "./tools/heic-to-jpg/meta";
 import meta_hex_binary_converter from "./tools/hex-binary-converter/meta";
 import meta_html_entities from "./tools/html-entities/meta";
 import meta_html_formatter from "./tools/html-formatter/meta";
@@ -203,6 +204,7 @@ export const tools: readonly ToolMeta[] = [
   meta_graphql_validator,
   meta_grayscale_pdf,
   meta_hash_generator,
+  meta_heic_to_jpg,
   meta_hex_binary_converter,
   meta_html_entities,
   meta_html_formatter,

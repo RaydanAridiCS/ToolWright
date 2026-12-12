@@ -94,8 +94,12 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Only the OCR worker needs WebAssembly. Keep the page policy unchanged and allow compilation on the worker response.
+      // Only the OCR and HEIC workers need WebAssembly. Keep the page policy unchanged and allow compilation on the worker response.
       { source: "/ocr/:path*", headers: [
+        { key: "Content-Security-Policy", value: csp.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") },
+        { key: "Cache-Control", value: "public, max-age=86400" },
+      ] },
+      { source: "/heic/:path*", headers: [
         { key: "Content-Security-Policy", value: csp.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") },
         { key: "Cache-Control", value: "public, max-age=86400" },
       ] },

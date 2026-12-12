@@ -31,6 +31,7 @@ safeguards.
 | **HTML to Markdown & Markdown Preview** | `DOMParser`, `marked`, `DOMPurify` (`markdown-sanitize.ts`) | Main thread (needs DOM) | Iterative tree walk (no stack overflow on deep nesting); Markdown preview strips `<script>`, `<form>`, form controls, `<style>`, inline `style`, and sets `rel="noopener noreferrer"` on all links. |
 | **Code Formatters (HTML/CSS/JS)** | `prettier`, `csso`, `terser` (`code-format.worker.ts`) | Yes (`code-format-client.ts`) | 30 s timeout + `AbortSignal`; terminates & recreates worker on stall. |
 | **OCR (Image to Text, Searchable PDF)** | `tesseract.js` (`/ocr/worker.min.js`) | Yes (`ocr-client.ts`, scoped `/ocr/` WASM path) | Max 30 MB, max 30 pages, max 24 MP image; 120 s inactivity timeout (resets on progress) + cancel terminates worker. |
+| **HEIC to JPG** | Native `createImageBitmap` first; fallback `libheif-js` (`/heic/worker.js`) | Yes (`heic-decode.ts`, scoped `/heic/` WASM path) | ISO BMFF `ftyp` precheck before decode; max 100 MB, max 50 MP / 16,384 px per side checked before pixel buffer allocation, max 50 files per batch; 60 s inactivity timeout + cancel terminates worker; bounded ISO BMFF EXIF extraction (max 2 MB, zero external data references). |
 
 ### Why some parsers remain on the main thread
 

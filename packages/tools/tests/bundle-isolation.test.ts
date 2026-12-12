@@ -117,4 +117,9 @@ describe("PDF.js stays out of shared bundles", () => {
     const consumers = FILES.filter((f) => /^import\s+(?!type\b)[^;]*from\s+["']@toolwright\/core\/code-format-engine["']/m.test(f.src)).map((f) => f.rel);
     expect(consumers).toEqual(["packages/tools/src/shared/code-format.worker.ts"]);
   });
+
+  it("never bundles libheif-js into application code (served separately under /heic/ only)", () => {
+    const imports = FILES.filter((f) => /["']libheif-js(\/[^"']*)?["']/.test(f.src)).map((f) => f.rel);
+    expect(imports).toEqual([]);
+  });
 });

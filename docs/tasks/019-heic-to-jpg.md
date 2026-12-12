@@ -1,6 +1,6 @@
 # 019 New tool: HEIC to JPG
 
-Status: waiting on owner: decoder licence decision
+Status: waiting on owner: manual iPhone HEIC check on Safari, Firefox and Chrome
 
 ## Research findings (2026-12-12)
 

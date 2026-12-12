@@ -18,6 +18,9 @@ apps/web/public/pdfjs/
 # OCR worker, engine and language assets generated from pinned npm packages
 apps/web/public/ocr/
 
+# HEIC decoder worker, unmodified libheif.js/libheif.wasm and LICENSE copied from libheif-js
+apps/web/public/heic/
+
 # Copied from @fontsource/noto-sans by scripts/copy-font-assets.mjs
 apps/web/public/fonts/
 
