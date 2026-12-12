@@ -1,6 +1,6 @@
 # 024 New tool: add text and a watermark to images
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

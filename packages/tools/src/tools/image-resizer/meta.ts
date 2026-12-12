@@ -25,5 +25,5 @@ export default defineTool({
     { question: "Will Fit within a maximum size stretch smaller images?", answer: "No. Fit mode scales larger images down to fit inside your maximum width and height without upscaling smaller ones. Use Exact dimensions or Scale by percentage if you want to enlarge an image." },
   ],
   nextStep: { slug: "image-compressor", text: "Next, shrink the file size with the Image Compressor." },
-  related: ["image-compressor", "image-converter", "exif-remover", "gif-editor", "favicon-generator", "image-crop"],
+  related: ["image-compressor", "image-converter", "exif-remover", "gif-editor", "favicon-generator", "image-crop", "watermark-image"],
 });

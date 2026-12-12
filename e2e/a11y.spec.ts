@@ -102,6 +102,7 @@ const PAGES = [
   "/tools/graphql-validator",
   "/tools/data-matrix-generator",
   "/tools/pdf417-generator",
+  "/tools/watermark-image",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

@@ -154,6 +154,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "url-encoder": () => import("./tools/url-encoder/Tool"),
   "url-parser": () => import("./tools/url-parser/Tool"),
   "utm-builder": () => import("./tools/utm-builder/Tool"),
+  "watermark-image": () => import("./tools/watermark-image/Tool"),
   "whitespace-cleaner": () => import("./tools/whitespace-cleaner/Tool"),
   "word-counter": () => import("./tools/word-counter/Tool"),
   "word-frequency": () => import("./tools/word-frequency/Tool"),

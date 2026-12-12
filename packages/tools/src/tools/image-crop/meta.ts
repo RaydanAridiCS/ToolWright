@@ -49,5 +49,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "image-resizer", text: "Cropped and need an exact size? Resize the image next." },
-  related: ["image-resizer", "image-compressor", "image-converter", "favicon-generator", "exif-remover"],
+  related: ["image-resizer", "image-compressor", "image-converter", "favicon-generator", "exif-remover", "watermark-image"],
 });
