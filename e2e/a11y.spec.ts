@@ -103,6 +103,7 @@ const PAGES = [
   "/tools/data-matrix-generator",
   "/tools/pdf417-generator",
   "/tools/watermark-image",
+  "/tools/encrypt-file",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

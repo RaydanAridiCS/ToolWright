@@ -31,7 +31,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 025 | New tool | [Zip files and Unzip files](025-zip-and-unzip.md) | agent | done (2026-12-12) |
 | 026 | New tool | [QR code scanner from an image](026-qr-code-scanner.md) | agent | done (2026-12-12) |
 | 027 | New tool | [Invoice generator](027-invoice-generator.md) | agent | todo |
-| 028 | New tool | [Encrypt and decrypt a file or text with a password](028-encrypt-and-decrypt-files.md) | agent, needs an outside reader | todo |
+| 028 | New tool | [Encrypt and decrypt a file or text with a password](028-encrypt-and-decrypt-files.md) | agent, needs an outside reader | waiting on owner: outside cryptography review before release |
 | 029 | New tool | [HTML, CSS and JavaScript formatters and minifiers](029-html-css-js-formatters.md) | agent | done (2026-12-12) |
 | 030 | Tools | [Compress PDF to a target size](030-compress-pdf-to-target-size.md) | agent | done (2026-12-12) |
 | 031 | Tools | [Arabic and Hebrew text in the PDF tools](031-arabic-and-hebrew-text-in-pdf-tools.md) | agent, owner checks the Arabic | todo |

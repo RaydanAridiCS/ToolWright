@@ -30,5 +30,5 @@ export default defineTool({
     { question: "Can I protect several PDFs at once?", answer: "Yes. Drop several PDFs and each one gets the same password and restrictions. You download them together as one ZIP." },
   ],
   nextStep: { slug: "unlock-pdf", text: "Need to take a password off a PDF instead? Unlock it." },
-  related: ["unlock-pdf", "redact-pdf", "pdf-metadata-editor", "pdf-watermark", "sign-pdf"],
+  related: ["unlock-pdf", "redact-pdf", "pdf-metadata-editor", "pdf-watermark", "sign-pdf", "encrypt-file"],
 });

@@ -1,6 +1,6 @@
 # 028 New tool: encrypt and decrypt a file or text with a password
 
-Status: todo
+Status: waiting on owner: outside cryptography review before release (2026-12-12)
 
 ## Why
 
