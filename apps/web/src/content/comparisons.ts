@@ -162,9 +162,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
     {
       competitorId: "ilovepdf",
       rowId: "processing",
-      text: "Web tools upload files to iLovePDF servers (in the EEA by default) and delete them within 2 hours; the Desktop app processes locally on Windows or macOS.",
+      text: "Web tools upload files to iLovePDF servers (in the EEA by default) and delete them within 2 hours, except signed documents, which are kept; the Desktop app processes locally on Windows or macOS.",
       sourceUrl: "https://www.ilovepdf.com/help/security",
-      checked: "2026-12-11",
+      checked: "2026-12-12",
       basis: "their-page",
     },
     {
@@ -212,25 +212,25 @@ const RAW_COMPARISON_DATA: ComparisonData = {
     {
       competitorId: "tinypng",
       rowId: "processing",
-      text: "Uploaded to Tinify servers, optimized and deleted within 48 hours.",
+      text: "Terms state that images uploaded to the Service are temporarily stored, optimized and deleted within 48 hours.",
       sourceUrl: "https://tinypng.com/terms",
-      checked: "2026-12-11",
+      checked: "2026-12-12",
       basis: "their-page",
     },
     {
       competitorId: "tinypng",
       rowId: "account",
-      text: "Home page drop zone accepts up to 20 images (max 5 MB each) without signing in; paid Web Pro and Web Ultra accounts are also offered.",
+      text: "Home page drop zone accepts up to 20 images, max 5 MB each; paid features require logging in to a paid account.",
       sourceUrl: "https://tinypng.com/",
-      checked: "2026-12-11",
+      checked: "2026-12-12",
       basis: "their-page",
     },
     {
       competitorId: "tinypng",
       rowId: "free-limits",
-      text: "Web Free ($0): up to 20 compressions per session, 5 MB per image, 3 conversions per session and 150 HD background removals per month. Paid Web Pro raises the limit to 75 MB and removes ads.",
+      text: "Web Free ($0): up to 20 compressions per session, 5 MB per image, 3 conversions per session and up to 150 background removals a month, up to HD (limited to 5 a day on Web Free). Paid Web Pro raises the limit to 75 MB and removes ads.",
       sourceUrl: "https://tinypng.com/pricing",
-      checked: "2026-12-11",
+      checked: "2026-12-12",
       basis: "their-page",
     },
     {
@@ -244,9 +244,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
     {
       competitorId: "tinypng",
       rowId: "offline",
-      text: "No — images are uploaded to Tinify servers for optimization.",
+      text: "Terms state that images are uploaded to the Service, temporarily stored, optimized and deleted within 48 hours.",
       sourceUrl: "https://tinypng.com/terms",
-      checked: "2026-12-11",
+      checked: "2026-12-12",
       basis: "their-page",
     },
     {

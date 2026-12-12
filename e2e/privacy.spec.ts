@@ -19,6 +19,12 @@ test.describe("privacy guarantees", () => {
       expect(response.headers()["x-content-type-options"]).toBe("nosniff");
       expect(response.headers()["permissions-policy"]).toContain("camera=()");
     }
+
+    for (const path of ["/opengraph-image", "/tools/json-formatter/opengraph-image", "/icon.svg", "/icons/192", "/feed.xml"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["cross-origin-resource-policy"], path).toBe("cross-origin");
+    }
   });
 
   test("serves /.well-known/security.txt with contact, policy and a future expiry", async ({ request }) => {

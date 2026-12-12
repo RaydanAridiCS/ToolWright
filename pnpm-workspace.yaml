@@ -4,8 +4,8 @@ packages:
 # Delay installing newly published package versions by 3 days (4320 minutes).
 minimumReleaseAge: 4320
 overrides:
-  # Ensure transitive consumers such as mermaid also use the patched DOMPurify (>=3.5.0).
-  dompurify: '>=3.5.0'
+  # Ensure transitive consumers such as mermaid also use the patched DOMPurify (^3.5.0).
+  dompurify: '^3.5.0'
 allowBuilds:
   esbuild: true
   # Optional fundraising postinstall; OCR's prebuilt runtime needs no build script.

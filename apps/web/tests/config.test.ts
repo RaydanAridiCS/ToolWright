@@ -89,10 +89,18 @@ describe("security headers", () => {
     expect(sw?.headers).toEqual(expect.arrayContaining([{ key: "Cache-Control", value: "no-cache" }]));
   });
 
-  it("keeps social preview images out of search results", async () => {
+  it("keeps social preview images out of search results and allows cross-origin loading for public assets", async () => {
     const { rules } = await loadHeaders("production");
     for (const source of ["/opengraph-image", "/:path+/opengraph-image"]) {
-      expect(rules.find((r) => r.source === source)?.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex" }]);
+      expect(rules.find((r) => r.source === source)?.headers).toEqual([
+        { key: "X-Robots-Tag", value: "noindex" },
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+      ]);
+    }
+    for (const source of ["/icon.svg", "/icons/:path*", "/favicon.ico", "/feed.xml"]) {
+      expect(rules.find((r) => r.source === source)?.headers).toEqual([
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+      ]);
     }
   });
 

@@ -104,9 +104,14 @@ const config: NextConfig = {
       // PDF.js files are copied from the npm package and are not content-hashed, so cache them for a day, not forever.
       { source: "/pdfjs/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       // Social preview images are for link cards, not search results (Search Console listed them as "Crawled - currently not indexed").
-      // They stay crawlable in robots.txt because social crawlers must fetch them.
-      { source: "/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
-      { source: "/:path+/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      // They stay crawlable in robots.txt and cross-origin loadable because social crawlers and third-party apps fetch them.
+      { source: "/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }, { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      { source: "/:path+/opengraph-image", headers: [{ key: "X-Robots-Tag", value: "noindex" }, { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      // Icons, favicons and the Atom feed are meant to be loaded by browsers, feed readers and external sites.
+      { source: "/icon.svg", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      { source: "/icons/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      { source: "/favicon.ico", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+      { source: "/feed.xml", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
       // The offline fallback page should never show up in search results.
       { source: "/offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // The service worker must always be revalidated so updates roll out.
