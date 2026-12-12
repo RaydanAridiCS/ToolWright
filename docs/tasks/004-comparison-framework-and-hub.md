@@ -1,6 +1,6 @@
 # 004 Comparison framework and the `/compare` hub
 
-Status: todo
+Status: waiting on owner: approve the text
 
 ## Why
 

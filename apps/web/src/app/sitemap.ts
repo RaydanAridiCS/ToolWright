@@ -28,5 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/contribute", pageDates["/contribute"]),
     entry("/requests", pageDates["/requests"]),
     entry("/changelog", pageDates["/changelog"]),
+    entry("/compare", pageDates["/compare"]),
   ];
 }

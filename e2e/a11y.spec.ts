@@ -28,6 +28,7 @@ const PAGES = [
   "/about",
   "/contribute",
   "/changelog",
+  "/compare",
   "/convert/jpg-to-png",
   "/convert/png-to-jpg",
   "/convert/webp-to-jpg",

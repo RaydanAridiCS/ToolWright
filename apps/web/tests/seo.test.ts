@@ -188,6 +188,7 @@ describe("structured data", () => {
       expect(entries.find((e) => e.url === absoluteUrl(`/convert/${pair.slug}`))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(entries.find((e) => e.url === absoluteUrl("/changelog"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(entries.find((e) => e.url === absoluteUrl("/compare"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 
@@ -280,6 +281,7 @@ describe("llms.txt", () => {
     for (const g of GUIDES) expect(short).toContain(absoluteUrl(`/guides/${g.slug}`));
     for (const p of IMAGE_PAIRS) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
     expect(short).toContain(absoluteUrl("/changelog"));
+    expect(short).toContain(absoluteUrl("/compare"));
     expect(short).toContain(absoluteUrl("/feed.xml"));
   });
 

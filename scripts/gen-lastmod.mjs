@@ -27,6 +27,7 @@ const PAGES = {
   "/requests": "apps/web/src/app/requests/page.tsx",
   "/convert": "packages/tools/src/seo/image-pairs.ts",
   "/changelog": "CHANGELOG.md",
+  "/compare": "apps/web/src/content/comparisons.ts",
 };
 
 function git(args) {

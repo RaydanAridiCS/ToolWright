@@ -7,7 +7,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 001 | Platform | [Request board: create the database tables on the live site](001-request-board-migrations.md) | agent (part A), owner (part B) | part A done, part B waiting on owner |
 | 002 | SEO | [Research page: which online PDF and image tools upload your file?](002-upload-test-research-page.md) | agent, owner approves publishing | todo |
 | 003 | SEO | [SEO hygiene: markup on the static pages, sitemap date, stale numbers](003-seo-hygiene.md) | agent | done (2026-12-11) |
-| 004 | SEO | [Comparison framework and the `/compare` hub](004-comparison-framework-and-hub.md) | agent, owner approves publishing | todo |
+| 004 | SEO | [Comparison framework and the `/compare` hub](004-comparison-framework-and-hub.md) | agent, owner approves publishing | waiting on owner: approve the text |
 | 005 | SEO | [Competitor pages: iLovePDF, Smallpdf, Adobe Acrobat online, PDF24 and TinyPNG](005-competitor-pages.md) | agent, owner approves publishing | todo |
 | 006 | SEO | [Compact comparison block on PDF and image tool pages](006-comparison-block-on-tool-pages.md) | agent | todo |
 | 007 | SEO | [Thin tool pages: more real questions, missing next steps](007-thin-tool-pages.md) | agent | done (2026-12-11) |

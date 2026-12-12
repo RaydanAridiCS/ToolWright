@@ -25,6 +25,7 @@ The angle that is true and that big sites cannot claim is *your files never leav
 | Research behind them (queries, intent, estimates) | `packages/tools/src/seo/keyword-map.ts`, shown in [keyword-map.md](keyword-map.md) |
 | Category pages (H1, title, description, intro) | `packages/tools/src/seo/category-content.ts` |
 | Guides | `apps/web/src/content/guides.ts` |
+| Comparison data | `apps/web/src/content/comparisons.ts`, validated by `apps/web/tests/comparisons.test.ts` |
 | Page metadata (title, canonical, social cards) | `apps/web/src/lib/seo.ts` (`pageMetadata`) |
 | JSON-LD builders | `apps/web/src/lib/structured-data.ts` |
 | Crawler policy | `apps/web/src/lib/crawler-policy.ts`, used by `app/robots.ts` |
@@ -74,7 +75,7 @@ Built by `lib/structured-data.ts` and tested by parsing the output (`apps/web/te
 | Tool | WebApplication (name, url, description, `applicationCategory`, `operatingSystem: Any`, `browserRequirements`, `isAccessibleForFree`, a price-0 Offer, `featureList`, publisher), BreadcrumbList, FAQPage, HowTo |
 | Category and `/tools` | CollectionPage with an ItemList of every tool, BreadcrumbList |
 | Guide | Article (true published and modified dates, Organization author), BreadcrumbList, FAQPage |
-| Static pages (`/about`, `/privacy`, `/contribute`, `/requests`) | `AboutPage` on `/about`, `WebPage` on the other three, BreadcrumbList |
+| Static pages (`/about`, `/privacy`, `/contribute`, `/requests`, `/changelog`, `/compare`) | `AboutPage` on `/about`, `WebPage` on the others, BreadcrumbList (plus `FAQPage` on `/compare`) |
 
 There is no `aggregateRating`, no review markup and no invented numbers. Google has limited the rich results it shows for FAQ and HowTo, but the markup still helps answer engines understand the page, so it is kept accurate: every question and step in the markup is also on the page.
 
@@ -124,6 +125,29 @@ Prefer improving the title and copy. If a slug must change:
 5. Change `updated` only when you change the content in a way a reader would notice.
 
 Guides are bylined to the Toolwright team and say so; the policy ("every statement is checked against what the tool does; the date is the date of the last real edit") is on `/guides`.
+
+## Comparison pages
+
+Comparison pages name other companies, so they follow stricter rules than ordinary copy. All comparison data lives in
+`apps/web/src/content/comparisons.ts` and is rendered by `/compare` (and any per-competitor pages built on top of it).
+
+- **Facts only, each with a source and a date.** Every claim carries a `sourceUrl`, an ISO `checked` date, and a `basis`
+  of either `their-page` (stated on the service's own published pricing, FAQ, security or terms page) or `measured` (a
+  saved measurement file in `docs/research/upload-test/`).
+- **No guesses, no adjectives, no logos.** Names appear in plain text only — never use another company's logo,
+  screenshots, or brand colours. Do not use judgmental words (a test blocks words such as "slow", "unsafe", "bad",
+  "worse", "risky" or "spyware").
+- **State plainly when a detail is absent.** If a fact is not stated on the service's published pages, write
+  `Not stated on their site (checked YYYY-MM-DD).` in the cell rather than guessing.
+- **Say what the other service does well.** Include a sourced summary of features the other service offers that
+  Toolwright does not (for example, desktop or mobile apps, Office-to-PDF conversion, digital signature workflows,
+  plugins or a CDN).
+- **Uploading is not proof of misuse.** Say plainly that server-side processing is a normal architecture choice; the
+  factual difference is whether a copy of the file leaves the visitor's device.
+- **Re-check every 6 months.** `apps/web/tests/comparisons.test.ts` fails if any claim is missing a source or date, is
+  older than 183 days, cites a missing measurement file, or uses a banned word.
+- **Owner sign-off before publishing.** Because comparison pages name other companies, the owner reads and approves
+  every row before deployment.
 
 ## Link previews (WhatsApp, Facebook, LinkedIn, X, Telegram, Slack, Discord)
 
