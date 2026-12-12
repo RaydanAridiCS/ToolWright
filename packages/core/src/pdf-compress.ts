@@ -34,6 +34,35 @@ export const COMPRESS_PRESETS: Record<CompressPresetId, CompressSettings & { lab
 export const QUALITY_RANGE = { min: 30, max: 95 } as const;
 export const DPI_RANGE = { min: 50, max: 600 } as const;
 
+export type TargetSizeUnit = "KB" | "MB";
+
+export interface TargetPreset {
+  id: string;
+  label: string;
+  bytes: number;
+  value: number;
+  unit: TargetSizeUnit;
+}
+
+export const TARGET_PRESETS: readonly TargetPreset[] = [
+  { id: "200kb", label: "200 KB", bytes: 200 * 1024, value: 200, unit: "KB" },
+  { id: "500kb", label: "500 KB", bytes: 500 * 1024, value: 500, unit: "KB" },
+  { id: "1mb", label: "1 MB", bytes: 1024 * 1024, value: 1, unit: "MB" },
+  { id: "2mb", label: "2 MB", bytes: 2 * 1024 * 1024, value: 2, unit: "MB" },
+];
+
+export function validateTargetBytes(value: number, unit: TargetSizeUnit): number {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new PdfError("Choose a target size of at least 1 KB.");
+  }
+  const bytes = Math.round(value * (unit === "MB" ? 1024 * 1024 : 1024));
+  if (bytes < 1024) throw new PdfError("Choose a target size of at least 1 KB.");
+  if (bytes > COMPRESS_LIMITS.maxBytes) {
+    throw new PdfError(`Choose a target size up to ${Math.round(COMPRESS_LIMITS.maxBytes / (1024 * 1024))} MB.`);
+  }
+  return bytes;
+}
+
 export function validateSettings(settings: CompressSettings): CompressSettings {
   const { quality, maxDpi } = settings;
   if (!Number.isFinite(quality) || quality < QUALITY_RANGE.min || quality > QUALITY_RANGE.max) {
@@ -904,4 +933,178 @@ export async function createImagePdfBuilder(): Promise<ImagePdfBuilder> {
       return doc.save({ useObjectStreams: true });
     },
   };
+}
+
+/* ----------------------------------------------------------------------------------------------- */
+/* Target size search                                                                                */
+/* ----------------------------------------------------------------------------------------------- */
+
+export interface PdfTargetSearchOptions {
+  /** Starting resolution in DPI. Default 300. */
+  startDpi?: number;
+  /** Lowest resolution in DPI to try. Default `DPI_RANGE.min` (50). */
+  minDpi?: number;
+  /** Lowest JPEG quality to try. Default `QUALITY_RANGE.min` (30). */
+  minQuality?: number;
+  /** Highest JPEG quality to try. Default `QUALITY_RANGE.max` (95). */
+  maxQuality?: number;
+  /** Maximum quality probes per DPI round. Default 5. */
+  maxQualityProbes?: number;
+  /** Maximum DPI downscale rounds beyond the starting DPI. Default 4. */
+  maxRounds?: number;
+  /** Maximum total compression attempts across all rounds. Default 16. */
+  maxAttempts?: number;
+  /** A downscale round must shrink DPI by at least this factor. Default 0.78. */
+  minScale?: number;
+  signal?: AbortSignal;
+  onProgress?: (progress: PdfTargetProgress) => void;
+}
+
+export interface PdfTargetProgress {
+  round: number;
+  maxRounds: number;
+  attempt: number;
+  maxAttempts: number;
+  settings: CompressSettings;
+  bestSize: number | null;
+}
+
+export interface PdfTargetCandidate<T extends { size: number }> {
+  settings: CompressSettings;
+  size: number;
+  payload: T;
+}
+
+export interface PdfTargetSearchResult<T extends { size: number }> {
+  /** True when a candidate landed at or under the target size. */
+  hit: boolean;
+  /** Highest-quality candidate that fit when `hit`, otherwise the smallest candidate seen. */
+  best: PdfTargetCandidate<T> | null;
+  /** Total compression attempts run. */
+  attempts: number;
+  /** How many times DPI was stepped down (0 when the starting DPI already fit). */
+  rounds: number;
+}
+
+/**
+ * Highest effective placed DPI among recompressible images in `analysis`, clamped to
+ * `[DPI_RANGE.min, COMPRESS_PRESETS.light.maxDpi]`. Starting target-size search here avoids
+ * wasting downscale rounds above the images' own resolution.
+ */
+export function effectiveMaxImageDpi(analysis: PdfAnalysis): number {
+  let max = 0;
+  for (const image of analysis.images) {
+    if (!image.recompress || !image.placed) continue;
+    const dpi = Math.max(image.width / (image.placed.widthPt / 72), image.height / (image.placed.heightPt / 72));
+    if (Number.isFinite(dpi) && dpi > max) max = dpi;
+  }
+  if (max <= 0) return COMPRESS_PRESETS.light.maxDpi;
+  return Math.min(COMPRESS_PRESETS.light.maxDpi, Math.max(DPI_RANGE.min, Math.ceil(max)));
+}
+
+/**
+ * Searches for PDF compression settings that land at or under `targetBytes`.
+ * Follows the same strategy as `searchImageUnderTarget`: bisect JPEG quality at the current
+ * resolution to find the highest quality that fits, then step `maxDpi` down by
+ * `sqrt(target / smallest)` when no quality at that resolution fits.
+ */
+export async function searchPdfUnderTarget<T extends { size: number }>(
+  targetBytes: number,
+  run: (settings: CompressSettings) => Promise<T | null>,
+  options: PdfTargetSearchOptions = {},
+): Promise<PdfTargetSearchResult<T>> {
+  if (!Number.isFinite(targetBytes) || targetBytes < 1024) {
+    throw new PdfError("Choose a target size of at least 1 KB.");
+  }
+  const minDpi = Math.max(DPI_RANGE.min, Math.round(options.minDpi ?? DPI_RANGE.min));
+  const startDpi = Math.min(DPI_RANGE.max, Math.max(minDpi, Math.round(options.startDpi ?? COMPRESS_PRESETS.light.maxDpi)));
+  const minQuality = Math.max(QUALITY_RANGE.min, Math.round(options.minQuality ?? QUALITY_RANGE.min));
+  const maxQuality = Math.min(QUALITY_RANGE.max, Math.max(minQuality, Math.round(options.maxQuality ?? QUALITY_RANGE.max)));
+  const maxQualityProbes = Math.max(2, Math.round(options.maxQualityProbes ?? 5));
+  const maxRounds = Math.max(0, Math.round(options.maxRounds ?? 4));
+  const maxAttempts = Math.max(2, Math.round(options.maxAttempts ?? 16));
+  const minScale = Math.min(0.95, Math.max(0.3, options.minScale ?? 0.78));
+  const { signal, onProgress } = options;
+
+  let attempts = 0;
+  let rounds = 0;
+  let dpi = startDpi;
+  let fallback: PdfTargetCandidate<T> | null = null;
+
+  const probe = async (quality: number, round: number): Promise<PdfTargetCandidate<T> | null> => {
+    if (signal?.aborted) throw new CompressCancelled();
+    if (attempts >= maxAttempts) return null;
+    const settings: CompressSettings = { quality, maxDpi: dpi };
+    attempts++;
+    onProgress?.({ round, maxRounds, attempt: attempts, maxAttempts, settings, bestSize: fallback?.size ?? null });
+    const payload = await run(settings);
+    if (signal?.aborted) throw new CompressCancelled();
+    if (!payload || !Number.isFinite(payload.size) || payload.size <= 0) return null;
+    const candidate: PdfTargetCandidate<T> = { settings, size: payload.size, payload };
+    if (!fallback || candidate.size < fallback.size) fallback = candidate;
+    return candidate;
+  };
+
+  for (let round = 0; round <= maxRounds && attempts < maxAttempts; round++) {
+    if (signal?.aborted) throw new CompressCancelled();
+    let lo = minQuality;
+    let hi = maxQuality;
+    let hit: PdfTargetCandidate<T> | null = null;
+    const roundBest: { smallest: PdfTargetCandidate<T> | null } = { smallest: null };
+    const tried = new Set<number>();
+
+    const tryQuality = async (q: number): Promise<PdfTargetCandidate<T> | null> => {
+      if (tried.has(q)) return null;
+      tried.add(q);
+      const cand = await probe(q, round);
+      if (cand && (!roundBest.smallest || cand.size < roundBest.smallest.size)) roundBest.smallest = cand;
+      return cand;
+    };
+
+    const mid = Math.round((lo + hi) / 2);
+    const first = await tryQuality(mid);
+    if (!first) break;
+
+    let probesUsed = 1;
+    if (first.size <= targetBytes) {
+      hit = first;
+      lo = mid;
+    } else if (lo < mid) {
+      // Check the floor before bisecting further: if even the lowest quality cannot fit, step DPI down immediately.
+      const floor = await tryQuality(lo);
+      probesUsed++;
+      if (!floor) break;
+      if (floor.size <= targetBytes) {
+        hit = floor;
+        hi = mid;
+      }
+    }
+
+    if (hit) {
+      while (probesUsed < maxQualityProbes && attempts < maxAttempts && hi - lo >= 3) {
+        const q = Math.round((lo + hi) / 2);
+        if (q === lo || q === hi || tried.has(q)) break;
+        const cand = await tryQuality(q);
+        probesUsed++;
+        if (!cand) break;
+        if (cand.size <= targetBytes) {
+          hit = cand;
+          lo = q;
+        } else {
+          hi = q;
+        }
+      }
+      return { hit: true, best: hit, attempts, rounds };
+    }
+
+    const smallest = roundBest.smallest;
+    if (!smallest || round === maxRounds || attempts >= maxAttempts) break;
+    const scale = Math.min(minScale, Math.sqrt(targetBytes / smallest.size));
+    const nextDpi = Math.max(minDpi, Math.round(dpi * scale));
+    if (nextDpi >= dpi) break;
+    rounds++;
+    dpi = nextDpi;
+  }
+
+  return { hit: false, best: fallback, attempts, rounds };
 }

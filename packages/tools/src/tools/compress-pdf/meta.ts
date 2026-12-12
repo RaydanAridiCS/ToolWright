@@ -6,23 +6,27 @@ export default defineTool({
   name: "Compress PDF",
   tagline: "Make a PDF smaller by recompressing its images. Nothing is uploaded.",
   description:
-    "Shrink a PDF in your browser. Keep text recompresses the photos inside and leaves text, links and forms alone. Smallest file turns each page into a picture for the biggest saving. Your file never leaves your device, and you are never handed a file larger than the original.",
+    "Shrink a PDF in your browser by strength or to a target file size such as 200 KB or 1 MB. Keep text recompresses photos while leaving text, links and forms alone; Smallest file turns each page into a picture. Nothing leaves your device, and you never get a file bigger than the original.",
   primaryKeyword: "compress pdf",
   seoTitle: "Compress PDF Online Free, No Upload",
   seoDescription:
-    "Compress a PDF in your browser to cut its file size. No upload, no sign-up, no watermark. You never get a file bigger than the original.",
+    "Compress a PDF by strength or to a target size in your browser. No upload, no sign-up, no watermark. Never returns a file bigger than the original.",
   answer:
-    "Compress PDF reduces a PDF's file size in your browser. Nothing is uploaded. Keep text recompresses the photos inside and leaves text, links and forms alone; Smallest file turns each page into a picture for the biggest saving. If the result would not be smaller, you get your original back.",
+    "Compress PDF reduces a PDF's size in your browser with no upload. Choose Light, Balanced, Strong or Target size (such as 200 KB or 1 MB). Keep text recompresses photos while keeping selectable text; Smallest file turns pages into pictures. If a target cannot be met, it says so and never returns a larger file.",
   category: "pdf",
-  keywords: ["compress pdf", "reduce pdf size", "shrink pdf", "pdf compressor", "make pdf smaller", "compress pdf no upload", "pdf too large"],
+  keywords: ["compress pdf", "reduce pdf size", "shrink pdf", "pdf compressor", "make pdf smaller", "compress pdf no upload", "pdf too large", "compress pdf to target size", "compress pdf to 1mb", "compress pdf to 200kb"],
   icon: Shrink,
   popular: true,
   howTo: [
     "Drop a PDF. The tool lists how much of it is images.",
     "Choose Keep text (recompress photos only) or Smallest file (every page becomes a picture, so text can no longer be selected).",
-    "Pick Light, Balanced or Strong, then compress and download. If the result would not be smaller, you get your original back.",
+    "Pick By strength (Light, Balanced or Strong) or Target size (200 KB, 500 KB, 1 MB, 2 MB or your own limit), then compress and download.",
   ],
   faq: [
+    {
+      question: "Can I compress a PDF to a target size like 200 KB or 1 MB?",
+      answer: "Yes. Switch Goal to Target size, choose a preset (200 KB, 500 KB, 1 MB or 2 MB) or enter your own KB or MB limit, and the tool searches image quality and resolution to land at or under your limit. It never promises an exact byte size; if text, fonts or structure alone exceed the target, it tells you plainly, gives the smallest result found and suggests Split PDF.",
+    },
     {
       question: "Is my PDF uploaded to a server?",
       answer: "No. The work happens in a background thread of this tab. Check the Network tab of your browser's developer tools: no request carries your file. Disconnect from the internet after the page loads and it still works.",

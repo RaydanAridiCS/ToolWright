@@ -1,6 +1,6 @@
 # 030 Compress PDF to a target size
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

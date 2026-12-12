@@ -4,17 +4,41 @@
  * that would freeze the tab, and a worker can be terminated instantly when the user cancels.
  * The bytes arrive once, are kept here, and are never sent anywhere else.
  */
-import { analyzePdf, assessPhotographic, compressPdfImages, CompressCancelled, stripJpegExif, type CompressSettings, type PdfAnalysis, type Recompress } from "@toolwright/core/pdf-compress";
+import {
+  analyzePdf,
+  assessPhotographic,
+  compressPdfImages,
+  CompressCancelled,
+  effectiveMaxImageDpi,
+  searchPdfUnderTarget,
+  stripJpegExif,
+  type CompressResult,
+  type CompressSettings,
+  type PdfAnalysis,
+  type PdfTargetProgress,
+  type Recompress,
+} from "@toolwright/core/pdf-compress";
+
+export interface TargetCompressWorkerResult {
+  hit: boolean;
+  attempts: number;
+  rounds: number;
+  settings: CompressSettings | null;
+  result: CompressResult | null;
+}
 
 export type WorkerRequest =
   | { type: "load"; bytes: Uint8Array }
   | { type: "analyze"; id: number }
-  | { type: "compress"; id: number; settings: CompressSettings };
+  | { type: "compress"; id: number; settings: CompressSettings }
+  | { type: "compress-target"; id: number; targetBytes: number };
 
 export type WorkerReply =
   | { type: "analysis"; id: number; analysis: PdfAnalysis }
   | { type: "progress"; id: number; done: number; total: number }
-  | { type: "result"; id: number; result: Awaited<ReturnType<typeof compressPdfImages>> }
+  | { type: "target-progress"; id: number; progress: PdfTargetProgress }
+  | { type: "result"; id: number; result: CompressResult }
+  | { type: "target-result"; id: number; result: TargetCompressWorkerResult }
   | { type: "error"; id: number; message: string; cancelled?: boolean };
 
 const scope = self as unknown as { postMessage(message: WorkerReply, transfer?: Transferable[]): void; onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null };
@@ -73,6 +97,29 @@ scope.onmessage = async (event) => {
     if (!bytes) throw new Error("The PDF was not loaded.");
     if (request.type === "analyze") {
       scope.postMessage({ type: "analysis", id, analysis: await analyzePdf(bytes) });
+    } else if (request.type === "compress-target") {
+      const analysis = await analyzePdf(bytes);
+      const startDpi = effectiveMaxImageDpi(analysis);
+      const search = await searchPdfUnderTarget(
+        request.targetBytes,
+        async (settings) => {
+          const res = await compressPdfImages(bytes!, settings, recompress);
+          return { size: res.outcome.after, result: res };
+        },
+        {
+          startDpi,
+          onProgress: (progress) => scope.postMessage({ type: "target-progress", id, progress }),
+        },
+      );
+      const bestResult = search.best?.payload.result ?? null;
+      const reply: TargetCompressWorkerResult = {
+        hit: search.hit,
+        attempts: search.attempts,
+        rounds: search.rounds,
+        settings: search.best?.settings ?? null,
+        result: bestResult,
+      };
+      scope.postMessage({ type: "target-result", id, result: reply }, bestResult?.data ? [bestResult.data.buffer as ArrayBuffer] : []);
     } else {
       const result = await compressPdfImages(bytes, request.settings, recompress, { onProgress: (p) => scope.postMessage({ type: "progress", id, ...p }) });
       scope.postMessage({ type: "result", id, result }, result.data ? [result.data.buffer as ArrayBuffer] : []);

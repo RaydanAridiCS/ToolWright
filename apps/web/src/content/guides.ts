@@ -41,7 +41,7 @@ export const GUIDES: Guide[] = [
     seoDescription: "Shrink a PDF on your own device in three steps. Learn what makes PDFs big and when to keep text or use the smallest file. Nothing is uploaded.",
     answer: "To compress a PDF without uploading it, use a tool that runs in your browser: your file is read from your disk, shrunk inside the page and saved back, and no copy goes to a server. In Toolwright's Compress PDF, choose Keep text to recompress the photos inside, or Smallest file to turn each page into a picture for the biggest saving.",
     published: "2026-10-31",
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     tools: ["compress-pdf", "split-pdf", "merge-pdf"],
     sections: [
       {
@@ -61,7 +61,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "How to compress a PDF in three steps",
         blocks: [
-          { type: "ol", items: ["Open Compress PDF and drop your file into the box. The tool lists how much of the PDF is images.", "Choose a mode: Keep text recompresses the photos and leaves text, links and forms alone; Smallest file turns each page into a picture. Then choose Light, Balanced or Strong.", "Compress and download. If the result would not be smaller, you are given your original back instead of a bigger file."] },
+          { type: "ol", items: ["Open Compress PDF and drop your file into the box. The tool lists how much of the PDF is images.", "Choose a mode: Keep text recompresses the photos and leaves text, links and forms alone; Smallest file turns each page into a picture. Then choose By strength (Light, Balanced or Strong) or Target size (such as 200 KB, 500 KB, 1 MB or 2 MB).", "Compress and download. If the result would not be smaller, you are given your original back instead of a bigger file."] },
           { type: "tool", slug: "compress-pdf", text: "Compress a PDF now. Nothing is uploaded, and there is no sign-up or watermark." },
         ],
       },
@@ -94,20 +94,20 @@ export const GUIDES: Guide[] = [
     seoDescription: "Get a PDF under 1 MB by working through the options in order: compress photos, remove pages, split the file. Honest about what is and is not possible.",
     answer: "To get a PDF under 1 MB, first compress it with Keep text, then try the Strong setting, then delete pages you do not need, and if it is still too large use Smallest file or split the document. No tool can promise an exact size, because it depends on what the PDF contains, but this order gets most files there with the least loss.",
     published: "2026-10-31",
-    updated: "2026-10-31",
+    updated: "2026-12-12",
     tools: ["compress-pdf", "delete-pdf-pages", "split-pdf", "pdf-to-images"],
     sections: [
       {
         heading: "Be realistic about the target",
         blocks: [
           { type: "p", text: "Email systems and upload forms often cap attachments at 1 MB, 2 MB or 5 MB. Whether a particular PDF can get under 1 MB depends on its content: a ten-page text document is already small, while fifty pages of high-resolution scans will need heavy compression, and may not fit at all without becoming hard to read." },
-          { type: "p", text: "Toolwright's Compress PDF has no 'target size' setting. It gives you three strengths and tells you the result, so you can try again with a stronger one." },
+          { type: "p", text: "Toolwright's Compress PDF has a Target size goal with 200 KB, 500 KB, 1 MB and 2 MB presets (or any custom KB/MB limit). It searches image quality and resolution to land at or under your limit, and tells you plainly if the text, fonts or structure alone exceed the target." },
         ],
       },
       {
         heading: "The order to try things in",
         blocks: [
-          { type: "ol", items: ["Compress with Keep text at Balanced. Text, links and forms stay as they are.", "If it is still too large, try Strong. Photos lose more detail, so check the result is still readable.", "Remove pages you do not need, such as blank pages, cover sheets or duplicates, with Delete PDF Pages.", "Try Smallest file. This turns every page into a picture, which usually saves the most, but the text can no longer be selected, searched or copied.", "If it still does not fit, split the document into parts and send them separately."] },
+          { type: "ol", items: ["Open Compress PDF, keep the mode on Keep text, switch Goal to Target size and choose 1 MB (or enter 750 KB for email). Text, links and forms stay as they are.", "If Keep text cannot reach the limit, remove pages you do not need, such as blank pages, cover sheets or duplicates, with Delete PDF Pages.", "Try Smallest file with Target size. This turns every page into a picture, which usually saves the most, but the text can no longer be selected, searched or copied.", "If it still does not fit, split the document into parts and send them separately."] },
           { type: "tool", slug: "compress-pdf", text: "Start with Compress PDF. Your file stays on your device." },
         ],
       },
@@ -134,7 +134,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     faq: [
-      { question: "Can I compress a PDF to exactly 100 KB or 1 MB?", answer: "There is no setting that aims for an exact size. Choose a strength, check the size shown after compressing and try a stronger setting or Smallest file if you need more." },
+      { question: "Can I compress a PDF to exactly 100 KB or 1 MB?", answer: "Compress PDF's Target size goal searches for the highest image quality that lands at or under your limit, rather than an exact byte size. If the text, fonts or structure alone are larger than the target, it tells you honestly and gives the smallest result found." },
       { question: "Why is my PDF so big?", answer: "Almost always because of pictures: phone photos, scanned pages or images pasted from other programs. Text and drawings take very little space." },
       { question: "Does compressing remove text from the PDF?", answer: "Keep text does not. Smallest file does, in the sense that each page becomes a picture, so the text can no longer be selected or searched." },
     ],

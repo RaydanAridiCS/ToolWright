@@ -6,21 +6,25 @@ import {
   COMPRESS_LIMITS,
   COMPRESS_PRESETS,
   CompressCancelled,
+  TARGET_PRESETS,
   analyzePdf,
   assessPhotographic,
   checkFileSize,
   checkPageCount,
   compressPdfImages,
   createImagePdfBuilder,
+  effectiveMaxImageDpi,
   matchPreset,
   pickSmaller,
   planImage,
   planRaster,
   readJpegInfo,
   scanContent,
+  searchPdfUnderTarget,
   stripJpegExif,
   summarizeSkips,
   validateSettings,
+  validateTargetBytes,
   type ImageJob,
   type PdfImage,
   type Recompress,
@@ -465,5 +469,120 @@ describe("assessPhotographic", () => {
     expect(result.isPhoto).toBe(true);
     expect(result.entropy).toBeGreaterThan(5.0);
     expect(result.uniqueColorRatio).toBeGreaterThan(0.1);
+  });
+});
+
+describe("validateTargetBytes and TARGET_PRESETS", () => {
+  it("exposes standard presets and converts KB and MB cleanly", () => {
+    expect(TARGET_PRESETS.map((p) => p.label)).toEqual(["200 KB", "500 KB", "1 MB", "2 MB"]);
+    expect(validateTargetBytes(500, "KB")).toBe(500 * 1024);
+    expect(validateTargetBytes(1.5, "MB")).toBe(Math.round(1.5 * 1024 * 1024));
+  });
+
+  it("rejects empty, zero, negative, too-small and oversized targets", () => {
+    expect(() => validateTargetBytes(NaN, "KB")).toThrow(/at least 1 KB/);
+    expect(() => validateTargetBytes(0, "KB")).toThrow(/at least 1 KB/);
+    expect(() => validateTargetBytes(-10, "KB")).toThrow(/at least 1 KB/);
+    expect(() => validateTargetBytes(0.5, "KB")).toThrow(/at least 1 KB/);
+    expect(() => validateTargetBytes(250, "MB")).toThrow(/up to 200 MB/);
+  });
+});
+
+describe("searchPdfUnderTarget", () => {
+  it("bisects JPEG quality at the starting resolution and picks the highest quality that fits", async () => {
+    const target = 500 * 1024;
+    const seen: { quality: number; maxDpi: number }[] = [];
+    // Size scales linearly with quality: q=75 -> 495 KB (fits), q=80 -> 520 KB (over)
+    const result = await searchPdfUnderTarget(target, async (settings) => {
+      seen.push(settings);
+      const size = Math.round(120_000 + settings.quality * 5_000 * (settings.maxDpi / 300));
+      return { size, tag: `${settings.quality}@${settings.maxDpi}` };
+    });
+
+    expect(result.hit).toBe(true);
+    expect(result.rounds).toBe(0);
+    expect(result.best).not.toBeNull();
+    expect(result.best!.size).toBeLessThanOrEqual(target);
+    expect(result.best!.settings.maxDpi).toBe(300);
+    expect(result.best!.settings.quality).toBeGreaterThanOrEqual(74);
+    expect(result.best!.settings.quality).toBeLessThanOrEqual(78);
+    expect(result.attempts).toBe(seen.length);
+  });
+
+  it("steps resolution down when no quality fits at the starting DPI", async () => {
+    const target = 300 * 1024;
+    const dpis: number[] = [];
+    // Size scales with pixel area (maxDpi^2) and quality; at 300 DPI even q=30 is > 700 KB
+    const result = await searchPdfUnderTarget(target, async (settings) => {
+      dpis.push(settings.maxDpi);
+      const area = (settings.maxDpi / 300) ** 2;
+      const size = Math.round(50_000 + area * (400_000 + settings.quality * 12_000));
+      return { size };
+    });
+
+    expect(result.hit).toBe(true);
+    expect(result.rounds).toBeGreaterThanOrEqual(1);
+    expect(result.best).not.toBeNull();
+    expect(result.best!.size).toBeLessThanOrEqual(target);
+    expect(result.best!.settings.maxDpi).toBeLessThan(300);
+    expect(new Set(dpis).size).toBeGreaterThanOrEqual(2);
+  });
+
+  it("reports an impossible target honestly with the smallest candidate found and caps rounds", async () => {
+    const target = 100 * 1024;
+    // Fixed overhead of 400 KB (fonts/text) exceeds target at every quality and DPI
+    const result = await searchPdfUnderTarget(target, async (settings) => {
+      const size = 400_000 + Math.round(settings.quality * settings.maxDpi);
+      return { size };
+    }, { maxRounds: 3, maxAttempts: 12 });
+
+    expect(result.hit).toBe(false);
+    expect(result.best).not.toBeNull();
+    expect(result.best!.size).toBeGreaterThan(target);
+    expect(result.attempts).toBeLessThanOrEqual(12);
+    expect(result.rounds).toBeLessThanOrEqual(3);
+  });
+
+  it("cancels before starting and mid-search when the AbortSignal fires", async () => {
+    const preAborted = new AbortController();
+    preAborted.abort();
+    await expect(
+      searchPdfUnderTarget(500 * 1024, async () => ({ size: 100_000 }), { signal: preAborted.signal }),
+    ).rejects.toThrow(CompressCancelled);
+
+    const mid = new AbortController();
+    let calls = 0;
+    await expect(
+      searchPdfUnderTarget(
+        500 * 1024,
+        async () => {
+          calls++;
+          if (calls === 2) mid.abort();
+          return { size: 900_000 };
+        },
+        { signal: mid.signal },
+      ),
+    ).rejects.toThrow(CompressCancelled);
+    expect(calls).toBe(2);
+  });
+
+  it("rejects invalid target sizes", async () => {
+    await expect(searchPdfUnderTarget(0, async () => ({ size: 1000 }))).rejects.toThrow(/at least 1 KB/);
+    await expect(searchPdfUnderTarget(500, async () => ({ size: 1000 }))).rejects.toThrow(/at least 1 KB/);
+  });
+
+  it("caps starting DPI to the actual placed resolution of recompressible images", () => {
+    const dpi = effectiveMaxImageDpi({
+      fileSize: 2_000_000,
+      pageCount: 2,
+      imageBytes: 1_900_000,
+      recompressibleBytes: 1_900_000,
+      signed: false,
+      hasForms: false,
+      images: [
+        { key: "1 0", width: 900, height: 1200, bytes: 950_000, kind: "jpeg", recompress: true, hasSoftMask: false, placed: { widthPt: 595, heightPt: 842 } },
+      ],
+    });
+    expect(dpi).toBe(109);
   });
 });

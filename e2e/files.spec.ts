@@ -350,6 +350,46 @@ test.describe("Compress PDF in a real browser", () => {
     await expect(page.getByRole("button", { name: "Flatten pages and compress" })).toBeEnabled();
     await expect(page.getByText("Your smaller file is ready.")).toHaveCount(0);
   });
+
+  test("Target size lands a scanned 20-page PDF under 1 MB and reports an impossible target honestly", async ({ page, baseURL }) => {
+    test.setTimeout(120_000);
+    const tracker = trackRequests(page);
+    await page.goto("/tools/compress-pdf");
+
+    // Generate 20 distinct high-detail scanned pages so the input PDF exceeds 1 MB.
+    const doc = await PDFDocument.create();
+    const baseJpeg = await makeJpeg(page, 900, 1200);
+    for (let i = 0; i < 20; i++) {
+      // Slightly vary each embedded stream copy by calling embedJpg per page so pdf-lib writes 20 separate image XObjects.
+      const img = await doc.embedJpg(baseJpeg);
+      const p = doc.addPage([595, 842]);
+      p.drawImage(img, { x: 0, y: 0, width: 595, height: 842 });
+    }
+    const scanned = Buffer.from(await doc.save());
+    expect(scanned.length).toBeGreaterThan(1024 * 1024);
+
+    await page.locator('input[type="file"]').setInputFiles({ name: "scanned-20.pdf", mimeType: "application/pdf", buffer: scanned });
+    await expect(page.getByText("Images take")).toBeVisible();
+    await page.getByRole("radiogroup", { name: "Goal" }).getByText("Target size").click();
+    await page.getByRole("group", { name: "Target size presets" }).getByRole("button", { name: "1 MB", exact: true }).click();
+    await page.getByRole("button", { name: "Compress to target size", exact: true }).click();
+
+    await expect(page.getByText("Your smaller file is ready.")).toBeVisible({ timeout: 90_000 });
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download", exact: true }).click()]);
+    const compressed = await readFile((await download.path())!);
+    expect(compressed.length).toBeLessThanOrEqual(1024 * 1024);
+    expect(compressed.length).toBeLessThan(scanned.length);
+    const outDoc = await PDFDocument.load(compressed);
+    expect(outDoc.getPageCount()).toBe(20);
+    expect(tracker.external(baseURL!)).toEqual([]);
+
+    // Now test an impossible target (10 KB) on the same file: must state honestly that it could not reach it and link to Split PDF.
+    await page.getByLabel("Unit").selectOption("KB");
+    await page.getByRole("spinbutton", { name: "Maximum file size" }).fill("10");
+    await page.getByRole("button", { name: "Compress to target size", exact: true }).click();
+    await expect(page.getByText(/Could not reach 10\.0 KB/)).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole("link", { name: "split the file with Split PDF" })).toHaveAttribute("href", "/tools/split-pdf");
+  });
 });
 
 /** Where the signature picture ended up on a page, as a reader sees it (fractions of the shown page), found by replaying the page's drawing instructions. */

@@ -22,7 +22,7 @@ Ideas we'd love help with, roughly ordered by value. Vote on the [request board]
 Queries people type where Toolwright has a tool with thin coverage, or no tool. None of these is built; each would need a page that is accurate and better than what exists.
 
 - **No tool yet:** HEIC to JPG, Word to PDF, image background remover, and audio and video conversion. PDF to Word, OCR for scans (Image to Text and Searchable PDF), text-to-speech preview, Data Matrix and PDF417 codes are built.
-- **Features searchers ask for that exist less than they should:** compress to a target size ("compress PDF to 100 KB") — Compress to Target Size now covers it for images; for PDFs, Compress PDF has strengths but no size target, and the guides say so.
+- **Features searchers ask for that exist less than they should:** compress to a target size ("compress PDF to 100 KB") is now built for both images (Compress to Target Size) and PDFs (Compress PDF's Target size goal).
 - **More guides worth writing when they can be made accurate:** how to sign a PDF without uploading it, how to convert PDF pages to images and what DPI to use, how to read a JWT safely, regex cheat sheet for the JavaScript engine.
 - **Internationalisation:** hreflang and translated pages are deliberately not started. A later opportunity once the English pages have settled.
 - **After launch:** replace the estimated volume and difficulty in `docs/keyword-map.md` with real queries from Search Console and Bing Webmaster Tools, and rewrite the titles of pages that get impressions but few clicks.

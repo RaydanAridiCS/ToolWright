@@ -1,5 +1,5 @@
-import type { CompressProgress, CompressResult, CompressSettings, PdfAnalysis } from "@toolwright/core/pdf-compress";
-import type { WorkerReply, WorkerRequest } from "./pdf-compress.worker";
+import type { CompressProgress, CompressResult, CompressSettings, PdfAnalysis, PdfTargetProgress } from "@toolwright/core/pdf-compress";
+import type { TargetCompressWorkerResult, WorkerReply, WorkerRequest } from "./pdf-compress.worker";
 
 export class CompressAborted extends Error {
   constructor() {
@@ -34,7 +34,12 @@ export class CompressSession {
     return worker;
   }
 
-  private run<T>(build: (id: number) => WorkerRequest, pick: (reply: WorkerReply) => T | undefined, onProgress?: (p: CompressProgress) => void): CompressTask<T> {
+  private run<T>(
+    build: (id: number) => WorkerRequest,
+    pick: (reply: WorkerReply) => T | undefined,
+    onProgress?: (p: CompressProgress) => void,
+    onTargetProgress?: (p: PdfTargetProgress) => void,
+  ): CompressTask<T> {
     let settle: { resolve(value: T): void; reject(reason: unknown): void } | null = null;
     let cancelled = false;
     const promise = new Promise<T>((resolve, reject) => {
@@ -61,6 +66,7 @@ export class CompressSession {
           const reply = event.data;
           if (reply.id !== id) return;
           if (reply.type === "progress") return onProgress?.({ done: reply.done, total: reply.total });
+          if (reply.type === "target-progress") return onTargetProgress?.(reply.progress);
           finish();
           if (reply.type === "error") return settle?.reject(new Error(reply.message));
           const value = pick(reply);
@@ -92,6 +98,15 @@ export class CompressSession {
     return this.run(
       (id) => ({ type: "compress", id, settings }),
       (reply) => (reply.type === "result" ? reply.result : undefined),
+      onProgress,
+    );
+  }
+
+  compressToTarget(targetBytes: number, onProgress?: (p: PdfTargetProgress) => void): CompressTask<TargetCompressWorkerResult> {
+    return this.run(
+      (id) => ({ type: "compress-target", id, targetBytes }),
+      (reply) => (reply.type === "target-result" ? reply.result : undefined),
+      undefined,
       onProgress,
     );
   }
