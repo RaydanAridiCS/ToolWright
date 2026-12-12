@@ -4,16 +4,20 @@ import {
   BARCODE_LIMITS,
   BARCODE_TYPES,
   BarcodeError,
+  CODABAR_PATTERNS,
   CODE128_PATTERNS,
   CODE39_PATTERNS,
+  CODE93_PATTERNS,
   DEFAULT_SVG_STYLE,
   EAN_TABLES,
   ITF_PATTERNS,
   barcodeToSvg,
   code128Checksum,
   code128Values,
+  code93Values,
   contrastWarning,
   encodeBarcode,
+  expandUpceToUpca,
   gs1CheckDigit,
   moduleCount,
   type BarcodeType,
@@ -425,9 +429,113 @@ describe("Interleaved 2 of 5 and ITF-14", () => {
   });
 });
 
+describe("UPC-E", () => {
+  it("expands UPC-E payloads to UPC-A for check-digit calculation across all last-digit rules", () => {
+    expect(expandUpceToUpca("0", "425261")).toBe("04210000526");
+    expect(expandUpceToUpca("0", "123453")).toBe("01230000045");
+    expect(expandUpceToUpca("0", "123454")).toBe("01234000005");
+    expect(expandUpceToUpca("1", "123455")).toBe("11234500005");
+  });
+
+  it("encodes 6-, 7- and 8-digit UPC-E codes to 51 modules with guard bars", () => {
+    const from7 = encodeBarcode("upce", "0425261");
+    expect(from7.data).toBe("04252614");
+    expect(from7.modules).toHaveLength(51);
+    expect(from7.modules.startsWith("101")).toBe(true);
+    expect(from7.modules.endsWith("010101")).toBe(true);
+    expect(from7.notes.join(" ")).toMatch(/check digit 4/i);
+
+    const from6 = encodeBarcode("upce", "425261");
+    expect(from6.data).toBe("04252614");
+    expect(from6.modules).toBe(from7.modules);
+
+    const from8 = encodeBarcode("upce", "04252614");
+    expect(from8.data).toBe("04252614");
+    expect(from8.notes).toEqual([]);
+    expect(from8.modules).toBe(from7.modules);
+
+    const ns1 = encodeBarcode("upce", "1425261");
+    expect(ns1.data).toBe("14252611");
+    expect(ns1.modules).toHaveLength(51);
+  });
+
+  it("rejects bad check digits, wrong number systems, letters and wrong lengths", () => {
+    expect(() => encodeBarcode("upce", "04252619")).toThrow(/should be 4, but the last digit is 9/);
+    expect(() => encodeBarcode("upce", "2425261")).toThrow(/must start with 0 or 1/);
+    expect(() => encodeBarcode("upce", "04252AB")).toThrow(/digits only/);
+    expect(() => encodeBarcode("upce", "12345")).toThrow(/needs 6 digits/);
+  });
+});
+
+describe("Code 93", () => {
+  it("has 48 distinct 6-element patterns summing to 9 modules each", () => {
+    expect(CODE93_PATTERNS).toHaveLength(48);
+    expect(new Set(CODE93_PATTERNS).size).toBe(48);
+    for (const p of CODE93_PATTERNS) {
+      expect(p).toHaveLength(6);
+      const sum = [...p].reduce((acc, ch) => acc + Number(ch), 0);
+      expect(sum).toBe(9);
+    }
+  });
+
+  it("encodes standard text with C and K check characters and final termination bar", () => {
+    const code = encodeBarcode("code93", "CODE 93");
+    // 7 data symbols + 2 check symbols (C, K) + start + stop = 11 symbols * 9 modules + 1 termination bar = 100
+    expect(code.modules).toHaveLength(11 * 9 + 1);
+    expect(code.modules.startsWith("101011110")).toBe(true);
+    expect(code.modules.endsWith("1010111101")).toBe(true);
+    expect(code.data).toBe("CODE 93");
+  });
+
+  it("supports lowercase and full ASCII via shift pairs and rejects non-ASCII or oversized text", () => {
+    const vals = code93Values("a!");
+    // 'a' -> (+)(46) + A(10); '!' -> (/)(45) + A(10)
+    expect(vals).toEqual([46, 10, 45, 10]);
+    const lower = encodeBarcode("code93", "Code-93");
+    expect(lower.modules).toMatch(/^1[01]+1$/);
+    expect(() => encodeBarcode("code93", "café")).toThrow(/plain ASCII/);
+    expect(() => encodeBarcode("code93", "A".repeat(BARCODE_LIMITS.code93 + 1))).toThrow(/limited to 200/);
+  });
+});
+
+describe("Codabar", () => {
+  it("has 20 distinct 7-element patterns", () => {
+    const entries = Object.entries(CODABAR_PATTERNS);
+    expect(entries).toHaveLength(20);
+    expect(new Set(entries.map(([, p]) => p)).size).toBe(20);
+    for (const [ch, p] of entries) {
+      expect(p, ch).toHaveLength(7);
+      expect(p, ch).toMatch(/^[nw]{7}$/);
+    }
+  });
+
+  it("keeps explicit start/stop A–D letters and wraps bare payloads in A…A automatically", () => {
+    const explicit = encodeBarcode("codabar", "A123-45$B");
+    expect(explicit.data).toBe("A123-45$B");
+    expect(explicit.notes).toEqual([]);
+    expect(explicit.modules).toMatch(/^1[01]+1$/);
+
+    const bare = encodeBarcode("codabar", "12345");
+    expect(bare.data).toBe("A12345A");
+    expect(bare.notes.join(" ")).toMatch(/A…A were added/);
+
+    const lower = encodeBarcode("codabar", "a123b");
+    expect(lower.data).toBe("A123B");
+    expect(lower.notes.join(" ")).toMatch(/upper case/);
+  });
+
+  it("rejects mismatched start/stop, mid-payload A–D, invalid characters and empty body", () => {
+    expect(() => encodeBarcode("codabar", "A12345")).toThrow(/both ends/);
+    expect(() => encodeBarcode("codabar", "AB")).toThrow(/at least one digit/);
+    expect(() => encodeBarcode("codabar", "A12B34C")).toThrow(/start\/stop letter/);
+    expect(() => encodeBarcode("codabar", "A12X34B")).toThrow(/cannot be written in Codabar/);
+    expect(() => encodeBarcode("codabar", "1".repeat(BARCODE_LIMITS.codabar + 1))).toThrow(/limited to 200/);
+  });
+});
+
 describe("encodeBarcode", () => {
   it("knows every type in the list and gives each an example that works", () => {
-    expect(BARCODE_TYPES.map((t) => t.id).sort()).toEqual(["code128", "code39", "ean13", "ean8", "itf", "itf14", "upca"]);
+    expect(BARCODE_TYPES.map((t) => t.id).sort()).toEqual(["codabar", "code128", "code39", "code93", "ean13", "ean8", "itf", "itf14", "upca", "upce"]);
     for (const spec of BARCODE_TYPES) expect(() => encodeBarcode(spec.id, spec.example), spec.id).not.toThrow();
   });
   it("rejects empty text for every type", () => {

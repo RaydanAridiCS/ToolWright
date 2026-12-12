@@ -6,15 +6,15 @@ export default defineTool({
   name: "Barcode Generator",
   tagline: "Make Code 128, EAN-13, UPC-A, Code 39 and other barcodes as SVG or PNG.",
   description:
-    "Type a number or text and get a barcode you can download as a sharp SVG or a PNG: Code 128, EAN-13, EAN-8, UPC-A, Code 39, Interleaved 2 of 5 and ITF-14. Check digits are worked out for you. It runs in your browser, so nothing is uploaded.",
+    "Type a number or text and get a barcode you can download as a sharp SVG or a PNG: Code 128, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, Code 93, Codabar, Interleaved 2 of 5 and ITF-14. Check digits are worked out for you. It runs in your browser, so nothing is uploaded.",
   primaryKeyword: "barcode generator",
   seoTitle: "Barcode Generator: Code 128, EAN, UPC Online",
   seoDescription:
-    "Make a barcode online: Code 128, EAN-13, UPC-A, Code 39 and more. Download SVG or PNG. Free, no sign-up, and nothing is uploaded.",
+    "Make a barcode online: Code 128, EAN-13, UPC-A, UPC-E, Code 39, Code 93, Codabar and ITF-14. Download SVG or PNG. Free, no sign-up, no upload.",
   answer:
-    "Barcode Generator makes Code 128, EAN-13, EAN-8, UPC-A, Code 39, Interleaved 2 of 5 and ITF-14 barcodes in your browser. Type the number or text, then download the barcode as SVG or PNG. Nothing is uploaded.",
+    "Barcode Generator makes Code 128, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, Code 93, Codabar, Interleaved 2 of 5 and ITF-14 barcodes in your browser. Type the number or text, then download the barcode as SVG or PNG. Nothing is uploaded.",
   category: "generators",
-  keywords: ["barcode generator", "code 128 generator", "ean 13 barcode", "upc a barcode", "code 39 barcode", "itf 14 barcode", "make barcode online", "ean 8", "check digit calculator"],
+  keywords: ["barcode generator", "code 128 generator", "ean 13 barcode", "upc a barcode", "upc e barcode", "code 39 barcode", "code 93 barcode", "codabar barcode", "itf 14 barcode", "make barcode online", "ean 8", "check digit calculator"],
   icon: Barcode,
   howTo: [
     "Choose the barcode type and type the number or text.",

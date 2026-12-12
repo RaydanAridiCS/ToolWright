@@ -25,4 +25,20 @@ test.describe("TOML Validator", () => {
     await page.getByRole("button", { name: "Sample" }).click();
     await expect(page.getByRole("textbox", { name: "TOML", exact: true })).toHaveValue(/\[package\]/);
   });
+
+  test("converts JSON to TOML and explains null values", async ({ page }) => {
+    await page.goto("/tools/toml-validator");
+    await page.getByRole("radiogroup", { name: "Direction" }).getByText("JSON → TOML").click();
+    const jsonInput = page.getByRole("textbox", { name: "JSON", exact: true });
+    const tomlOutput = page.getByRole("textbox", { name: "TOML", exact: true });
+
+    await jsonInput.fill('{"package":{"name":"toolwright"},"authors":[{"name":"Ada"}]}');
+    await expect(page.getByText("Valid JSON")).toBeVisible();
+    await expect(tomlOutput).toHaveValue(/\[package\]/);
+    await expect(tomlOutput).toHaveValue(/\[\[authors\]\]/);
+
+    await jsonInput.fill('{"user":{"middle":null}}');
+    await expect(page.getByText(/Cannot convert to TOML/)).toBeVisible();
+    await expect(page.getByText(/TOML cannot represent null/)).toBeVisible();
+  });
 });

@@ -466,6 +466,35 @@ test.describe("Barcode Generator", () => {
     await expect(page.getByText(/too close in brightness/)).toBeVisible();
   });
 
+  test("renders UPC-E, Code 93 and Codabar and explains bad input", async ({ page }) => {
+    await page.goto("/tools/barcode-generator");
+    const typeSelect = page.getByLabel("Type", { exact: true });
+    const input = page.getByRole("textbox", { name: "Text or number" });
+
+    // UPC-E
+    await typeSelect.selectOption("upce");
+    await expect(page.getByTestId("barcode-data")).toHaveText("04252614");
+    await drawn(page, "Barcode for 04252614");
+    await input.fill("04252619");
+    await expect(appAlert(page)).toContainText("should be 4, but the last digit is 9");
+
+    // Code 93
+    await typeSelect.selectOption("code93");
+    await input.fill("CODE93-123");
+    await expect(page.getByTestId("barcode-data")).toHaveText("CODE93-123");
+    await drawn(page, "Barcode for CODE93-123");
+    await input.fill("café");
+    await expect(appAlert(page)).toContainText("plain ASCII");
+
+    // Codabar
+    await typeSelect.selectOption("codabar");
+    await input.fill("A123456B");
+    await expect(page.getByTestId("barcode-data")).toHaveText("A123456B");
+    await drawn(page, "Barcode for A123456B");
+    await input.fill("A12X34B");
+    await expect(appAlert(page)).toContainText("cannot be written in Codabar");
+  });
+
   test("has no accessibility violations", async ({ page }) => {
     await page.goto("/tools/barcode-generator");
     await drawn(page, /Barcode for/);

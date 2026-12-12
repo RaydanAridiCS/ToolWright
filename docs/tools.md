@@ -59,7 +59,7 @@ Format, decode, test and inspect code and data.
 | [SVG Sanitizer](../packages/tools/src/tools/svg-sanitizer) | Remove scripts and unsafe links from an SVG before you use it. |
 | [SVG to React](../packages/tools/src/tools/svg-to-react) ⭐ | Turn an SVG into a React or TypeScript component. |
 | [Unix Timestamp Converter](../packages/tools/src/tools/timestamp-converter) ⭐ | Convert Unix timestamps to dates and back, in any time zone. |
-| [TOML Validator](../packages/tools/src/tools/toml-validator) | Check TOML syntax and convert it to JSON in your browser. |
+| [TOML Validator](../packages/tools/src/tools/toml-validator) | Check TOML syntax and convert between TOML and JSON in your browser. |
 | [Unzip Files](../packages/tools/src/tools/unzip-files) | Inspect and extract ZIP archives in your browser without uploading them. |
 | [URL Tracking Remover](../packages/tools/src/tools/url-cleaner) | Strip utm_*, fbclid, gclid and other tracking parameters from links. |
 | [URL Parser](../packages/tools/src/tools/url-parser) | Break a URL into protocol, host, path, query parameters and hash. |

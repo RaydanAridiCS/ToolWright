@@ -1,6 +1,6 @@
 # 034 Roadmap leftovers: JSON to TOML and three barcode types
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

@@ -1,12 +1,12 @@
 /**
- * One-dimensional barcodes: Code 128, EAN-13, EAN-8, UPC-A, Code 39, Interleaved 2 of 5 and ITF-14.
+ * One-dimensional barcodes: Code 128, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, Code 93, Codabar, Interleaved 2 of 5 and ITF-14.
  * Each encoder returns the bars as a string of modules ("1" is a bar, "0" is a space), and `barcodeToSvg` draws them.
  * Keep this file free of React, the DOM and the network.
  */
 
 import { contrastRatio, parseColor, relativeLuminance } from "./color";
 
-export type BarcodeType = "code128" | "ean13" | "ean8" | "upca" | "code39" | "itf" | "itf14";
+export type BarcodeType = "code128" | "ean13" | "ean8" | "upca" | "upce" | "code39" | "code93" | "codabar" | "itf" | "itf14";
 
 export class BarcodeError extends Error {
   constructor(message: string) {
@@ -27,8 +27,11 @@ export const BARCODE_TYPES: BarcodeSpec[] = [
   { id: "code128", label: "Code 128", description: "Any text. The usual choice for shipping labels, inventory and serial numbers.", example: "Toolwright-2024" },
   { id: "ean13", label: "EAN-13", description: "13 digits on retail products worldwide. Type 12 digits and the check digit is added.", example: "400638133393" },
   { id: "upca", label: "UPC-A", description: "12 digits on retail products in North America. Type 11 digits and the check digit is added.", example: "03600029145" },
+  { id: "upce", label: "UPC-E", description: "Compact 8-digit UPC for small retail packs. Type 6 or 7 digits (starting with 0 or 1) and the check digit is added.", example: "0425261" },
   { id: "ean8", label: "EAN-8", description: "8 digits for small packages. Type 7 digits and the check digit is added.", example: "9638507" },
   { id: "code39", label: "Code 39", description: "Capital letters, digits and - . $ / + % and space. Common in industry and government.", example: "CODE39-123" },
+  { id: "code93", label: "Code 93", description: "Compact alphanumeric code with two built-in check characters (C and K). Supports full ASCII.", example: "CODE93-123" },
+  { id: "codabar", label: "Codabar", description: "Digits and - $ : / . + wrapped in start/stop letters A–D. Used in libraries, labs and parcels.", example: "A123456B" },
   { id: "itf", label: "Interleaved 2 of 5", description: "Digits only, in pairs, so an even count. Used on cartons and in warehouses.", example: "12345670" },
   { id: "itf14", label: "ITF-14", description: "14 digits on shipping cartons. Type 13 digits and the check digit is added.", example: "1234567890123" },
 ];
@@ -36,6 +39,8 @@ export const BARCODE_TYPES: BarcodeSpec[] = [
 export const BARCODE_LIMITS = {
   code128: 500,
   code39: 200,
+  code93: 200,
+  codabar: 200,
   itf: 200,
 } as const;
 
@@ -461,6 +466,250 @@ function itf(input: string, type: "itf" | "itf14"): Barcode {
 }
 
 /* ----------------------------------------------------------------------------------------------- */
+/* UPC-E                                                                                            */
+/* ----------------------------------------------------------------------------------------------- */
+
+/** Parity patterns for UPC-E Number System 0 (indexed by check digit 0–9). E = EAN_G, O = EAN_L. */
+const UPCE_PARITY_0 = [
+  "EEEOOO", "EEOEOO", "EEOOEO", "EEOOOE", "EOEEOO",
+  "EOOEEO", "EOOOEE", "EOEOEO", "EOEOOE", "EOOEOE",
+] as const;
+
+/** Parity patterns for UPC-E Number System 1 are the exact complement of Number System 0. */
+const UPCE_PARITY_1 = UPCE_PARITY_0.map((p) => [...p].map((c) => (c === "E" ? "O" : "E")).join(""));
+
+/** Expands a UPC-E number system (0 or 1) and 6-digit payload to its 11-digit UPC-A body (for check-digit calculation). */
+export function expandUpceToUpca(numberSystem: "0" | "1", body6: string): string {
+  if (!/^[0-9]{6}$/.test(body6)) throw new BarcodeError("UPC-E payload must be 6 digits.");
+  const [d1, d2, d3, d4, d5, d6] = body6;
+  if (d6 === "0" || d6 === "1" || d6 === "2") return `${numberSystem}${d1}${d2}${d6}0000${d3}${d4}${d5}`;
+  if (d6 === "3") return `${numberSystem}${d1}${d2}${d3}00000${d4}${d5}`;
+  if (d6 === "4") return `${numberSystem}${d1}${d2}${d3}${d4}00000${d5}`;
+  return `${numberSystem}${d1}${d2}${d3}${d4}${d5}0000${d6}`;
+}
+
+function upce(input: string): Barcode {
+  if (!/^[0-9]+$/.test(input)) throw new BarcodeError("UPC-E uses digits only (0 to 9).");
+  const notes: string[] = [];
+  let ns: "0" | "1";
+  let body6: string;
+  let check: number;
+
+  if (input.length === 6) {
+    ns = "0";
+    body6 = input;
+    check = gs1CheckDigit(expandUpceToUpca(ns, body6));
+    notes.push(`Number system 0 and check digit ${check} were added.`);
+  } else if (input.length === 7) {
+    if (input[0] !== "0" && input[0] !== "1") {
+      throw new BarcodeError("UPC-E numbers must start with 0 or 1 (the number system digit).");
+    }
+    ns = input[0];
+    body6 = input.slice(1);
+    check = gs1CheckDigit(expandUpceToUpca(ns, body6));
+    notes.push(`The check digit ${check} was added.`);
+  } else if (input.length === 8) {
+    if (input[0] !== "0" && input[0] !== "1") {
+      throw new BarcodeError("UPC-E numbers must start with 0 or 1 (the number system digit).");
+    }
+    ns = input[0];
+    body6 = input.slice(1, 7);
+    const expected = gs1CheckDigit(expandUpceToUpca(ns, body6));
+    if (Number(input[7]) !== expected) {
+      throw new BarcodeError(
+        `The check digit is wrong. For ${ns}${body6} it should be ${expected}, but the last digit is ${input[7]}. Remove the last digit to have it added for you.`,
+      );
+    }
+    check = expected;
+  } else {
+    throw new BarcodeError(`UPC-E needs 6 digits, 7 digits (starting with 0 or 1; check digit added) or 8 digits (with the check digit). You typed ${input.length}.`);
+  }
+
+  const parity = (ns === "0" ? UPCE_PARITY_0 : UPCE_PARITY_1)[check]!;
+  let encoded = "";
+  for (let i = 0; i < 6; i++) {
+    encoded += (parity[i] === "E" ? EAN_G : EAN_L)[Number(body6[i])];
+  }
+  const modules = `101${encoded}010101`;
+  const data = `${ns}${body6}${check}`;
+  return {
+    type: "upce",
+    data,
+    modules,
+    quiet: { left: 9, right: 7 },
+    labels: [
+      { text: ns, from: -9, to: -1 },
+      { text: body6, from: 3, to: 45 },
+      { text: String(check), from: 52, to: 60 },
+    ],
+    guards: [
+      [0, 3],
+      [45, 51],
+    ],
+    notes,
+  };
+}
+
+/* ----------------------------------------------------------------------------------------------- */
+/* Code 93                                                                                          */
+/* ----------------------------------------------------------------------------------------------- */
+
+/** 6-element bar/space width patterns (sum = 9) for Code 93 values 0–46 plus start/stop at 47. */
+export const CODE93_PATTERNS = [
+  "131112", "111213", "111312", "111411", "121113", "121212", "121311", "111114", "131211", "141111", // 0-9
+  "211113", "211212", "211311", "221112", "221211", "231111", "112113", "112212", "112311", "122112", // A-J
+  "132111", "111123", "111222", "111321", "121122", "131121", "212112", "212211", "211122", "211221", // K-T
+  "221121", "222111", "112122", "112221", "122121", "123111", // U-Z
+  "121131", "311112", "311211", "321111", "112131", "113121", "211131", // - . space $ / + %
+  "121221", "312111", "311121", "122211", // ($) (%) (/) (+)
+  "111141", // Start/Stop (*)
+] as const;
+
+const CODE93_DIRECT = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
+const CODE93_SHIFT_DOLLAR = 43;
+const CODE93_SHIFT_PERCENT = 44;
+const CODE93_SHIFT_SLASH = 45;
+const CODE93_SHIFT_PLUS = 46;
+const CODE93_START_STOP = 47;
+
+/** Maps every ASCII character (0–127) to its 1- or 2-symbol Code 93 value sequence. */
+export function code93Values(text: string): number[] {
+  if (text.length === 0) throw new BarcodeError("Enter the text to encode.");
+  const values: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    const code = text.charCodeAt(i);
+    if (code > 127) {
+      throw new BarcodeError(`Code 93 holds plain ASCII characters only (codes 0 to 127). "${ch}" at position ${i + 1} is outside that range. Use a QR code for other characters.`);
+    }
+    const direct = CODE93_DIRECT.indexOf(ch);
+    if (direct >= 0) {
+      values.push(direct);
+    } else if (code === 0) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("U"));
+    } else if (code >= 1 && code <= 26) {
+      values.push(CODE93_SHIFT_DOLLAR, 9 + code); // ($) + A..Z
+    } else if (code >= 27 && code <= 31) {
+      values.push(CODE93_SHIFT_PERCENT, 10 + (code - 27)); // (%) + A..E
+    } else if (code >= 33 && code <= 44) {
+      values.push(CODE93_SHIFT_SLASH, 10 + (code - 33)); // (/) + A..L (! " # $ % & ' ( ) * + ,)
+    } else if (code === 47) {
+      values.push(CODE93_SHIFT_SLASH, CODE93_DIRECT.indexOf("O"));
+    } else if (code === 58) {
+      values.push(CODE93_SHIFT_SLASH, CODE93_DIRECT.indexOf("Z"));
+    } else if (code >= 59 && code <= 63) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("F") + (code - 59)); // (%) + F..J (; < = > ?)
+    } else if (code === 64) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("V"));
+    } else if (code >= 91 && code <= 95) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("K") + (code - 91)); // (%) + K..O ([ \ ] ^ _)
+    } else if (code === 96) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("W"));
+    } else if (code >= 97 && code <= 122) {
+      values.push(CODE93_SHIFT_PLUS, 10 + (code - 97)); // (+) + A..Z (a..z)
+    } else if (code >= 123 && code <= 127) {
+      values.push(CODE93_SHIFT_PERCENT, CODE93_DIRECT.indexOf("P") + (code - 123)); // (%) + P..T ({ | } ~ DEL)
+    } else {
+      throw new BarcodeError(`"${ch}" cannot be encoded in Code 93.`);
+    }
+  }
+  return values;
+}
+
+function code93Check(values: readonly number[], maxWeight: number): number {
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    const weight = ((values.length - 1 - i) % maxWeight) + 1;
+    sum += values[i]! * weight;
+  }
+  return sum % 47;
+}
+
+function code93(input: string): Barcode {
+  if (input.length > BARCODE_LIMITS.code93) {
+    throw new BarcodeError(`That is ${input.length} characters. Code 93 here is limited to ${BARCODE_LIMITS.code93}.`);
+  }
+  const dataValues = code93Values(input);
+  const c = code93Check(dataValues, 20);
+  const k = code93Check([...dataValues, c], 15);
+  const all = [CODE93_START_STOP, ...dataValues, c, k, CODE93_START_STOP];
+  const modules = `${all.map((v) => patternToModules(CODE93_PATTERNS[v]!)).join("")}1`;
+  const printable = [...input].every((ch) => ch.charCodeAt(0) >= 32 && ch.charCodeAt(0) < 127);
+  const notes: string[] = [];
+  if (!printable) notes.push("The text has control characters, so the printed line below the bars is left out.");
+  return {
+    type: "code93",
+    data: input,
+    modules,
+    quiet: { left: 10, right: 10 },
+    labels: printable ? [{ text: input, from: 0, to: modules.length }] : [],
+    guards: [],
+    notes,
+  };
+}
+
+/* ----------------------------------------------------------------------------------------------- */
+/* Codabar                                                                                          */
+/* ----------------------------------------------------------------------------------------------- */
+
+/** 7-element bar/space narrow-wide patterns for Codabar (wide = 2 modules, separated by 1 narrow space). */
+export const CODABAR_PATTERNS: Record<string, string> = {
+  "0": "nnnnnww", "1": "nnnnwwn", "2": "nnnwnnw", "3": "wwnnnnn", "4": "nnwnnwn",
+  "5": "wnnnnwn", "6": "nwnnnnw", "7": "nwnnwnn", "8": "nwwnnnn", "9": "wnnwnnn",
+  "-": "nnnwwnn", "$": "nnwwnnn", ":": "wnnnwnw", "/": "wnwnnnw", ".": "wnwnwnn", "+": "nnwnwnw",
+  A: "nnwwnwn", B: "nwnwnnw", C: "nnnwnww", D: "nnnwwwn",
+};
+
+const CODABAR_START_STOP = new Set(["A", "B", "C", "D"]);
+
+function codabar(input: string): Barcode {
+  if (input.length > BARCODE_LIMITS.codabar) {
+    throw new BarcodeError(`That is ${input.length} characters. Codabar here is limited to ${BARCODE_LIMITS.codabar}.`);
+  }
+  const notes: string[] = [];
+  let text = input;
+  if (/[a-d]/.test(text)) {
+    text = text.toUpperCase();
+    notes.push("Codabar start/stop letters were converted to upper case.");
+  }
+
+  const startsWithMark = CODABAR_START_STOP.has(text[0] ?? "");
+  const endsWithMark = text.length > 1 && CODABAR_START_STOP.has(text[text.length - 1] ?? "");
+
+  let full: string;
+  if (startsWithMark && endsWithMark) {
+    full = text;
+  } else if (!startsWithMark && !endsWithMark) {
+    full = `A${text}A`;
+    notes.push("Start and stop characters A…A were added.");
+  } else {
+    throw new BarcodeError("Codabar needs a start and stop letter (A, B, C or D) at both ends, or omit both to use A…A automatically.");
+  }
+
+  const body = full.slice(1, -1);
+  if (body.length === 0) throw new BarcodeError("Enter at least one digit or symbol between the start and stop letters.");
+  for (const ch of body) {
+    if (CODABAR_START_STOP.has(ch)) {
+      throw new BarcodeError(`"${ch}" is a start/stop letter and can only appear at the start and end of a Codabar code.`);
+    }
+    if (!(ch in CODABAR_PATTERNS)) {
+      throw new BarcodeError(`"${ch}" cannot be written in Codabar. It holds digits 0–9 and - $ : / . + (with start/stop letters A–D).`);
+    }
+  }
+
+  const modules = [...full].map((ch) => widthsToModules(CODABAR_PATTERNS[ch]!, 2)).join("0");
+  return {
+    type: "codabar",
+    data: full,
+    modules,
+    quiet: { left: 10, right: 10 },
+    labels: [{ text: full, from: 0, to: modules.length }],
+    guards: [],
+    notes,
+  };
+}
+
+/* ----------------------------------------------------------------------------------------------- */
 /* Putting it together                                                                              */
 /* ----------------------------------------------------------------------------------------------- */
 
@@ -472,8 +721,14 @@ export interface EncodeOptions {
 /** Encodes text as a barcode. Throws a `BarcodeError` with a plain-language reason when the text does not fit the type. */
 export function encodeBarcode(type: BarcodeType, input: string, options: EncodeOptions = {}): Barcode {
   if (typeof input !== "string") throw new BarcodeError("Enter the text to encode.");
-  // Leading and trailing spaces are almost always an accident; Code 128 and Code 39 can still hold inner spaces.
-  const text = type === "code128" || type === "code39" ? input.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "") : input.replace(/[\s-]/g, "");
+  // Leading and trailing spaces are almost always an accident; Code 128, Code 39 and Code 93 can still hold inner spaces.
+  // Codabar treats "-" as a valid data character, so only strip whitespace for Codabar.
+  const text =
+    type === "code128" || type === "code39" || type === "code93"
+      ? input.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "")
+      : type === "codabar"
+        ? input.replace(/\s+/g, "")
+        : input.replace(/[\s-]/g, "");
   if (text === "") throw new BarcodeError("Enter the text or number to encode.");
   switch (type) {
     case "code128":
@@ -482,8 +737,14 @@ export function encodeBarcode(type: BarcodeType, input: string, options: EncodeO
     case "upca":
     case "ean8":
       return eanLike(type, text);
+    case "upce":
+      return upce(text);
     case "code39":
       return code39(text, options.code39Check === true);
+    case "code93":
+      return code93(text);
+    case "codabar":
+      return codabar(text);
     case "itf":
     case "itf14":
       return itf(text, type);
