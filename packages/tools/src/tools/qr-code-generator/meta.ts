@@ -25,5 +25,5 @@ export default defineTool({
     { question: "Is my Wi-Fi password uploaded or put in the URL?", answer: "No. Wi-Fi QR codes are generated locally in your browser, and the Wi-Fi password is excluded from shareable links so it never appears in your address bar." },
   ],
   nextStep: { slug: "barcode-generator", text: "Labelling products? Make an EAN or Code 128 barcode." },
-  related: ["utm-builder", "url-cleaner", "image-to-base64", "barcode-generator"],
+  related: ["qr-code-scanner", "utm-builder", "url-cleaner", "image-to-base64", "barcode-generator"],
 });

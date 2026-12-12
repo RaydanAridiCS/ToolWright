@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Is the URL uploaded?", answer: "No. It is parsed in your browser." },
   ],
   nextStep: { slug: "url-encoder", text: "Need to encode a value before you put it in a URL? Percent-encode it." },
-  related: ["url-encoder", "utm-builder", "url-cleaner", "curl-to-fetch", "subnet-calculator"],
+  related: ["url-encoder", "utm-builder", "url-cleaner", "qr-code-scanner", "curl-to-fetch", "subnet-calculator"],
 });

@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Can I clean many links at once?", answer: "Yes. Paste one URL per line." },
   ],
   nextStep: { slug: "utm-builder", text: "Building a campaign link instead? Add UTM parameters." },
-  related: ["utm-builder", "url-parser", "url-encoder"],
+  related: ["utm-builder", "url-parser", "url-encoder", "qr-code-scanner"],
 });

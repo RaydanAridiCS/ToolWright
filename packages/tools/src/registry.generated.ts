@@ -104,6 +104,7 @@ import meta_powerpoint_to_markdown from "./tools/powerpoint-to-markdown/meta";
 import meta_prime_factors from "./tools/prime-factors/meta";
 import meta_protect_pdf from "./tools/protect-pdf/meta";
 import meta_qr_code_generator from "./tools/qr-code-generator/meta";
+import meta_qr_code_scanner from "./tools/qr-code-scanner/meta";
 import meta_readability_score from "./tools/readability-score/meta";
 import meta_redact_pdf from "./tools/redact-pdf/meta";
 import meta_regex_tester from "./tools/regex-tester/meta";
@@ -259,6 +260,7 @@ export const tools: readonly ToolMeta[] = [
   meta_prime_factors,
   meta_protect_pdf,
   meta_qr_code_generator,
+  meta_qr_code_scanner,
   meta_readability_score,
   meta_redact_pdf,
   meta_regex_tester,

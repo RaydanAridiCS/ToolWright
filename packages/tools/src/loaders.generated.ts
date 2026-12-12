@@ -108,6 +108,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "prime-factors": () => import("./tools/prime-factors/Tool"),
   "protect-pdf": () => import("./tools/protect-pdf/Tool"),
   "qr-code-generator": () => import("./tools/qr-code-generator/Tool"),
+  "qr-code-scanner": () => import("./tools/qr-code-scanner/Tool"),
   "readability-score": () => import("./tools/readability-score/Tool"),
   "redact-pdf": () => import("./tools/redact-pdf/Tool"),
   "regex-tester": () => import("./tools/regex-tester/Tool"),

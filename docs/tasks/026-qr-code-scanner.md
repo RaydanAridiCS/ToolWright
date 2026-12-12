@@ -1,6 +1,6 @@
 # 026 New tool: QR code scanner from an image
 
-Status: todo
+Status: done (2026-12-12)
 
 ## Why
 

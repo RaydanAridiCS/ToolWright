@@ -97,4 +97,13 @@ describe("PDF.js stays out of shared bundles", () => {
     const core = FILES.find((f) => f.rel === "packages/core/src/pdf-compress.ts")!.src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
     expect(core).not.toMatch(/\b(document|window|fetch|OffscreenCanvas|createImageBitmap|localStorage)\b/);
   });
+
+  it("loads jsQR only from the QR decoder helper via dynamic import", () => {
+    expect(FILES.filter((f) => /(?:from\s+|import\(\s*)["']jsqr["']/.test(f.src)).map((f) => f.rel)).toEqual([
+      "packages/tools/src/shared/qr-decode.ts",
+    ]);
+    const loader = FILES.find((f) => f.rel === "packages/tools/src/shared/qr-decode.ts")!.src;
+    expect(loader).toMatch(/await import\("jsqr"\)/);
+    expect(loader).not.toMatch(/^\s*import\s[^;(]*from\s+["']jsqr["']/m);
+  });
 });
