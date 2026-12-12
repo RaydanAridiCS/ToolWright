@@ -25,13 +25,17 @@ export interface MdListItem {
   blocks: MdBlock[];
 }
 
+export type MdImageMime = "image/png" | "image/jpeg";
+
 export type MdBlock =
   | { kind: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; inlines: MdInline[] }
   | { kind: "paragraph"; inlines: MdInline[] }
   | { kind: "list"; ordered: boolean; start: number; loose: boolean; items: MdListItem[] }
   | { kind: "code"; text: string; lang: string }
   | { kind: "quote"; blocks: MdBlock[] }
-  | { kind: "table"; align: MdAlign[]; header: MdInline[][]; rows: MdInline[][][] }
+  | { kind: "table"; align: MdAlign[]; header: MdInline[][]; rows: MdInline[][][]; hasHeader?: boolean }
+  | { kind: "image"; data: Uint8Array; mime: MdImageMime; alt?: string }
+  | { kind: "pageBreak" }
   | { kind: "rule" };
 
 /** Longest Markdown the document makers accept, in characters (about 150 pages of text). */

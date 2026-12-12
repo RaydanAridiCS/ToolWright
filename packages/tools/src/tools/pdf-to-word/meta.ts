@@ -22,6 +22,6 @@ export default defineTool({
     { question: "Why is an image missing?", answer: "Supported raster images are included in reading order. Page-sized scan images are omitted so the text stays editable. Vector drawings, image masks, some repeated images and very large pictures may be skipped. Turn off Include embedded images if you only need text." },
     { question: "What if a scanned page already has a selectable header?", answer: "Automatic mode treats any existing text as the page's text. If a scan has only a selectable header or an incorrect old OCR layer, choose Recognize every page to read the entire page image." },
   ],
-  nextStep: { slug: "pdf-to-text", text: "Only need plain text? Extract and download the text without Word formatting." },
-  related: ["ocr-pdf", "image-to-text", "pdf-to-text", "extract-pdf-images", "split-pdf"],
+  nextStep: { slug: "word-to-pdf", text: "Finished editing in Word? Turn the .docx back with Word to PDF." },
+  related: ["word-to-pdf", "ocr-pdf", "image-to-text", "pdf-to-text", "extract-pdf-images", "split-pdf"],
 });

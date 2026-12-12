@@ -158,6 +158,7 @@ import meta_whitespace_cleaner from "./tools/whitespace-cleaner/meta";
 import meta_word_counter from "./tools/word-counter/meta";
 import meta_word_frequency from "./tools/word-frequency/meta";
 import meta_word_to_markdown from "./tools/word-to-markdown/meta";
+import meta_word_to_pdf from "./tools/word-to-pdf/meta";
 import meta_xml_formatter from "./tools/xml-formatter/meta";
 import meta_yaml_validator from "./tools/yaml-validator/meta";
 import meta_zip_files from "./tools/zip-files/meta";
@@ -321,6 +322,7 @@ export const tools: readonly ToolMeta[] = [
   meta_word_counter,
   meta_word_frequency,
   meta_word_to_markdown,
+  meta_word_to_pdf,
   meta_xml_formatter,
   meta_yaml_validator,
   meta_zip_files,

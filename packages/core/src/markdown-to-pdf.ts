@@ -15,9 +15,15 @@ export interface MarkdownPdfOptions {
   pageSize?: MarkdownPdfPageSize;
   /** Body text size in points. */
   fontSize?: number;
+  /** Page margin in points (24 to 108). Default 56. */
+  margin?: number;
+  /** Whether explicit pageBreak blocks start a new PDF page. Default true. */
+  keepPageBreaks?: boolean;
   pageNumbers?: boolean;
   /** Document title stored in the PDF. Defaults to the first heading. */
   title?: string;
+  /** Source description used in error messages (defaults to "The Markdown"). */
+  sourceLabel?: string;
   /** Loads Noto Sans for text the standard PDF fonts cannot print. Without it, such characters are left out. */
   loadFont?: FontLoader;
 }
@@ -26,6 +32,8 @@ export interface MarkdownPdfResult {
   pages: number;
   /** Characters that could not be printed (such as emoji) and were left out. */
   skipped: string[];
+  /** Number of embedded images that could not be decoded and were left out. */
+  skippedImages: number;
 }
 
 export const MARKDOWN_PDF_MAX_PAGES = 500;
@@ -59,20 +67,33 @@ class Writer {
   y = 0;
   readonly pages: PDFPage[] = [];
   readonly top: number;
-  readonly bottom = MARGIN;
+  readonly bottom: number;
   readonly width: number;
+  skippedImages = 0;
   /** A list marker waiting for the first line of its item. */
   marker: ((page: PDFPage, baseline: number, size: number) => void) | null = null;
   private painters = new Map<string, Promise<TextPainter>>();
 
-  constructor(readonly doc: PDFDocument, readonly size: { width: number; height: number }, readonly base: number, readonly skip: Set<string>, readonly loadFont?: FontLoader) {
-    this.top = size.height - MARGIN;
-    this.width = size.width - MARGIN * 2;
+  constructor(
+    readonly doc: PDFDocument,
+    readonly size: { width: number; height: number },
+    readonly base: number,
+    readonly margin: number,
+    readonly keepPageBreaks: boolean,
+    readonly sourceLabel: string,
+    readonly skip: Set<string>,
+    readonly loadFont?: FontLoader,
+  ) {
+    this.bottom = margin;
+    this.top = size.height - margin;
+    this.width = size.width - margin * 2;
     this.newPage();
   }
 
   newPage() {
-    if (this.pages.length >= MARKDOWN_PDF_MAX_PAGES) throw new PdfError(`The PDF would be longer than ${MARKDOWN_PDF_MAX_PAGES} pages. Split the Markdown into parts.`);
+    if (this.pages.length >= MARKDOWN_PDF_MAX_PAGES) {
+      throw new PdfError(`The PDF would be longer than ${MARKDOWN_PDF_MAX_PAGES} pages. Split ${this.sourceLabel.toLowerCase()} into parts.`);
+    }
     this.page = this.doc.addPage([this.size.width, this.size.height]);
     this.pages.push(this.page);
     this.y = this.top;
@@ -92,7 +113,7 @@ class Writer {
   painter(text: string, style: Pick<Style, "family" | "bold" | "italic">): Promise<TextPainter> {
     const key = `${style.family}${style.bold ? "b" : ""}${style.italic ? "i" : ""}\u0000${text}`;
     let painter = this.painters.get(key);
-    if (!painter) this.painters.set(key, (painter = createTextPainter(this.doc, text, { ...style, loadFont: this.loadFont, label: "The Markdown" })));
+    if (!painter) this.painters.set(key, (painter = createTextPainter(this.doc, text, { ...style, loadFont: this.loadFont, label: this.sourceLabel })));
     return painter;
   }
 
@@ -275,14 +296,15 @@ async function code(w: Writer, ctx: Context, text: string) {
 
 async function table(w: Writer, ctx: Context, block: Extract<MdBlock, { kind: "table" }>) {
   const size = w.base * 0.92, lineHeight = size * 1.4, padX = 6, padY = 4;
-  const columns = block.header.length;
+  const hasHeader = block.hasHeader !== false && block.header.length > 0;
+  const columns = hasHeader ? block.header.length : Math.max(0, ...block.rows.map((r) => r.length));
   if (!columns) return;
-  const all = [block.header, ...block.rows];
+  const all = hasHeader ? [block.header, ...block.rows] : block.rows;
   // Natural width (everything on one line) and the narrowest a column may be (its longest word).
   const natural = new Array<number>(columns).fill(0), narrow = new Array<number>(columns).fill(0);
   for (const [r, row] of all.entries()) {
     for (let c = 0; c < columns; c++) {
-      const lines = await w.layout(row[c] ?? [], { bold: r === 0, italic: false, size, color: INK }, Infinity);
+      const lines = await w.layout(row[c] ?? [], { bold: hasHeader && r === 0, italic: false, size, color: INK }, Infinity);
       for (const line of lines) {
         natural[c] = Math.max(natural[c]!, line.width);
         for (const item of line.items) narrow[c] = Math.max(narrow[c]!, item.ink);
@@ -300,7 +322,7 @@ async function table(w: Writer, ctx: Context, block: Extract<MdBlock, { kind: "t
     widths = least.map((n, i) => n + (spare * (want[i]! - n)) / stretch);
   }
   const layoutRow = async (row: MdInline[][], header: boolean) => Promise.all(widths.map((width, c) => w.layout(row[c] ?? [], { bold: header, italic: false, size, color: INK }, Math.max(4, width - pad))));
-  const header = await layoutRow(block.header, true);
+  const header = hasHeader ? await layoutRow(block.header, true) : null;
 
   const drawRow = (cells: Line[][], isHeader: boolean, repeatHeader: boolean) => {
     const count = Math.max(1, ...cells.map((lines) => lines.length));
@@ -310,7 +332,7 @@ async function table(w: Writer, ctx: Context, block: Extract<MdBlock, { kind: "t
       const needed = count - start;
       if (room < 1 || (start === 0 && needed > room && !w.atTop && (count * lineHeight + padY * 2) <= w.top - w.bottom)) {
         w.newPage();
-        if (repeatHeader) drawRow(header, true, false);
+        if (repeatHeader && header) drawRow(header, true, false);
         continue;
       }
       const take = Math.min(needed, Math.max(1, room));
@@ -331,12 +353,35 @@ async function table(w: Writer, ctx: Context, block: Extract<MdBlock, { kind: "t
       bars(w, ctx, w.y, height);
       w.y -= height;
       start += take;
-      if (start < count) { w.newPage(); if (repeatHeader) drawRow(header, true, false); }
+      if (start < count) { w.newPage(); if (repeatHeader && header) drawRow(header, true, false); }
     }
   };
-  w.ensure(lineHeight * 2 + padY * 4);
-  drawRow(header, true, false);
-  for (const row of block.rows) drawRow(await layoutRow(row, false), false, true);
+  w.ensure(lineHeight * (hasHeader ? 2 : 1) + padY * (hasHeader ? 4 : 2));
+  if (header) drawRow(header, true, false);
+  for (const row of block.rows) drawRow(await layoutRow(row, false), false, hasHeader);
+}
+
+async function image(w: Writer, ctx: Context, block: Extract<MdBlock, { kind: "image" }>) {
+  let embedded;
+  try {
+    embedded = block.mime === "image/jpeg" ? await w.doc.embedJpg(block.data) : await w.doc.embedPng(block.data);
+  } catch {
+    w.skippedImages++;
+    return;
+  }
+  // Treat raster pixels at 96 DPI so small icons do not blow up across the page, while wide photos shrink to fit.
+  const naturalWidth = Math.max(1, (embedded.width * 72) / 96);
+  const naturalHeight = Math.max(1, (embedded.height * 72) / 96);
+  const maxWidth = Math.max(1, ctx.width);
+  const maxHeight = Math.max(1, w.top - w.bottom);
+  const scale = Math.min(1, maxWidth / naturalWidth, maxHeight / naturalHeight);
+  const drawWidth = Math.max(1, naturalWidth * scale);
+  const drawHeight = Math.max(1, naturalHeight * scale);
+  w.ensure(drawHeight);
+  if (w.marker) { w.marker(w.page, w.y - w.base * 0.9, w.base); w.marker = null; }
+  w.page.drawImage(embedded, { x: ctx.left, y: w.y - drawHeight, width: drawWidth, height: drawHeight });
+  bars(w, ctx, w.y, drawHeight);
+  w.y -= drawHeight;
 }
 
 interface Heading { level: number; title: string; page: PDFRef; top: number }
@@ -381,6 +426,13 @@ async function render(w: Writer, ctx: Context, blocks: MdBlock[], headings?: Hea
         await table(w, ctx, block);
         gap(w, ctx, base * 0.75);
         break;
+      case "image":
+        await image(w, ctx, block);
+        gap(w, ctx, space);
+        break;
+      case "pageBreak":
+        if (w.keepPageBreaks && !w.atTop) w.newPage();
+        break;
       case "rule":
         w.ensure(base);
         gap(w, ctx, base * 0.4);
@@ -404,11 +456,15 @@ function outline(headings: Heading[]): NewOutlineItem[] {
   return root;
 }
 
-/** Lay out Markdown as a PDF. Throws a PdfError with a message for the reader when it cannot. */
-export async function markdownToPdf(markdown: string, options: MarkdownPdfOptions = {}): Promise<MarkdownPdfResult> {
-  const blocks = parseMarkdownDocument(markdown);
-  if (!blocks.length) throw new PdfError("Add some Markdown first.");
+/** Lay out structured document blocks as a PDF. Throws a PdfError with a message for the reader when it cannot. */
+export async function documentToPdf(blocks: MdBlock[], options: MarkdownPdfOptions = {}): Promise<MarkdownPdfResult> {
+  const sourceLabel = options.sourceLabel ?? "The Markdown";
+  if (!blocks.length) {
+    throw new PdfError(sourceLabel === "The Markdown" ? "Add some Markdown first." : "This document has no text or images to convert.");
+  }
   const base = Math.min(16, Math.max(8, options.fontSize ?? 11));
+  const margin = Math.min(108, Math.max(24, options.margin ?? MARGIN));
+  const keepPageBreaks = options.keepPageBreaks ?? true;
   const doc = await PDFDocument.create();
 
   // Find, once per distinct character, what cannot be printed. Letters of unsupported scripts refuse the document;
@@ -418,7 +474,7 @@ export async function markdownToPdf(markdown: string, options: MarkdownPdfOption
   for (const text of allText(blocks)) for (const ch of text) if (!/\s/.test(ch)) unique.add(ch);
   for (const ch of unique) {
     try {
-      await createTextPainter(doc, ch, { loadFont: options.loadFont, label: "The Markdown" });
+      await createTextPainter(doc, ch, { loadFont: options.loadFont, label: sourceLabel });
     } catch (err) {
       if (!(err instanceof PdfError)) throw err;
       if (/could not be loaded/.test(err.message)) throw err;
@@ -427,20 +483,23 @@ export async function markdownToPdf(markdown: string, options: MarkdownPdfOption
   }
   const unsupported = [...skip].filter((ch) => UNSUPPORTED_SCRIPT.test(ch));
   if (unsupported.length) {
-    throw new PdfError(`This Markdown has letters the PDF maker cannot print yet (${unsupported.slice(0, 5).join(" ")}). Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean need Markdown to Word, which keeps them as editable text.`);
+    if (sourceLabel === "The Markdown") {
+      throw new PdfError(`This Markdown has letters the PDF maker cannot print yet (${unsupported.slice(0, 5).join(" ")}). Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean need Markdown to Word, which keeps them as editable text.`);
+    }
+    throw new PdfError(`${sourceLabel} has letters the PDF maker cannot print yet (${unsupported.slice(0, 5).join(" ")}). Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean are not supported yet.`);
   }
 
   const size = PAGE_SIZES[options.pageSize ?? "a4"]!;
-  const writer = new Writer(doc, size, base, skip, options.loadFont);
+  const writer = new Writer(doc, size, base, margin, keepPageBreaks, sourceLabel, skip, options.loadFont);
   const headings: Heading[] = [];
-  await render(writer, { left: MARGIN, width: writer.width, color: INK, bars: [], tight: false, depth: 0 }, blocks, headings);
+  await render(writer, { left: margin, width: writer.width, color: INK, bars: [], tight: false, depth: 0 }, blocks, headings);
 
   const total = writer.pages.length;
   if (options.pageNumbers) {
     const numbers = await Promise.all(writer.pages.map((_, i) => writer.painter(`${i + 1} / ${total}`, { family: "sans", bold: false, italic: false })));
     writer.pages.forEach((page, i) => {
       const painter = numbers[i]!;
-      painter.draw(page, { x: (size.width - painter.width(9)) / 2, y: MARGIN / 2, size: 9, color: MUTED });
+      painter.draw(page, { x: (size.width - painter.width(9)) / 2, y: margin / 2, size: 9, color: MUTED });
     });
   }
   if (headings.length) writeOutline(doc, outline(headings));
@@ -448,5 +507,11 @@ export async function markdownToPdf(markdown: string, options: MarkdownPdfOption
   if (title) doc.setTitle(title, { showInWindowTitleBar: true });
   doc.setCreator("Toolwright");
   doc.setProducer("Toolwright");
-  return { data: await doc.save({ useObjectStreams: true }), pages: total, skipped: [...skip] };
+  return { data: await doc.save({ useObjectStreams: true }), pages: total, skipped: [...skip], skippedImages: writer.skippedImages };
+}
+
+/** Lay out Markdown as a PDF. Throws a PdfError with a message for the reader when it cannot. */
+export async function markdownToPdf(markdown: string, options: MarkdownPdfOptions = {}): Promise<MarkdownPdfResult> {
+  const blocks = parseMarkdownDocument(markdown);
+  return documentToPdf(blocks, { ...options, sourceLabel: options.sourceLabel ?? "The Markdown" });
 }

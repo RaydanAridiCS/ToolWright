@@ -44,5 +44,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "markdown-to-word", text: "Need to edit the document? Make a Word file instead." },
-  related: ["markdown-to-word", "markdown-preview", "pdf-to-markdown", "merge-pdf", "pdf-page-numbers"],
+  related: ["word-to-pdf", "markdown-to-word", "markdown-preview", "pdf-to-markdown", "merge-pdf", "pdf-page-numbers"],
 });

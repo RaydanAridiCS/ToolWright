@@ -162,6 +162,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "word-counter": () => import("./tools/word-counter/Tool"),
   "word-frequency": () => import("./tools/word-frequency/Tool"),
   "word-to-markdown": () => import("./tools/word-to-markdown/Tool"),
+  "word-to-pdf": () => import("./tools/word-to-pdf/Tool"),
   "xml-formatter": () => import("./tools/xml-formatter/Tool"),
   "yaml-validator": () => import("./tools/yaml-validator/Tool"),
   "zip-files": () => import("./tools/zip-files/Tool"),
