@@ -19,7 +19,7 @@ export default defineTool({
   popular: true,
   goodToKnow: [
     { label: "Units", text: "A bare number is read by its size: seconds below 1e11, milliseconds below 1e14, microseconds below 1e17, otherwise nanoseconds. The detected unit is shown." },
-    { label: "Dates", text: "Other text goes to your browser's date parser, which differs between browsers. Text with no zone is read as your local time." },
+    { label: "Dates", text: "Other text goes to your browser's date parser, which differs between browsers. A date and time with no zone is read as your local time, but a date alone, like 2026-10-19, is read as UTC." },
     { label: "Results", text: "ISO 8601 in UTC, local time, the chosen zone, relative time, Unix seconds and milliseconds, RFC 2822, day of year, ISO week and leap year." },
     { label: "Precision", text: "A date-and-time field works to the second. Nanosecond values lose precision because they are held as JavaScript numbers." },
   ],

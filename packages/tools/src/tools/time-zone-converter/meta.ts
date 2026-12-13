@@ -19,7 +19,7 @@ export default defineTool({
   popular: true,
   goodToKnow: [
     { label: "Input", text: "A date and time to the minute in a source zone, which starts as yours. Any number of target zones can be added or removed." },
-    { label: "Zones", text: "The zone list comes from your browser. The starting targets are UTC, Los Angeles, New York, London, Berlin, Kolkata, Tokyo and Sydney." },
+    { label: "Zones", text: "The zone list comes from your browser. The starting targets are your own zone, then UTC, Los Angeles, New York, London, Berlin, Kolkata, Tokyo and Sydney (your zone is not repeated if it is already one of them)." },
     { label: "Results", text: "Each zone shows the date and time, its UTC offset and how many days it is ahead or behind the source. It does not name the zone abbreviation or say whether daylight saving applies." },
     { label: "Share link", text: "The date, zone and target list go into the page address, so a shared link carries them." },
   ],

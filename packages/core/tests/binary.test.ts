@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from "pdf-lib";
 import {
   addPageNumbers,
   addTextWatermark,
+  clampImageMargin,
   deletePages,
   extractPages,
   formatPageRanges,
   getPdfInfo,
   imagesToPdf,
   isPdf,
+  MAX_IMAGE_PDF_MARGIN,
   mergePdfs,
   parsePageRanges,
   PdfError,
@@ -142,6 +144,26 @@ describe("PDF operations", () => {
     expect(landscape.pages[0]).toMatchObject({ width: 792, height: 612 });
     await expect(imagesToPdf([])).rejects.toThrow(PdfError);
     await expect(imagesToPdf([{ data: new Uint8Array([1, 2, 3]), type: "jpeg" }])).rejects.toThrow(/could not be read/);
+  });
+
+  it("clamps the Images to PDF margin to 0 to 200 points", async () => {
+    expect(MAX_IMAGE_PDF_MARGIN).toBe(200);
+    expect(clampImageMargin(24)).toBe(24);
+    expect(clampImageMargin(-5)).toBe(0);
+    expect(clampImageMargin(5000)).toBe(200);
+    expect(clampImageMargin(Number.NaN)).toBe(0);
+    expect(clampImageMargin(Number.POSITIVE_INFINITY)).toBe(0);
+    // A margin wider than the page would give the picture a negative size; the clamp keeps it as drawn with 200.
+    const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+    const content = async (margin: number) => {
+      const doc = await PDFDocument.load(await imagesToPdf([{ data: png, type: "png" }], { pageSize: "a5", margin }));
+      const contents = doc.getPage(0).node.Contents();
+      const streams = contents instanceof PDFArray ? Array.from({ length: contents.size() }, (_, i) => doc.context.lookup(contents.get(i))) : [contents];
+      return streams.map((x) => Buffer.from(decodePDFRawStream(x as PDFRawStream).decode()).toString("latin1")).join("\n");
+    };
+    const huge = await content(100_000);
+    expect(huge).toBe(await content(200));
+    expect(huge).not.toMatch(/-\d[\d. -]* cm/);
   });
 });
 

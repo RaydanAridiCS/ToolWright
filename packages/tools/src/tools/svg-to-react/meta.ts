@@ -41,7 +41,7 @@ export default defineTool({
     },
     {
       question: "What changes besides attribute names?",
-      answer: "class becomes className, stroke-width becomes strokeWidth, inline style strings become objects, and comments, the XML declaration, editor namespaces and metadata are removed. A note under the result lists what was changed.",
+      answer: "class becomes className, stroke-width becomes strokeWidth, inline style strings become objects, and comments, the XML declaration, the doctype and elements and attributes from editor namespaces (such as Inkscape or Sketch) are removed. A plain <metadata> or <title> element is kept as it is, so check it for details you do not want to publish. A note under the result lists the editor elements and attributes that were removed.",
     },
     {
       question: "How do I make the icon take the text colour?",

@@ -172,7 +172,7 @@ export default function Tool() {
                 Use currentColor
               </Button>
               <label className="flex items-center gap-2 text-sm">
-                One colour for everything
+                One colour for fills and strokes
                 <input type="color" aria-label="One colour for all fills and strokes" className="size-9 cursor-pointer border border-border bg-transparent p-0" value={single} onChange={(e) => setSingle(e.target.value)} />
               </label>
               <Button variant="ghost" onClick={() => change((s) => setSingleColor(s, single), `Set to ${single}`)}>

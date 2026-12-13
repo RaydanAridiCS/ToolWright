@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { Alert, Button, Field, FileDropzone, Select, Toggle, formatFileSize } from "@toolwright/ui";
-import { PAGE_SIZES, imagesToPdf, type ImageInput } from "@toolwright/core/pdf";
+import { PAGE_SIZES, clampImageMargin, imagesToPdf, type ImageInput } from "@toolwright/core/pdf";
 import { detectImageKind } from "@toolwright/core/image-meta";
 import { blobToBytes, loadImage, renderImage } from "../../shared/image";
 import { DownloadResult, JobError, RunButton, useJob } from "../../shared/pdf-ui";
@@ -72,7 +72,7 @@ export default function Tool() {
         }
       }
     }
-    return { data: await imagesToPdf(images, { pageSize: pageSize as "fit" | keyof typeof PAGE_SIZES, landscape, margin: Math.max(0, num(margin) || 0) }), pages: images.length };
+    return { data: await imagesToPdf(images, { pageSize: pageSize as "fit" | keyof typeof PAGE_SIZES, landscape, margin: clampImageMargin(num(margin) || 0) }), pages: images.length };
   };
 
   return (

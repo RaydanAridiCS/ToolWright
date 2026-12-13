@@ -28,8 +28,11 @@ function parsePart(part: string, label: string): Record<string, unknown> {
 const toIso = (claim: unknown): string | undefined =>
   typeof claim === "number" && Number.isFinite(claim) ? new Date(claim * 1000).toISOString() : undefined;
 
+/** The token without surrounding whitespace or a leading "Bearer ", as pasted from an Authorization header. */
+const stripBearer = (token: string) => token.trim().replace(/^Bearer\s+/i, "");
+
 export function decodeJwt(token: string, now: Date = new Date()): DecodedJwt {
-  const parts = token.trim().replace(/^Bearer\s+/i, "").split(".");
+  const parts = stripBearer(token).split(".");
   if (parts.length !== 3) throw new DecodeError("A JWT has three dot-separated parts: header.payload.signature.");
   const [h, p, signature] = parts as [string, string, string];
   const header = parsePart(h, "header");
@@ -51,7 +54,7 @@ export function decodeJwt(token: string, now: Date = new Date()): DecodedJwt {
 
 /** Verify an HS256/HS384/HS512 token signature against a shared secret. */
 export async function verifyJwtHmac(token: string, secret: string): Promise<boolean> {
-  const parts = token.trim().split(".");
+  const parts = stripBearer(token).split(".");
   if (parts.length !== 3) return false;
   const [h, p, signature] = parts as [string, string, string];
   const header = parsePart(h, "header");

@@ -119,7 +119,8 @@ export async function openVideo(url: string, name: string): Promise<{ video: HTM
 
 /**
  * Copies the frames at `times` (seconds) onto a canvas of the given size and returns their pixels. Stops with an error if the
- * browser takes longer than `WORKER_TIMEOUTS.videoSeekMs` to produce the next frame.
+ * browser takes longer than `WORKER_TIMEOUTS.videoSeekMs` to produce the next frame. When `signal` is aborted it stops at once,
+ * even in the middle of a seek, and throws {@link VideoAborted}; this is what happens when the video is released under it.
  */
 export async function readVideoFrames(
   video: HTMLVideoElement,
@@ -138,11 +139,20 @@ export async function readVideoFrames(
     stalled = reject;
   });
   const watchdog = createWatchdog(WORKER_TIMEOUTS.videoSeekMs, () => stalled?.(new Error("The browser stopped producing frames from this video. Try a shorter clip or a smaller width.")));
+  const { signal } = options;
+  let onAbort: (() => void) | null = null;
+  const aborted = new Promise<never>((_, reject) => {
+    if (!signal) return;
+    onAbort = () => reject(new VideoAborted());
+    if (signal.aborted) onAbort();
+    else signal.addEventListener("abort", onAbort, { once: true });
+  });
+  aborted.catch(() => {});
   try {
     const frames: VideoFrame[] = [];
     for (let i = 0; i < times.length; i++) {
-      if (options.signal?.aborted) throw new VideoAborted();
-      await Promise.race([seekTo(video, times[i]!), stall]);
+      if (signal?.aborted) throw new VideoAborted();
+      await Promise.race([seekTo(video, times[i]!), stall, aborted]);
       ctx.drawImage(video, 0, 0, width, height);
       frames.push({ pixels: ctx.getImageData(0, 0, width, height).data.buffer.slice(0) as ArrayBuffer });
       watchdog.bump();
@@ -151,6 +161,7 @@ export async function readVideoFrames(
     return frames;
   } finally {
     watchdog.clear();
+    if (onAbort) signal?.removeEventListener("abort", onAbort);
     stall.catch(() => {});
   }
 }

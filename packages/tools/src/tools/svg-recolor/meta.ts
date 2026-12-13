@@ -6,13 +6,13 @@ export default defineTool({
   name: "SVG Recolor",
   tagline: "See every colour in an SVG and change it in one click.",
   description:
-    "List all the colours in an SVG, swap any of them, or change them all at once: invert, grayscale, lighten, darken, one colour for everything, or currentColor for icons. Works on attributes, style and style blocks. Runs in your browser; nothing is uploaded.",
+    "List all the colours in an SVG, swap any of them, or change them all at once: invert, grayscale, lighten, darken, one colour for every fill and stroke, or currentColor for icons. Works on attributes, style and style blocks. Runs in your browser; nothing is uploaded.",
   primaryKeyword: "svg recolor",
   seoTitle: "SVG Recolor: Change SVG Colors Online",
   seoDescription:
     "List every color in an SVG and change one or all: invert, grayscale, lighten, darken or switch to currentColor. Free, in your browser.",
   answer:
-    "SVG Recolor lists all the colors in an SVG and lets you swap any of them or change them all at once: invert, grayscale, lighten, darken, one color for everything or currentColor for icons. It works on attributes, style and style blocks, and runs in your browser.",
+    "SVG Recolor lists all the colors in an SVG and lets you swap any of them or change them all at once: invert, grayscale, lighten, darken, one color for every fill and stroke or currentColor for icons. It works on attributes, style and style blocks, and runs in your browser.",
   category: "design",
   keywords: ["svg recolor", "change svg color", "svg color changer", "svg currentcolor", "invert svg", "svg grayscale", "replace color in svg", "svg color palette"],
   icon: Palette,
@@ -21,7 +21,7 @@ export default defineTool({
     { label: "Input", text: "One .svg file of up to 10 MB, or pasted code." },
     { label: "What it finds", text: "fill, stroke, stop-color, flood-color, lighting-color and color, in attributes, style attributes and style blocks. Colours can be HEX, rgb(), hsl() or names." },
     { label: "Left alone", text: "none, inherit, transparent, currentColor and url() references such as colour fades and patterns. The colours of the stops in a fade can still change." },
-    { label: "Bulk changes", text: "Invert, grayscale, lighten or darken in 15% steps, use currentColor, or one colour for everything. Undo keeps up to 30 states." },
+    { label: "Bulk changes", text: "Invert, grayscale, lighten or darken in 15% steps, use currentColor, or set one colour on every fill and stroke (stop, flood and lighting colours are not changed by that one). Undo keeps up to 30 states." },
     { label: "Transparency", text: "Replacing a colour keeps its transparency when the new colour is opaque." },
   ],
   uses: [

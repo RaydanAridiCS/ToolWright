@@ -237,9 +237,19 @@ export interface ImagesToPdfOptions {
 
 export type ImageInput = { data: Uint8Array; type: "png" | "jpeg" };
 
+/** The largest margin Images to PDF accepts, in points. A bigger one would leave no room for the picture on a small page. */
+export const MAX_IMAGE_PDF_MARGIN = 200;
+
+/** A usable margin: a finite number from 0 to {@link MAX_IMAGE_PDF_MARGIN}. Anything else becomes the nearest limit, or 0. */
+export function clampImageMargin(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(MAX_IMAGE_PDF_MARGIN, Math.max(0, value));
+}
+
 export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOptions = {}): Promise<Uint8Array> {
   if (images.length === 0) throw new PdfError("Add at least one image.");
-  const { pageSize = "a4", margin = 24, landscape = false } = options;
+  const { pageSize = "a4", landscape = false } = options;
+  const margin = clampImageMargin(options.margin ?? 24);
   const doc = await PDFDocument.create();
   for (const image of images) {
     let embedded;

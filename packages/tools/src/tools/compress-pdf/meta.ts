@@ -18,7 +18,7 @@ export default defineTool({
   icon: Shrink,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "One PDF of up to 200 MB, with a warning above 50 MB. Smallest file mode takes at most 1,000 pages and warns above 200 pages." },
+    { label: "Limits", text: "One PDF of up to 200 MB, with a warning from 50 MB up. A PDF of 200 pages or more also gets a warning in either mode, and Smallest file mode takes at most 1,000 pages." },
     { label: "Quality", text: "Quality runs from 30 to 95 and resolution from 50 to 600 dpi. The presets are Light (85, 300 dpi), Balanced (72, 150 dpi, the default) and Strong (55, 100 dpi)." },
     { label: "Keep text mode", text: "Recompresses only JPEG-encoded images and replaces one only if the new one is at least 10% smaller. Masks, CMYK and other image types are left as they are, and text, links and bookmarks are untouched." },
     { label: "Smallest file mode", text: "Draws every page as a JPEG picture. Selectable text, links, fillable fields and bookmarks are lost, and the result is offered only if it is at least 10% smaller." },

@@ -11,14 +11,14 @@ const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
  * No real footage. A recording made this way reports an infinite length until its end has been reached once, which is
  * the case the tool has to handle for screen recordings made in a browser.
  */
-async function recordClip(page: Page, seconds: number): Promise<Buffer> {
-  const base64 = await page.evaluate(async (length) => {
+async function recordClip(page: Page, seconds: number, mimeType = "video/webm;codecs=vp8"): Promise<Buffer> {
+  const base64 = await page.evaluate(async ({ length, mime }) => {
     const canvas = document.createElement("canvas");
     canvas.width = 320;
     canvas.height = 180;
     const ctx = canvas.getContext("2d")!;
     const stream = canvas.captureStream(25);
-    const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
     const begin = performance.now();
@@ -36,11 +36,11 @@ async function recordClip(page: Page, seconds: number): Promise<Buffer> {
     clearInterval(timer);
     recorder.stop();
     await stopped;
-    const bytes = new Uint8Array(await new Blob(chunks, { type: "video/webm" }).arrayBuffer());
+    const bytes = new Uint8Array(await new Blob(chunks, { type: mime.split(";")[0] }).arrayBuffer());
     let binary = "";
     for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return btoa(binary);
-  }, seconds);
+  }, { length: seconds, mime: mimeType });
   return Buffer.from(base64, "base64");
 }
 
@@ -156,6 +156,80 @@ test.describe("Video to GIF", () => {
     await expect(page).toHaveURL(/\/tools\/gif-editor$/);
     await expect(page.getByText(/Loaded demo\.gif from Video to GIF/)).toBeVisible();
     await expect(page.getByText("Frames", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(appAlert(page)).toHaveCount(0);
+  });
+
+  test("cancels a run cleanly when Choose another video is pressed", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/tools/video-to-gif");
+    const slow = await recordClip(page, 10);
+    await page.locator('input[type="file"]').setInputFiles({ name: "slow.webm", mimeType: "video/webm", buffer: slow });
+    await expect(page.getByTestId("gif-plan")).toContainText("frames at 10 per second", { timeout: 30_000 });
+    await page.getByLabel("Frame rate").fill("30");
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByText("Reading frames from the video")).toBeVisible();
+
+    await page.getByRole("button", { name: "Choose another video" }).click();
+    await expect(page.getByTestId("gif-plan")).toHaveCount(0);
+
+    // The released video can no longer produce frames. Before the fix the run waited 15 s for one and then showed a
+    // false "stopped producing frames" error, so wait past that time (the watchdog in video-frames.ts) before looking.
+    await page.waitForTimeout(17_000);
+    await expect(appAlert(page)).toHaveCount(0);
+
+    // The tool is ready for the next video straight away.
+    const next = await recordClip(page, 1.5);
+    await page.locator('input[type="file"]').setInputFiles({ name: "next.webm", mimeType: "video/webm", buffer: next });
+    await expect(page.getByTestId("gif-plan")).toContainText(" frames at ", { timeout: 30_000 });
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByTestId("gif-size")).toBeVisible({ timeout: 10_000 });
+    await expect(appAlert(page)).toHaveCount(0);
+  });
+
+  test("cancels a run cleanly when a new file is dropped in the middle of it, and the new file is not held up", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/tools/video-to-gif");
+    const slow = await recordClip(page, 10);
+    await page.locator('input[type="file"]').setInputFiles({ name: "slow.webm", mimeType: "video/webm", buffer: slow });
+    await expect(page.getByTestId("gif-plan")).toContainText("frames at 10 per second", { timeout: 30_000 });
+    await page.getByLabel("Frame rate").fill("30");
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByText("Reading frames from the video")).toBeVisible();
+
+    const next = await recordClip(page, 1.5);
+    await page.locator('input[type="file"]').setInputFiles({ name: "next.webm", mimeType: "video/webm", buffer: next });
+    await expect(page.getByRole("heading", { name: "next.webm" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("gif-plan")).toContainText(" frames at ", { timeout: 30_000 });
+    // The old run must be over, not busy for another 15 s, and the new video's frames must not wait behind it.
+    await expect(page.getByRole("button", { name: "Make GIF" })).toBeEnabled({ timeout: 5_000 });
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByTestId("gif-size")).toBeVisible({ timeout: 10_000 });
+    await expect(appAlert(page)).toHaveCount(0);
+  });
+
+  test("makes a GIF from an MP4 (H.264) recorded in the browser", async ({ page }) => {
+    test.setTimeout(120_000);
+    const mime = "video/mp4;codecs=avc1";
+    await page.goto("/tools/video-to-gif");
+    const supported = await page.evaluate((type) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type), mime);
+    test.skip(!supported, "This browser cannot record H.264 MP4. Run it in installed Chrome or Edge.");
+    const clip = await recordClip(page, 2.5, mime);
+    // Some browsers say they can record H.264 and then return nothing (headless Chrome has no encoder), so check the file.
+    test.skip(clip.subarray(4, 8).toString("latin1") !== "ftyp" || !clip.includes("avc1"), "This browser did not produce an H.264 MP4 recording.");
+    await page.locator('input[type="file"]').setInputFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: clip });
+    await expect(page.getByTestId("gif-plan")).toContainText(/[0-9]+ frames at 10 per second, 320 × 180/, { timeout: 30_000 });
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByTestId("gif-size")).toBeVisible({ timeout: 90_000 });
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download GIF" }).click();
+    const bytes = await readFile((await (await download).path())!);
+    const gif = decodeGif(new Uint8Array(bytes));
+    expect(gif.frames.length).toBeGreaterThanOrEqual(15);
+    const barAt = (frame: (typeof gif.frames)[number]) => {
+      for (let x = 0; x < gif.width; x++) if ((frame.rgba[(90 * gif.width + x) * 4] as number) > 150) return x;
+      return -1;
+    };
+    expect(barAt(gif.frames.at(-1)!) - barAt(gif.frames[0]!)).toBeGreaterThan(150);
     await expect(appAlert(page)).toHaveCount(0);
   });
 

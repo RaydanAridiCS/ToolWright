@@ -130,6 +130,13 @@ describe("svgToJsx", () => {
     expect(svgToJsx('<svg><path data-x="say &quot;hi&quot;" d=\'a"b\'/></svg>').code).toContain('d={"a\\"b"}');
   });
 
+  it("drops comments, the XML declaration and editor markup but keeps a plain <metadata> element", () => {
+    const { code } = svgToJsx('<?xml version="1.0"?><!-- secret note --><svg><metadata><rdf:RDF><dc:title>Hidden</dc:title></rdf:RDF></metadata><metadata id="m">Plain text</metadata></svg>');
+    expect(code).not.toMatch(/secret note|<\?xml|rdf:RDF|Hidden/);
+    expect(code).toContain("<metadata />");
+    expect(code).toContain('<metadata id="m">Plain text</metadata>');
+  });
+
   it("rejects bad component names and invalid SVG", () => {
     expect(() => svgToJsx("<svg/>", { componentName: "icon" })).toThrow(/start with a capital letter/);
     expect(() => svgToJsx("<svg/>", { componentName: "My Icon" })).toThrow(/capital letter/);

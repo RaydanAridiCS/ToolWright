@@ -38,6 +38,8 @@ export default function Tool() {
   const reader = useRef<HTMLVideoElement | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const abort = useRef<AbortController | null>(null);
+  /** Aborted when the open video is released, so a read that is waiting on it stops at once. */
+  const videoLife = useRef<AbortController | null>(null);
   const tickets = useRef({ preview: 0, estimate: 0 });
   const previewCanvas = useRef<HTMLCanvasElement | null>(null);
 
@@ -80,6 +82,8 @@ export default function Tool() {
     if (!url || !file) return;
     let cancelled = false;
     let opened: HTMLVideoElement | null = null;
+    const life = new AbortController();
+    videoLife.current = life;
     setOpening(true);
     setInfo(null);
     openVideo(url, file.name)
@@ -97,6 +101,13 @@ export default function Tool() {
       .finally(() => !cancelled && setOpening(false));
     return () => {
       cancelled = true;
+      // Stop a run that is reading frames, and the worker if it is already writing the GIF, before the video goes away.
+      life.abort();
+      if (abort.current) {
+        abort.current.abort();
+        void session.current?.cancel();
+      }
+      if (videoLife.current === life) videoLife.current = null;
       reader.current = null;
       releaseVideo(opened);
     };
@@ -131,13 +142,13 @@ export default function Tool() {
         const w = Math.max(1, Math.round(info.width * scale));
         const h = Math.max(1, Math.round(info.height * scale));
         try {
-          const [frame] = await readVideoFrames(video, [Math.min(previewAt, Math.max(0, info.duration - 0.001))], w, h);
+          const [frame] = await readVideoFrames(video, [Math.min(previewAt, Math.max(0, info.duration - 0.001))], w, h, { signal: videoLife.current?.signal });
           if (!frame || ticket !== tickets.current.preview) return;
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d")?.putImageData(new ImageData(new Uint8ClampedArray(frame.pixels), w, h), 0, 0);
         } catch (err) {
-          if (ticket === tickets.current.preview) setError(errorMessage(err));
+          if (ticket === tickets.current.preview && !(err instanceof VideoAborted)) setError(errorMessage(err));
         }
       });
     }, 120);
@@ -154,7 +165,7 @@ export default function Tool() {
         const video = reader.current;
         if (ticket !== tickets.current.estimate || !video) return;
         try {
-          const [frame] = await readVideoFrames(video, [plan.times[0]!], plan.width, plan.height);
+          const [frame] = await readVideoFrames(video, [plan.times[0]!], plan.width, plan.height, { signal: videoLife.current?.signal });
           if (!frame || ticket !== tickets.current.estimate) return;
           const one = await session.current!.make({ pictures: [{ width: plan.width, height: plan.height, pixels: frame.pixels }], width: plan.width, height: plan.height, fit: "stretch", background: WHITE, delayMs: plan.delayMs, loop: 0, maxColors, optimize: false });
           if (ticket === tickets.current.estimate) setEstimate(estimateGifBytes(one.bytes.length, plan.times.length));
@@ -202,6 +213,7 @@ export default function Tool() {
     setProgress({ stage: "reading", done: 0, total: plan.times.length });
     enqueue(async () => {
       try {
+        if (controller.signal.aborted) throw new VideoAborted();
         const video = reader.current;
         if (!video) throw new Error("The video is no longer open. Choose it again.");
         const frames = await readVideoFrames(video, plan.times, plan.width, plan.height, {
@@ -227,8 +239,10 @@ export default function Tool() {
       } catch (err) {
         if (!(err instanceof VideoAborted) && !(err instanceof GifAborted)) setError(errorMessage(err, "The GIF could not be made."));
       } finally {
-        abort.current = null;
-        setBusy(false);
+        if (abort.current === controller) {
+          abort.current = null;
+          setBusy(false);
+        }
       }
     });
   };

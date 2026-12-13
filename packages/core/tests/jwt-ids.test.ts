@@ -36,6 +36,11 @@ describe("verifyJwtHmac", () => {
     expect(await verifyJwtHmac(TOKEN, "your-256-bit-secret")).toBe(true);
     expect(await verifyJwtHmac(TOKEN, "wrong")).toBe(false);
   });
+  it("verifies a token pasted with the Authorization header prefix", async () => {
+    expect(await verifyJwtHmac(`Bearer ${TOKEN}`, "your-256-bit-secret")).toBe(true);
+    expect(await verifyJwtHmac(`  bearer   ${TOKEN}  `, "your-256-bit-secret")).toBe(true);
+    expect(await verifyJwtHmac(`Bearer ${TOKEN}`, "wrong")).toBe(false);
+  });
   it("rejects tampered payloads", async () => {
     const [h, , s] = TOKEN.split(".");
     const forged = `${h}.${base64Encode('{"sub":"admin"}', { urlSafe: true, padding: false })}.${s}`;
