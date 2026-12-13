@@ -18,10 +18,10 @@ export default defineTool({
   icon: ShieldCheck,
   popular: true,
   goodToKnow: [
-    { label: "Randomness", text: "Uses crypto.getRandomValues with rejection sampling, so no character is more likely than another." },
+    { label: "Randomness", text: "Uses crypto.getRandomValues, never Math.random, with rejection sampling, so the mapping has no bias. Each enabled set must appear once, so one position per set is redrawn from that set, which makes characters in small sets such as digits slightly likelier." },
     { label: "Passwords", text: "Length 4 to 128 (default 20) from lowercase, uppercase, digits and 27 symbols. Each enabled set appears at least once, and Avoid look-alike drops characters such as O, 0, l and 1." },
     { label: "Passphrases", text: "3 to 12 words from the BIP-39 English list, with a separator of up to three characters and an optional number." },
-    { label: "Strength", text: "The strength label is a heuristic, not a guarantee. It assumes 10 billion guesses a second and flags 25 common passwords." },
+    { label: "Strength", text: "The strength label is a heuristic, not a guarantee. It assumes 10 billion guesses a second and flags 25 common passwords. The bits shown are length times log2 of the pool size, which slightly overstates a password that must contain every chosen set." },
     { label: "Privacy", text: "Generated passwords are not put in the page address." },
   ],
   uses: [

@@ -45,7 +45,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 039 | Security | [Request board moderation: a maintainer command, no new public route](039-request-board-moderation-cli.md) | agent builds, owner runs it | todo |
 | 040 | Security | [Supply chain: updates, audits and pinned actions](040-supply-chain.md) | agent | done (2026-12-11) |
 | 041 | Security | [Hostile files: limits, timeouts and safer SVG output](041-hostile-files.md) | agent | done (2026-12-12) |
-| 042 | Security | [Review the tools that make security promises, and write the threat model](042-security-review-and-threat-model.md) | agent | todo |
+| 042 | Security | [Review the tools that make security promises, and write the threat model](042-security-review-and-threat-model.md) | agent | done (2026-12-13), outside reader needed for the crypto |
 | 043 | Tools | [Extract PDF Images: show a note when unsupported images are skipped](043-extract-pdf-images-skipped-note.md) | agent | done (2026-12-11) |
 
 ## Recommended order

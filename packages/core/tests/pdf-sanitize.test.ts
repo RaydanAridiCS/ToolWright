@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFStream, PDFString, StandardFonts, decodePDFRawStream } from "pdf-lib";
 import { inspectSanitize, sanitizePdf, stripJpegMetadata } from "../src/pdf-sanitize";
+import { appendRevision } from "./pdf-incremental";
 import { readBack } from "./pdf-read-back";
 
 /** A small JPEG-shaped stream: SOI, EXIF (APP1), JFIF (APP0), a comment, IPTC (APP13), then the scan and EOI. */
@@ -151,6 +152,36 @@ describe("sanitizePdf", () => {
     expect(after).toMatchObject({ scripts: 0, actions: 1, attachments: 2, hiddenLayers: 1, xmp: 1 });
     expect(after.info).toContain("Author");
     expect(await readBack(result.data)).toContain("SECRET");
+  });
+
+  it("leaves out the words of an earlier saved version, and associated files", async () => {
+    const doc = await PDFDocument.create();
+    const ctx = doc.context;
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([300, 300]);
+    page.drawText(".", { x: 0, y: 0, size: 1, font });
+    const key = [...(page.node.Resources()?.lookup(PDFName.of("Font"), PDFDict).keys() ?? [])][0]?.decodeText();
+    // Plain text, so the old words can be found in the bytes of the earlier version.
+    const content = ctx.register(ctx.stream(`BT /${key} 12 Tf 20 200 Td (OLDWORDS-before-the-edit) Tj ET`));
+    page.node.set(PDFName.of("Contents"), content);
+    const spec = ctx.register(ctx.obj({ Type: "Filespec", F: PDFString.of("associated.xml"), EF: { F: ctx.register(ctx.stream("ASSOCIATED-DATA")) } }));
+    doc.catalog.set(PDFName.of("AF"), ctx.obj([spec]));
+    page.node.set(PDFName.of("AF"), ctx.obj([spec]));
+    const saved = await doc.save({ useObjectStreams: false });
+    const edited = appendRevision(saved, content.objectNumber, `BT /${key} 12 Tf 20 200 Td (Words after the edit) Tj ET`);
+    // The editor's change shows, and the old words are still in the file's bytes: this is what a reader can dig out.
+    expect(await readBack(edited)).toBe("Words after the edit");
+    expect(Buffer.from(edited).toString("latin1")).toContain("OLDWORDS-before-the-edit");
+    expect((await inspectSanitize(edited)).earlierVersions).toBe(1);
+
+    const result = await sanitizePdf(edited);
+    expect(Buffer.from(result.data).toString("latin1")).not.toContain("OLDWORDS");
+    expect(await readBack(result.data)).toBe("Words after the edit");
+    const all = await everything(result.data);
+    expect(all).not.toContain("OLDWORDS");
+    expect(all).not.toContain("ASSOCIATED-DATA");
+    expect(all).not.toContain("associated.xml");
+    expect((await inspectSanitize(result.data)).earlierVersions).toBe(0);
   });
 
   it("asks for a choice", async () => {

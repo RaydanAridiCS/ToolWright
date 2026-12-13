@@ -1,6 +1,7 @@
 # Privacy model
 
 > **Tools never send your input anywhere.** This document explains how that is enforced, how to verify it, and the precise limits of the claim.
+> For who the site defends against and what each security-sensitive tool does and does not promise, see the [threat model](security/threat-model.md).
 
 ## The guarantee
 
@@ -117,7 +118,7 @@ Hashes are domain-separated (`toolwright:creator:<token>` vs `toolwright:voter:<
 - The hosting provider can see ordinary access logs. The app does not add tracking to them.
 - Browser-provided crypto (`crypto.subtle`, `getRandomValues`) is trusted. We do not implement our own CSPRNG; MD5 and CRC are implemented locally because Web Crypto does not provide them.
 - ROT13, Caesar and Morse are not security. They are labelled as such.
-- Metadata removal covers the formats and segments documented in `packages/core/src/image-meta.ts` (JPEG APPn/COM, PNG text/EXIF/time, WebP EXIF/XMP). Re-encoding (e.g. through the compressor) removes metadata as a side effect.
+- Metadata removal covers the formats and segments documented in `packages/core/src/image-meta.ts` (JPEG comments and APP1 to APP15 except the Adobe block and the kept colour profile, PNG text, EXIF, time, pixel-size, dSIG and iDOT chunks, WebP EXIF/XMP). Re-encoding (e.g. through the compressor) removes metadata as a side effect.
 
 ## Reporting a problem
 

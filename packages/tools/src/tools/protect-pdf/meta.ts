@@ -22,7 +22,7 @@ export default defineTool({
     "Download the protected PDF, and keep the password somewhere safe.",
   ],
   faq: [
-    { question: "How strong is the encryption?", answer: "It uses AES-256, the strongest encryption the PDF standard offers (revision 6, the one PDF 2.0 uses). With a long password the file cannot be opened without it. A short or common password can be guessed, so use a long one." },
+    { question: "How strong is the encryption?", answer: "It uses AES-256, the strongest encryption the PDF standard offers (revision 6, the one PDF 2.0 uses). A long, unique password makes guessing impractical. A short or common one can be guessed, because anyone who holds the file can try passwords on their own computer at any speed. Encryption hides what the file says, not that it exists, its size or its page count." },
     { question: "Is my password sent anywhere?", answer: "No. The file is encrypted in your browser tab. The password is kept only in the page while you work, never in the address bar, storage or a request." },
     { question: "What if I forget the password?", answer: "Nobody can recover it, including us, because the password is never stored. Keep a copy somewhere safe before you share the file." },
     { question: "Do restrictions on printing and copying really stop people?", answer: "They stop readers that follow the PDF standard, such as Adobe Acrobat and most browsers. They are a request rather than a lock: the content is readable by anyone who can open the file, and some programs ignore the flags. For real secrecy, set a password to open the file." },

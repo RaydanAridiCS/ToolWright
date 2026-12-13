@@ -1,6 +1,6 @@
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, StandardFonts, decodePDFRawStream, degrees } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, degrees } from "pdf-lib";
 import {
   assembleRedacted,
   boxPixelRects,
@@ -14,6 +14,7 @@ import {
   type RedactBox,
   type TextItemLike,
 } from "../src/redact-pdf";
+import { appendRevision } from "./pdf-incremental";
 import { readBack } from "./pdf-read-back";
 
 /** A real PNG of one colour, built with node's zlib. */
@@ -82,8 +83,11 @@ async function everyStream(bytes: Uint8Array): Promise<string> {
 
 const raw = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");
 
-/** True when the text is in the file as typed, or as the hex string pdf-lib writes when it draws text. */
-const holds = (haystack: string, word: string) => haystack.includes(word) || haystack.toUpperCase().includes(Buffer.from(word).toString("hex").toUpperCase());
+/** True when the text is in the file as typed, as the hex string pdf-lib writes when it draws text, or as a UTF-16 hex string (document properties). */
+const holds = (haystack: string, word: string) => {
+  const upper = haystack.toUpperCase();
+  return haystack.includes(word) || upper.includes(Buffer.from(word).toString("hex").toUpperCase()) || upper.includes(Buffer.from(word, "utf16le").swap16().toString("hex").toUpperCase());
+};
 
 describe("assembleRedacted", () => {
   it("replaces a marked page with a picture: its text, fonts and commands are gone from the file", async () => {
@@ -158,6 +162,125 @@ describe("assembleRedacted", () => {
     expect(holds(raw(out) + (await everyStream(out)), "123-45-6789")).toBe(false);
     const annots = reread.getPage(0).node.get(PDFName.of("Annots"));
     expect(annots === undefined || (annots instanceof PDFArray && annots.size() === 0)).toBe(true);
+  });
+});
+
+/** The loaded objects of a file as text, to search for what must be gone: every dictionary, every decoded stream. */
+async function everyObject(bytes: Uint8Array): Promise<string> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const out: string[] = [];
+  for (const [, object] of doc.context.enumerateIndirectObjects()) {
+    out.push(object.toString());
+    if (object instanceof PDFRawStream) out.push(Buffer.from(decodePDFRawStream(object).decode()).toString("latin1"));
+  }
+  return out.join("\n");
+}
+
+/** Where the redacted text might still be: the file's bytes, its objects and its decoded streams. */
+async function everywhere(bytes: Uint8Array): Promise<string> {
+  return [raw(bytes), await everyObject(bytes), await everyStream(bytes)].join("\n");
+}
+
+/**
+ * A file with a secret on page 1 and, on page 2, everything that can lead back to page 1 or carry other hidden data:
+ * a link, a jump action, a reply to a note, an attachment, a bookmark, XMP, and a picture whose pixels hold a marker.
+ */
+async function leadsToSecret(): Promise<{ bytes: Uint8Array; secretPage: number }> {
+  const doc = await PDFDocument.create();
+  const ctx = doc.context;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  doc.setTitle("TITLE-LEAK");
+  doc.setAuthor("AUTHOR-LEAK");
+  const secret = doc.addPage([400, 500]);
+  secret.drawText("BODYLEAK-1111", { x: 40, y: 400, size: 14, font });
+  const picture = ctx.register(ctx.stream(Uint8Array.from({ length: 4 * 4 * 3 }, (_, i) => "PIXELLEAK-".charCodeAt(i % 10)), { Type: "XObject", Subtype: "Image", Width: 4, Height: 4, BitsPerComponent: 8, ColorSpace: "DeviceRGB" }));
+  (secret.node.Resources() as PDFDict).set(PDFName.of("XObject"), ctx.obj({ Im0: picture }));
+  secret.pushOperators();
+  secret.node.set(PDFName.of("Contents"), ctx.obj([...(secret.node.lookup(PDFName.of("Contents"), PDFArray).asArray()), ctx.register(ctx.stream("q 100 0 0 100 10 10 cm /Im0 Do Q"))]));
+  const note = ctx.register(ctx.obj({ Type: "Annot", Subtype: "Text", Rect: [300, 300, 320, 320], Contents: PDFString.of("NOTELEAK-2222"), T: PDFString.of("NOTEAUTHOR-3333") }));
+  const attachment = ctx.register(ctx.obj({ Type: "Annot", Subtype: "FileAttachment", Rect: [10, 10, 20, 20], FS: { Type: "Filespec", F: PDFString.of("ATTACHNAME.txt"), EF: { F: ctx.register(ctx.stream("ATTACHLEAK-4444")) } } }));
+  secret.node.set(PDFName.of("Annots"), ctx.obj([note, attachment]));
+
+  const other = doc.addPage([400, 500]);
+  other.drawText("Other page", { x: 40, y: 400, size: 14, font });
+  const link = ctx.register(ctx.obj({ Type: "Annot", Subtype: "Link", Rect: [10, 10, 100, 40], Dest: [secret.ref, "XYZ", 0, 500, 0] }));
+  const jump = ctx.register(ctx.obj({ Type: "Annot", Subtype: "Link", Rect: [10, 50, 100, 80], A: { S: "GoTo", D: [secret.ref, "Fit"] } }));
+  const reply = ctx.register(ctx.obj({ Type: "Annot", Subtype: "Text", Rect: [200, 200, 220, 220], Contents: PDFString.of("Reply"), IRT: note }));
+  other.node.set(PDFName.of("Annots"), ctx.obj([link, jump, reply]));
+
+  // A bookmark, a file attached to the document, and XMP, all naming the secret.
+  const outlineItem = ctx.nextRef();
+  const outlines = ctx.register(ctx.obj({ Type: "Outlines", First: outlineItem, Last: outlineItem, Count: 1 }));
+  ctx.assign(outlineItem, ctx.obj({ Title: PDFString.of("BOOKMARKLEAK-5555"), Parent: outlines, Dest: [secret.ref, "Fit"] }));
+  doc.catalog.set(PDFName.of("Outlines"), outlines);
+  const spec = ctx.register(ctx.obj({ Type: "Filespec", F: PDFString.of("DOCATTACH.txt"), EF: { F: ctx.register(ctx.stream("DOCATTACHLEAK-6666")) } }));
+  doc.catalog.set(PDFName.of("Names"), ctx.obj({ EmbeddedFiles: { Names: [PDFString.of("DOCATTACH.txt"), spec] } }));
+  doc.catalog.set(PDFName.of("Metadata"), ctx.register(ctx.stream("<x:xmpmeta>XMPLEAK-7777</x:xmpmeta>", { Type: "Metadata", Subtype: "XML" })));
+  return { bytes: await doc.save({ useObjectStreams: false }), secretPage: 0 };
+}
+
+describe("what a redacted file still holds", () => {
+  const MARKERS = ["BODYLEAK", "PIXELLEAK", "NOTELEAK", "NOTEAUTHOR", "ATTACHLEAK", "ATTACHNAME", "BOOKMARKLEAK", "DOCATTACH", "XMPLEAK", "TITLE-LEAK", "AUTHOR-LEAK"];
+
+  it("starts from a file that does hold every marker, so the checks below can fail", async () => {
+    const { bytes } = await leadsToSecret();
+    const all = await everywhere(bytes);
+    for (const marker of MARKERS) expect(holds(all, marker), marker).toBe(true);
+  });
+
+  it("carries none of them, even when a page that is kept links, jumps or replies to the redacted one", async () => {
+    const { bytes, secretPage } = await leadsToSecret();
+    const out = await assembleRedacted(bytes, new Map([[secretPage, raster(400, 500)]]));
+    const all = await everywhere(out);
+    for (const marker of MARKERS) expect(holds(all, marker), marker).toBe(false);
+    // The kept page is still there with its own text and its links.
+    expect(await readBack(out, 2)).toBe("Other page");
+    const kept = (await PDFDocument.load(out, { updateMetadata: false })).getPage(1).node.lookup(PDFName.of("Annots"), PDFArray);
+    expect(kept.size()).toBe(3);
+  });
+
+  it("leaves one picture on the redacted page: the one that was painted, not the original", async () => {
+    const { bytes, secretPage } = await leadsToSecret();
+    const painted = raster(400, 500);
+    const out = await assembleRedacted(bytes, new Map([[secretPage, painted]]));
+    const doc = await PDFDocument.load(out, { updateMetadata: false });
+    const images = [...doc.context.enumerateIndirectObjects()].filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype"))?.toString() === "/Image");
+    expect(images).toHaveLength(1);
+    expect(Buffer.from((images[0]?.[1] as PDFRawStream).contents).includes(Buffer.from("PIXELLEAK"))).toBe(false);
+    expect(doc.catalog.get(PDFName.of("Outlines"))).toBeUndefined();
+    expect(doc.catalog.get(PDFName.of("Names"))).toBeUndefined();
+    expect(doc.catalog.get(PDFName.of("Metadata"))).toBeUndefined();
+  });
+
+  it("drops notes and attachments that sat on the redacted page", async () => {
+    const { bytes, secretPage } = await leadsToSecret();
+    const out = await assembleRedacted(bytes, new Map([[secretPage, raster(400, 500)]]));
+    const annots = (await PDFDocument.load(out, { updateMetadata: false })).getPage(0).node.get(PDFName.of("Annots"));
+    expect(annots === undefined || (annots instanceof PDFArray && annots.size() === 0)).toBe(true);
+  });
+
+  it("does not bring back an earlier saved version of a page, or of the redacted one", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    // The page content is written as plain text, so the old words can be found in the bytes of the earlier version.
+    const numbers = ["HISTORYLEAK-kept-page", "HISTORYLEAK-redacted-page"].map((words) => {
+      const page = doc.addPage([300, 300]);
+      page.drawText(".", { x: 0, y: 0, size: 1, font });
+      const key = [...(page.node.Resources()?.lookup(PDFName.of("Font"), PDFDict).keys() ?? [])][0]?.decodeText();
+      const content = doc.context.register(doc.context.stream(`BT /${key} 12 Tf 20 200 Td (${words}) Tj ET`));
+      page.node.set(PDFName.of("Contents"), content);
+      return content.objectNumber;
+    });
+    const saved = await doc.save({ useObjectStreams: false });
+    expect(raw(saved)).toContain("HISTORYLEAK-kept-page");
+    // Both pages are rewritten without the words, the way an editor saves a deletion: the old words stay in the file.
+    let edited = appendRevision(saved, numbers[0] as number, "q Q");
+    edited = appendRevision(edited, numbers[1] as number, "q Q");
+    expect(holds(raw(edited), "HISTORYLEAK")).toBe(true);
+    expect(await readBack(edited, 1)).toBe("");
+
+    const out = await assembleRedacted(edited, new Map([[1, raster(300, 300)]]));
+    expect(holds(await everywhere(out), "HISTORYLEAK")).toBe(false);
   });
 });
 

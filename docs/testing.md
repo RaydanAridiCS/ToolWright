@@ -36,7 +36,7 @@ These are the most numerous and the cheapest. Principles:
 - **Use authoritative vectors.** RFC test vectors for MD5/SHA/HMAC/Base64/CRC-32, the jwt.io sample token, published amortization figures, WCAG contrast ratios, etc. If a standard has test vectors, use them.
 - **Test the boundaries.** MD5's 55/56/64-byte padding boundaries, UTF-8 and emoji, empty input, leap days, DST transitions, month-end clamping.
 - **Test failure.** Every function that can throw has a test for the message users will see.
-- **Make randomness deterministic.** Inject a fake random source; also test statistical properties (e.g. every character class appears, no modulo bias).
+- **Make randomness deterministic.** Inject a fake random source; also test statistical properties (e.g. every character class appears, no modulo bias). `packages/core/tests/randomness.test.ts` runs every generator with `Math.random` switched off and lists the few places where `Math.random` is allowed.
 - **Round-trip properties.** `decode(encode(x)) === x` over many values; `fromRoman(toRoman(n)) === n`; converting every unit to every other and back.
 - **Binary fixtures are built in the test.** The image-metadata and PDF tests construct minimal JPEG/PNG/WebP files and PDFs programmatically, so there are no binary blobs in the repo.
 - **GIF fixtures come from a different encoder.** `scripts/make-gif-fixtures.mjs` (sharp/libvips) writes the files in `packages/core/tests/fixtures/gif/`, so the decoder is checked against GIFs it did not produce. Run the script only to regenerate them.

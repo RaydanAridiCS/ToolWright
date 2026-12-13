@@ -130,6 +130,8 @@ test.describe("Video to GIF", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole("button", { name: /Light theme\. Switch/ }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
+    // Colours fade between themes; measure contrast once the fade has finished, not halfway through it.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 

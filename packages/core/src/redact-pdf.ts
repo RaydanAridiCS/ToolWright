@@ -10,7 +10,7 @@
  * assembling the new PDF. Drawing and painting happen in the tool, where the canvas is. Keep this file free of
  * React, the DOM and the network.
  */
-import { PDFDocument } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName } from "pdf-lib";
 import { loadPdf, PdfError } from "./pdf";
 
 /** A rectangle to black out, in points, on the page as the reader sees it, measured from the page's top-left corner. */
@@ -113,8 +113,34 @@ export interface RasterPage {
 }
 
 /**
+ * Empties the pages that are being replaced, in the copy of the file held in memory (it is never saved). A page that
+ * is copied can point at one of them, for example through a link that jumps to it, and copying follows every such
+ * pointer. Without this, the original page, with its text, would travel into the result as an object no page shows.
+ * The same goes for the notes and fields on those pages, which other annotations can point at. What is left of a page
+ * is its size and rotation, and of an annotation its kind and place.
+ */
+function emptyReplacedPages(source: PDFDocument, indexes: Iterable<number>): void {
+  const keepOnPage = new Set(["Type", "MediaBox", "CropBox", "Rotate", "Parent"]);
+  const keepOnAnnotation = new Set(["Type", "Subtype", "Rect"]);
+  const strip = (dict: PDFDict, keep: Set<string>) => {
+    for (const key of dict.keys()) if (!keep.has(key.decodeText())) dict.delete(key);
+  };
+  for (const index of indexes) {
+    const node = source.getPage(index).node;
+    const annots = node.lookupMaybe(PDFName.of("Annots"), PDFArray);
+    if (annots)
+      for (let i = 0; i < annots.size(); i++) {
+        const annot = annots.lookupMaybe(i, PDFDict);
+        if (annot) strip(annot, keepOnAnnotation);
+      }
+    strip(node, keepOnPage);
+  }
+}
+
+/**
  * Build the result: pages in `rasters` are replaced by their pictures; every other page is copied as it was.
- * Nothing else is carried over from the original (no bookmarks, form fields, attachments, scripts or properties).
+ * Nothing else is carried over from the original (no bookmarks, form fields, attachments, scripts or properties), except
+ * what sits on the pages that were copied as they were: their links, notes and fields stay with them.
  */
 export async function assembleRedacted(original: Uint8Array, rasters: ReadonlyMap<number, RasterPage>): Promise<Uint8Array> {
   const source = await loadPdf(original);
@@ -122,6 +148,7 @@ export async function assembleRedacted(original: Uint8Array, rasters: ReadonlyMa
   if (rasters.size === 0) throw new PdfError("There is nothing to redact. Mark an area first.");
   for (const index of rasters.keys()) if (!Number.isInteger(index) || index < 0 || index >= count) throw new PdfError(`Page ${index + 1} does not exist in this PDF.`);
 
+  emptyReplacedPages(source, rasters.keys());
   const out = await PDFDocument.create();
   for (let i = 0; i < count; i++) {
     const raster = rasters.get(i);

@@ -9,7 +9,7 @@ Toolwright opens files supplied directly by the visitor inside their browser tab
    tabnabbing on links).
 
 This document records every file-parsing path in the repository, its limits, its execution context, and its rendering
-safeguards.
+safeguards. The wider picture, including who the site defends against, is in [threat-model.md](threat-model.md).
 
 ## File parser inventory
 

@@ -4,6 +4,15 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Security: Redact PDF, Protect PDF and a review of the tools that promise security
+
+- **Fixed: Redact PDF.** In some files, content from a redacted page could still be present in the saved file. The redacted pages, and the notes and fields on them, are now emptied in the working copy before any other page is copied. If you redacted a PDF with an earlier version and it has to stay private, redact it again. Tests in `packages/core/tests/redact-pdf.test.ts` read the saved file's bytes, objects and streams for page text, the picture under a box, notes, attachments, form values, bookmarks, properties, XMP and earlier saved versions.
+- **Fixed: Protect PDF.** The owner password made when none is given used a character mapping that made some characters slightly likelier than others. It now uses the same unbiased sampling as the other generators.
+- **Added: a rule for `Math.random`.** `packages/core/tests/randomness.test.ts` lists every use of `Math.random` in the source with its reason, fails on a new one, and runs the password, passphrase, ID, PDF protection and file encryption code with `Math.random` switched off.
+- **Tests: Sanitize PDF** now also checks associated files and the words of an earlier saved version left in the file by an appended update.
+- **Copy corrected:** Password Generator (a required character set makes small sets slightly likelier), Unique ID Generator, JWT Generator, Protect PDF (guessing, and what encryption does not hide), Redact PDF (what stays on pages without a box) and Sanitize PDF (what it leaves in the file).
+- **New: [the threat model](docs/security/threat-model.md)**, with a review of the service worker. Parts that need an outside reader are marked there. Encrypt & Decrypt File or Text is still waiting on an outside cryptography review.
+
 ### Added: PowerPoint to Markdown
 
 - **New tool: `/tools/powerpoint-to-markdown`.** Reads a .pptx in the browser and writes one Markdown heading per slide (its title, with the slide number as an option), then the slide's text top to bottom: bullets at their indent levels, numbered points numbered, bold, italic and safe links kept, tables as Markdown tables, picture alt text as a description line, and speaker notes as a quote. Slide numbers, dates and footers are left out; hidden slides are skipped unless asked for; charts and diagrams are counted and reported. Old .ppt files get a message saying how to save them as .pptx. Shows the token count of the result.

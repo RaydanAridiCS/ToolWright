@@ -43,7 +43,7 @@
 `
 `- **Pure and synchronous when possible.** Take inputs, return outputs. Use `async` only for Web Crypto or streams.
 `- **Throw `Error`s with messages a non-developer can act on.** The UI shows `error.message` as-is: "Input is not valid Base64 (bad length)." beats "Invalid argument".
-`- **Make randomness injectable** (`random: () => number` or `RandomBytes`) so tests are deterministic. Always use `crypto.getRandomValues` in production code for anything security-related; never `Math.random`.
+`- **Make randomness injectable** (`random: () => number` or `RandomBytes`) so tests are deterministic. Always use `crypto.getRandomValues` in production code for anything security-related; never `Math.random`. A password, key, salt, nonce, token or id is security-related; filler text, a list key or a shape seed is not. `packages/core/tests/randomness.test.ts` lists every `Math.random` in the source with its reason and fails on a new one, so a tool that needs `Math.random` for a harmless value adds a line there. Map random bytes onto a set of characters with `randomString` (rejection sampling), never with `byte % size`.
 `- **Handle the awkward inputs:** empty strings, unicode (emoji, combining marks), very long input, `\r\n` line endings.
 `- **No React, DOM, `window`, `fetch` or `localStorage`.** If you need canvas or files, keep that in the tool's `Tool.tsx` or `packages/tools/src/shared` and pass bytes into `core`.
 `

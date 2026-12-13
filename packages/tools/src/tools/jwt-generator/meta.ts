@@ -38,7 +38,7 @@ export default defineTool({
   faq: [
     {
       question: "Is it safe to enter my secret key here?",
-      answer: "Signing happens entirely in your browser using the native Web Crypto API. No token or secret is ever transmitted over the network.",
+      answer: "Signing happens in your browser with the Web Crypto API, and the page makes no network request with your token or secret. Still, use a test secret rather than a production key: anything you type into a web page can be read by a browser extension or malware on your device.",
     },
     {
       question: "What is an unsecured JWT?",

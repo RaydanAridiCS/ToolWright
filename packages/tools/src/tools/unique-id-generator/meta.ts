@@ -33,7 +33,7 @@ export default defineTool({
   howTo: ["Choose UUID v4, UUID v7, ULID or NanoID.", "Set how many you need.", "Copy the list."],
   faq: [
     { question: "Which should I use, UUID v4 or v7?", answer: "v4 is fully random. v7 starts with a timestamp so values sort by creation time, which is friendlier to database indexes. Both are fine for uniqueness." },
-    { question: "How random are these IDs?", answer: "They use crypto.getRandomValues, the same cryptographically secure source browsers use for TLS keys." },
+    { question: "How random are these IDs?", answer: "The random bits come from crypto.getRandomValues, the browser's cryptographically secure random generator, never Math.random. UUID v4 has 122 random bits, v7 has 74, ULID has 80 and NanoID depends on its length. Do not use an ID as a password or a secret: use the Password Generator for that." },
     { question: "How are ULID and NanoID different from UUID?", answer: "ULID is 26 characters long, URL-safe and time-sortable like UUID v7. NanoID is a compact random string (default 21 characters, configurable from 4 to 64) suited to URLs and short IDs." },
     { question: "How many IDs can I generate at once?", answer: "Up to 1,000 IDs in one batch, with options for uppercase and removing hyphens from UUIDs. Nothing is sent to a server or stored in the URL." },
   ],

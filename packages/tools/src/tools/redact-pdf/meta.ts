@@ -28,11 +28,11 @@ export default defineTool({
     },
     {
       question: "What changes in the pages I redact?",
-      answer: "They become pictures. The text on them can no longer be selected or searched, and links and notes on them are gone. Pages without a box are copied as they were, with their text, unless you turn on every page.",
+      answer: "They become pictures. The text on them can no longer be selected or searched, and links and notes on them are gone. Pages without a box are copied as they were, with their text, links, notes and form fields, unless you turn on every page. A word that also appears on a page with no box stays there: search for it to mark every match.",
     },
     {
       question: "Does it remove the author, title and bookmarks?",
-      answer: "Yes. The result is a new file that carries none of the original document properties, bookmarks, form fields or attachments. It only says that Toolwright made it.",
+      answer: "Yes. The result is a new file that carries none of the original document properties, bookmarks, document-level attachments or earlier saved versions. It only says that Toolwright made it. Links, notes and form fields on a page without a box stay with that page.",
     },
     {
       question: "Can it find the text for me?",

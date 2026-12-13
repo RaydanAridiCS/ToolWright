@@ -7,7 +7,8 @@ Toolwright's promise is that your data stays on your device, so we take security
 - Any way a tool could transmit user input or files to a server or third party.
 - A weakness in the Content Security Policy or other security headers.
 - Cross-site scripting (XSS) or HTML injection, for example via Markdown, SVG or QR content.
-- Incorrect cryptographic behavior in the password, ID, hash or JWT tools (for example, biased or predictable randomness).
+- Incorrect cryptographic behavior in the password, ID, hash, JWT or PDF protection tools (for example, biased or predictable randomness).
+- Content that a tool says it removed (Redact PDF, Sanitize PDF, EXIF & Metadata Remover) but that is still in the file it produces.
 - Problems in the tool-request API: injection, authentication or rate-limit bypass, or leakage of stored data.
 - Vulnerable dependencies that are actually reachable.
 
@@ -34,6 +35,7 @@ We aim to acknowledge reports within 3 working days and to ship a fix or mitigat
 
 ## Scope notes
 
+- The threat model, [docs/security/threat-model.md](docs/security/threat-model.md), says what the site protects, from whom, where each control lives in the code, and what each tool that makes a security promise does not do. Parts that need an outside reader are marked there.
 - Toolwright has no user accounts and stores no personal data. The only server-side data is the request board (idea text and a one-way hash of an anonymous browser code).
 - A compromised device or malicious browser extension can read any web page; that is outside what a website can defend against.
 - The cipher tools (ROT13, Caesar, Morse) are intentionally not secure and are labelled as such.

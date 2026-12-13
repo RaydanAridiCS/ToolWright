@@ -32,6 +32,7 @@ import {
   type PDFObject,
 } from "pdf-lib";
 import { md5Bytes, toHex } from "./hash";
+import { randomString, type RandomBytes } from "./ids";
 import { PdfError } from "./pdf";
 
 /** Thrown when the password does not open the file. The UI asks again. */
@@ -529,10 +530,15 @@ async function revision6(fileKey: Uint8Array, userPassword: string, ownerPasswor
   return { u, ue, o, oe, perms };
 }
 
-/** A readable random password, used as the owner password when none is given. */
-export function randomOwnerPassword(length = 20): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-  return Array.from(randomBytes(length), (b) => alphabet[b % alphabet.length]).join("");
+/** The letters and digits an owner password is made of, without the look-alikes I, O, l, o, 0 and 1. */
+export const OWNER_PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+
+/**
+ * A readable random password, used as the owner password when none is given. The alphabet has 56 characters, which does
+ * not divide 256, so `randomString` throws away the random bytes that would make some characters likelier than others.
+ */
+export function randomOwnerPassword(length = 20, random: RandomBytes = randomBytes): string {
+  return randomString(length, OWNER_PASSWORD_ALPHABET, random);
 }
 
 export interface EncryptResult {
