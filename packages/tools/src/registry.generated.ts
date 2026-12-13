@@ -154,6 +154,7 @@ import meta_url_cleaner from "./tools/url-cleaner/meta";
 import meta_url_encoder from "./tools/url-encoder/meta";
 import meta_url_parser from "./tools/url-parser/meta";
 import meta_utm_builder from "./tools/utm-builder/meta";
+import meta_video_to_gif from "./tools/video-to-gif/meta";
 import meta_watermark_image from "./tools/watermark-image/meta";
 import meta_whitespace_cleaner from "./tools/whitespace-cleaner/meta";
 import meta_word_counter from "./tools/word-counter/meta";
@@ -319,6 +320,7 @@ export const tools: readonly ToolMeta[] = [
   meta_url_encoder,
   meta_url_parser,
   meta_utm_builder,
+  meta_video_to_gif,
   meta_watermark_image,
   meta_whitespace_cleaner,
   meta_word_counter,

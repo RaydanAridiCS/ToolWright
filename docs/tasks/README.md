@@ -26,7 +26,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 020 | New tool | [Word to PDF](020-word-to-pdf.md) | agent | done (2026-12-12) |
 | 021 | New tool | [PDF tables to CSV and Excel](021-pdf-tables-to-csv-and-excel.md) | agent | done (2026-12-12) |
 | 022 | New tool | [Image background remover (research first)](022-background-remover.md) | agent researches, owner decides | todo |
-| 023 | New tool | [Video to GIF](023-video-to-gif.md) | agent | todo |
+| 023 | New tool | [Video to GIF](023-video-to-gif.md) | agent | waiting on owner: hand check in Firefox and Safari |
 | 024 | New tool | [Add text and a watermark to images](024-add-text-and-watermark-to-images.md) | agent | done (2026-12-12) |
 | 025 | New tool | [Zip files and Unzip files](025-zip-and-unzip.md) | agent | done (2026-12-12) |
 | 026 | New tool | [QR code scanner from an image](026-qr-code-scanner.md) | agent | done (2026-12-12) |

@@ -86,6 +86,7 @@ const PAGES = [
   "/tools/svg-shape-generator",
   "/tools/gif-maker",
   "/tools/gif-editor",
+  "/tools/video-to-gif",
   "/tools/image-crop",
   "/tools/pdf-to-images",
   "/tools/pdf-to-text",

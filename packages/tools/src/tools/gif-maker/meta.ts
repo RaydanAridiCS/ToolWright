@@ -36,7 +36,7 @@ export default defineTool({
     },
     {
       question: "Can it make a GIF from a video?",
-      answer: "No. This tool joins pictures. To use a video, save its frames as pictures first.",
+      answer: "Not here: this tool joins pictures. Use Video to GIF, which reads the frames from a video for you.",
     },
     {
       question: "Why can I not set a delay below 20 ms?",
@@ -44,5 +44,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "gif-editor", text: "Already have a GIF? Trim, resize or shrink it in the GIF Editor." },
-  related: ["gif-editor", "image-resizer", "image-converter", "image-compressor"],
+  related: ["gif-editor", "video-to-gif", "image-resizer", "image-converter", "image-compressor"],
 });

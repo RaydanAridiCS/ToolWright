@@ -21,6 +21,13 @@ export default function Tool() {
   const [busy, setBusy] = useState<"edit" | "split" | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
+  // Before the hand-off hook: its effect loads a GIF sent from another tool, and needs the session by then.
+  useEffect(() => {
+    const s = new GifSession();
+    session.current = s;
+    return () => s.dispose();
+  }, []);
+
   const handoff = useImageHandoff(([incoming]) => {
     if (incoming) void load(incoming);
   });
@@ -39,12 +46,6 @@ export default function Tool() {
   const [loops, setLoops] = useState("1");
   const [colors, setColors] = useState("256");
   const [optimize, setOptimize] = useState(true);
-
-  useEffect(() => {
-    const s = new GifSession();
-    session.current = s;
-    return () => s.dispose();
-  }, []);
 
   const originalUrl = useObjectUrl(file);
   const resultUrl = useObjectUrl(result?.blob ?? null);

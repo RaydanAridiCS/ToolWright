@@ -15,6 +15,8 @@ export const WORKER_TIMEOUTS = {
   imageTraceMs: 45_000,
   zipMs: 45_000,
   gifMs: 60_000,
+  /** Not a worker: how long a video may go without producing the next frame before Video to GIF gives up. */
+  videoSeekMs: 15_000,
   heicMs: 60_000,
   pdfCompressMs: 60_000,
   wordMs: 120_000,

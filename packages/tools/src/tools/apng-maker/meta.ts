@@ -53,5 +53,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "gif-maker", text: "Prefer GIF? Turn images into an animated GIF instead." },
-  related: ["gif-maker", "image-resizer", "image-converter", "image-compressor"],
+  related: ["gif-maker", "video-to-gif", "image-resizer", "image-converter", "image-compressor"],
 });

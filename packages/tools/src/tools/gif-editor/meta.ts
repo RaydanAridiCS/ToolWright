@@ -58,5 +58,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "gif-maker", text: "Starting from pictures instead? Make a GIF from a set of images." },
-  related: ["gif-maker", "image-compressor", "image-resizer", "image-converter"],
+  related: ["gif-maker", "video-to-gif", "image-compressor", "image-resizer", "image-converter"],
 });
