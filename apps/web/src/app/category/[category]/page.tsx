@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, isCategoryId, toolsByCategory, type ToolMeta } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
+import { competitorsByKind } from "../../../content/comparisons";
 import { FaqList } from "../../../components/faq-list";
 import { JsonLd } from "../../../components/json-ld";
 import { Ledger } from "../../../components/ledger";
@@ -40,6 +41,7 @@ export default async function CategoryPage({ params }: Props) {
 
   const categorySlugs = new Set(list.map((t) => t.slug));
   const guides = GUIDES.filter((g) => g.tools.some((slug) => categorySlugs.has(slug)));
+  const comparisons = category === "pdf" || category === "image" ? competitorsByKind(category) : [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -162,6 +164,43 @@ export default async function CategoryPage({ params }: Props) {
           <FaqList items={content.faq} />
         </div>
       </section>
+
+      {comparisons.length > 0 ? (
+        <section aria-labelledby="category-comparisons" className="mt-16 max-w-3xl">
+          <h2 id="category-comparisons" className="font-display text-3xl font-extrabold tracking-tight">
+            {category === "pdf" ? "Compare PDF tools" : "Compare image tools"}
+          </h2>
+          <p className="mt-2 text-base text-muted-foreground">
+            Sourced, dated comparisons between Toolwright&rsquo;s browser-only tools and server-based services.
+          </p>
+          <ol className="mt-6 border-t border-foreground">
+            {comparisons.map((comp, i) => (
+              <li key={comp.id} className="flex items-baseline gap-5 border-b border-border py-3.5">
+                <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/compare/${comp.id}`}
+                    className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+                  >
+                    Toolwright vs {comp.name}
+                  </Link>
+                  <p className="mt-1 text-sm text-muted-foreground">{comp.seoDescription}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-sm">
+            <Link
+              href="/compare"
+              className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+            >
+              See all services side by side
+            </Link>
+          </p>
+        </section>
+      ) : null}
 
       <nav aria-label="Other drawers" className="mt-16">
         <h2 className="label-plate mb-3 text-foreground">Other drawers</h2>

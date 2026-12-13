@@ -1,6 +1,6 @@
 # 005 Competitor pages: Toolwright next to iLovePDF, Smallpdf, Adobe Acrobat online, PDF24 and TinyPNG
 
-Status: todo
+Status: waiting on owner: approve the text (2026-12-13)
 
 Depends on: 004 (data file, rules, hub). Do 002 first if possible: its saved measurements fill the "where is the file
 processed" row.

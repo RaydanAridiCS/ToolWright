@@ -1,6 +1,6 @@
 # 006 Compact comparison block on PDF and image tool pages
 
-Status: todo
+Status: waiting on owner: approve the text (2026-12-13)
 
 Depends on: 004 and 005.
 

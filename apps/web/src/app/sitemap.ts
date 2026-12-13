@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CATEGORIES, IMAGE_PAIRS, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
+import { COMPARISON_DATA } from "../content/comparisons";
 import lastmod from "../lib/lastmod.generated.json";
 import { absoluteUrl } from "../lib/site";
 
@@ -29,5 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/requests", pageDates["/requests"]),
     entry("/changelog", pageDates["/changelog"]),
     entry("/compare", pageDates["/compare"]),
+    ...COMPARISON_DATA.competitors.map((c) => entry(`/compare/${c.id}`, pageDates["/compare"])),
   ];
 }

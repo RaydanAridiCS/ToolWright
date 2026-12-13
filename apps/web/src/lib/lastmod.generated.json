@@ -41,7 +41,7 @@
     "graphql-validator": "2026-11-04",
     "grayscale-pdf": "2026-11-16",
     "hash-generator": "2026-12-12",
-    "heic-to-jpg": "2026-12-12",
+    "heic-to-jpg": "2026-12-13",
     "hex-binary-converter": "2026-10-31",
     "html-entities": "2026-10-31",
     "html-formatter": "2026-12-12",
@@ -83,7 +83,7 @@
     "markdown-to-pdf": "2026-12-13",
     "markdown-to-word": "2026-12-05",
     "meeting-planner": "2026-10-31",
-    "merge-pdf": "2026-12-12",
+    "merge-pdf": "2026-12-13",
     "mermaid-editor": "2026-11-10",
     "mime-types": "2026-10-31",
     "mortgage-affordability-calculator": "2026-10-31",
@@ -149,7 +149,7 @@
     "unit-converter": "2026-12-11",
     "unit-price-comparison": "2026-10-31",
     "unlock-pdf": "2026-11-15",
-    "unzip-files": "2026-12-12",
+    "unzip-files": "2026-12-13",
     "url-cleaner": "2026-12-12",
     "url-encoder": "2026-12-11",
     "url-parser": "2026-12-12",
@@ -159,10 +159,10 @@
     "word-counter": "2026-12-11",
     "word-frequency": "2026-10-31",
     "word-to-markdown": "2026-12-05",
-    "word-to-pdf": "2026-12-12",
+    "word-to-pdf": "2026-12-13",
     "xml-formatter": "2026-10-31",
     "yaml-validator": "2026-10-31",
-    "zip-files": "2026-12-12"
+    "zip-files": "2026-12-13"
   },
   "pages": {
     "/": "2026-10-31",
@@ -173,6 +173,6 @@
     "/requests": "2026-12-11",
     "/convert": "2026-12-11",
     "/changelog": "2026-12-05",
-    "/compare": "2026-12-12"
+    "/compare": "2026-12-13"
   }
 }

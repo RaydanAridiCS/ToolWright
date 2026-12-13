@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
+import { COMPARISON_DATA } from "../src/content/comparisons";
 import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowTrainingCrawlers } from "../src/lib/crawler-policy";
 import { HOME_FAQ } from "../src/lib/home-faq";
 import { buildSiteAtomFeed, getChangelogReleases } from "../src/lib/changelog";
@@ -189,6 +190,9 @@ describe("structured data", () => {
     }
     expect(entries.find((e) => e.url === absoluteUrl("/changelog"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(entries.find((e) => e.url === absoluteUrl("/compare"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const comp of COMPARISON_DATA.competitors) {
+      expect(entries.find((e) => e.url === absoluteUrl(`/compare/${comp.id}`))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 });
 
@@ -282,6 +286,10 @@ describe("llms.txt", () => {
     for (const p of IMAGE_PAIRS) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
     expect(short).toContain(absoluteUrl("/changelog"));
     expect(short).toContain(absoluteUrl("/compare"));
+    for (const comp of COMPARISON_DATA.competitors) {
+      expect(short, comp.id).toContain(absoluteUrl(`/compare/${comp.id}`));
+      expect(full, comp.id).toContain(absoluteUrl(`/compare/${comp.id}`));
+    }
     expect(short).toContain(absoluteUrl("/feed.xml"));
   });
 
@@ -333,16 +341,17 @@ describe("internal links in page source", () => {
       return /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
     });
 
-  it("every literal /guides/, /tools/, /convert/ and /category/ link in apps/web/src points to a real slug", () => {
+  it("every literal /guides/, /tools/, /convert/, /category/ and /compare/ link in apps/web/src points to a real slug", () => {
     const valid = {
       guides: new Set(GUIDES.map((g) => g.slug)),
       tools: new Set(tools.map((t) => t.slug)),
       convert: new Set(IMAGE_PAIRS.map((p) => p.slug)),
       category: new Set(CATEGORIES.map((c) => c.id)),
+      compare: new Set(COMPARISON_DATA.competitors.map((c) => c.id)),
     };
     const srcRoot = path.resolve(import.meta.dirname, "../src");
     const files = walk(srcRoot);
-    const linkPattern = /(["'`])\/(guides|tools|convert|category)\/([a-z0-9-]+)(?=[#?"'`/])/g;
+    const linkPattern = /(["'`])\/(guides|tools|convert|category|compare)\/([a-z0-9-]+)(?=[#?"'`/])/g;
     const broken: string[] = [];
     let checked = 0;
 

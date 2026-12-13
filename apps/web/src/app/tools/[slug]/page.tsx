@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Plate, StatusLine } from "@toolwright/ui";
 import { CATEGORY_BY_ID, IMAGE_PAIRS, getTool, relatedTools, tools } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
+import { ComparisonBlock } from "../../../components/comparison-block";
 import { FavoriteButton } from "../../../components/favorite-button";
 import { JsonLd } from "../../../components/json-ld";
 import { Ledger, catalogueNumber } from "../../../components/ledger";
@@ -164,6 +165,8 @@ export default async function ToolPage({ params }: Props) {
               </div>
             </section>
           ) : null}
+
+          <ComparisonBlock category={tool.category} />
 
           {guides.length > 0 ? (
             <section aria-labelledby="guides">

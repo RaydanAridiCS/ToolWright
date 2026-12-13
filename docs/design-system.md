@@ -129,6 +129,8 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `home/Ticket` | "Tool N is yours to name" (N = tool count + 1): the request-board entry point; prefills `/requests?title=`. |
 | `Logo` / `LogoMark` | Flat mark and wordmark, themed. |
 | `SiteHeader`, `MobileMenu`, `SiteFooter`, `CommandPalette` | Chrome. Solid paper header with an ink rule; mobile menu is a full-screen numbered index; palette selection is marked with lime. |
+| `ComparisonTable`, `ComparisonTally`, `ComparisonLegend` | Sourced comparison table and tally strip using `--success`, `--warning`, `--danger` and `--border` left accent bars paired with square mono status stamps and icons (never color alone). Wrapped in a keyboard-focusable scroll region. |
+| `ComparisonBlock` | Compact server-rendered 3-row comparison block shown after the FAQ on PDF and image tool pages only (never other categories). |
 
 ### CSS utilities (`globals.css`)
 

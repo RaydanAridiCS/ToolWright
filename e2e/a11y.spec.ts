@@ -29,6 +29,8 @@ const PAGES = [
   "/contribute",
   "/changelog",
   "/compare",
+  "/compare/ilovepdf",
+  "/compare/tinypng",
   "/convert/jpg-to-png",
   "/convert/png-to-jpg",
   "/convert/webp-to-jpg",

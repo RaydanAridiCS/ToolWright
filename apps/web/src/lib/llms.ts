@@ -1,5 +1,6 @@
 import { CATEGORIES, IMAGE_PAIRS, popularTools, toolsByCategory, tools, type ToolMeta } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
+import { COMPARISON_DATA } from "../content/comparisons";
 import { SITE, absoluteUrl } from "./site";
 
 /**
@@ -32,8 +33,14 @@ export function buildLlmsTxt(): string {
   lines.push("", "## Guides", "");
   for (const g of GUIDES) lines.push(link(g.h1, `/guides/${g.slug}`));
 
+  lines.push("", "## Comparisons", "");
+  lines.push(link("Compare Toolwright", "/compare", "sourced comparison with other online PDF and image tools"));
+  for (const c of COMPARISON_DATA.competitors) {
+    lines.push(link(`Toolwright vs ${c.name}`, `/compare/${c.id}`, c.h1));
+  }
+
   lines.push("", "## More", "");
-  lines.push(link("All tools", "/tools"), link("Compare Toolwright", "/compare", "sourced comparison with other online PDF and image tools"), link("Changelog", "/changelog", "new tools, fixes and improvements as they ship"), link("How privacy works", "/privacy", "how the no-upload promise is enforced and how to check it yourself"));
+  lines.push(link("All tools", "/tools"), link("Changelog", "/changelog", "new tools, fixes and improvements as they ship"), link("How privacy works", "/privacy", "how the no-upload promise is enforced and how to check it yourself"));
   lines.push(link("Atom feed", "/feed.xml", "guides and changelog updates"), link("Every tool with its steps and FAQ, as one file", "/llms-full.txt"), link("Sitemap", "/sitemap.xml"), "");
   return lines.join("\n");
 }
@@ -59,5 +66,10 @@ export function buildLlmsFullTxt(): string {
   }
   lines.push("## Guides", "");
   for (const g of GUIDES) lines.push(`### ${g.h1}`, "", `URL: ${absoluteUrl(`/guides/${g.slug}`)}`, "", g.answer, "");
+  lines.push("## Comparisons", "");
+  for (const c of COMPARISON_DATA.competitors) {
+    lines.push(`### ${c.h1}`, "", `URL: ${absoluteUrl(`/compare/${c.id}`)}`, "", c.answer, "");
+    for (const f of c.faq) lines.push(`Q: ${f.question}`, `A: ${f.answer}`, "");
+  }
   return lines.join("\n");
 }

@@ -129,7 +129,9 @@ Guides are bylined to the Toolwright team and say so; the policy ("every stateme
 ## Comparison pages
 
 Comparison pages name other companies, so they follow stricter rules than ordinary copy. All comparison data lives in
-`apps/web/src/content/comparisons.ts` and is rendered by `/compare` (and any per-competitor pages built on top of it).
+`apps/web/src/content/comparisons.ts` and is rendered by the hub (`/compare`), dedicated one-to-one competitor pages
+(`/compare/[competitor]` for iLovePDF, Smallpdf, Adobe Acrobat online, PDF24 and TinyPNG), and the compact
+`ComparisonBlock` shown after the FAQ on PDF and image tool pages (no other categories).
 
 - **Facts only, each with a source and a date.** Every claim carries a `sourceUrl`, an ISO `checked` date, and a `basis`
   of either `their-page` (stated on the service's own published pricing, FAQ, security or terms page) or `measured` (a
@@ -145,7 +147,7 @@ Comparison pages name other companies, so they follow stricter rules than ordina
 - **Uploading is not proof of misuse.** Say plainly that server-side processing is a normal architecture choice; the
   factual difference is whether a copy of the file leaves the visitor's device.
 - **Re-check every 6 months.** `apps/web/tests/comparisons.test.ts` fails if any claim is missing a source or date, is
-  older than 183 days, cites a missing measurement file, or uses a banned word.
+  older than 183 days, cites a missing measurement file, or uses a banned word. Next scheduled re-check: **2027-06-13**.
 - **Owner sign-off before publishing.** Because comparison pages name other companies, the owner reads and approves
   every row before deployment.
 
@@ -155,7 +157,7 @@ When someone pastes a Toolwright link into a chat or a post, the app reads the p
 
 How it is built:
 
-- `pageMetadata()` in `apps/web/src/lib/seo.ts` is the only place that writes a page's social tags. Every page gets its own card at `<path>/opengraph-image`: `/opengraph-image`, `/tools/opengraph-image`, `/tools/<slug>/opengraph-image`, `/category/<id>/opengraph-image`, `/guides/opengraph-image`, `/guides/<slug>/opengraph-image`, `/requests/...`, `/about/...`, `/privacy/...` and `/contribute/...`. Before this, every page except the tools shared the home card, whose caption read "TOOL CATALOGUE".
+- `pageMetadata()` in `apps/web/src/lib/seo.ts` is the only place that writes a page's social tags. Every page gets its own card at `<path>/opengraph-image`: `/opengraph-image`, `/tools/opengraph-image`, `/tools/<slug>/opengraph-image`, `/category/<id>/opengraph-image`, `/guides/opengraph-image`, `/guides/<slug>/opengraph-image`, `/compare/opengraph-image`, `/compare/<competitor>/opengraph-image`, `/requests/...`, `/about/...`, `/privacy/...` and `/contribute/...`. Before this, every page except the tools shared the home card, whose caption read "TOOL CATALOGUE".
 - Cards are drawn at build time by `renderOgCard()` in `apps/web/src/lib/og-card.tsx` (a printed plate with the name, a marker bar and one or two lines of text). Long names step down in size so they stay on two lines, and `shortLine()` ends a tagline at a whole sentence.
 - The image entry carries what crawlers read: an absolute `https://` URL, `og:image:type` (`image/png`), `og:image:width` and `height` (1200 by 630), `og:image:alt` and `og:image:secure_url`. Guides use `og:type` `article` with their real published and modified dates; everything else is `website`.
 - WhatsApp may skip images over about 300 KB. The cards are 55 to 80 KB.
