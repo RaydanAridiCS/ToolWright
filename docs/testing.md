@@ -87,7 +87,7 @@ Tips:
 | `a11y.spec.ts` | axe-core (WCAG 2.0/2.1 A + AA) on ~22 pages in **light and dark** themes, the command palette, focus visibility, reduced motion. |
 | `responsive.spec.ts` | No horizontal scroll on key pages at desktop and phone widths; mobile menu; tap-target size. |
 | `offline.spec.ts` | After a tool is opened, it keeps working with the network off; unvisited pages fall back to the offline page. |
-| `visual.spec.ts` | Optional `@visual` snapshots (home, catalogue, two tools, request board, light and dark). Baselines are per-OS, so they are excluded from the default run and from CI: `pnpm run e2e:visual -- --update-snapshots`, then `pnpm run e2e:visual`. |
+| `visual.spec.ts` | Optional `@visual` snapshots (home, catalogue, two tools, request board, light and dark). Baselines are per-OS, so they are excluded from the default run and from CI. See [Quality gates](#quality-gates). |
 | `home.spec.ts` | Home page (headline, working bench, network ledger reads 0, "Try to make it leak" is blocked, no gradient/blur in computed styles), command palette (keyboard and pointer), theme switching, static pages, 404, sitemap/robots/manifest. |
 | `more-tools.spec.ts` | Crop, Rotate & Flip, PDF to Images, PDF to Text, XML Formatter, IP & Subnet Calculator and Barcode Generator in the production build: downloads with correct bytes and sizes, the EXIF turn of a photo, ZIP contents read back with fflate, keyboard use of the crop box, errors in words, no outside requests, and an axe scan of each tool with content on screen. |
 | `seo.spec.ts` | Fetches raw HTML **without running JavaScript** for a sample of tool pages, a category, `/tools`, the home page and a guide, and checks the title (60 characters or fewer, brand once), description, canonical, one H1, the answer paragraph, FAQ and JSON-LD (FAQ and steps in the markup equal the markup's data, no ratings); that every URL in the sitemap answers 200 with a self-canonical and one H1; `robots.txt`, `llms.txt`, `llms-full.txt` and the sitemap dates; the 308 for a trailing slash and for the www host; a real 404; noindex on the API and the offline page; and that the CSP is intact. Also checks link previews: every page in the sitemap names a card that answers 200 as a 1200x630 PNG under 300 KB, and requests that identify as WhatsApp, Facebook, X, LinkedIn, Telegram, Slack and Discord get the tags inside `<head>`, near the top.
@@ -107,10 +107,74 @@ expect(tracker.external(baseURL!)).toEqual([]);
 
 ## Coverage
 
-`pnpm run test:coverage` reports coverage for `packages/*/src` (generated files and barrel `index.ts` files excluded). Coverage is a tool for finding untested code, not a target to game — prefer a test that would catch a real bug over one that merely executes a line.
+`pnpm run test:coverage` reports coverage for `packages/*/src` (generated files and barrel `index.ts` files excluded). Coverage is a tool for finding untested code, not a target to game — prefer a test that would catch a real bug over one that merely executes a line. The floor below only stops it from falling.
+
+## Quality gates
+
+Three automatic gates and one manual check. CI runs the first two on every push and pull request; each fails the build.
+
+| Gate | Command | Fails when |
+| --- | --- | --- |
+| Coverage floor | `pnpm run test:coverage` (the `verify` job) | Statements or lines drop below 70.5%, branches below 80.5% or functions below 64%. The numbers are in `vitest.config.ts`. |
+| Size budgets | `pnpm run build` then `pnpm run check:bundle` (the `bundle-size` job) | The JavaScript every page loads grows past its budget, or a tool page's first-load JavaScript does. |
+| Visual snapshots | `pnpm run e2e:visual` (local only) | A page no longer matches its baseline. |
+| Lab check | A Lighthouse run (manual, below) | Nothing fails automatically. |
+
+### Coverage floor
+
+The floor was set on 2026-12-13, just under what the suite measured: statements and lines 70.81%, branches 81.06%, functions 64.59%. **Raise a number when coverage rises**, so the gain cannot be lost. Lower one only with the reason in the commit message. Do not write a test only to move a number; the floor exists to catch a drop, not to set a target.
+
+### Size budgets
+
+`scripts/check-bundle-size.mjs` reads the production build and checks two numbers, both as gzip bytes:
+
+- **Shared:** the JavaScript every page loads (the chunks in the first load of every route). Budget 313 KB; measured 303.7 KB.
+- **Tool page:** the chunks of the `/tools/[slug]` route plus the chunks of that tool's own code, which is what loads before the tool is usable. Default budget 368 KB; the largest ordinary tool measured 356.7 KB and a typical one 327 KB. A library a tool loads later, on demand or in a worker, is not counted.
+
+Tools that load a heavy library as part of their first screen have their own budget in `ALLOW_LIBRARIES` and `ALLOW_TOOLS` at the top of the script, each with a reason. Today that is pdf-lib (49 PDF tools, 510 to 560 KB measured, budget 578 KB) and the SQL Formatter (394 KB measured, budget 406 KB). An entry that no tool matches fails the check, so the lists cannot go stale. Every budget is about 3% above the measured value, so the check passes on a clean build and fails on real growth.
+
+When a budget fails:
+
+1. `node scripts/check-bundle-size.mjs --report` lists every tool page. Find what grew: a new static import of a large library is the usual cause. Load it on demand (`import()`) or in a worker, as `packages/tools/tests/bundle-isolation.test.ts` already requires for the libraries it names.
+2. If the growth is real and wanted, raise the budget in the same commit and say why. A budget is a guard, not a target: do not split code only to get under it.
+3. If the output format has changed after a Next.js upgrade, the script says it could not read the build and fails. Update the parsing in the script; `apps/web/tests/bundle-size.test.ts` shows the shape it expects.
+
+The numbers were measured on Windows. The first run on the CI image may differ slightly; if the check fails on a build that did not change, read the reported sizes in the CI log and adjust the budgets once, with the difference in the commit message. The results stay in the CI log; no outside service is used.
+
+### Visual snapshots stay out of CI
+
+`e2e/visual.spec.ts` takes full-page screenshots and compares them with baselines in `e2e/visual.spec.ts-snapshots/`. Playwright names each baseline for the operating system (`…-win32.png`) because fonts and anti-aliasing differ between systems, and the committed baselines were made on Windows. CI runs Linux, where every screenshot would differ. Running them in CI would need baselines made on the CI image and kept in step with it; that has not been set up, so the check is local.
+
+**When to run it:** after a change to the layout, the design tokens, the fonts or the home, catalogue, tool or request pages, before you commit:
+
+```bash
+pnpm run e2e:visual                          # compare (builds and starts the site, like pnpm run e2e)
+pnpm run e2e:visual -- --update-snapshots    # after an intended change: rewrite the baselines that differ
+```
+
+Look at every image that changed before committing it. Dates that change from day to day are masked with `data-visual-mask`; add the attribute to any new element whose text changes on its own.
+
+### Lab check (manual)
+
+Lighthouse is not a dependency of the project and is not run in CI. Run it from a scratch folder, against the production build, with Chrome installed:
+
+```bash
+pnpm run build && PORT=3217 pnpm start   # pick a port nothing else is using
+pnpm dlx lighthouse@12.8.2 http://localhost:3217/ --only-categories=performance,accessibility,best-practices,seo
+```
+
+Run it for the home page, one tool page (for example `/tools/json-formatter`) and one guide (for example `/guides/how-to-redact-a-pdf-properly`). These are **targets**, chosen as goals, not measurements:
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| Home | 90 | 95 | 95 | 100 |
+| A tool page | 85 | 95 | 95 | 100 |
+| A guide | 90 | 95 | 95 | 100 |
+
+Lighthouse in the lab simulates a slow phone on a slow network, so its performance score moves from run to run: run it three times and use the middle score. A score under its target is a reason to look, not a failed build. Record the three numbers in the pull request when a change could affect speed. The commands and the lab-versus-real-users caveat are also in [seo.md](seo.md#checking-a-page).
 
 ## When tests fail in CI
 
-1. Reproduce locally with the same command CI uses (`pnpm run lint && pnpm run typecheck && pnpm run test:coverage`, then `pnpm run e2e`).
+1. Reproduce locally with the same command CI uses (`pnpm run lint && pnpm run typecheck && pnpm run test:coverage`, then `pnpm run build && pnpm run check:bundle`, then `pnpm run e2e`).
 2. For e2e failures, download the `playwright-report` artifact from the run: it includes traces (`pnpm dlx playwright show-trace trace.zip`) and screenshots.
 3. "Generated registry is out of date": run `node scripts/gen-registry.mjs` (and `pnpm run docs:tools`) and commit the result.

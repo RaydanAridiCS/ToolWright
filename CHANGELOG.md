@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: CI quality gates
+
+- **Size budgets.** `pnpm run check:bundle` (`scripts/check-bundle-size.mjs`) reads the production build and fails when the JavaScript every page loads, or the JavaScript a tool page loads before the tool is usable, grows past its budget. Tools that load a heavy library as part of their first screen (the PDF tools, the SQL Formatter) have their own budget and a reason. New `bundle-size` job in CI.
+- **Coverage floor.** `vitest.config.ts` now fails the coverage run if statements or lines fall below 70.5%, branches below 80.5% or functions below 64%.
+- **Tests:** `packages/core/tests/pdf-content.test.ts` for the PDF stream decoder and content tokenizer, and `apps/web/tests/bundle-size.test.ts` for the budget script.
+- **Visual snapshots** for the home page, catalogue and request board were regenerated. They stay out of CI (baselines are per operating system); `docs/testing.md` now explains the gates, when to run them and a manual Lighthouse check with target scores.
+
 ### Security: Redact PDF, Protect PDF and a review of the tools that promise security
 
 - **Fixed: Redact PDF.** In some files, content from a redacted page could still be present in the saved file. The redacted pages, and the notes and fields on them, are now emptied in the working copy before any other page is copied. If you redacted a PDF with an earlier version and it has to stay private, redact it again. Tests in `packages/core/tests/redact-pdf.test.ts` read the saved file's bytes, objects and streams for page text, the picture under a box, notes, attachments, form values, bookmarks, properties, XMP and earlier saved versions.

@@ -34,6 +34,10 @@ export default defineConfig({
       include: ["packages/*/src/**/*.{ts,tsx}"],
       exclude: ["**/*.generated.ts", "**/index.ts"],
       reporter: ["text-summary", "html"],
+      // A floor, not a target. Measured 2026-12-13: statements and lines 70.81%, branches 81.06%, functions 64.59%.
+      // Each is set just under that, so coverage can go up but not quietly down. Raise a number when coverage rises;
+      // lower one only with a reason in the commit message.
+      thresholds: { statements: 70.5, lines: 70.5, branches: 80.5, functions: 64 },
     },
   },
 });

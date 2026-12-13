@@ -1,6 +1,6 @@
 # 018 CI quality gates: size budgets, coverage floor, visual checks
 
-Status: todo
+Status: done (2026-12-13), CI wiring not verified: nothing is pushed
 
 ## Why
 
@@ -35,3 +35,28 @@ lists performance budgets under Quality.
 - CI fails when a tool page's first-load JavaScript grows past its budget (shown by a temporary test commit that is
   then reverted) and when coverage drops below the floor.
 - The two files have tests, and `docs/testing.md` explains the gates.
+
+## What was done
+
+1. **Size budget.** `scripts/check-bundle-size.mjs` (`pnpm run check:bundle`) reads the build: Next's
+   `diagnostics/route-bundle-stats.json` for the route chunks, and the tool loader table in the client bundle for each
+   tool's own chunks, because every tool page ships the same HTML and loads its tool afterwards. Sizes are gzip bytes.
+   Measured 2026-12-13: shared 303.7 KB; tool pages 315 to 394 KB for ordinary tools (typical 327 KB, largest ordinary
+   357 KB) and 510 to 560 KB for the 49 that load pdf-lib. Budgets about 3% above: shared 313 KB, tool page 368 KB, pdf-lib
+   tools 578 KB, SQL Formatter 406 KB (its own library, 75 KB). New job `bundle-size` in `.github/workflows/ci.yml`, run
+   after a build, in parallel with the other jobs. Tests: `apps/web/tests/bundle-size.test.ts`.
+2. **Coverage floor.** `vitest.config.ts` thresholds: statements and lines 70.5, branches 80.5, functions 64, set under the
+   measured 70.81, 81.06 and 64.59. `@vitest/coverage-v8` was already a dev dependency; nothing was added.
+3. **Missing tests.** `packages/core/tests/pdf-content.test.ts` (24 tests; hand-worked PNG and TIFF predictor rows, the
+   standard's LZW and ASCII85 examples, the tokenizer). `image-trace-limits.ts` needed no new test:
+   `image-trace.test.ts` already refuses a picture over the limit through the constant, and coverage shows the file at
+   100%.
+4. **Visual spec.** It is left out of CI because baselines are per operating system (the committed ones are `win32`) and
+   CI runs Linux. Documented in `docs/testing.md` with when to run it. The stale baselines for home, catalogue and requests
+   (light and dark) were regenerated and looked at. The request board's idea date is now masked with `data-visual-mask`.
+5. **Lab check.** The Lighthouse command and target scores are in `docs/testing.md`; Lighthouse is not a dependency.
+
+**How each gate was proven locally, with a temporary change that was undone before the commit:** a 3,000-line untested file
+made coverage fall to 67.4% and `vitest --coverage` exited 1 ("does not meet global threshold"); 75 KB of incompressible
+text added to the Word Counter made it 400,407 bytes against its 376,832 budget and the check exited 1. **Not verified:** the
+CI wiring, since nothing is pushed, and that the budgets hold on the CI image (measured on Windows).

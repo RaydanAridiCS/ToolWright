@@ -203,7 +203,7 @@ export function RequestBoard() {
                   {item.status !== "open" ? <Badge tone={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</Badge> : null}
                 </div>
                 {item.description ? <p className="mt-1 whitespace-pre-line break-words text-sm text-muted-foreground">{item.description}</p> : null}
-                <p className="label-plate mt-2">Suggested {new Date(item.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
+                <p className="label-plate mt-2" data-visual-mask>Suggested {new Date(item.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</p>
               </div>
             </li>
           ))}
