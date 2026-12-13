@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["color converter", "hex to rgb", "rgb to hex", "hsl converter", "color picker", "oklch", "css colors"],
   icon: Pipette,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "Reads HEX (3, 4, 6 or 8 digits), rgb(), rgba(), hsl(), hsla() and 33 named colours. It does not read hwb(), lab(), oklch() or color()." },
+    { label: "Output", text: "Shows HEX, RGB, HSL, HSV, CMYK and OKLCH. Transparency is kept in the HEX, RGB, HSL and OKLCH values." },
+    { label: "CMYK", text: "CMYK is a plain calculation from RGB with no colour profile, so it is not a press-ready conversion." },
+    { label: "Screen picker", text: "The Pick from screen button appears only in browsers that provide the EyeDropper API." },
+  ],
+  uses: [
+    "Convert a HEX brand colour to HSL to build lighter and darker shades.",
+    "Get an rgba() or 8-digit HEX value that keeps transparency.",
+    "Look up the OKLCH value of a colour for modern CSS.",
+    "Pick a colour from the screen and copy it in another format.",
+  ],
   howTo: ["Pick a color, or type a HEX, RGB, HSL or CSS color name.", "Read the same color in every format.", "Copy the value you need."],
   faq: [
     { question: "How do I convert HEX to RGB?", answer: "Type or paste the HEX code. The RGB value appears next to the other formats, ready to copy." },

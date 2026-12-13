@@ -20,6 +20,19 @@ export default defineTool({
   ],
   icon: Volume2,
   popular: true,
+  goodToKnow: [
+    { label: "Voices", text: "Uses the speech voices of your browser and device, so the list varies. There is no audio file to download." },
+    { label: "Network voices", text: "Voices marked network are not local to your device. The tool cannot tell whether your browser sends text to an online service for them." },
+    { label: "Controls", text: "Speed from 0.1 to 10, pitch from 0 to 2 and volume from 0% to 100%, with pause, resume and stop." },
+    { label: "Long text", text: "Text is spoken in chunks of up to 240 characters, split at sentence ends where possible. There is no cap on text length." },
+    { label: "Share link", text: "Your text, voice and settings go into the page address when short enough, so a shared link carries your text." },
+  ],
+  uses: [
+    "Proofread a draft by listening to it.",
+    "Hear how a word or sentence is pronounced.",
+    "Listen to a long text while doing something else.",
+    "Try different voices and languages available on your device.",
+  ],
   howTo: [
     "Paste or type the text you want to hear.",
     "Choose a voice and adjust speed, pitch and volume.",

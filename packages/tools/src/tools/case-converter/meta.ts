@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["camelcase", "snake case", "kebab case", "title case", "uppercase", "lowercase", "pascal case", "text case"],
   icon: CaseSensitive,
   popular: true,
+  goodToKnow: [
+    { label: "Styles", text: "Twelve styles: camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, dot.case, path/case, Title Case, Sentence case, UPPER, lower and swap case." },
+    { label: "Lines", text: "The seven identifier styles work line by line, so line breaks are kept. Upper, lower, swap, sentence and title case act on the whole text." },
+    { label: "Word splitting", text: "Words split on any character that is not a letter or number, and at camelCase boundaries. An apostrophe therefore splits a word." },
+    { label: "Title case", text: "Title case capitalises every word and has no list of small words to leave in lower case." },
+  ],
+  uses: [
+    "Rename variables between camelCase and snake_case when moving code between languages.",
+    "Turn a heading into Title Case or a sentence into Sentence case.",
+    "Make a CONSTANT_CASE name or a kebab-case slug from a plain phrase.",
+    "Fix text typed with caps lock on by converting it to sentence case.",
+  ],
   howTo: ["Paste or type your text.", "Pick the case you want, such as snake_case or Title Case.", "Copy the converted text."],
   faq: [
     { question: "How does it handle several lines?", answer: "Each line is converted on its own, so a list of names or variables keeps its line breaks." },

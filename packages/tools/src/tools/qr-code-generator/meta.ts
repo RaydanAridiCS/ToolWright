@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["qr code generator", "free qr code", "wifi qr code", "vcard qr", "qr code svg", "qr code png", "static qr code"],
   icon: QrCode,
   popular: true,
+  goodToKnow: [
+    { label: "Content", text: "URL or text, Wi-Fi, vCard, email, SMS, phone number and map location." },
+    { label: "Error correction", text: "L (7%), M (15%, the default), Q (25%) or H (30%). If the content is too long for a QR code, the tool says so." },
+    { label: "Output", text: "SVG, or PNG drawn at a scale of about 1,024 pixels divided by the chosen size, which gives 960 pixels at the default size of 320." },
+    { label: "Style", text: "Size 128 to 640 pixels, quiet zone 0 to 8 modules (default 4), optional rounded dots and custom colours. A warning shows when the contrast is low." },
+    { label: "Wi-Fi password", text: "The Wi-Fi password is left out of the share link. The other fields are kept in the page address." },
+  ],
+  uses: [
+    "Let guests join your Wi-Fi by scanning a code.",
+    "Link a poster or flyer to a web page.",
+    "Share contact details as a vCard.",
+    "Pre-fill an email or an SMS message.",
+  ],
   howTo: ["Choose what the code holds, such as a link or Wi-Fi details.", "Fill in the details and pick a size and colors.", "Download the code as SVG or PNG."],
   faq: [
     { question: "Will my QR code stop working?", answer: "No. These are static QR codes: the content is encoded directly in the image, with no redirect service in between. They keep working forever and nothing about scans is tracked." },

@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["url encode", "url decode", "percent encoding", "encodeURIComponent", "query string encoder"],
   icon: Link2,
   popular: true,
+  goodToKnow: [
+    { label: "Modes", text: "Component mode encodes a single value. Full URL mode keeps characters such as : / ? and # so a whole address stays usable." },
+    { label: "Decoding", text: "Component decoding turns + into a space before decoding. Full URL decoding does not." },
+    { label: "Output", text: "Non-ASCII characters become UTF-8 percent-escapes, and spaces become %20 rather than +." },
+    { label: "Errors", text: "An unpaired surrogate cannot be encoded, and a malformed % escape cannot be decoded. Each gives a clear message." },
+  ],
+  uses: [
+    "Encode a value before putting it in a query string.",
+    "Decode a percent-encoded URL copied from a log.",
+    "Encode a whole URL that contains spaces.",
+    "Check what a redirect parameter really contains.",
+  ],
   howTo: ["Paste your text or URL.", "Choose encode or decode, and component or full-URL mode.", "Copy the result."],
   faq: [
     { question: "What is URL encoding?", answer: "Replacing characters that are not allowed or have a special meaning in a URL with a percent sign and two hex digits, such as %20 for a space." },

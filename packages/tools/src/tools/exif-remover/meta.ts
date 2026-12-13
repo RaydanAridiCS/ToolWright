@@ -17,6 +17,17 @@ export default defineTool({
   keywords: ["remove exif", "strip metadata", "remove gps from photo", "exif remover", "photo privacy", "delete image metadata"],
   icon: EyeOff,
   popular: true,
+  goodToKnow: [
+    { label: "Formats", text: "JPEG, PNG and WebP, recognised from the file's first bytes rather than its name. GIF and BMP are refused. Each file can be up to 200 MB." },
+    { label: "Pixels untouched", text: "Image data is copied byte for byte and not re-encoded, so picture quality does not change." },
+    { label: "What goes", text: "JPEG: comments plus EXIF, XMP and Photoshop/IPTC blocks. PNG: text chunks, EXIF, modification time and pixel-size chunks. WebP: EXIF and XMP." },
+    { label: "Colour profile", text: "The ICC colour profile is kept by default and can be removed with a switch." },
+  ],
+  uses: [
+    "Strip location and camera details from a photo before you post it.",
+    "Clean a batch of images and download them as one ZIP.",
+    "See which metadata a photo carried, listed with the size of each item.",
+  ],
   howTo: ["Drop one or more photos.", "See what was removed from each photo.", "Download the cleaned copies."],
   faq: [
     { question: "Does removing metadata reduce image quality?", answer: "No. Unlike re-saving an image, this tool deletes only the metadata segments and copies the image data unchanged, so the picture is identical." },

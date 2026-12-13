@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["jwt generator", "jwt builder", "jwt signer", "sign jwt online", "create jwt token", "hmac jwt"],
   icon: KeyRound,
   popular: true,
+  goodToKnow: [
+    { label: "Algorithms", text: "HS256, HS384, HS512 or none. Signing uses the browser's Web Crypto HMAC. A none token has an empty signature and is flagged Unsecured. RS, ES and PS are not offered." },
+    { label: "Secret", text: "A secret is required for signed tokens and is read as UTF-8 text or as Base64. Random fills in 32 random bytes as 64 hex characters. No minimum length is enforced." },
+    { label: "Payload", text: "The payload must be a JSON object. The default has sub, name, role, iat and an exp one hour after iat, and buttons set exp to one or 24 hours from now." },
+    { label: "Header", text: "alg is always set to the chosen algorithm and typ defaults to JWT. A custom header can be added under Advanced." },
+    { label: "Privacy", text: "Nothing is put in the page address." },
+  ],
+  uses: [
+    "Make a test token for a local API.",
+    "Create tokens with different exp values to test expiry handling.",
+    "Build tokens with custom claims for unit tests.",
+    "Copy a token as an Authorization header.",
+  ],
   howTo: [
     "Edit or paste your payload JSON, or use the quick buttons to set iat and exp timestamps.",
     "Choose your signing algorithm (HS256, HS384, HS512 or none) and enter your secret key.",

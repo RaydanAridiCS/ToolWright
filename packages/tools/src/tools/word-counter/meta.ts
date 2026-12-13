@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["word count", "character count", "letter counter", "text length", "reading time", "sentence counter"],
   icon: TextCursorInput,
   popular: true,
+  goodToKnow: [
+    { label: "Counts", text: "Words, characters, characters without spaces, sentences, paragraphs, lines and size in UTF-8 bytes. Counts update on every keystroke." },
+    { label: "Rules", text: "Words split on whitespace, so Chinese or Japanese text with no spaces counts as one word per run. Characters count code points, so an emoji is one. A sentence ends at . ! or ?, so Dr. Smith counts as two." },
+    { label: "Times", text: "Reading time uses 230 words a minute and speaking time 130." },
+    { label: "Share link", text: "Your text goes into the page address when short enough, so a shared link carries it." },
+  ],
+  uses: [
+    "Check an essay against a word limit.",
+    "Count characters for a meta description or social post.",
+    "Estimate the reading time of an article.",
+    "Count the words in a transcript.",
+  ],
   howTo: ["Paste or type your text into the box.", "Read the live statistics underneath.", "Use the word frequency tool to see which words you repeat most."],
   faq: [
     { question: "How is reading time calculated?", answer: "Reading time assumes an average adult pace of 230 words per minute; speaking time assumes 130 words per minute." },

@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["hash generator", "md5 generator", "sha256", "checksum", "file hash", "hmac generator", "sha1"],
   icon: Hash,
   popular: true,
+  goodToKnow: [
+    { label: "Algorithms", text: "MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32. Hex is shown for all of them and Base64 for all except CRC-32." },
+    { label: "Input", text: "Hash text (read as UTF-8) or a file of any type up to 200 MB. A file is read into memory whole." },
+    { label: "HMAC", text: "HMAC with SHA-1, SHA-256, SHA-384 or SHA-512 is available for text only, not for files." },
+    { label: "Compare", text: "Paste a known hash to compare. The match ignores case and whitespace and checks hex values only, not Base64." },
+  ],
+  uses: [
+    "Check a downloaded file against the SHA-256 the publisher lists.",
+    "Get a CRC-32 or MD5 checksum of a file.",
+    "Generate an HMAC to test a webhook signature.",
+    "Hash a string to see what a stored value should look like.",
+  ],
   howTo: ["Type text or drop a file.", "Choose the algorithms, or enter a secret key for an HMAC.", "Copy the hash you need."],
   faq: [
     {

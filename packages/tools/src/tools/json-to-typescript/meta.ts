@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["json to typescript", "json to interface", "typescript types from json", "generate types", "quicktype alternative"],
   icon: FileJson,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "Paste JSON or open a .json or .txt file of up to 20 MB." },
+    { label: "Options", text: "Root type name (default Root), interface or type alias, export (on by default) and readonly (off by default)." },
+    { label: "Arrays", text: "Array items merge into one shape. A key missing from some items becomes optional, conflicting types become a union, and an empty array becomes unknown[]." },
+    { label: "Not inferred", text: "A null value stays null. Integers and decimals are not told apart, and dates and enums are not detected." },
+    { label: "Names", text: "Keys that are not valid identifiers are quoted. Nested types get PascalCase names, singular for array items, with a number added when two names clash." },
+  ],
+  uses: [
+    "Type an API response so your editor can check it.",
+    "Get a first draft of types for a webhook payload.",
+    "Model a JSON config file or test fixture.",
+  ],
   howTo: ["Paste a sample of your JSON.", "Choose interfaces or type aliases and set the root name.", "Copy the TypeScript."],
   faq: [
     { question: "How do I generate TypeScript types from JSON?", answer: "Paste a sample of the JSON, choose interfaces or type aliases and copy the result." },

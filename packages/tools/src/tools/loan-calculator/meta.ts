@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["loan calculator", "mortgage calculator", "amortization schedule", "monthly payment", "car loan", "interest calculator"],
   icon: Landmark,
   popular: true,
+  goodToKnow: [
+    { label: "Inputs", text: "Loan amount, annual rate, term in years and payments per year (12, 26, 52, 4 or 1). A fractional term is rounded to a whole number of payments, and a 0% rate is supported." },
+    { label: "Model", text: "Equal payments at a fixed rate, with the annual rate divided by the payments per year. Extra payments, fees, taxes and insurance are not modelled." },
+    { label: "Results", text: "Payment per period, total interest, total paid and number of payments, with a yearly or every-payment schedule that can be saved as CSV." },
+    { label: "Currency", text: "Amounts are shown in US dollars only." },
+  ],
+  uses: [
+    "Estimate the monthly payment on a car or personal loan.",
+    "Compare the total interest of a shorter and a longer term.",
+    "See how the balance falls year by year.",
+    "Check weekly or fortnightly payments against monthly ones.",
+  ],
   howTo: ["Enter the loan amount, the yearly interest rate and the term.", "Read the monthly payment and total interest.", "Open the schedule to see every payment."],
   faq: [
     { question: "How is the monthly payment calculated?", answer: "It uses the standard amortization formula from the amount, the yearly interest rate and the number of payments." },

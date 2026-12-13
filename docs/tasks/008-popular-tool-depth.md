@@ -1,6 +1,6 @@
 # 008 Popular tool pages: "Good to know", common uses and a visible updated date
 
-Status: todo
+Status: done (2026-12-13)
 
 ## Why
 
@@ -34,3 +34,14 @@ last changed. Pages that state these plainly are quoted more often by answer eng
 - All 47 popular tools have both fields; other tools render exactly as before.
 - Every tool page shows its updated date and the markup carries the same date.
 - Lint, typecheck, unit tests, e2e SEO, axe and visual specs pass.
+
+## Notes from the run (2026-12-13)
+
+- The code has 48 tools with `popular: true`, not 47. All 48 have both fields.
+- No "Measured" fact was written: no measurements were taken in this run. The test only requires that a
+  "Measured" fact, if one is added later, names a year.
+- The "Updated" date, the `dateModified` markup and the sitemap `lastmod` all come from `lib/lastmod.ts`. The date
+  in the page is marked `data-visual-mask` so the visual baselines do not change every day.
+- The visual baselines for `home`, `catalogue` and `requests` were already out of date before this task (page heights
+  differ by hundreds of pixels; they date from 2026-11-04). They were not touched. Only `tool-json` and `tool-loan`,
+  light and dark, were regenerated.

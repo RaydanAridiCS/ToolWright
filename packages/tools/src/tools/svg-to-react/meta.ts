@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["svg to react", "svg to jsx", "svg to tsx", "svg react component", "svgr online", "convert svg to component", "react icon component", "svg to typescript"],
   icon: Component,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "Paste SVG or open a .svg file of up to 20 MB. The component name must start with a capital letter and defaults to SvgIcon." },
+    { label: "Options", text: "TypeScript, pass props, remove width and height, use currentColor, React.memo, default or named export and import React. Only Pass props and the default export start on." },
+    { label: "Dropped", text: "Editor attributes and elements such as inkscape: and sodipodi: are dropped with a note. Comments, the XML declaration and the doctype are dropped without one." },
+    { label: "Styles", text: "A style attribute becomes a style object. The contents of style and script elements are kept as strings, and a script adds a note." },
+    { label: "Privacy", text: "The input is not put in the page address." },
+  ],
+  uses: [
+    "Turn an icon exported from a design tool into a React component.",
+    "Make an icon take its colour from the surrounding text with currentColor.",
+    "Generate a typed TSX icon that accepts props.",
+  ],
   howTo: [
     "Paste your SVG or drop the file.",
     "Name the component and choose JavaScript or TypeScript.",

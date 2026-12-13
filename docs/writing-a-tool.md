@@ -179,6 +179,7 @@ Every tool also carries the copy that search engines and answer engines read. Re
 - **Description:** one clear benefit, the privacy angle if true, no repetition of the title.
 - **Answer:** one to three sentences: what it does, that it runs in the browser, and its main limit. It is the first paragraph under the H1.
 - **FAQ and steps:** at least one question and three steps for every tool. Questions are real ones people ask, answers are one to three sentences and honest about limits. Check each step against the controls.
+- **Good to know and uses:** required on popular tools. Each `goodToKnow` fact (formats, size and page caps, quality) is read from the tool's code and the source file is checked again when the code changes; if you cannot find a limit in the code, leave it out. A "Measured" fact needs a real measurement with the file, setting, browser and date; never write one you did not take.
 - **Next step:** required on popular tools; descriptive anchor text, never "click here".
 - `pnpm run docs:seo` regenerates `docs/keyword-map.md`.
 `

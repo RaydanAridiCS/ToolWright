@@ -10,6 +10,7 @@ import { JsonLd } from "../../../components/json-ld";
 import { Ledger, catalogueNumber } from "../../../components/ledger";
 import { NetworkLedger } from "../../../components/network-ledger";
 import { ToolLoader } from "../../../components/tool-loader";
+import { formatLongDate, toolLastModified } from "../../../lib/lastmod";
 import { pageMetadata } from "../../../lib/seo";
 import { breadcrumbLd, faqLd, howToLd, toolLd } from "../../../lib/structured-data";
 
@@ -45,6 +46,7 @@ export default async function ToolPage({ params }: Props) {
   const related = relatedTools(tool.slug, 4);
   const next = tool.nextStep ? getTool(tool.nextStep.slug) : undefined;
   const guides = GUIDES.filter((g) => g.tools.includes(tool.slug));
+  const updated = toolLastModified(tool.slug);
 
   const structured: Record<string, unknown>[] = [
     toolLd(tool),
@@ -79,6 +81,11 @@ export default async function ToolPage({ params }: Props) {
         <div className="min-w-0 max-w-4xl">
           <h1 className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.028em]">{tool.name}</h1>
           <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">{tool.answer ?? tool.description}</p>
+          {updated ? (
+            <p className="label-plate mt-4 normal-case tracking-normal">
+              Updated <time dateTime={updated} data-visual-mask>{formatLongDate(updated)}</time>
+            </p>
+          ) : null}
         </div>
         <FavoriteButton slug={tool.slug} name={tool.name} withLabel />
       </header>
@@ -115,6 +122,40 @@ export default async function ToolPage({ params }: Props) {
                       {i + 1}
                     </span>
                     <span className="text-lg">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {tool.goodToKnow?.length ? (
+            <section aria-labelledby="good-to-know">
+              <h2 id="good-to-know" className="font-display text-3xl font-extrabold tracking-tight">
+                Good to know
+              </h2>
+              <dl className="mt-6 border-t border-foreground">
+                {tool.goodToKnow.map((f) => (
+                  <div key={f.label} className="grid gap-x-6 gap-y-1 border-b border-border py-4 sm:grid-cols-[8rem_1fr]">
+                    <dt className="label-plate">{f.label}</dt>
+                    <dd className="max-w-[62ch] text-lg">{f.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+
+          {tool.uses?.length ? (
+            <section aria-labelledby="common-uses">
+              <h2 id="common-uses" className="font-display text-3xl font-extrabold tracking-tight">
+                Common uses
+              </h2>
+              <ol className="mt-6 border-t border-foreground">
+                {tool.uses.map((u, i) => (
+                  <li key={u} className="flex items-baseline gap-5 border-b border-border py-3.5">
+                    <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-lg">{u}</span>
                   </li>
                 ))}
               </ol>

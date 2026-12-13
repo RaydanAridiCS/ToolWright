@@ -7,6 +7,13 @@ export interface ToolFaq {
   answer: string;
 }
 
+export interface ToolFact {
+  /** Short plain label, e.g. "Formats", "Limits", "Quality". */
+  label: string;
+  /** One or two sentences, read from the tool's code. */
+  text: string;
+}
+
 /**
  * Everything the site needs to know about a tool without loading its UI.
  * Lives in `tools/<slug>/meta.ts`; the matching UI is the default export of `tools/<slug>/Tool.tsx`.
@@ -27,6 +34,10 @@ export interface ToolMeta {
   /** Optional numbered "How to use" steps. */
   howTo?: string[];
   faq?: ToolFaq[];
+  /** 2-5 practical facts (formats, limits, quality) shown as "Good to know" between the steps and the FAQ. Every fact is read from the tool's code. */
+  goodToKnow?: ToolFact[];
+  /** 3-5 common uses, one short sentence each, shown as "Common uses". */
+  uses?: string[];
   /** Slugs of related tools. */
   related?: string[];
   /** Highlight on the home page. */

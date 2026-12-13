@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["time zone converter", "world clock", "meeting planner", "convert time", "utc converter", "est to pst"],
   icon: Globe,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "A date and time to the minute in a source zone, which starts as yours. Any number of target zones can be added or removed." },
+    { label: "Zones", text: "The zone list comes from your browser. The starting targets are UTC, Los Angeles, New York, London, Berlin, Kolkata, Tokyo and Sydney." },
+    { label: "Results", text: "Each zone shows the date and time, its UTC offset and how many days it is ahead or behind the source. It does not name the zone abbreviation or say whether daylight saving applies." },
+    { label: "Share link", text: "The date, zone and target list go into the page address, so a shared link carries them." },
+  ],
+  uses: [
+    "Schedule a meeting across several time zones.",
+    "Turn a deadline into a teammate's local time.",
+    "Check what time a launch happens in different cities.",
+    "See whether a time falls on the next or previous day elsewhere.",
+  ],
   howTo: ["Pick a date, a time and the starting time zone.", "Add the zones you want to compare.", "Read the converted times."],
   faq: [
     { question: "How do I convert time between time zones?", answer: "Pick a date and time in the first zone, add the other zones and read the same moment in each." },

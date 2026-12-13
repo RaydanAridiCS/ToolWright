@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["image compressor", "compress jpg", "compress png", "reduce image size", "optimize images", "tinypng alternative", "shrink photo"],
   icon: ImageDown,
   popular: true,
+  goodToKnow: [
+    { label: "Formats", text: "Opens images your browser can decode and saves JPEG, PNG, WebP or AVIF (AVIF only where the browser can encode it). Keep original keeps those four; any other input, such as GIF or BMP, becomes PNG." },
+    { label: "Limits", text: "Each file up to 100 MB, 50 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
+    { label: "Quality", text: "Quality runs from 10 to 100 and starts at 75 for compression. PNG is lossless, so the slider is disabled for it." },
+    { label: "Size", text: "Compressing never falls back to the original, so a file can come out larger. The result shows a red +N% when it does." },
+    { label: "Transparency", text: "JPEG has no transparency, so transparent areas are filled with a background colour, white by default." },
+  ],
+  uses: [
+    "Make photos smaller before putting them on a website.",
+    "Shrink a batch of pictures and download them as one ZIP.",
+    "Fit an image under an upload size limit.",
+    "Compare formats by saving the same picture as WebP and JPEG.",
+  ],
   howTo: ["Drop one or more images.", "Pick a quality (75% is a good start) or choose WebP for the smallest files.", "Check the before and after sizes, then download."],
   faq: [
     { question: "Is my image uploaded to a server?", answer: "No. Compression uses your browser's canvas, so the image stays on your device. You can verify this with your browser's network tab." },

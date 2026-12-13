@@ -30,6 +30,19 @@ export default defineTool({
   ],
   icon: FilePen,
   popular: true,
+  goodToKnow: [
+    { label: "Limits", text: "One PDF of up to 200 MB and 5,000 pages. Pictures to place can be PNG, JPEG, WebP, GIF, BMP or AVIF, up to 30 MB each." },
+    { label: "Tools", text: "Text, edit existing text, draw, highlight, whiteout, rectangle, ellipse, line, arrow, check, cross, dot, picture and signature." },
+    { label: "Edit caps", text: "Up to 5,000 edits per save, 20,000 characters per text box and font sizes from 4 to 200 pt." },
+    { label: "Covering text", text: "Whiteout and Edit existing text cover the old content with a coloured rectangle and draw on top. Nothing removes the text underneath." },
+    { label: "Signed PDFs", text: "Saving changes to a digitally signed PDF stops that signature from verifying, and the tool warns you first." },
+  ],
+  uses: [
+    "Type onto a form that has no fillable fields.",
+    "Cover a typo with a whiteout box and type the correction.",
+    "Highlight and mark up a page before sending it back.",
+    "Add a picture such as a stamp or logo to a page.",
+  ],
   howTo: [
     "Drop your PDF. Each page appears as a preview you can work on.",
     "Pick a tool: Add text, Edit existing text, Draw, Highlight, Whiteout, a shape, a mark, a picture or a signature. Click or drag on the page to use it.",

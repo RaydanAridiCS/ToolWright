@@ -17,6 +17,17 @@ export default defineTool({
   keywords: ["contrast checker", "wcag contrast", "accessibility color", "color contrast ratio", "aa aaa", "a11y"],
   icon: Contrast,
   popular: true,
+  goodToKnow: [
+    { label: "Method", text: "Uses the WCAG relative-luminance formula, (L1 + 0.05) divided by (L2 + 0.05). The ratio is shown to two decimals, but each pass mark is tested on the unrounded ratio." },
+    { label: "Checks", text: "Four checks: AA normal text at 4.5, AA large text at 3, AAA normal text at 7 and AAA large text at 4.5." },
+    { label: "Colours", text: "Accepts HEX, rgb(), hsl() and 33 named colours. Transparency is ignored, and the page says so." },
+  ],
+  uses: [
+    "Check a text and background pair against WCAG AA before you ship it.",
+    "Find out whether a brand colour passes AAA on white.",
+    "Test the text colours of a dark theme.",
+    "Back up an accessibility review with exact ratios.",
+  ],
   howTo: ["Enter the text color and the background color.", "Read the contrast ratio and the AA and AAA results for normal and large text.", "Adjust a color until the checks you need pass."],
   faq: [
     { question: "What ratios do WCAG AA and AAA require?", answer: "AA needs 4.5:1 for normal text and 3:1 for large text (18pt, or 14pt bold). AAA needs 7:1 for normal text and 4.5:1 for large text." },

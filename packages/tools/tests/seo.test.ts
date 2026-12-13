@@ -87,6 +87,40 @@ describe("SEO fields", () => {
     }
   });
 
+  it("popular tools have 2-5 good-to-know facts and 3-5 common uses; no other tool is required to", () => {
+    for (const t of tools) {
+      if (t.popular) {
+        expect(t.goodToKnow, `${t.slug} goodToKnow`).toBeDefined();
+        expect(t.uses, `${t.slug} uses`).toBeDefined();
+      }
+      if (t.goodToKnow) {
+        expect(t.goodToKnow.length, `${t.slug} goodToKnow count`).toBeGreaterThanOrEqual(2);
+        expect(t.goodToKnow.length, `${t.slug} goodToKnow count`).toBeLessThanOrEqual(5);
+        const labels = t.goodToKnow.map((f) => f.label.toLowerCase());
+        expect(new Set(labels).size, `${t.slug} repeats a label`).toBe(labels.length);
+        for (const f of t.goodToKnow) {
+          expect(f.label.length, `${t.slug} label "${f.label}"`).toBeGreaterThanOrEqual(3);
+          expect(f.label.length, `${t.slug} label "${f.label}"`).toBeLessThanOrEqual(20);
+          expect(f.text.length, `${t.slug} ${f.label} length ${f.text.length}`).toBeGreaterThanOrEqual(30);
+          expect(f.text.length, `${t.slug} ${f.label} length ${f.text.length}`).toBeLessThanOrEqual(320);
+          expect(/[.!?]$/.test(f.text), `${t.slug} ${f.label} should end with a full stop`).toBe(true);
+          // A measurement must say when it was taken.
+          if (/^measured$/i.test(f.label)) expect(f.text, `${t.slug} Measured needs a date`).toMatch(/\b20\d{2}\b/);
+        }
+      }
+      if (t.uses) {
+        expect(t.uses.length, `${t.slug} uses count`).toBeGreaterThanOrEqual(3);
+        expect(t.uses.length, `${t.slug} uses count`).toBeLessThanOrEqual(5);
+        expect(new Set(t.uses.map((u) => u.toLowerCase())).size, `${t.slug} repeats a use`).toBe(t.uses.length);
+        for (const u of t.uses) {
+          expect(u.length, `${t.slug} use "${u}"`).toBeGreaterThanOrEqual(20);
+          expect(u.length, `${t.slug} use "${u}"`).toBeLessThanOrEqual(140);
+          expect(/[.]$/.test(u), `${t.slug} use "${u}" should end with a full stop`).toBe(true);
+        }
+      }
+    }
+  });
+
   it("every tool has a next step pointing at a real, different tool with a descriptive sentence", () => {
     for (const t of tools) {
       expect(t.nextStep, `${t.slug} nextStep`).toBeDefined();

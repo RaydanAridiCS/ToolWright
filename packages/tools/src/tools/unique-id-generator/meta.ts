@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["uuid generator", "guid generator", "uuid v4", "uuid v7", "ulid generator", "nanoid", "random id"],
   icon: Fingerprint,
   popular: true,
+  goodToKnow: [
+    { label: "Types", text: "UUID v4, UUID v7, ULID and NanoID. UUID v1, v3 and v5 are not offered." },
+    { label: "Amount", text: "1 to 1,000 IDs at a time (default 5). NanoID length runs from 4 to 64 (default 21). Results download as ids.txt." },
+    { label: "Randomness", text: "Random bits come from crypto.getRandomValues, and NanoID uses rejection sampling to avoid bias." },
+    { label: "Ordering", text: "UUID v7 and ULID start with a millisecond timestamp, but IDs made in the same millisecond are not ordered." },
+    { label: "Upper case", text: "Upper case applies to every type. For a NanoID it merges letters that differ only by case, which shrinks its alphabet." },
+  ],
+  uses: [
+    "Create UUIDs to seed a database or write tests.",
+    "Generate sortable IDs with UUID v7 or ULID.",
+    "Make short URL-friendly IDs with NanoID.",
+    "Produce a list of up to 1,000 IDs and download it as a text file.",
+  ],
   howTo: ["Choose UUID v4, UUID v7, ULID or NanoID.", "Set how many you need.", "Copy the list."],
   faq: [
     { question: "Which should I use, UUID v4 or v7?", answer: "v4 is fully random. v7 starts with a timestamp so values sort by creation time, which is friendlier to database indexes. Both are fine for uniqueness." },

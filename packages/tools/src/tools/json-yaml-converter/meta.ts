@@ -17,6 +17,17 @@ export default defineTool({
   keywords: ["json to yaml", "yaml to json", "yaml converter", "convert yaml", "kubernetes yaml", "docker compose"],
   icon: ArrowLeftRight,
   popular: true,
+  goodToKnow: [
+    { label: "Files", text: "Opens .json, .yaml, .yml and .txt files up to 20 MB, or take pasted text." },
+    { label: "YAML to JSON", text: "Reads YAML with js-yaml and its default schema. Comments and anchors do not carry over to JSON, and an empty document becomes null." },
+    { label: "JSON to YAML", text: "Written without line wrapping and without anchors or aliases. Indent is 2 or 4 spaces, and Sort keys applies to this direction only." },
+  ],
+  uses: [
+    "Convert a Kubernetes or CI config between YAML and JSON.",
+    "Check how a YAML file parses by viewing it as JSON.",
+    "Turn an API response into YAML for documentation.",
+    "Sort the keys of a config file while converting it.",
+  ],
   howTo: ["Paste your JSON or YAML.", "Choose the direction, indentation and key sorting.", "Copy or download the result."],
   faq: [
     { question: "How do I convert YAML to JSON?", answer: "Paste the YAML, switch to YAML to JSON and copy the result." },

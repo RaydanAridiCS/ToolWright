@@ -82,6 +82,32 @@ test.describe("tool pages without JavaScript", () => {
     });
   }
 
+  test("a tool page shows one updated date, and the markup and the sitemap carry the same one", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const sitemapDates = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1]!, m[2]!]));
+    for (const slug of ["merge-pdf", "json-formatter", "subnet-calculator"]) {
+      const page = await html(request, `/tools/${slug}`);
+      const modified = jsonLd(page).find((x) => x["@type"] === "WebApplication")!.dateModified as string;
+      expect(modified, slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(page, slug).toContain(`dateTime="${modified}"`);
+      expect(strip(page), slug).toContain("Updated ");
+      expect(sitemapDates.get(`${ORIGIN}/tools/${slug}`), slug).toBe(modified);
+    }
+  });
+
+  test("popular tools show Good to know and Common uses before the FAQ; other tools show neither", async ({ request }) => {
+    const popular = await html(request, "/tools/compress-pdf");
+    const text = strip(popular);
+    expect(text).toContain("Good to know");
+    expect(text).toContain("Common uses");
+    expect(text.indexOf("How to use Compress PDF")).toBeLessThan(text.indexOf("Good to know"));
+    expect(text.indexOf("Common uses")).toBeLessThan(text.indexOf("Frequently asked questions"));
+    expect(text).toContain("One PDF of up to 200 MB");
+    const other = strip(await html(request, "/tools/subnet-calculator"));
+    expect(other).not.toContain("Good to know");
+    expect(other).not.toContain("Common uses");
+  });
+
   test("every tool page in the sitemap answers 200 with one H1 and a self-canonical", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);

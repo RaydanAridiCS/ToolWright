@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["merge pdf", "combine pdf", "join pdf", "pdf merger", "append pdf", "free pdf merge no upload"],
   icon: Merge,
   popular: true,
+  goodToKnow: [
+    { label: "Limits", text: "Each PDF can be up to 200 MB and 5,000 pages. Page thumbnails are drawn when there are 20 files or fewer." },
+    { label: "Protected files", text: "A PDF that only restricts printing or copying opens automatically. A password-protected file asks for its password." },
+    { label: "Pages", text: "Take pages from each file with ranges such as 1-3, 5, or last, or arrange single pages across files, turning or removing them." },
+    { label: "Kept", text: "A bookmark per file and each file's own bookmarks are on by default, and forms stay fillable. If two files share a field name, the second is renamed with _2." },
+    { label: "Not copied", text: "The title, author and other document info of the source files are not copied to the merged PDF." },
+  ],
+  uses: [
+    "Combine a cover letter, contract and attachments into one PDF.",
+    "Assemble a report from PDFs written by different people.",
+    "Pull chosen pages from several PDFs into a single file.",
+    "Prepare a double-sided print with each file starting on a right-hand page.",
+  ],
   howTo: [
     "Add two or more PDF files.",
     "Drag the files into order. To take only some pages of a file, type them in its Pages box, such as 1-3, 5.",

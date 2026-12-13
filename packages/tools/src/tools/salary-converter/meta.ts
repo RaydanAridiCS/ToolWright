@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["salary to hourly", "hourly to salary", "hourly wage calculator", "annual salary calculator", "pay converter", "weekly to yearly pay"],
   icon: Banknote,
   popular: true,
+  goodToKnow: [
+    { label: "Periods", text: "Hourly, daily, weekly, every 2 weeks, twice a month, monthly, quarterly and yearly." },
+    { label: "Assumptions", text: "Starts at 40 hours a week, 5 days a week and 52 paid weeks a year, and each can be changed." },
+    { label: "Factors", text: "Twice a month counts as 24 pay periods a year, monthly as 12 and quarterly as 4. Every 2 weeks is the paid weeks divided by 2." },
+    { label: "Before tax", text: "Figures are before tax and shown in US dollars with two decimals. No tax or deductions are calculated." },
+  ],
+  uses: [
+    "Turn an hourly rate into a yearly salary.",
+    "Compare job offers that quote pay in different periods.",
+    "Find the monthly equivalent of a yearly salary.",
+    "Work out the hourly rate behind a yearly figure.",
+  ],
   howTo: [
     "Enter your pay and choose how often you are paid.",
     "Set your hours per week, days per week and paid weeks per year.",

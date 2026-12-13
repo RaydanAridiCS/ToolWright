@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["compress pdf", "reduce pdf size", "shrink pdf", "pdf compressor", "make pdf smaller", "compress pdf no upload", "pdf too large", "compress pdf to target size", "compress pdf to 1mb", "compress pdf to 200kb"],
   icon: Shrink,
   popular: true,
+  goodToKnow: [
+    { label: "Limits", text: "One PDF of up to 200 MB, with a warning above 50 MB. Smallest file mode takes at most 1,000 pages and warns above 200 pages." },
+    { label: "Quality", text: "Quality runs from 30 to 95 and resolution from 50 to 600 dpi. The presets are Light (85, 300 dpi), Balanced (72, 150 dpi, the default) and Strong (55, 100 dpi)." },
+    { label: "Keep text mode", text: "Recompresses only JPEG-encoded images and replaces one only if the new one is at least 10% smaller. Masks, CMYK and other image types are left as they are, and text, links and bookmarks are untouched." },
+    { label: "Smallest file mode", text: "Draws every page as a JPEG picture. Selectable text, links, fillable fields and bookmarks are lost, and the result is offered only if it is at least 10% smaller." },
+    { label: "Target size", text: "A target size from 1 KB to 200 MB can be set. The search makes at most 16 attempts, then offers the original if nothing smaller was found." },
+  ],
+  uses: [
+    "Shrink a PDF to fit an email attachment limit.",
+    "Meet the size cap on an upload form by setting a target size.",
+    "Make a large scan smaller with the Smallest file mode.",
+    "Reduce a PDF full of photos while keeping its text selectable.",
+  ],
   howTo: [
     "Drop a PDF. The tool lists how much of it is images.",
     "Choose Keep text (recompress photos only) or Smallest file (every page becomes a picture, so text can no longer be selected).",

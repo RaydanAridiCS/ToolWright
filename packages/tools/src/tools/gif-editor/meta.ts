@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["gif editor", "gif compressor", "reduce gif size", "reverse gif", "speed up gif", "resize gif", "trim gif", "gif to png frames"],
   icon: Clapperboard,
   popular: true,
+  goodToKnow: [
+    { label: "Limits", text: "A GIF of up to 100 MB, 500 frames, 4,000 pixels on a side and 60 million pixels in total (width times height times frames). Edits that would pass these limits are refused." },
+    { label: "Edits", text: "Trim, keep one frame in N, reverse or boomerang, change speed or set a fixed delay, rotate, flip, resize and set the loop count." },
+    { label: "Colours", text: "Colours can be set from 2 to 256 (default 256). Optimize is on by default and is skipped when any frame has transparency, which is on or off per pixel only." },
+    { label: "Timing", text: "Delays are at least 20 ms. A stored delay of 10 ms or less is read as 100 ms, which is how browsers play it." },
+    { label: "Output", text: "Saves a GIF, or every frame as a PNG inside a ZIP." },
+  ],
+  uses: [
+    "Trim a screen-recording GIF to the part that matters.",
+    "Make a GIF smaller by lowering the colours, dropping frames or resizing.",
+    "Reverse a clip or play it forwards then back.",
+    "Save every frame of a GIF as a PNG.",
+  ],
   howTo: [
     "Drop an animated GIF.",
     "Choose what to change: frames, order, speed, size or colours, then press Apply.",

@@ -9,6 +9,7 @@ import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowT
 import { HOME_FAQ } from "../src/lib/home-faq";
 import { buildSiteAtomFeed, getChangelogReleases } from "../src/lib/changelog";
 import { buildLlmsFullTxt, buildLlmsTxt } from "../src/lib/llms";
+import { formatLongDate, toolLastModified } from "../src/lib/lastmod";
 import { cardPath, pageMetadata } from "../src/lib/seo";
 import { shortLine } from "../src/lib/og-card";
 import { SITE, absoluteUrl } from "../src/lib/site";
@@ -86,6 +87,15 @@ describe("structured data", () => {
     expect(ld.featureList.length).toBeGreaterThanOrEqual(3);
     expect(ld.publisher).toMatchObject({ "@type": "Organization", "@id": `${SITE.url}/#organization`, name: "Toolwright" });
     expect(JSON.stringify(ld)).not.toMatch(INVENTED);
+  });
+
+  it("the WebApplication carries the same dateModified the page shows and the sitemap lists", () => {
+    for (const tool of tools) {
+      const date = toolLastModified(tool.slug);
+      expect(date, tool.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(roundTrip(toolLd(tool)).dateModified, tool.slug).toBe(date);
+    }
+    expect(formatLongDate("2026-12-13")).toBe("13 December 2026");
   });
 
   it("FAQPage and HowTo match the visible text exactly", () => {
@@ -301,6 +311,13 @@ describe("llms.txt", () => {
     for (const p of IMAGE_PAIRS) {
       expect(full, p.slug).toContain(absoluteUrl(`/convert/${p.slug}`));
       expect(full, p.slug).toContain(p.answer);
+    }
+  });
+
+  it("the full file carries each tool's good-to-know facts and common uses", () => {
+    for (const t of tools) {
+      for (const f of t.goodToKnow ?? []) expect(full, `${t.slug} ${f.label}`).toContain(`- ${f.label}: ${f.text}`);
+      for (const u of t.uses ?? []) expect(full, `${t.slug} use`).toContain(`- ${u}`);
     }
   });
 

@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["sort lines", "remove duplicate lines", "dedupe", "alphabetize", "shuffle lines", "unique lines", "remove blank lines"],
   icon: ListOrdered,
   popular: true,
+  goodToKnow: [
+    { label: "Order", text: "Steps run in this order: trim, remove empty lines, remove duplicates, sort, reverse." },
+    { label: "Defaults", text: "Remove duplicates and Remove empty lines are on by default, and sorting starts at Keep order." },
+    { label: "Sorting", text: "A to Z and Z to A compare plain character codes, not your language's alphabet. Natural sort orders numbers by value, and By length and Shuffle are also available." },
+    { label: "Ignore case", text: "Ignore case applies to duplicates and to A to Z, Z to A and natural sorting. When duplicates are removed, the first copy is kept." },
+    { label: "Line endings", text: "Output always uses plain line feeds, so Windows (CRLF) line endings are not kept." },
+  ],
+  uses: [
+    "Remove duplicates from a list of emails or URLs.",
+    "Sort a list of names or IDs, in natural order if they contain numbers.",
+    "Strip blank lines from pasted text.",
+    "Shuffle or reverse the lines of a list.",
+  ],
   howTo: ["Paste your list, one item per line.", "Choose how to sort, and whether to remove duplicates or blank lines.", "Copy the cleaned list."],
   faq: [
     { question: "How do I remove duplicate lines?", answer: "Paste the list and turn on remove duplicates. Each line is kept once." },

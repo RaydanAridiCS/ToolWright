@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["split pdf", "separate pdf pages", "divide pdf", "pdf splitter", "extract pages", "break up pdf"],
   icon: Scissors,
   popular: true,
+  goodToKnow: [
+    { label: "Modes", text: "Seven ways to split: chosen cut points, every page, every N pages, page ranges, bookmarks, file size, and odd or even pages." },
+    { label: "Limits", text: "One PDF of up to 200 MB and 5,000 pages, split into at most 2,000 files." },
+    { label: "By size", text: "The size target starts at 5 MB and can go down to about 20 KB. A single page larger than the target becomes its own part, and the tool warns about it." },
+    { label: "Output", text: "One PDF per part plus a ZIP, all made in your browser. Parts that share fonts or pictures each carry a copy, so the total can be larger than the original." },
+    { label: "Kept", text: "Each part carries its pages and, by default, the bookmarks that point into it. The document title and author are not copied." },
+  ],
+  uses: [
+    "Pull one chapter out of a long PDF.",
+    "Split a batch of scans into files of every N pages.",
+    "Break a large PDF into parts under an email size limit.",
+    "Split a document at its bookmarks.",
+  ],
   howTo: [
     "Drop a PDF into the box. Every page appears as a preview.",
     "Click the scissors between two pages to start a new file there, or choose another way: every page, every N pages, page ranges, at bookmarks, by file size, or odd and even pages.",

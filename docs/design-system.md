@@ -130,6 +130,8 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `Logo` / `LogoMark` | Flat mark and wordmark, themed. |
 | `SiteHeader`, `MobileMenu`, `SiteFooter`, `CommandPalette` | Chrome. Solid paper header with an ink rule; mobile menu is a full-screen numbered index; palette selection is marked with lime. |
 | `ComparisonTable`, `ComparisonTally`, `ComparisonLegend` | Sourced comparison table and tally strip using `--success`, `--warning`, `--danger` and `--border` left accent bars paired with square mono status stamps and icons (never color alone). Wrapped in a keyboard-focusable scroll region. |
+| Tool page "Good to know" and "Common uses" | Rendered inline in `app/tools/[slug]/page.tsx` between the steps and the FAQ, only when a tool defines `goodToKnow` or `uses`. "Good to know" is a ruled definition list: a `label-plate` caption in a fixed 8rem column, the fact in body text beside it (stacked on narrow screens). "Common uses" reuses the numbered ledger row (mono `01`, `02`…). No pill, badge or card. |
+| Tool page "Updated" line | A `label-plate` line (sentence case) under the answer: `Updated <time>` from `lib/lastmod.ts`, the same date as the `dateModified` in the WebApplication markup and the sitemap `lastmod`. |
 | `ComparisonBlock` | Compact server-rendered 3-row comparison block shown after the FAQ on PDF and image tool pages only (never other categories). |
 
 ### CSS utilities (`globals.css`)

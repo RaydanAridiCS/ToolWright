@@ -25,6 +25,19 @@ export default defineTool({
   ],
   icon: Image,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "Accepts .heic, .heif and .hif files, up to 100 MB each, 50 files per batch, 16,384 pixels on a side and 50 million pixels." },
+    { label: "Decoding", text: "Tries your browser's own HEIC decoder first and falls back to a built-in one only if that fails. The fallback gives up after 60 seconds without progress." },
+    { label: "Quality", text: "JPG quality runs from 10 to 100 (default 90). PNG is lossless. JPG is painted on white, so transparency is flattened." },
+    { label: "Metadata", text: "Metadata is removed by default. Keep EXIF copies it across with the orientation set upright, and leaves it out with a note if a JPG's EXIF block is over 65,527 bytes." },
+    { label: "Batches", text: "Files convert one after another. Download them one by one or as a ZIP." },
+  ],
+  uses: [
+    "Convert iPhone photos to JPG for a site that rejects HEIC.",
+    "Send photos to people whose computer cannot open HEIC.",
+    "Convert a whole batch and download it as one ZIP.",
+    "Convert to PNG when you need a lossless copy.",
+  ],
   howTo: [
     "Drop one or more .heic or .heif photos onto the dropzone (up to 50 files per batch).",
     "Choose JPG or PNG, adjust JPG quality if needed, and keep metadata stripped or turn on Keep EXIF metadata.",

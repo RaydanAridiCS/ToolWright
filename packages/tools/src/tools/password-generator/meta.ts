@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["password generator", "random password", "strong password", "passphrase generator", "secure password"],
   icon: ShieldCheck,
   popular: true,
+  goodToKnow: [
+    { label: "Randomness", text: "Uses crypto.getRandomValues with rejection sampling, so no character is more likely than another." },
+    { label: "Passwords", text: "Length 4 to 128 (default 20) from lowercase, uppercase, digits and 27 symbols. Each enabled set appears at least once, and Avoid look-alike drops characters such as O, 0, l and 1." },
+    { label: "Passphrases", text: "3 to 12 words from the BIP-39 English list, with a separator of up to three characters and an optional number." },
+    { label: "Strength", text: "The strength label is a heuristic, not a guarantee. It assumes 10 billion guesses a second and flags 25 common passwords." },
+    { label: "Privacy", text: "Generated passwords are not put in the page address." },
+  ],
+  uses: [
+    "Create a long, unique password for a new account.",
+    "Make a memorable passphrase from random words.",
+    "Generate a batch of 5 to 20 passwords at once.",
+    "Make a password without look-alike characters that is easy to read out.",
+  ],
   howTo: ["Choose a password or a passphrase.", "Set the length and the character types.", "Copy the result with one click."],
   faq: [
     { question: "Are these passwords stored or transmitted?", answer: "No. They are generated on your device with crypto.getRandomValues and exist only on this page until you close or refresh it." },

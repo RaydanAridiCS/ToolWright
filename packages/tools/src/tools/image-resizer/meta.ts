@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["image resizer", "resize image", "resize photo", "change image dimensions", "bulk resize", "scale image"],
   icon: Scaling,
   popular: true,
+  goodToKnow: [
+    { label: "Modes", text: "Fit within a maximum size (never enlarges), scale by a percentage from 1 to 500, or exact dimensions with an aspect-ratio lock that starts on. Exact dimensions can enlarge." },
+    { label: "Defaults", text: "The resize preset starts at a maximum width of 1280 pixels and quality 90, and saves in the same format as the input." },
+    { label: "Limits", text: "Each file up to 100 MB, 50 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
+    { label: "Naming", text: "Resized files get their new width and height added to the file name." },
+  ],
+  uses: [
+    "Resize photos to a set width for a blog or web page.",
+    "Scale an image down to 50% of its size.",
+    "Set exact pixel dimensions for a profile picture or a form's requirement.",
+    "Resize a batch of images and download them as one ZIP.",
+  ],
   howTo: ["Drop one or more images.", "Choose a maximum size, an exact size or a percentage.", "Download the resized images."],
   faq: [
     { question: "How do I resize an image without losing quality?", answer: "Making an image smaller keeps it sharp, while making it bigger cannot add detail. Keep the aspect ratio locked and save to a lossless format such as PNG if you need to avoid extra compression." },

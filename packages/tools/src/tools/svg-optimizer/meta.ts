@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["svg optimizer", "svg minifier", "compress svg", "svgo online", "reduce svg size", "minify svg", "svg compressor", "clean svg"],
   icon: Minimize2,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "One or more .svg files of up to 20 MB each. SVGZ is not accepted." },
+    { label: "Engine", text: "SVGO 4.1.0 with its default preset and several passes. An invalid SVG fails with a line-numbered error before optimising." },
+    { label: "Options", text: "Decimal places kept from 0 to 8 (default 3), plus keep ids, remove width and height, remove scripts, remove embedded bitmaps and pretty-print, all off by default." },
+    { label: "Never bigger", text: "If the result is not smaller and pretty-print is off, the original is returned unchanged." },
+    { label: "Output", text: "Files are saved as name.min.svg, and several download as optimized-svgs.zip. Work stops with an error after 45 seconds without progress." },
+  ],
+  uses: [
+    "Shrink icons before shipping them with a site.",
+    "Clean up an SVG exported from a design tool.",
+    "Strip scripts from an SVG before using it.",
+    "Optimise a whole folder of SVGs and download a ZIP.",
+  ],
   howTo: [
     "Drop your SVG files, or load the sample.",
     "Check the before and after pictures, and change the options if something looks off.",

@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["unix timestamp", "epoch converter", "timestamp to date", "date to timestamp", "epoch time", "unix time now"],
   icon: CalendarClock,
   popular: true,
+  goodToKnow: [
+    { label: "Units", text: "A bare number is read by its size: seconds below 1e11, milliseconds below 1e14, microseconds below 1e17, otherwise nanoseconds. The detected unit is shown." },
+    { label: "Dates", text: "Other text goes to your browser's date parser, which differs between browsers. Text with no zone is read as your local time." },
+    { label: "Results", text: "ISO 8601 in UTC, local time, the chosen zone, relative time, Unix seconds and milliseconds, RFC 2822, day of year, ISO week and leap year." },
+    { label: "Precision", text: "A date-and-time field works to the second. Nanosecond values lose precision because they are held as JavaScript numbers." },
+  ],
+  uses: [
+    "Turn a Unix timestamp from a log into a readable date.",
+    "Get the epoch seconds for a date to use in an API call.",
+    "Tell whether a long number is in seconds or milliseconds.",
+    "See how long ago or how far ahead a timestamp is.",
+  ],
   howTo: ["Paste a timestamp, or pick a date.", "Read the date in ISO 8601, UTC and the time zone you choose.", "Copy the value you need."],
   faq: [
     { question: "How does it know if a number is seconds or milliseconds?", answer: "By magnitude: values below 100 billion are treated as seconds, then milliseconds, microseconds and nanoseconds as the numbers grow. The detected unit is shown." },

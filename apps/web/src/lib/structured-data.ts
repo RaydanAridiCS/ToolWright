@@ -1,4 +1,5 @@
 import { CATEGORY_BY_ID, type Category, type CategoryId, type ImagePair, type ToolMeta } from "@toolwright/tools";
+import { toolLastModified } from "./lastmod";
 import { SITE, absoluteUrl } from "./site";
 
 /**
@@ -77,6 +78,7 @@ function features(tool: ToolMeta): string[] {
 
 export function toolLd(tool: ToolMeta): Ld {
   const url = absoluteUrl(`/tools/${tool.slug}`);
+  const dateModified = toolLastModified(tool.slug);
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -90,6 +92,7 @@ export function toolLd(tool: ToolMeta): Ld {
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: features(tool),
+    ...(dateModified ? { dateModified } : {}),
     inLanguage: "en",
     license: "https://opensource.org/licenses/MIT",
     publisher: PUBLISHER,

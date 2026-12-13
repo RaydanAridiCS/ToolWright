@@ -16,6 +16,17 @@ export default defineTool({
   keywords: ["percentage calculator", "percent of", "percent change", "percent increase", "percent decrease", "discount calculator"],
   icon: Percent,
   popular: true,
+  goodToKnow: [
+    { label: "Calculations", text: "Five: X% of Y, X is what % of Y, percentage change from X to Y, increase Y by X%, and decrease Y by X%." },
+    { label: "Edge cases", text: "A zero denominator shows a dash. Percentage change divides by the absolute value of the starting number, so a negative start still gives a sensible sign." },
+    { label: "Rounding", text: "Results show up to 10 significant digits." },
+  ],
+  uses: [
+    "Work out a price after a discount.",
+    "Find the percentage change between two figures, such as sales or prices.",
+    "Add a tax or tip by increasing an amount by a percentage.",
+    "Find what percentage one number is of another.",
+  ],
   howTo: ["Pick the kind of problem, such as X% of Y or percentage change.", "Enter the two numbers.", "Read the result."],
   faq: [
     { question: "How do I calculate a percentage of a number?", answer: "Multiply the number by the percentage and divide by 100. The calculator does it for you: enter the percentage and the number." },

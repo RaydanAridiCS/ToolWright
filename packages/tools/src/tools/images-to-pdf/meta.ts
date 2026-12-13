@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["images to pdf", "jpg to pdf", "png to pdf", "photos to pdf", "convert image to pdf", "scan to pdf"],
   icon: FileInput,
   popular: true,
+  goodToKnow: [
+    { label: "Formats", text: "JPEG and PNG are embedded as they are, without re-encoding. WebP, GIF and BMP are redrawn and stored as PNG." },
+    { label: "Pages", text: "A4 (the default), Letter, Legal, A5 or Fit to each image. Each page holds one image, scaled down to fit and centred, never enlarged." },
+    { label: "Margin", text: "Margin runs from 0 to 200 points and starts at 24. In Fit to each image mode each page matches its picture, and margin and landscape are ignored." },
+    { label: "Limits", text: "Each file up to 200 MB. WebP, GIF and BMP pictures are also limited to 100 MB, 50 million pixels and 16,384 pixels on a side." },
+  ],
+  uses: [
+    "Combine phone photos of a document into one PDF.",
+    "Put a set of scans into a single file for email.",
+    "Make a PDF from screenshots for a bug report.",
+    "Gather receipts into one PDF.",
+  ],
   howTo: ["Drop your images into the box.", "Put them in order and choose the page size and margin.", "Download the PDF."],
   faq: [
     { question: "How do I convert JPG to PDF?", answer: "Drop your JPG files, put them in order, choose a page size and download the PDF." },

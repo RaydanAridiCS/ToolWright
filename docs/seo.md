@@ -45,6 +45,8 @@ The angle that is true and that big sites cannot claim is *your files never leav
 | `howTo` | at least 3 steps | the visible steps and the HowTo markup |
 | `faq` | at least 1 question; questions end with `?`; answers up to 600 characters | the visible FAQ and the FAQPage markup |
 | `nextStep` | a real, different tool; a sentence of 15 to 120 characters; required on popular tools | the "Next step" link |
+| `goodToKnow` | 2 to 5 facts, each a label (3 to 20 characters, unique) and 30 to 320 characters ending in a full stop; required on popular tools; every fact is read from the tool's code | "Good to know" between the steps and the FAQ, and `llms-full.txt` |
+| `uses` | 3 to 5 sentences of 20 to 140 characters; required on popular tools | "Common uses" after "Good to know", and `llms-full.txt` |
 
 The older fields keep their own rules (`name` up to 48 characters, `tagline` 20 to 110, `description` 60 to 420, at least 3 `keywords`). `keywords` now only feeds the in-site search; they are no longer printed on the page.
 
@@ -94,7 +96,7 @@ There is no `aggregateRating`, no review markup and no invented numbers. Google 
 
 `sitemap.xml` lists every indexable URL: home, `/tools`, categories, tools, guides and the static pages (run the sitemap test for the current count). `priority` and `changefreq` are left out because search engines ignore them. `lastmod` is the date the page's source last changed:
 
-- tools: the last commit that touched `packages/tools/src/tools/<slug>/` (or today, if it has uncommitted changes);
+- tools: the last commit that touched `packages/tools/src/tools/<slug>/` (or today, if it has uncommitted changes). The same date is the visible "Updated" line under the answer on the tool page and the `dateModified` of its WebApplication markup (`lib/lastmod.ts`), so the three always agree;
 - categories, `/tools` and `/`: the newest of their tools;
 - guides: the `updated` date in `guides.ts`, which must change only when the guide really does.
 

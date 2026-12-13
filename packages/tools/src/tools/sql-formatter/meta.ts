@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["sql formatter", "sql beautifier", "format sql", "minify sql", "postgres formatter", "mysql formatter"],
   icon: Database,
   popular: true,
+  goodToKnow: [
+    { label: "Dialects", text: "Nine: Standard SQL, PostgreSQL, MySQL, MariaDB, SQLite, T-SQL, Oracle PL/SQL, BigQuery and Snowflake, formatted with sql-formatter 15.9.0." },
+    { label: "Options", text: "Keywords in upper case (the default), lower case or as written. Indent with 2 spaces (the default), 4 spaces or a tab, and put one blank line between queries." },
+    { label: "Input", text: "Paste SQL or open a .sql or .txt file of up to 20 MB." },
+    { label: "Minify", text: "Minify removes -- and /* */ comments and collapses whitespace. It protects '...', \"...\" and `...` strings and does not check that the SQL is valid." },
+    { label: "Errors", text: "If the SQL cannot be parsed, the tool shows Could not parse this SQL and the first line of the error." },
+  ],
+  uses: [
+    "Make a long one-line query readable.",
+    "Put keywords in upper case before a code review.",
+    "Minify a query to a single line for a config file or log.",
+    "Format a query for a specific database dialect.",
+  ],
   howTo: ["Paste your SQL.", "Choose the dialect and the style options.", "Copy the formatted or minified SQL."],
   faq: [
     { question: "Which SQL dialects are supported?", answer: "PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle, BigQuery and Snowflake." },

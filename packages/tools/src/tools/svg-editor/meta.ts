@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["svg editor", "svg viewer", "svg preview", "edit svg online", "svg code editor", "svg format", "svg resize", "svg to png"],
   icon: PenTool,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "One .svg file of up to 10 MB, or pasted code. The text must be a well-formed single svg element, and errors show line numbers." },
+    { label: "Checks", text: "Flags a missing xmlns or viewBox, no size, scripts and event handlers, external references, embedded bitmaps, text that depends on fonts, and files over 100,000 bytes." },
+    { label: "Fix", text: "The Fix button adds xmlns and a viewBox built from the width and height when both are lengths. It does nothing else." },
+    { label: "PNG export", text: "Scale from 0.1 to 16 (default 2) applied to the viewBox size, or 100 by 100 when there is no viewBox. The background is white or transparent." },
+    { label: "Preview", text: "The preview is drawn as an image, so scripts in the SVG do not run." },
+  ],
+  uses: [
+    "Tidy and indent SVG code.",
+    "Find out why an SVG does not scale, such as a missing viewBox.",
+    "Export an SVG as a PNG at 2x or 4x.",
+    "Set a width or add padding around the artwork.",
+  ],
   howTo: [
     "Paste SVG code or drop a file, or start from the sample.",
     "Edit the code and watch the preview. Use the checks to fix a missing viewBox or namespace.",

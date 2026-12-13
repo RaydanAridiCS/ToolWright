@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["svg recolor", "change svg color", "svg color changer", "svg currentcolor", "invert svg", "svg grayscale", "replace color in svg", "svg color palette"],
   icon: Palette,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "One .svg file of up to 10 MB, or pasted code." },
+    { label: "What it finds", text: "fill, stroke, stop-color, flood-color, lighting-color and color, in attributes, style attributes and style blocks. Colours can be HEX, rgb(), hsl() or names." },
+    { label: "Left alone", text: "none, inherit, transparent, currentColor and url() references such as colour fades and patterns. The colours of the stops in a fade can still change." },
+    { label: "Bulk changes", text: "Invert, grayscale, lighten or darken in 15% steps, use currentColor, or one colour for everything. Undo keeps up to 30 states." },
+    { label: "Transparency", text: "Replacing a colour keeps its transparency when the new colour is opaque." },
+  ],
+  uses: [
+    "Recolour an icon for a dark theme.",
+    "Turn a coloured logo into grayscale.",
+    "Switch an icon to currentColor so CSS controls it.",
+    "Swap one brand colour across an icon set.",
+  ],
   howTo: [
     "Drop an SVG or paste its code.",
     "Pick a new colour for any colour in the list, or use a button to change them all.",

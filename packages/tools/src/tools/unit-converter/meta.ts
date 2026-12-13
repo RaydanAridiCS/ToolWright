@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["unit converter", "metric to imperial", "cm to inches", "kg to lbs", "celsius to fahrenheit", "mb to gb", "mph to kph"],
   icon: Ruler,
   popular: true,
+  goodToKnow: [
+    { label: "Categories", text: "Eleven: length, mass, volume, area, speed, time, data, energy, pressure, angle and temperature. Every other unit in the category is shown at once." },
+    { label: "Definitions", text: "Volume uses US units except Gallons (UK). A month is 30.44 days and a year 365.25 days. The calorie is the thermochemical one, 4.184 J." },
+    { label: "Data", text: "Data covers both 1000-based units (KB, MB) and 1024-based ones (KiB, MiB)." },
+    { label: "Precision", text: "Results show 10 significant digits and switch to exponent form at 1e15 and above or below 1e-6. Currency is not converted." },
+  ],
+  uses: [
+    "Convert recipe quantities between cups, millilitres and ounces.",
+    "Switch between megabytes and mebibytes.",
+    "Convert a temperature between Celsius, Fahrenheit and Kelvin.",
+    "Convert pressure or length for an engineering sheet.",
+  ],
   howTo: ["Choose a category such as length or temperature.", "Enter a value and pick the units.", "Read the result and the table of other units."],
   faq: [
     { question: "How do I convert cm to inches?", answer: "Choose length, enter the value in centimeters and read the result in inches. One inch is exactly 2.54 centimeters." },

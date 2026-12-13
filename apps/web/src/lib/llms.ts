@@ -6,7 +6,7 @@ import { SITE, absoluteUrl } from "./site";
 /**
  * /llms.txt and /llms-full.txt: plain Markdown for language models and answer engines, generated from the same
  * registry as the pages, so they cannot drift. llms.txt is the short index; llms-full.txt has every tool's answer,
- * steps and FAQ.
+ * steps, "good to know" facts, common uses and FAQ.
  */
 
 const link = (name: string, path: string, note?: string) => `- [${name}](${absoluteUrl(path)})${note ? `: ${note}` : ""}`;
@@ -48,6 +48,8 @@ export function buildLlmsTxt(): string {
 function toolSection(t: ToolMeta): string[] {
   const lines = [`### ${t.name}`, "", `URL: ${absoluteUrl(`/tools/${t.slug}`)}`, "", t.answer ?? t.description, ""];
   if (t.howTo?.length) lines.push("How to use it:", "", ...t.howTo.map((s, i) => `${i + 1}. ${s}`), "");
+  if (t.goodToKnow?.length) lines.push("Good to know:", "", ...t.goodToKnow.map((f) => `- ${f.label}: ${f.text}`), "");
+  if (t.uses?.length) lines.push("Common uses:", "", ...t.uses.map((u) => `- ${u}`), "");
   if (t.faq?.length) for (const f of t.faq) lines.push(`Q: ${f.question}`, `A: ${f.answer}`, "");
   return lines;
 }

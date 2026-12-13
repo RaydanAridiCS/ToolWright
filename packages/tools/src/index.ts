@@ -3,7 +3,7 @@ import type { CategoryId, ToolMeta } from "./define";
 import { tools } from "./registry.generated";
 
 export { CATEGORIES, CATEGORY_BY_ID, isCategoryId, type Category } from "./categories";
-export { defineTool, SLUG_PATTERN, type CategoryId, type ToolFaq, type ToolMeta } from "./define";
+export { defineTool, SLUG_PATTERN, type CategoryId, type ToolFact, type ToolFaq, type ToolMeta } from "./define";
 export { tools };
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));

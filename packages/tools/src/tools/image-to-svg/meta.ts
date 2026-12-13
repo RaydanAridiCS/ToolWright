@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["image to svg", "png to svg", "jpg to svg", "vectorize image", "trace image", "raster to vector", "logo to svg", "bitmap to svg"],
   icon: Waypoints,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "One PNG, JPG, WebP, GIF or BMP file of up to 25 MB." },
+    { label: "Size cap", text: "Pictures over 1.5 million pixels (about 1,200 by 1,200) are scaled down before tracing, and a warning says so." },
+    { label: "Settings", text: "Colour mode with 2 to 64 colours (default 8), or black and white with an automatic or manual cut-off from 0 to 255. Detail is smooth, balanced or exact." },
+    { label: "Time limit", text: "Tracing stops with an error after 45 seconds without progress." },
+    { label: "Best for", text: "Logos, icons and signatures. A photograph gives a huge, lumpy result, and the page says so." },
+  ],
+  uses: [
+    "Turn a logo into an SVG that scales to any size.",
+    "Trace a signature or a stamp into a black and white SVG.",
+    "Convert a simple icon or drawing to vector paths.",
+  ],
   howTo: [
     "Drop a logo, icon or drawing.",
     "Choose black and white or colour, and adjust the detail until the traced picture looks right.",

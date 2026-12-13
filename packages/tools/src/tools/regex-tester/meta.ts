@@ -17,6 +17,18 @@ export default defineTool({
   keywords: ["regex tester", "regular expression", "regex101 alternative", "javascript regex", "regex match", "capture groups"],
   icon: Regex,
   popular: true,
+  goodToKnow: [
+    { label: "Engine", text: "Runs your browser's own JavaScript RegExp, so syntax and results follow that browser. Flag switches cover g, i, m, s, u and y." },
+    { label: "Match limit", text: "Stops at 1,000 matches and lists the details of the first 200. Each match shows its index, line, column and numbered and named groups." },
+    { label: "Replace", text: "Replacement supports $1, $<name> and $&. Your flags are used as set, so without g only the first match is replaced." },
+    { label: "Speed", text: "The test runs on the page itself with no timeout, so a pattern with catastrophic backtracking can freeze the tab." },
+  ],
+  uses: [
+    "Test a validation pattern against sample input.",
+    "Try a find-and-replace before running it in your editor.",
+    "Pull named groups out of a log line.",
+    "Work out why a pattern matches too much.",
+  ],
   howTo: ["Enter a pattern and pick flags.", "Paste the text you want to test against.", "Matches highlight live; expand the list to see groups, or try a replacement."],
   faq: [
     { question: "Which regex flavor does it use?", answer: "JavaScript, through your browser's built-in engine. Other flavors such as PCRE or Python can differ in details like lookbehind and named group syntax." },

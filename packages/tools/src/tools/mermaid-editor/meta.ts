@@ -17,6 +17,19 @@ export default defineTool({
   keywords: ["mermaid editor", "mermaid live editor", "mermaid diagram", "mermaid to png", "mermaid to svg", "flowchart maker", "sequence diagram generator", "diagram as code"],
   icon: Workflow,
   popular: true,
+  goodToKnow: [
+    { label: "Input", text: "Typed or pasted text of up to 50,000 characters that starts with one of 21 recognised diagram types. A front-matter title and %% comment lines are ignored." },
+    { label: "Export", text: "Download SVG, or PNG at 1x, 2x (the default) or 3x. A PNG over 16 million pixels is scaled down with a warning." },
+    { label: "Look", text: "Four themes (default, neutral, forest and dark) and a white, dark or transparent background for the export." },
+    { label: "Safety", text: "Mermaid 12.2.0 runs in strict security mode, and the diagram is shown as an image." },
+    { label: "Errors", text: "A diagram that fails to draw keeps the last good picture and shows the error." },
+  ],
+  uses: [
+    "Draw a flowchart or sequence diagram for documentation.",
+    "Export an SVG diagram for a README or slide.",
+    "Prototype an entity-relationship diagram in text.",
+    "Paste a diagram from docs to see why it does not draw.",
+  ],
   howTo: [
     "Pick an example, or write your own Mermaid text on the left.",
     "The diagram redraws as you type. If there is a mistake, the error names the line and the last good diagram stays visible.",
