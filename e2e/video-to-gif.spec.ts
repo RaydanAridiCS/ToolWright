@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { decodeGif } from "../packages/core/src/gif-tools";
 import { appAlert, trackRequests } from "./helpers";
 
@@ -227,6 +227,44 @@ test.describe("Video to GIF", () => {
     const bytes = await readFile((await (await download).path())!);
     const gif = decodeGif(new Uint8Array(bytes));
     expect(gif.frames.length).toBeGreaterThanOrEqual(15);
+    const barAt = (frame: (typeof gif.frames)[number]) => {
+      for (let x = 0; x < gif.width; x++) if ((frame.rgba[(90 * gif.width + x) * 4] as number) > 150) return x;
+      return -1;
+    };
+    expect(barAt(gif.frames.at(-1)!) - barAt(gif.frames[0]!)).toBeGreaterThan(150);
+    await expect(appAlert(page)).toHaveCount(0);
+  });
+
+  test("reads the real length of an MP4 whose header reports a fraction of it (Chrome's recorder, opened in Firefox)", async ({ page }) => {
+    test.setTimeout(120_000);
+    // Firefox reports duration 0.098 and buffered ending at 2.945 for a 3 second MP4 recorded by Chrome. The bundled Chromium
+    // cannot record or play H.264, so the clip is recorded in an installed Chrome and the page under test only has to play it.
+    const chrome = await chromium.launch({ channel: "chrome" }).catch(() => null);
+    test.skip(!chrome, "This needs an installed Chrome to record the H.264 MP4.");
+    let clip: Buffer;
+    try {
+      const recorder = await chrome!.newPage();
+      await recorder.goto("about:blank");
+      clip = await recordClip(recorder, 3, "video/mp4;codecs=avc1");
+    } finally {
+      await chrome!.close();
+    }
+    test.skip(clip.subarray(4, 8).toString("latin1") !== "ftyp", "Chrome did not produce an H.264 MP4 recording.");
+    await page.goto("/tools/video-to-gif");
+    const canPlay = await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"') !== "");
+    test.skip(!canPlay, "This browser cannot play H.264 MP4.");
+    await page.locator('input[type="file"]').setInputFiles({ name: "recorded.mp4", mimeType: "video/mp4", buffer: clip });
+    // The whole clip, not the 0.1 s the header claims: a 3 second clip is 0:02.9x to 0:03.1x long.
+    await expect(page.getByText(/0:0[23]\.\d\d long/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("gif-plan")).toContainText(/\d+ frames at 10 per second, 320 × 180/);
+    const planned = Number(/^(\d+) frames/.exec(await page.getByTestId("gif-plan").innerText())![1]);
+    expect(planned).toBeGreaterThanOrEqual(25);
+    await page.getByRole("button", { name: "Make GIF" }).click();
+    await expect(page.getByTestId("gif-size")).toBeVisible({ timeout: 90_000 });
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download GIF" }).click();
+    const gif = decodeGif(new Uint8Array(await readFile((await (await download).path())!)));
+    expect(gif.frames.length).toBeGreaterThanOrEqual(25);
     const barAt = (frame: (typeof gif.frames)[number]) => {
       for (let x = 0; x < gif.width; x++) if ((frame.rgba[(90 * gif.width + x) * 4] as number) > 150) return x;
       return -1;

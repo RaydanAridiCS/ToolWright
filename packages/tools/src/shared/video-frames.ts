@@ -1,4 +1,4 @@
-import { checkVideoPicture, describePlayableFormats } from "@toolwright/core/video-to-gif";
+import { DURATION_MISMATCH_SECONDS, checkVideoPicture, describePlayableFormats, isDurationUnderstated, realVideoLength } from "@toolwright/core/video-to-gif";
 import { createWatchdog, WORKER_TIMEOUTS } from "./worker-watchdog";
 
 /**
@@ -12,6 +12,9 @@ export interface VideoInfo {
   width: number;
   height: number;
 }
+
+/** The longest the play-through that finds a video's real length may take: one hour of video at 16 times speed, plus slack. */
+const PLAY_THROUGH_MAX_MS = 5 * 60_000;
 
 export interface VideoFrame {
   pixels: ArrayBuffer;
@@ -67,6 +70,50 @@ async function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
   if (video.readyState < 2) await waitFor(video, ["loadeddata", "canplay"]);
 }
 
+/** How far the loaded data of a video reaches, in seconds; 0 when nothing is loaded. */
+function bufferedEnd(video: HTMLVideoElement): number {
+  const ranges = video.buffered;
+  return ranges.length > 0 ? ranges.end(ranges.length - 1) : 0;
+}
+
+/**
+ * Plays the muted, hidden video to its end at the fastest speed the browser allows, so that it learns how long the file really
+ * is. Firefox reads the length of an MP4 recorded by Chrome's MediaRecorder from its first fragment (about 0.1 s) and only
+ * corrects it as the video plays; until then it cannot seek past that point. Gives up if no time passes for
+ * `WORKER_TIMEOUTS.videoSeekMs`, and leaves the video back at the start.
+ */
+async function playThrough(video: HTMLVideoElement): Promise<void> {
+  let stalled: ((reason: Error) => void) | null = null;
+  const stall = new Promise<never>((_, reject) => {
+    stalled = reject;
+  });
+  stall.catch(() => {});
+  const watchdog = createWatchdog(WORKER_TIMEOUTS.videoSeekMs, () => stalled?.(new Error("The browser stopped playing this video while trying to find its length.")));
+  const bump = () => watchdog.bump();
+  video.addEventListener("timeupdate", bump);
+  try {
+    const finished = waitFor(video, ["ended"]);
+    finished.catch(() => {});
+    try {
+      video.playbackRate = 16;
+    } catch {
+      // Some browsers refuse a fast rate; playing at normal speed still finds the length.
+    }
+    try {
+      await video.play();
+    } catch {
+      throw new Error("The browser would not play this video, so it could not find its length.");
+    }
+    await Promise.race([finished, stall]);
+  } finally {
+    watchdog.clear();
+    video.removeEventListener("timeupdate", bump);
+    video.pause();
+    video.playbackRate = 1;
+  }
+  await seekTo(video, 0);
+}
+
 function hiddenVideo(url: string): HTMLVideoElement {
   const video = document.createElement("video");
   video.muted = true;
@@ -92,7 +139,8 @@ export function releaseVideo(video: HTMLVideoElement | null): void {
 /**
  * Opens a video from an object URL and reads its length and picture size. Recordings made in the browser (WebM from a
  * MediaRecorder) often report an infinite length until the end has been reached once, so that case is resolved by jumping
- * to the end and back.
+ * to the end and back. Some MP4 recordings report a length of a fraction of a second while the file holds seconds more
+ * (`buffered` shows how far it reaches); those are played through once, muted and fast, so the browser learns the real length.
  */
 export async function openVideo(url: string, name: string): Promise<{ video: HTMLVideoElement; info: VideoInfo }> {
   const video = hiddenVideo(url);
@@ -104,6 +152,11 @@ export async function openVideo(url: string, name: string): Promise<{ video: HTM
       await withTimeout(resolved, WORKER_TIMEOUTS.videoSeekMs, "The browser could not work out how long this video is.");
       if (Number.isFinite(video.duration)) await seekTo(video, 0);
     }
+    if (isDurationUnderstated(video.duration, bufferedEnd(video))) await withTimeout(playThrough(video), PLAY_THROUGH_MAX_MS, "The browser took too long to find how long this video is.");
+    const length = realVideoLength(video.duration, bufferedEnd(video));
+    if (Number.isFinite(video.duration) && length - video.duration > DURATION_MISMATCH_SECONDS) {
+      throw new Error(`This browser reads only the first ${video.duration.toFixed(1)} s of this video, though the file holds about ${length.toFixed(1)} s, so the later frames cannot be read. Try another browser, or save the clip again.`);
+    }
     const info = { duration: video.duration, width: video.videoWidth, height: video.videoHeight };
     const problem = checkVideoPicture(info.width, info.height, info.duration);
     if (problem) throw new Error(problem);
@@ -112,7 +165,7 @@ export async function openVideo(url: string, name: string): Promise<{ video: HTM
   } catch (err) {
     releaseVideo(video);
     // A file the browser cannot decode fails here with a bare "stopped loading"; say which formats do work.
-    const readable = err instanceof Error && /no picture|how long|too long/.test(err.message);
+    const readable = err instanceof Error && /no picture|how long|too long|only the first|find its length/.test(err.message);
     throw readable ? err : new Error(unreadableVideoMessage(name));
   }
 }

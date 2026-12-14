@@ -9,7 +9,9 @@ import {
   estimateGifBytes,
   formatClock,
   frameDelayMs,
+  isDurationUnderstated,
   planVideoGif,
+  realVideoLength,
 } from "../src/video-to-gif";
 
 const plan = (over: Partial<Parameters<typeof planVideoGif>[0]> = {}) => planVideoGif({ start: 0, end: 10, fps: 10, width: 480, sourceWidth: 1920, sourceHeight: 1080, ...over });
@@ -193,6 +195,34 @@ describe("checks", () => {
     expect(checkVideoPicture(640, 360, Number.POSITIVE_INFINITY)).toMatch(/how long/);
     expect(checkVideoPicture(640, 360, 0)).toMatch(/how long/);
     expect(checkVideoPicture(640, 360, 12)).toBeNull();
+  });
+});
+
+describe("realVideoLength", () => {
+  it("uses the buffered end when the reported length is far shorter, as Firefox does for a Chrome MediaRecorder MP4", () => {
+    // The values Firefox reported for a 3 second clip recorded by Chrome: duration 0.098, buffered end 2.945.
+    expect(isDurationUnderstated(0.098, 2.945)).toBe(true);
+    expect(realVideoLength(0.098, 2.945)).toBe(2.945);
+  });
+  it("keeps the reported length when the buffered end agrees with it, within rounding", () => {
+    expect(realVideoLength(10, 10)).toBe(10);
+    expect(realVideoLength(10.004, 10.001)).toBe(10.004);
+    expect(realVideoLength(10, 10.15)).toBe(10);
+    expect(isDurationUnderstated(10, 10.15)).toBe(false);
+  });
+  it("keeps the reported length when only part of the file has loaded", () => {
+    expect(realVideoLength(600, 12)).toBe(600);
+    expect(isDurationUnderstated(600, 12)).toBe(false);
+  });
+  it("does not trust an empty or missing buffer", () => {
+    expect(realVideoLength(5, 0)).toBe(5);
+    expect(realVideoLength(5, Number.NaN)).toBe(5);
+    expect(isDurationUnderstated(5, Number.POSITIVE_INFINITY)).toBe(false);
+  });
+  it("falls back to the buffered end when the reported length is not a number", () => {
+    expect(realVideoLength(Number.NaN, 4)).toBe(4);
+    expect(realVideoLength(Number.POSITIVE_INFINITY, 4)).toBe(4);
+    expect(realVideoLength(Number.NaN, 0)).toBeNaN();
   });
 });
 

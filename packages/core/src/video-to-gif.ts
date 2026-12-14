@@ -61,6 +61,31 @@ export function checkVideoPicture(width: number, height: number, duration: numbe
   return null;
 }
 
+/**
+ * How far past `duration` the buffered end may be before the reported length is not believed. Browsers round times, so a few
+ * milliseconds of difference is normal; a clip whose header says 0.1 s and whose data runs for 3 s is not.
+ */
+export const DURATION_MISMATCH_SECONDS = 0.2;
+
+/**
+ * True when the length a browser reports is shorter than the video it has actually loaded. Firefox does this for MP4 files
+ * recorded by Chrome's MediaRecorder: the header holds the length of the first fragment (`duration` 0.098) while
+ * `buffered` ends at the real end (2.945). Seeking past `duration` then lands on `duration`, so every frame would be the same.
+ */
+export function isDurationUnderstated(duration: number, bufferedEnd: number): boolean {
+  if (!Number.isFinite(bufferedEnd) || bufferedEnd <= 0) return false;
+  if (!Number.isFinite(duration) || duration < 0) return true;
+  return bufferedEnd - duration > DURATION_MISMATCH_SECONDS;
+}
+
+/**
+ * The real length of a video: the larger of what the player reports and how far its data reaches. Only a reported length that
+ * is shorter than the buffered end is corrected, never a longer one, because `buffered` can stop before the end of a long file.
+ */
+export function realVideoLength(duration: number, bufferedEnd: number): number {
+  return isDurationUnderstated(duration, bufferedEnd) ? bufferedEnd : duration;
+}
+
 export interface VideoGifPlanInput {
   /** Seconds into the video where the GIF starts and ends. */
   start: number;
