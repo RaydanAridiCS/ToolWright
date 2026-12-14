@@ -1,6 +1,8 @@
 # 017 Languages: decide, and plan an Arabic pilot
 
-Status: todo
+Status: waiting on owner: decide on languages
+
+Plan written on 2026-12-14: `docs/i18n-plan.md`. `docs/roadmap.md` is updated after the decision.
 
 Owner: agent writes the plan, owner decides
 
