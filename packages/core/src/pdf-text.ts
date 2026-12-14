@@ -79,8 +79,12 @@ export interface TextPainter {
   /** Width of the whole text in points at this size. */
   width(size: number): number;
   draw(page: PDFPage, options: DrawOptions): void;
-  /** A painter for part of the text (such as one wrapped line), printed with the same fonts as the whole. */
-  slice(part: string): TextPainter;
+  /**
+   * A painter for part of the text (such as one wrapped line), printed with the same fonts as the whole. For shaped
+   * (Arabic or Hebrew) text, `direction` sets the part's base direction (by default the whole text's); a caller that has
+   * already put a line in display order passes the direction of each piece. Other text ignores it.
+   */
+  slice(part: string, direction?: TextDirection): TextPainter;
   /** For shaped (Arabic or Hebrew) text only: the glyphs in display order, left to right, with the characters each stands for. */
   glyphs?(): { name: string; codePoints: number[] }[];
   /**
@@ -508,9 +512,9 @@ async function shapedPainter(doc: PDFDocument, text: string, weight: FontWeight,
     throw new PdfError(`${subject} has characters that cannot be printed: ${ch}. ${NOT_PRINTABLE_RTL}`);
   };
 
-  const layout = (line: string): ShapedPiece[] => {
+  const layout = (line: string, base: TextDirection = direction): ShapedPiece[] => {
     const pieces: ShapedPiece[] = [];
-    for (const run of visualRuns(spaces(line), direction)) {
+    for (const run of visualRuns(spaces(line), base)) {
       const script = [...run.text].map(rtlScriptOf).find((s) => s !== null);
       const runFont = run.rtl && script ? (faces.get(script)?.font ?? null) : null;
       // Split the run where the font changes; the parts of a right-to-left run are shown last to first.
@@ -545,7 +549,7 @@ async function shapedPainter(doc: PDFDocument, text: string, weight: FontWeight,
 
   const painterFor = (pieces: ShapedPiece[]): TextPainter => ({
     width: (size) => (pieces.reduce((sum, p) => sum + p.advance, 0) / 1000) * size,
-    slice: (part) => painterFor(layout(part)),
+    slice: (part, base) => painterFor(layout(part, base)),
     glyphs: () => pieces.flatMap((p) => p.glyphs.map(({ name, codePoints }) => ({ name, codePoints }))),
     operators: (context, fontName, options) => textOperators(context, pieces, fontName, options),
     draw(page, options) {

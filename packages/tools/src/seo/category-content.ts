@@ -284,7 +284,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Can Markdown to PDF handle non-Latin scripts?",
         answer:
-          "Markdown to PDF supports Latin, Vietnamese, Cyrillic and Greek using Noto Sans font files served from this site. For Arabic or Hebrew right-to-left documents, use Markdown to Word instead.",
+          "Markdown to PDF supports Latin, Vietnamese, Cyrillic and Greek with Noto Sans, and Arabic and Hebrew set right to left with IBM Plex Sans Arabic and Noto Sans Hebrew, all served from this site. Hebrew has not yet been checked by a Hebrew reader. For Indic scripts, Thai, Chinese, Japanese or Korean, use Markdown to Word instead.",
       },
       {
         question: "Do Word to Markdown and PowerPoint to Markdown accept older .doc or .ppt files?",

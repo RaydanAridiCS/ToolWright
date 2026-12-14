@@ -34,7 +34,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 028 | New tool | [Encrypt and decrypt a file or text with a password](028-encrypt-and-decrypt-files.md) | agent, needs an outside reader | waiting on owner: outside cryptography review before release |
 | 029 | New tool | [HTML, CSS and JavaScript formatters and minifiers](029-html-css-js-formatters.md) | agent | done (2026-12-12) |
 | 030 | Tools | [Compress PDF to a target size](030-compress-pdf-to-target-size.md) | agent | done (2026-12-12) |
-| 031 | Tools | [Arabic and Hebrew text in the PDF tools](031-arabic-and-hebrew-text-in-pdf-tools.md) | agent, owner checks the Arabic | in progress (2026-12-14): 3 of 4 tools built, Markdown to PDF left; owner to check the Arabic by hand |
+| 031 | Tools | [Arabic and Hebrew text in the PDF tools](031-arabic-and-hebrew-text-in-pdf-tools.md) | agent, owner checks the Arabic | waiting on owner: check the Arabic output by hand (all 4 tools built, 2026-12-14) |
 | 032 | Tools | [Accuracy sweep: copy and docs that no longer match the code](032-accuracy-sweep.md) | agent | done (2026-12-11) |
 | 033 | Tools | [Batch mode for Image Compressor, Image Converter and Image Resizer](033-batch-mode-for-image-tools.md) | agent | dropped (already built) |
 | 034 | Tools | [Roadmap leftovers: JSON to TOML and three barcode types](034-roadmap-leftovers.md) | agent | done (2026-12-12) |

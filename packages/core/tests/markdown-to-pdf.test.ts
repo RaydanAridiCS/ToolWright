@@ -1,8 +1,13 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { markdownToPdf } from "../src/markdown-to-pdf";
 import { readOutline } from "../src/pdf-outline";
-import { fontsFromDisk, readBack, readItems } from "./pdf-read-back";
+import { fontsFromDisk, readBack, readGlyphs, readItems, shownLeftToRight } from "./pdf-read-back";
+
+/** Git-ignored folder for PDFs a person checks by hand (task 031). */
+const SAMPLES = join(import.meta.dirname, "..", "..", "..", "test-results", "rtl-samples");
 
 const SAMPLE = [
   "# Quarterly report",
@@ -78,7 +83,90 @@ describe("markdownToPdf", () => {
   });
 
   it("refuses scripts it cannot shape, pointing to Markdown to Word", async () => {
-    await expect(markdownToPdf("مرحبا بالعالم", { loadFont: fontsFromDisk })).rejects.toThrow(/Markdown to Word/);
+    for (const text of ["नमस्ते दुनिया", "สวัสดี", "你好"]) {
+      await expect(markdownToPdf(text, { loadFont: fontsFromDisk })).rejects.toThrow(/Indic scripts, Thai, Chinese, Japanese and Korean need Markdown to Word/);
+    }
     await expect(markdownToPdf("   \n\n")).rejects.toThrow(/Add some Markdown/);
+  });
+});
+
+describe("markdownToPdf with Arabic and Hebrew", () => {
+  const RIGHT_EDGE = 595.28 - 56;
+  const lineAt = async (data: Uint8Array, text: string) => {
+    const items = await readItems(data);
+    return (items.find((item) => item.str === text) ?? items.find((item) => item.str.includes(text)))!.y;
+  };
+  const shown = async (data: Uint8Array, text: string) => shownLeftToRight(await readGlyphs(data), await lineAt(data, text));
+
+  it("sets an Arabic paragraph right to left, aligned to the right margin, and it reads back", async () => {
+    const result = await markdownToPdf("مرحبا بالعالم", { loadFont: fontsFromDisk });
+    // Glyphs from left to right: the last letter of the last word first.
+    expect(await shown(result.data, "مرحبا")).toBe("ملاعلاب ابحرم");
+    const items = await readItems(result.data);
+    expect(Math.max(...items.map((item) => item.x + item.width))).toBeCloseTo(RIGHT_EDGE, 0);
+    expect(await readBack(result.data)).toBe("مرحبا بالعالم");
+  });
+
+  it("orders a mixed line as a whole across bold, numbers and a link", async () => {
+    const result = await markdownToPdf("مرحبا **Toolwright** 2024 و[الرابط](https://example.com) هنا.", { loadFont: fontsFromDisk });
+    // The English word and the number keep their order; the sentence's full stop ends up at the far left.
+    expect(await shown(result.data, "Toolwright")).toBe(".انه طبارلاو Toolwright 2024 ابحرم");
+    const text = await readBack(result.data);
+    for (const part of ["مرحبا", "Toolwright", "2024", "والرابط", "هنا"]) expect(text).toContain(part);
+    const doc = await PDFDocument.load(result.data);
+    const annots = doc.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    const rect = annots.lookup(0, PDFDict).lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
+    const items = await readItems(result.data);
+    const english = items.find((item) => item.str === "Toolwright")!;
+    // The link sits left of the English word, as it is read after it.
+    expect(rect[2]!).toBeLessThan(english.x);
+  });
+
+  it("puts list markers on the right and numbers read as 1. and 2.", async () => {
+    const result = await markdownToPdf("- البند الأول\n- البند الثاني\n\n1. أول\n2. ثاني", { loadFont: fontsFromDisk });
+    expect(await shown(result.data, "البند الأول")).toBe("لوألا دنبلا•");
+    expect(await shown(result.data, "أول")).toBe("لوأ.1");
+    expect(await shown(result.data, "ثاني")).toBe("يناث.2");
+    const items = await readItems(result.data);
+    const bullet = items.find((item) => item.str === "•")!, text = items.find((item) => item.str.includes("البند الأول"))!;
+    expect(bullet.x).toBeGreaterThan(text.x + text.width);
+  });
+
+  it("runs table columns from right to left", async () => {
+    const result = await markdownToPdf("| الاسم | المبلغ |\n| --- | --- |\n| تفاح | 12 |", { loadFont: fontsFromDisk });
+    expect(await shown(result.data, "الاسم")).toBe("غلبملامسالا");
+    expect(await shown(result.data, "تفاح")).toBe("12حافت");
+    const items = await readItems(result.data);
+    expect(items.find((item) => item.str === "الاسم")!.x).toBeGreaterThan(items.find((item) => item.str === "المبلغ")!.x);
+  });
+
+  it("sets Hebrew right to left, keeps an English paragraph left to right, and saves a sample to check by hand", async () => {
+    const markdown = [
+      "# تقرير الربع الأول",
+      "",
+      "مرحبا **Toolwright** 2024 و[الرابط](https://example.com) هنا.",
+      "",
+      "- البند الأول",
+      "- البند الثاني",
+      "",
+      "1. أول",
+      "2. ثاني",
+      "",
+      "| الاسم | المبلغ |",
+      "| --- | ---: |",
+      "| تفاح | 12 |",
+      "| برتقال | ١٢٣ |",
+      "",
+      "שלום עולם",
+      "",
+      "An English paragraph stays on the left.",
+    ].join("\n");
+    const result = await markdownToPdf(markdown, { loadFont: fontsFromDisk });
+    expect(result.pages).toBe(1);
+    expect(await shown(result.data, "שלום")).toBe("םלוע םולש");
+    const english = (await readItems(result.data)).find((item) => item.str.startsWith("An English"))!;
+    expect(english.x).toBeCloseTo(56, 0);
+    mkdirSync(SAMPLES, { recursive: true });
+    writeFileSync(join(SAMPLES, "markdown-to-pdf-arabic.pdf"), result.data);
   });
 });

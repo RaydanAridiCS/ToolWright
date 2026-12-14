@@ -25,6 +25,13 @@ describe("script detection", () => {
     expect(paragraphDirection("2024")).toBe("ltr");
     expect(paragraphDirection("")).toBe("ltr");
   });
+
+  it("uses the fallback only when there is no strong letter", () => {
+    expect(paragraphDirection("2024 - 17", "rtl")).toBe("rtl");
+    expect(paragraphDirection("", "rtl")).toBe("rtl");
+    expect(paragraphDirection("123 Hello", "rtl")).toBe("ltr");
+    expect(paragraphDirection("123 مرحبا", "ltr")).toBe("rtl");
+  });
 });
 
 describe("visualRuns", () => {

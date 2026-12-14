@@ -92,9 +92,18 @@ Not checked: Adobe Acrobat, Chrome's PDF viewer, macOS Preview and other readers
 
 ## What works, and what does not
 
-Built (task 031): Add Watermark to PDF, new text boxes in Edit PDF, and Fill PDF Form (text typed onto the page and
-values in text fields). Other tools that print text (headers and footers, Sign PDF's date line, Invoice Generator,
-Word to PDF) still refuse Arabic and Hebrew: the text layer only shapes for callers that pass `rightToLeft`.
+Built (task 031): Add Watermark to PDF, new text boxes in Edit PDF, Fill PDF Form (text typed onto the page and
+values in text fields) and Markdown to PDF. Other tools that print text (headers and footers, Sign PDF's date line,
+Invoice Generator, Word to PDF) still refuse Arabic and Hebrew: the text layer only shapes for callers that pass
+`rightToLeft`.
+
+Markdown to PDF: each paragraph, heading, list, quote and table cell takes its direction from its first strong letter
+(a block with none follows the block around it, and at the top the document's first strong letter). A right-to-left
+paragraph aligns right, list markers and quote bars go on the right, and table columns run from the right edge
+leftwards. A line whose words have different styles (bold, links, inline code) is put in display order as a whole
+before it is cut into pieces by style, so an English word or a number in bold sits where it would in a browser. The
+unit tests in `packages/core/tests/markdown-to-pdf.test.ts` check the left-to-right order of the glyphs on each line
+and read the text back with PDF.js; a sample is written to `test-results/rtl-samples/markdown-to-pdf-arabic.pdf`.
 
 Limits:
 
@@ -104,7 +113,14 @@ Limits:
 - Form fields: the value is stored as typed and drawn with the Arabic or Hebrew font. If another program redraws the
   field (for example when someone edits it there), it uses its own font. A field set to align left is aligned right
   for right-to-left values. A set font size shrinks when the value would not fit the box.
-- Markdown to PDF still refuses Arabic and Hebrew (not done in this run).
+- Markdown to PDF: a numbered item in a right-to-left list is drawn as ".1" (read as "1." from the right) with Western
+  digits. Code blocks stay left-aligned; an Arabic line inside one is shaped and ordered but not moved to the right.
+  Letters in one word with two styles (half of a word in bold) are shaped as two words, so they do not join.
+- Bold Arabic can copy out with a stray space inside a word. Measured with PDF.js 6.4: "تقرير" in IBM Plex Sans Arabic
+  Bold reads back as "تقر ير" (regular weight reads back correctly). Shaped by fontkit, the bold font gives the final
+  ر inside the word an advance 120 thousandths of the font size wider than the glyph's own width (90 in the regular
+  weight), and PDF.js reads a gap of more than 102 thousandths as a space. This affects every tool that prints bold
+  Arabic (Markdown to PDF headings, bold watermarks). Other readers were not checked.
 - Hebrew has not been checked by a Hebrew reader. Arabic has not yet been checked by a person either; the owner checks
   it by hand before release.
 - Chinese, Japanese, Korean and Indic scripts are out of scope.

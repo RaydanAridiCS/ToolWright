@@ -49,7 +49,7 @@ test.describe("Markdown to PDF and Word", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test("prints Cyrillic with the site's own font, reports emoji and refuses Arabic", async ({ page, baseURL }) => {
+  test("prints Cyrillic and Arabic with the site's own fonts, reports emoji and refuses Hindi", async ({ page, baseURL }) => {
     const requests = trackRequests(page);
     await page.goto("/tools/markdown-to-pdf");
     const editor = page.getByRole("textbox", { name: "Markdown" });
@@ -60,7 +60,15 @@ test.describe("Markdown to PDF and Word", () => {
     expect(requests.all.some((request) => request.url().includes("/fonts/noto-sans/"))).toBe(true);
     expect(requests.external(baseURL!)).toEqual([]);
 
-    await editor.fill("مرحبا بالعالم");
+    await editor.fill("# تقرير\n\nمرحبا بالعالم 2024");
+    await page.getByRole("button", { name: "Create PDF" }).click();
+    await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
+    expect(requests.all.some((request) => request.url().includes("/fonts/ibm-plex-sans-arabic/"))).toBe(true);
+    const { bytes } = await download(page);
+    expect((await PDFDocument.load(bytes)).getTitle()).toBe("تقرير");
+    expect(requests.external(baseURL!)).toEqual([]);
+
+    await editor.fill("नमस्ते दुनिया");
     await page.getByRole("button", { name: "Create PDF" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Markdown to Word" })).toBeVisible();
   });

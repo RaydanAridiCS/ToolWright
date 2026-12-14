@@ -1,13 +1,16 @@
 # 031 Arabic and Hebrew text in the PDF tools
 
-Status: in progress (2026-12-14)
+Status: waiting on owner: check the Arabic output by hand
 
 Progress (2026-12-14): research in `docs/research/rtl-pdf-text.md`; the shared layer (`packages/core/src/bidi-text.ts`,
-`rtl-script.ts` and the `rightToLeft` option in `pdf-text.ts`) and three of the four tools are done: `pdf-watermark`,
-`edit-pdf` (new text boxes; editing existing right-to-left lines is refused with a message) and `fill-pdf-form` (typed
-text and text field values). Remaining: `markdown-to-pdf` (right-to-left paragraphs, lists and tables). Waiting on the
-owner for all of it: check the Arabic output by hand (sample PDFs in `test-results/rtl-samples/`). Hebrew is marked as
-not yet reviewed in the copy.
+`rtl-script.ts` and the `rightToLeft` option in `pdf-text.ts`) and all four tools are done: `pdf-watermark`,
+`edit-pdf` (new text boxes; editing existing right-to-left lines is refused with a message), `fill-pdf-form` (typed
+text and text field values) and `markdown-to-pdf` (right-to-left paragraphs, lists, quotes and tables; each line is put
+in display order as a whole across bold, links and code). Word to PDF still refuses Arabic and Hebrew. Waiting on the
+owner: check the Arabic output by hand (sample PDFs in `test-results/rtl-samples/`, which a Playwright run deletes;
+`packages/core/tests/markdown-to-pdf.test.ts` writes the Markdown one again). Hebrew is marked as not yet reviewed in
+the copy. Found while testing: bold Arabic can copy out of PDF.js with a stray space inside a word (see the research
+doc's limits).
 
 ## Why
 

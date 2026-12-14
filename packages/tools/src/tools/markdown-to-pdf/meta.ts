@@ -32,7 +32,7 @@ export default defineTool({
     },
     {
       question: "Which languages can it print?",
-      answer: "English and other Latin-script languages, Vietnamese, Cyrillic and Greek. Arabic, Hebrew, Indic scripts, Thai, Chinese, Japanese and Korean are not supported yet: use Markdown to Word for those. Emoji are left out, and the page lists which characters were dropped.",
+      answer: "English and other Latin-script languages, Vietnamese, Cyrillic and Greek, and Arabic and Hebrew: the letters are joined and set right to left, and right-to-left paragraphs, lists and tables run from the right. Hebrew has not yet been checked by a Hebrew reader. Indic scripts, Thai, Chinese, Japanese and Korean are not supported yet: use Markdown to Word for those. Emoji are left out, and the page lists which characters were dropped.",
     },
     {
       question: "Are images in the Markdown included?",

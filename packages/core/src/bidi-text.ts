@@ -14,10 +14,14 @@ export type TextDirection = "ltr" | "rtl";
 let shared: Bidi | undefined;
 const bidi = () => (shared ??= bidiFactory());
 
-/** A paragraph's direction, from its first strong letter (rules P2 and P3). Left to right when it has none. */
-export function paragraphDirection(text: string): TextDirection {
+/** A paragraph's direction, from its first strong letter (rules P2 and P3). `fallback` (left to right) when it has none. */
+export function paragraphDirection(text: string, fallback: TextDirection = "ltr"): TextDirection {
   const { paragraphs } = bidi().getEmbeddingLevels(text);
-  return (paragraphs[0]?.level ?? 0) % 2 === 1 ? "rtl" : "ltr";
+  if ((paragraphs[0]?.level ?? 0) % 2 === 1) return "rtl";
+  // Level 0 means a left-to-right letter came first, or that there is no strong letter at all.
+  if (fallback === "ltr") return "ltr";
+  const b = bidi();
+  return [...text].some((ch) => b.getBidiCharTypeName(ch) === "L") ? "ltr" : fallback;
 }
 
 /** A piece of one line with a single direction. */
