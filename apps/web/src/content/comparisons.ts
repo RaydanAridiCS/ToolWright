@@ -171,7 +171,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright have per-task file limits like iLovePDF Basic Free?",
           answer:
-            "No. Toolwright has no account tiers, no file-count caps and no paid upgrades; only your browser's own memory applies. iLovePDF's pricing page lists Basic Free limits such as 25 files / 100 MB for Merge PDF and 2 files / 200 MB for Compress PDF.",
+            "Not tiered ones. Toolwright has no account tiers and no paid upgrades, so its limits are the same for everyone: Merge PDF takes PDFs of up to 200 MB each, and Compress PDF takes one PDF of up to 200 MB. iLovePDF's pricing page lists Basic Free limits such as 25 files / 100 MB for Merge PDF and 2 files / 200 MB for Compress PDF.",
         },
         {
           question: "Can I verify that Toolwright works without uploading?",
@@ -190,7 +190,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       seoDescription:
         "Compare Toolwright vs Smallpdf on file uploads, daily download limits, accounts, offline use and pricing tiers. Every fact is sourced and dated.",
       answer:
-        "Both Toolwright and Smallpdf handle everyday PDF jobs — merging, compressing, splitting, converting, signing and OCR — directly in a browser. Toolwright runs those jobs locally on your device with no upload, no account and no daily download limit, whereas Smallpdf's web tools upload files to Smallpdf servers (deleted after one hour unless saved) and cap standard tools with a daily download limit on the Free plan.",
+        "Both Toolwright and Smallpdf handle everyday PDF jobs — merging, compressing, splitting, converting, signing and OCR — directly in a browser. Toolwright runs those jobs on your device with no upload, no account and no daily download limit, whereas Smallpdf's web tools upload files to its servers (deleted after one hour unless saved, per its PDF Reader page) and cap standard Free tools with a daily download limit.",
       strengths: {
         text: "Offers 30+ PDF tools including Office-to-PDF and PDF-to-Office conversions, PDF/A conversion, OCR, AI PDF assistant tools (Chat with PDF, Summarizer, Translate), Sign.com e-signature requests, a Windows desktop app, mobile apps and Team billing.",
         sourceUrl: "https://smallpdf.com/pricing",
@@ -227,7 +227,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright have a daily download limit like Smallpdf Free?",
           answer:
-            "No. Toolwright has no daily download cap, no trial period and no Pro paywall. Smallpdf's pricing page lists a daily download limit on standard Free tools and puts strong compression, batch compress, batch convert, OCR and text editing on paid Pro and Team plans.",
+            "No. Toolwright has no daily download cap, no trial period and no Pro paywall. Smallpdf's pricing page lists a daily download limit on standard Free tools and puts strong compression, batch compress, batch convert, OCR for conversions and text editing on paid Pro and Team plans.",
         },
         {
           question: "Where are files processed on Toolwright vs Smallpdf?",
@@ -251,25 +251,20 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       seoDescription:
         "Compare Toolwright vs Adobe Acrobat online on server uploads, Adobe account prompts, watermarks, offline use and source code. Sourced and dated.",
       answer:
-        "Both Toolwright and Adobe Acrobat online merge, compress, split, rotate, sign and convert PDFs in a browser without adding watermarks. Toolwright runs every operation locally on your device with no account and no upload, while Adobe Acrobat online uploads files to Adobe servers (deleting them unless you sign in and save) and prompts for a free Adobe account for organizing pages, link sharing and broader tool access.",
+        "Both Toolwright and Adobe Acrobat online merge, compress, split, rotate, sign and convert PDFs in a browser without adding watermarks. Toolwright runs every operation locally on your device with no account and no upload, while Adobe Acrobat online uploads files to Adobe servers (deleting them unless you sign in and save) and asks you to sign in for organizing pages, link sharing and broader tool access.",
       strengths: {
-        text: "Built by the creator of the PDF format; offers 25+ online PDF and e-signing tools, cloud file storage and link sharing with a free Adobe account, Acrobat AI Assistant, and full desktop Acrobat Pro applications.",
+        text: "Built by the creator of the PDF format; offers 25+ online PDF and e-signing tools, online file storage and link sharing when you sign in, Acrobat AI Assistant, and Acrobat Pro.",
         sourceUrl: "https://www.adobe.com/acrobat/online.html",
         checked: "2026-12-13",
       },
       betterChoice: [
         {
-          text: "You want cloud file storage, shareable review links, and cross-device syncing through an Adobe account.",
-          sourceUrl: "https://www.adobe.com/acrobat/online/compress-pdf.html",
-          checked: "2026-12-13",
+          text: "You want to store files online, share them with a link and open them from any device by signing in to an Adobe account.",
+          sourceUrl: "https://www.adobe.com/acrobat/online/merge-pdf.html",
+          checked: "2026-12-15",
         },
         {
           text: "You use Acrobat AI Assistant to ask questions about PDFs or need Acrobat Pro desktop features.",
-          sourceUrl: "https://www.adobe.com/acrobat/online.html",
-          checked: "2026-12-13",
-        },
-        {
-          text: "Your workflow already runs inside Adobe Creative Cloud or Document Cloud.",
           sourceUrl: "https://www.adobe.com/acrobat/online.html",
           checked: "2026-12-13",
         },
@@ -298,7 +293,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "How does file privacy differ between Toolwright and Adobe Acrobat online?",
           answer:
-            "Toolwright processes files locally inside your browser tab so bytes never travel to a server. Adobe's online tool pages state that online files are uploaded to Adobe servers and deleted unless you sign in and save them, while local processing requires the Acrobat desktop app.",
+            "Toolwright processes files locally inside your browser tab so bytes never travel to a server. Adobe's online tool pages state that online files are uploaded to Adobe servers and deleted unless you sign in and save them, and that the Acrobat desktop app compresses PDFs locally on your device.",
         },
       ],
     },
@@ -312,9 +307,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       seoDescription:
         "Compare Toolwright vs PDF24 on browser-only processing vs EU servers, ads, offline use across Mac/Linux/Windows and open-source code. Sourced.",
       answer:
-        "Both Toolwright and PDF24 offer free PDF tools with no paywalls or artificial usage caps. Toolwright runs directly inside your browser on any operating system with no uploads, no ads and MIT open-source code, whereas PDF24's web tools upload files to EU servers (deleted within one hour), are funded by website ads, and limit local offline use to Windows-only PDF24 Creator.",
+        "Both Toolwright and PDF24 offer free PDF tools with no paywalls or artificial usage caps. Toolwright runs directly inside your browser on any operating system with no uploads, no ads and MIT open-source code, whereas PDF24's FAQ says files uploaded in its online tools go to EU servers and are deleted within one hour, the site is funded by ads, and its offline app, PDF24 Creator, is Windows-only.",
       strengths: {
-        text: "Free for personal and business use with no paywalls or artificial limits, includes PDF24 Creator for offline Windows use with a virtual PDF printer, PDF/A and PDF/X output profiles, and Windows Explorer context-menu integration.",
+        text: "Free for personal and business use with no paywalls or artificial limits, includes PDF24 Creator for offline Windows use with a virtual PDF printer, PDF/A and PDF/X output formats, and Windows Explorer context-menu integration.",
         sourceUrl: "https://tools.pdf24.org/en/creator",
         checked: "2026-12-13",
       },
@@ -325,14 +320,14 @@ const RAW_COMPARISON_DATA: ComparisonData = {
           checked: "2026-12-13",
         },
         {
-          text: "You need PDF/A or PDF/X conformance profiles or automatic conversion of many office formats on Windows.",
+          text: "You need PDF/A or PDF/X output formats, or automatic conversion of Word and Excel documents to PDF on Windows.",
           sourceUrl: "https://tools.pdf24.org/en/creator",
-          checked: "2026-12-13",
+          checked: "2026-12-15",
         },
         {
-          text: "You are working on a low-memory device and prefer server-side processing over local browser RAM.",
-          sourceUrl: "https://tools.pdf24.org/en/",
-          checked: "2026-12-13",
+          text: "You are working on a low-memory device and want PDFs merged on PDF24's servers, which its Merge PDF page says does not take up your system's resources.",
+          sourceUrl: "https://tools.pdf24.org/en/merge-pdf",
+          checked: "2026-12-15",
         },
       ],
       matchingTools: [
@@ -349,7 +344,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "How is Toolwright different from PDF24 if both are free?",
           answer:
-            "PDF24's web tools upload your files to PDF24 servers in EU data centers (deleted within one hour) and show website ads; local offline processing requires installing PDF24 Creator on Windows. Toolwright runs inside the browser itself on Windows, macOS, Linux and mobile with zero uploads, no ads and MIT open-source code.",
+            "PDF24's FAQ says files uploaded in its online tools go to EU servers and are deleted within one hour; some of its tools, such as Compare PDF, say they run in the browser. The site is funded by ads and its offline app is Windows-only. Toolwright runs inside the browser itself on Windows, macOS, Linux and mobile with zero uploads, no ads and MIT open-source code.",
         },
         {
           question: "Does Toolwright work offline on macOS and Linux too?",
@@ -391,9 +386,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
           checked: "2026-12-11",
         },
         {
-          text: "You want Web Pro's 75 MB per-image limit, ad-free web dashboard and unlimited conversions.",
+          text: "You want Web Pro's 75 MB per-image limit and ad-free use, or Web Ultra's 150 MB limit and unlimited conversions.",
           sourceUrl: "https://tinypng.com/pricing",
-          checked: "2026-12-12",
+          checked: "2026-12-15",
         },
       ],
       matchingTools: [
@@ -409,7 +404,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright cap images at 5 MB or 20 files like TinyPNG Web Free?",
           answer:
-            "No. Toolwright has no 5 MB per-image ceiling, no 20-image session cap and no paid Pro tier — your browser's own memory is the practical limit. TinyPNG's pricing page lists 20 compressions per session and 5 MB per image on Web Free (75 MB on paid Web Pro).",
+            "No. Toolwright has no 5 MB per-image ceiling, no 20-image session cap and no paid Pro tier. In Image Compressor each file can be up to 100 MB and 50 million pixels. TinyPNG's pricing page lists 20 compressions per session and 5 MB per image on Web Free (75 MB on paid Web Pro).",
         },
         {
           question: "Are my photos uploaded when I compress them on Toolwright?",
@@ -563,9 +558,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "processing",
       tag: "Server upload",
       verdict: "limited",
-      text: "Online tools upload documents over 256-bit TLS encryption and automatically delete files from Smallpdf servers after one hour unless you choose to save them to your Smallpdf account.",
+      text: "PDF Reader page: documents are protected by 256-bit TLS encryption during transfer and deleted after one hour unless saved to a Smallpdf account. The privacy notice gives one hour for signed-in users and \"a reasonable period of time\" after last opening for visitors without an account.",
       sourceUrl: "https://smallpdf.com/pdf-reader",
-      checked: "2026-12-13",
+      checked: "2026-12-15",
       basis: "their-page",
     },
     {
@@ -583,7 +578,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "free-limits",
       tag: "Daily download cap",
       verdict: "limited",
-      text: "Free plan lists 30+ document tools with a daily download limit on standard tools; paid Pro and Team plans unlock unlimited downloads, strong compression, batch tools, OCR and text editing.",
+      text: "Free plan lists 30+ document tools with a daily download limit on standard tools; paid Pro and Team plans unlock unlimited downloads, strong compression, batch tools, OCR for conversions and text editing.",
       sourceUrl: "https://smallpdf.com/pricing",
       checked: "2026-12-13",
       basis: "their-page",
@@ -591,11 +586,11 @@ const RAW_COMPARISON_DATA: ComparisonData = {
     {
       competitorId: "smallpdf",
       rowId: "watermark",
-      tag: "Not stated",
-      verdict: "neutral",
-      text: "Not stated on their site (checked 2026-12-13).",
-      sourceUrl: "https://smallpdf.com/pricing",
-      checked: "2026-12-13",
+      tag: "No watermark",
+      verdict: "advantage",
+      text: "Smallpdf's PDF Maker article states \"No watermarks, even on the free version\".",
+      sourceUrl: "https://smallpdf.com/blog/pdf-maker",
+      checked: "2026-12-15",
       basis: "their-page",
     },
     {
@@ -625,7 +620,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "processing",
       tag: "Web upload · desktop local",
       verdict: "mixed",
-      text: "Online tools upload files to Adobe servers and permanently delete them unless you sign in and save them; the Adobe Acrobat desktop app keeps files locally on your device.",
+      text: "Online tools upload files to Adobe servers and delete them unless you sign in and save them; the Adobe Acrobat desktop app keeps files locally on your device.",
       sourceUrl: "https://www.adobe.com/acrobat/online/merge-pdf.html",
       checked: "2026-12-13",
       basis: "their-page",
@@ -635,7 +630,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "account",
       tag: "Sign-in for more tools",
       verdict: "mixed",
-      text: "Merge and compress pages let you download without signing in; organizing pages, link sharing, cloud storage and trying 25+ tools ask for a free Adobe account sign-in.",
+      text: "Merge and compress pages let you download without signing in; organizing pages, link sharing, cloud storage and trying 25+ tools ask you to sign in.",
       sourceUrl: "https://www.adobe.com/acrobat/online/merge-pdf.html",
       checked: "2026-12-13",
       basis: "their-page",
@@ -645,9 +640,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "free-limits",
       tag: "Free online · Pro tier",
       verdict: "mixed",
-      text: "Merge and compress online pages state Free with no subscription required; Acrobat Pro subscriptions unlock additional editing, conversion and AI Assistant features.",
-      sourceUrl: "https://www.adobe.com/acrobat/online.html",
-      checked: "2026-12-13",
+      text: "The merge page states Free with no subscription required. The compress page says it is free with limited use, and that unlimited compression, batch processing and advanced settings need a paid Acrobat plan.",
+      sourceUrl: "https://www.adobe.com/acrobat/online/compress-pdf.html",
+      checked: "2026-12-15",
       basis: "their-page",
     },
     {
@@ -685,11 +680,11 @@ const RAW_COMPARISON_DATA: ComparisonData = {
     {
       competitorId: "pdf24",
       rowId: "processing",
-      tag: "Web upload · Windows local",
+      tag: "Upload or in-browser by tool",
       verdict: "mixed",
-      text: "Online tools transfer files encrypted to PDF24 servers in EU data centers and automatically delete them within one hour (manual deletion is also available); PDF24 Creator runs locally on Windows.",
+      text: "FAQ: file transfers are encrypted, processing servers are in EU data centers and files are deleted within one hour (or by hand at once). Some tools, such as Compare PDF, state that they run in the browser without uploading; PDF24 Creator runs locally on Windows.",
       sourceUrl: "https://tools.pdf24.org/en/faq",
-      checked: "2026-12-13",
+      checked: "2026-12-15",
       basis: "their-page",
     },
     {
@@ -727,9 +722,9 @@ const RAW_COMPARISON_DATA: ComparisonData = {
       rowId: "offline",
       tag: "Windows app only",
       verdict: "mixed",
-      text: "Online tools process files on PDF24 servers; offline local processing is available on Windows by installing PDF24 Creator.",
+      text: "Offline local processing is available on Windows by installing PDF24 Creator, which its page says works offline with files remaining on your computer.",
       sourceUrl: "https://tools.pdf24.org/en/creator",
-      checked: "2026-12-13",
+      checked: "2026-12-15",
       basis: "their-page",
     },
     {
