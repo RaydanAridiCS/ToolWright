@@ -1,6 +1,6 @@
 # 037 Content security policy: try to drop `'unsafe-inline'` from scripts
 
-Status: todo
+Status: done (2026-12-14)
 
 ## Why
 

@@ -30,7 +30,7 @@ Queries people type where Toolwright has a tool with thin coverage, or no tool. 
 ## Platform improvements
 
 - Publish `@toolwright/core` to npm as a standalone, tree-shakeable library with its own README and examples.
-- Nonce-based CSP to drop `'unsafe-inline'` from `script-src`.
+- Dropping `'unsafe-inline'` from `script-src`: investigated in task 037 and kept for now. Next.js 16 puts each page's payload in inline scripts, so only a nonce works, and a nonce makes every page dynamic and uncacheable at the CDN. That trade is the owner's decision. Measurements in [security/csp.md](security/csp.md).
 - Precache every tool chunk for fully-offline use after install (opt-in, with a size indicator).
 - Keyboard shortcut help dialog and per-tool shortcuts.
 - Localized UI and tool help text (i18n).
