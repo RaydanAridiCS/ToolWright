@@ -94,6 +94,25 @@ Tips:
 
 Helpers in `e2e/helpers.ts`: `trackRequests(page)` records every request (to assert none leave the origin or contain a canary), `makePng(page)` builds a PNG in the browser, `appAlert(page)` selects app alerts while ignoring Next's route announcer.
 
+### Running the specs in WebKit (Safari's engine)
+
+Off by default. WebKit loads **no scripts** from `http://localhost` against the production build: the site sends
+`upgrade-insecure-requests` in its CSP and a `Strict-Transport-Security` header, and WebKit upgrades every script request
+to https. Test through a forwarder that drops those two things (tests only, never in front of a public host):
+
+```bash
+pnpm run start                                   # the production build, e.g. PORT=3218
+node scripts/e2e-forwarder.mjs 3219 3218         # listens on 3219, forwards to 3218
+E2E_BROWSERS=webkit E2E_BASE_URL=http://localhost:3219 pnpm exec playwright test --project=webkit --workers=2 e2e/home.spec.ts
+```
+
+`E2E_BROWSERS` takes `webkit`, `firefox` or both, and only adds the project; nothing changes without it. Playwright's
+WebKit build is not Safari. Known differences, handled in the specs and not in the app:
+
+- No `OffscreenCanvas` in workers (Safari has had it since 16.4), so Compress PDF "Keep text" cannot recompress photos.
+  Three specs skip, and one spec checks the page says the photos were kept.
+- Tab skips links, as Safari does by default; the focus spec checks the first stop and its ring instead.
+
 ### Writing a privacy-sensitive test
 
 ```ts

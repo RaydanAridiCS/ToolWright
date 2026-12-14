@@ -135,12 +135,19 @@ test("the command palette is accessible", async ({ page }) => {
   expect(await scan(page)).toEqual([]);
 });
 
-test("focus is visible and moves logically through the header", async ({ page, isMobile }) => {
+test("focus is visible and moves logically through the header", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, "keyboard only");
   await page.goto("/");
-  await page.keyboard.press("Tab"); // skip link
-  await page.keyboard.press("Tab"); // logo
-  await expect(page.getByRole("link", { name: "Toolwright home" })).toBeFocused();
+  if (browserName === "webkit") {
+    // Safari's Tab key skips links (and the skip link) unless the user turns on "Press Tab to highlight each item" or uses
+    // Option+Tab, so the first stop is the search button. The ring is still checked on that first stop.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /^Search/ }).first()).toBeFocused();
+  } else {
+    await page.keyboard.press("Tab"); // skip link
+    await page.keyboard.press("Tab"); // logo
+    await expect(page.getByRole("link", { name: "Toolwright home" })).toBeFocused();
+  }
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
   expect(outline).not.toBe("none");
 });
