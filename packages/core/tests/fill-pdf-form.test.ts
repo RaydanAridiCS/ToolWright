@@ -162,6 +162,26 @@ describe("fillPdfForm", () => {
     expect(text).toContain("Łódź, Žilina");
   });
 
+  it("fills Arabic and Hebrew into text fields with a drawn appearance, keeps the typed value, and can flatten them", async () => {
+    const values = { name: "محمد علي", notes: "عنوان المنزل رقم 12 في شارع طويل جدا\nשלום" };
+    await expect(fillPdfForm(await formPdf(), { values })).rejects.toThrow(/Arabic or Hebrew letters/);
+    const out = await fillPdfForm(await formPdf(), { values, loadFont: fontsFromDisk });
+    const info = await readForm(out);
+    expect(info.fields.find((f) => f.name === "name")?.value).toBe("محمد علي");
+    expect(info.fields.find((f) => f.name === "notes")?.value).toBe(values.notes);
+    // The appearance is drawn with the shaped fonts, and reads back once the fields become page content.
+    const flat = await fillPdfForm(await formPdf(), { values, loadFont: fontsFromDisk, flatten: true });
+    const text = await readBack(flat);
+    for (const word of ["محمد", "علي", "عنوان", "12", "שלום"]) expect(text).toContain(word);
+  });
+
+  it("types Arabic onto a page", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 500]);
+    const out = await fillPdfForm(await doc.save(), { stamps: [{ page: 0, text: "الاسم: سارة", left: 40, top: 60, size: 14 }], loadFont: fontsFromDisk });
+    expect(await readBack(out)).toContain("سارة");
+  });
+
   it("names a typed character that no font can print", async () => {
     const doc = await PDFDocument.create();
     doc.addPage([400, 500]);

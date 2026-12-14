@@ -28,7 +28,7 @@ export default function Tool() {
         <>
           <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
             <Field label="Watermark text" className="lg:col-span-2">
-              {(id) => <Input id={id} value={text} onChange={(e) => (setText(e.target.value), job.reset())} />}
+              {(id) => <Input id={id} dir="auto" value={text} onChange={(e) => (setText(e.target.value), job.reset())} />}
             </Field>
             <NumberField label="Font size" suffix="pt" value={size} onChange={setSize} min={8} max={300} />
             <NumberField label="Opacity" suffix="%" value={opacity} onChange={setOpacity} min={1} max={100} />

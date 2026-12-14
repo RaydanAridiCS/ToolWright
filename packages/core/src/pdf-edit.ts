@@ -707,7 +707,7 @@ async function drawObject(doc: PDFDocument, page: PDFPage, o: EditObject, H: num
       if (o.text.length > EDIT_LIMITS.maxTextLength) throw new PdfError(`${label} is longer than ${EDIT_LIMITS.maxTextLength} characters.`);
       if (o.text.trim() === "") return;
       const flat = o.text.replace(/[\r\n\t]+/g, " ");
-      const painter: TextPainter = await createTextPainter(doc, flat, { family: o.family, bold: o.bold, italic: o.italic, loadFont: options.loadFont, label });
+      const painter: TextPainter = await createTextPainter(doc, flat, { family: o.family, bold: o.bold, italic: o.italic, loadFont: options.loadFont, label, rightToLeft: true });
       const layout = layoutText(o, (s) => painter.slice(s).width(1));
       for (const line of layout.lines) {
         if (line.text === "") continue;

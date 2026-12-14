@@ -72,7 +72,7 @@ export default defineTool({
     {
       question: "Which fonts can I use?",
       answer:
-        "Helvetica, Times and Courier, each in regular, bold, italic and bold italic. These are the standard PDF fonts every reader has, so the file stays small. Text in Polish, Czech, Turkish, Vietnamese, Greek, Russian and other Latin, Greek and Cyrillic languages is printed in Noto Sans. Arabic, Hebrew, Chinese, Japanese and Korean are not supported yet.",
+        "Helvetica, Times and Courier, each in regular, bold, italic and bold italic. These are the standard PDF fonts every reader has, so the file stays small. Text in Polish, Czech, Turkish, Vietnamese, Greek, Russian and other Latin, Greek and Cyrillic languages is printed in Noto Sans. New text boxes in Arabic (IBM Plex Sans Arabic) or Hebrew (Noto Sans Hebrew) are joined and set right to left; Hebrew has not yet been checked by a Hebrew reader. Editing existing Arabic or Hebrew lines is not supported yet. Chinese, Japanese and Korean are not supported.",
     },
     {
       question: "Can I add my signature?",

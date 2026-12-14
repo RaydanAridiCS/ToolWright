@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Plus, Redo2, Undo2, ZoomIn, ZoomOut } from "
 import { Alert, Button, Toggle, baseName, cn } from "@toolwright/ui";
 import { createStandardMeasurer, editPdf, topForBaseline, EDIT_LIMITS, type Measure } from "@toolwright/core/pdf-edit";
 import { displaySize, looksDigitallySigned, readPageGeometry, type PageGeometry } from "@toolwright/core/pdf-sign";
+import { hasRtl } from "@toolwright/core/rtl-script";
 import { DownloadResult, JobError, PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource, type PdfSource } from "../../shared/pdf-ui";
 import { createThumbnailer, type PageThumbnailer, type SampledTextLine } from "../../shared/pdf-raster";
 import { PageThumb, useThumbnails } from "../../shared/pdf-thumbs";
@@ -346,6 +347,10 @@ function Editor({ source }: { source: PdfSource }) {
   };
 
   const convertLine = (line: SampledTextLine) => {
+    if (hasRtl(line.text)) {
+      setNotice({ tone: "info", text: "Editing existing Arabic or Hebrew lines is not supported yet. Cover the line with Whiteout and type the new words with Add text." });
+      return;
+    }
     const size = Math.min(EDIT_LIMITS.maxFontSize, Math.max(EDIT_LIMITS.minFontSize, Math.round(line.size * 2) / 2));
     const item: TextItem = {
       id: 0,
@@ -743,6 +748,7 @@ function TextBoxEditor({ item, scale, measureFor, onChange, onDone }: { item: Te
       ref={ref}
       aria-label="Text on the page"
       placeholder="Type here"
+      dir="auto"
       value={item.text}
       spellCheck
       onChange={(e) => onChange(e.target.value)}

@@ -24,7 +24,7 @@ import {
 } from "../src/pdf-edit";
 import { displayToUser, userToDisplay, type PageGeometry } from "../src/pdf-sign";
 import { multiplyMatrix } from "../src/redact-pdf";
-import { fontsFromDisk } from "./pdf-read-back";
+import { fontsFromDisk, readItems } from "./pdf-read-back";
 
 /** Every character is 1 unit wide, so widths are easy to reason about. */
 const mono = (s: string) => Array.from(s).length;
@@ -387,6 +387,24 @@ describe("editPdf", () => {
     expect(items.map((i) => i.str).join("")).toContain("Zażółć gęślą jaźń");
     expect(items.map((i) => i.str).join("")).toContain("Привет");
     expect(new Set(items.map((i) => Math.round(i.y))).size).toBe(2);
+  });
+
+  it("prints Arabic and Hebrew text boxes right to left, wrapped and aligned, as selectable text", async () => {
+    const out = await editPdf(
+      await makePdf([0]),
+      [text({ text: "مرحبا بالعالم من صندوق نص طويل\nשלום", width: 90, align: "right" })],
+      { loadFont: fontsFromDisk },
+    );
+    const items = await readItems(out);
+    const all = items.map((i) => i.str).join(" ");
+    for (const word of ["مرحبا", "بالعالم", "صندوق", "שלום"]) expect(all).toContain(word);
+    // Wrapped onto several lines, each ending at the right edge of the box (72 + 90).
+    const lines = new Set(items.map((i) => Math.round(i.y)));
+    expect(lines.size).toBeGreaterThanOrEqual(3);
+    for (const y of lines) {
+      const right = Math.max(...items.filter((i) => Math.round(i.y) === y).map((i) => i.x + i.width));
+      expect(right).toBeCloseTo(162, 0);
+    }
   });
 
   it("names the text box and the page when characters cannot be printed", async () => {

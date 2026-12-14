@@ -54,6 +54,22 @@ test.describe("Text in other alphabets on PDF pages, in a real browser", () => {
     expect(await fontWarnings(page, path)).toEqual([]);
   });
 
+  test("an Arabic watermark fetches the Arabic font from this site, embeds it and saves a readable file", async ({ page, baseURL }) => {
+    const tracker = trackRequests(page);
+    await page.goto("/tools/pdf-watermark");
+    await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await onePage() });
+    await page.getByLabel("Watermark text").fill("سري للغاية");
+    await expect(page.getByLabel("Watermark text")).toHaveAttribute("dir", "auto");
+    await page.getByRole("button", { name: "Add watermark" }).click();
+    await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
+
+    const path = await download(page);
+    expect((await embeddedFonts(path)).some((name) => name.includes("IBMPlexSansArabic"))).toBe(true);
+    expect(tracker.all.some((r) => r.url().includes("/fonts/ibm-plex-sans-arabic/ibm-plex-sans-arabic-arabic-700-normal.woff"))).toBe(true);
+    expect(tracker.external(baseURL!)).toEqual([]);
+    expect(await fontWarnings(page, path)).toEqual([]);
+  });
+
   test("plain English text loads no font at all", async ({ page }) => {
     const tracker = trackRequests(page);
     await page.goto("/tools/pdf-watermark");

@@ -416,7 +416,7 @@ export interface WatermarkOptions {
   /** Rotation in degrees, counter-clockwise. */
   angle?: number;
   color?: { r: number; g: number; b: number };
-  /** Supplies the font files for text the standard PDF font cannot print (Cyrillic, Greek, Polish, Vietnamese…). */
+  /** Supplies the font files for text the standard PDF font cannot print (Cyrillic, Greek, Polish, Vietnamese, Arabic, Hebrew…). */
   loadFont?: FontLoader;
 }
 
@@ -424,7 +424,7 @@ export async function addTextWatermark(bytes: Uint8Array, options: WatermarkOpti
   const { text, fontSize = 64, opacity = 0.2, angle = 45, color = { r: 0.5, g: 0.5, b: 0.5 }, loadFont } = options;
   if (!text.trim()) throw new PdfError("Enter the watermark text.");
   const doc = await load(bytes);
-  const painter = await createTextPainter(doc, text, { bold: true, loadFont });
+  const painter = await createTextPainter(doc, text, { bold: true, loadFont, rightToLeft: true });
   const textWidth = painter.width(fontSize);
   const rad = (angle * Math.PI) / 180;
   for (const page of doc.getPages()) {

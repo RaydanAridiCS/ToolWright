@@ -4,6 +4,8 @@
  */
 
 import {
+  beginMarkedContent,
+  endMarkedContent,
   PDFCheckBox,
   PDFDict,
   PDFDropdown,
@@ -12,12 +14,21 @@ import {
   PDFRadioGroup,
   PDFSignature,
   PDFTextField,
+  popGraphicsState,
+  pushGraphicsState,
+  TextAlignment,
   type PDFDocument,
   type PDFField,
+  type PDFFont,
+  type PDFOperator,
+  type PDFRef,
 } from "pdf-lib";
+import { paragraphDirection } from "./bidi-text";
 import { displayToPageSpace, loadPdf, PdfError } from "./pdf";
+import { wrapText } from "./pdf-edit";
 import { looksDigitallySigned } from "./pdf-sign";
 import { createTextPainter, standardFont, type FontLoader } from "./pdf-text";
+import { hasRtl } from "./rtl-script";
 
 export type FieldKind = "text" | "checkbox" | "radio" | "dropdown" | "list";
 export type FieldValue = string | boolean | string[];
@@ -125,7 +136,7 @@ export interface FillOptions {
   stamps?: TextStamp[];
   /** Turn the fields into ordinary page content, so the entries cannot be edited any more. */
   flatten?: boolean;
-  /** Supplies the font files for typed text the standard PDF font cannot print. Form field values always use the standard font. */
+  /** Supplies the font files for text the standard PDF font cannot print: typed text, and Arabic or Hebrew field values. Other field values use the standard font. */
   loadFont?: FontLoader;
 }
 
@@ -185,10 +196,15 @@ export async function fillPdfForm(bytes: Uint8Array, options: FillOptions): Prom
   // Checking each value now lets the message name the field.
   const font = await standardFont(doc);
 
+  const rightToLeft: [PDFTextField, string][] = [];
   for (const [name, value] of Object.entries(values)) {
     const field = form.getFieldMaybe(name);
     if (!field) throw new PdfError(`The form has no field called “${name}”.`);
-    if (typeof value === "string" && field instanceof PDFTextField) {
+    if (typeof value === "string" && field instanceof PDFTextField && hasRtl(value)) {
+      // Helvetica cannot print these; the field gets an appearance drawn with the Arabic or Hebrew font instead.
+      if (!loadFont) throw new PdfError(`“${name}” has Arabic or Hebrew letters, which need a font that could not be loaded here.`);
+      rightToLeft.push([field, value]);
+    } else if (typeof value === "string" && field instanceof PDFTextField) {
       try {
         // Line breaks in a multi-line field are split off by pdf-lib before drawing, so check line by line.
         for (const line of value.split("\n").flatMap((l) => l.split("\r"))) font.encodeText(line);
@@ -198,6 +214,7 @@ export async function fillPdfForm(bytes: Uint8Array, options: FillOptions): Prom
     }
     setField(field, value);
   }
+  for (const [field, value] of rightToLeft) await drawRightToLeftValue(doc, field, value, loadFont as FontLoader);
 
   if (flatten) {
     try {
@@ -225,7 +242,7 @@ async function drawStamps(doc: PDFDocument, stamps: TextStamp[], loadFont?: Font
     if (!page) throw new PdfError(`Page ${stamp.page + 1} does not exist (this PDF has ${pages.length} pages).`);
     if (!Number.isFinite(stamp.left) || !Number.isFinite(stamp.top)) throw new PdfError("Each piece of text needs a position on the page.");
     if (!(stamp.size >= STAMP_LIMITS.minSize && stamp.size <= STAMP_LIMITS.maxSize)) throw new PdfError(`Text size must be between ${STAMP_LIMITS.minSize} and ${STAMP_LIMITS.maxSize} points.`);
-    const painter = await createTextPainter(doc, stamp.text, { loadFont });
+    const painter = await createTextPainter(doc, stamp.text, { loadFont, rightToLeft: true });
     const box = page.getCropBox();
     const rotation = page.getRotation().angle;
     const view = displayToPageSpace(box, rotation, 0, 0).view;
@@ -236,6 +253,70 @@ async function drawStamps(doc: PDFDocument, stamps: TextStamp[], loadFont?: Font
     const at = displayToPageSpace(box, rotation, stamp.left, view.height - stamp.top);
     painter.draw(page, { x: at.x, y: at.y, size: stamp.size, color: stamp.color ?? { r: 0, g: 0, b: 0 }, rotate: at.rotate });
   }
+}
+
+/**
+ * Draws an Arabic or Hebrew value into each of the field's boxes with the shaped text layer, because pdf-lib can only
+ * draw field values in the form's standard font. The value itself is stored as typed, so other programs read it.
+ * A right-to-left value in a field set to align left is aligned right, where right-to-left text starts.
+ */
+async function drawRightToLeftValue(doc: PDFDocument, field: PDFTextField, value: string, loadFont: FontLoader): Promise<void> {
+  const label = `“${field.getName()}”`;
+  const painter = await createTextPainter(doc, value.replace(/[\r\n]+/g, " "), { loadFont, rightToLeft: true, label });
+  const direction = paragraphDirection(value);
+  const alignment = field.getAlignment();
+  const align = alignment === TextAlignment.Center ? "center" : alignment === TextAlignment.Right || direction === "rtl" ? "right" : "left";
+  const fixedSize = Number(/(\d+(?:\.\d+)?)\s+Tf/.exec(field.acroField.getDefaultAppearance() ?? "")?.[1] ?? 0);
+  const measure = (s: string) => painter.slice(s).width(1);
+  const PAD = 2;
+
+  for (const widget of field.acroField.getWidgets()) {
+    const { width, height } = widget.getRectangle();
+    const inner = Math.max(1, width - PAD * 2);
+    // Size 0 in the field's appearance means "fit". A set size is kept unless the text would spill out of the box
+    // (forms made with some tools store a size worked out for an empty box); then it shrinks, down to 4 pt.
+    let size = fixedSize > 0 ? fixedSize : field.isMultiline() ? 12 : Math.min(12, (height - PAD * 2) * 0.7);
+    let lines: string[] = [];
+    for (; ; size -= 0.5) {
+      size = Math.max(4, size);
+      if (field.isMultiline()) {
+        lines = wrapText(value, inner / size, measure);
+        if (lines.length * size * 1.15 <= height - PAD * 2 || size <= 4) break;
+      } else {
+        lines = [value.replace(/[\r\n]+/g, " ")];
+        if ((measure(lines[0] as string) * size <= inner && size <= (height - PAD * 2) * 0.85) || size <= 4) break;
+      }
+    }
+    const names = new Map<PDFFont, PDFName>();
+    const fonts: Record<string, PDFRef> = {};
+    const fontName = (font: PDFFont) => {
+      let name = names.get(font);
+      if (!name) {
+        name = PDFName.of(`F${names.size}`);
+        names.set(font, name);
+        fonts[`F${names.size - 1}`] = font.ref;
+      }
+      return name;
+    };
+    const operators: PDFOperator[] = [beginMarkedContent("Tx"), pushGraphicsState()];
+    const lineHeight = size * 1.15;
+    // A single line sits in the middle of the box; several lines start at the top.
+    let baseline = lines.length === 1 && !field.isMultiline() ? (height - size) / 2 + size * 0.22 : height - PAD - size * 0.9;
+    for (const line of lines) {
+      if (line !== "") {
+        const part = painter.slice(line);
+        const w = part.width(size);
+        const x = align === "right" ? width - PAD - w : align === "center" ? (width - w) / 2 : PAD;
+        operators.push(...(part.operators?.(doc.context, fontName, { x, y: baseline, size }) ?? []));
+      }
+      baseline -= lineHeight;
+    }
+    operators.push(popGraphicsState(), endMarkedContent());
+    const stream = doc.context.formXObject(operators, { BBox: [0, 0, width, height], Resources: { Font: fonts } });
+    widget.setNormalAppearance(doc.context.register(stream));
+  }
+  // pdf-lib would redraw a changed field in the standard font when saving, and fail on these letters.
+  doc.getForm().markFieldAsClean(field.ref);
 }
 
 /** Fields whose value differs from what the file holds now; the tool sends only these. */

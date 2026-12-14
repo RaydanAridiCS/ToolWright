@@ -93,9 +93,9 @@ function FieldEditor({ field, value, onChange }: { field: FormFieldInfo; value: 
     <Field label={label} hint={hint}>
       {(id) =>
         field.multiline ? (
-          <Textarea id={id} mono={false} rows={3} value={String(value)} maxLength={field.maxLength} disabled={field.readOnly} onChange={(e) => onChange(e.target.value)} />
+          <Textarea id={id} dir="auto" mono={false} rows={3} value={String(value)} maxLength={field.maxLength} disabled={field.readOnly} onChange={(e) => onChange(e.target.value)} />
         ) : (
-          <Input id={id} value={String(value)} maxLength={field.maxLength} disabled={field.readOnly} onChange={(e) => onChange(e.target.value)} />
+          <Input id={id} dir="auto" value={String(value)} maxLength={field.maxLength} disabled={field.readOnly} onChange={(e) => onChange(e.target.value)} />
         )
       }
     </Field>
@@ -279,7 +279,7 @@ function PageTab({ source, stamps, setStamps, selected, setSelected }: { source:
                   <Trash2 aria-hidden />
                 </Button>
               </div>
-              <Input aria-label={`Text ${i + 1}`} value={s.text} onChange={(e) => update(s.id, { text: e.target.value })} onFocus={() => choose(s)} />
+              <Input aria-label={`Text ${i + 1}`} dir="auto" value={s.text} onChange={(e) => update(s.id, { text: e.target.value })} onFocus={() => choose(s)} />
               <div className="grid grid-cols-2 gap-2">
                 <NumberField label="Size" suffix="pt" value={String(s.size)} min={STAMP_LIMITS.minSize} max={STAMP_LIMITS.maxSize} step={1} onChange={(v) => update(s.id, { size: num(v) || STAMP_LIMITS.minSize })} />
                 <Field label="Colour">

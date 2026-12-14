@@ -86,6 +86,14 @@ describe("page numbers and watermark on rotated pages", () => {
     expect((await readBack(await addTextWatermark(bytes, { text: "BẢN NHÁP", fontSize: 20, loadFont: fontsFromDisk }))).includes("BẢN NHÁP")).toBe(true);
     await expect(addTextWatermark(bytes, { text: "机密", loadFont: fontsFromDisk })).rejects.toThrow(/cannot be printed: 机 密/);
   });
+
+  it("prints an Arabic or Hebrew watermark on every page as selectable text", async () => {
+    const bytes = await makePdf(2);
+    const arabic = await addTextWatermark(bytes, { text: "سري للغاية", fontSize: 30, loadFont: fontsFromDisk });
+    expect(await readBack(arabic, 1)).toContain("سري للغاية");
+    expect(await readBack(arabic, 2)).toContain("سري للغاية");
+    expect(await readBack(await addTextWatermark(bytes, { text: "טיוטה", fontSize: 30, loadFont: fontsFromDisk }))).toContain("טיוטה");
+  });
 });
 
 describe("rotatePdf", () => {

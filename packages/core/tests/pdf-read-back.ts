@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fontFileName, type FontLoader } from "../src/pdf-text";
+import { fontFileName, fontFolder, type FontLoader } from "../src/pdf-text";
 
-const FONTS = join(import.meta.dirname, "..", "..", "..", "apps", "web", "node_modules", "@fontsource", "noto-sans", "files");
+const FONTSOURCE = join(import.meta.dirname, "..", "..", "..", "apps", "web", "node_modules", "@fontsource");
 
-/** Reads the Noto Sans files from the installed package, the way the browser fetches them from /fonts/noto-sans. */
-export const fontsFromDisk: FontLoader = async (subset, weight) => new Uint8Array(readFileSync(join(FONTS, fontFileName(subset, weight))));
+/** Reads the font files from the installed Fontsource packages, the way the browser fetches them from /fonts/<family>/. */
+export const fontsFromDisk: FontLoader = async (subset, weight) => new Uint8Array(readFileSync(join(FONTSOURCE, fontFolder(subset), "files", fontFileName(subset, weight))));
 
 /** Text that PDF.js can read back from a page of the saved file. */
 export async function readBack(bytes: Uint8Array, pageNumber = 1): Promise<string> {

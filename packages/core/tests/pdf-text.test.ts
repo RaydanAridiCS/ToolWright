@@ -87,6 +87,90 @@ describe("createTextPainter", () => {
   });
 });
 
+
+describe("createTextPainter with Arabic and Hebrew", () => {
+  async function shaped(text: string, options: { bold?: boolean; rotate?: number; size?: number } = {}) {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([500, 300]);
+    const painter = await createTextPainter(doc, text, { loadFont: fromDisk, rightToLeft: true, bold: options.bold });
+    painter.draw(page, { x: 40, y: 150, size: options.size ?? 18, rotate: options.rotate ?? 0, opacity: 0.5 });
+    return { painter, bytes: await doc.save(), names: painter.glyphs!().map((g) => g.name) };
+  }
+
+  it("uses the joining forms: initial, medial and final, and the isolated form alone", async () => {
+    // Glyphs are listed in display order, left to right, so an Arabic word reads from its last letter.
+    expect((await shaped("بيت")).names).toEqual(["uniFE96", "uniFEF4", "uniFE91"]); // teh final, yeh medial, beh initial
+    expect((await shaped("ب ب")).names).toEqual(["uni0628", "space", "uni0628"]);
+    expect((await shaped("مرحبا")).names).toEqual(["uniFE8E", "uniFE92", "uniFEA3", "uniFEAE", "uniFEE3"]);
+  });
+
+  it("forms the lam-alef ligature, and the copied text still reads lam then alef", async () => {
+    const { names, bytes } = await shaped("سلام");
+    expect(names).toEqual(["uni0645", "uniFEFC", "uniFEB3"]);
+    expect(await readBack(bytes)).toBe("سلام");
+    expect(await readBack((await shaped("لا")).bytes)).toBe("لا");
+  });
+
+  it("orders a mixed Arabic and English line by its first strong letter", async () => {
+    const english = await shaped("Hello مرحبا world");
+    expect(english.names).toEqual(["H", "e", "l", "l", "o", "space", "uniFE8E", "uniFE92", "uniFEA3", "uniFEAE", "uniFEE3", "space", "w", "o", "r", "l", "d"]);
+    expect(await readBack(english.bytes)).toBe("Hello مرحبا world");
+    const arabic = await shaped("مرحبا world");
+    expect(arabic.names).toEqual(["w", "o", "r", "l", "d", "space", "uniFE8E", "uniFE92", "uniFEA3", "uniFEAE", "uniFEE3"]);
+  });
+
+  it("keeps European and Arabic-Indic numerals left to right", async () => {
+    expect((await shaped("بيت 123")).names).toEqual(["one", "two", "three", "space", "uniFE96", "uniFEF4", "uniFE91"]);
+    const indic = await shaped("العدد ١٢٣");
+    expect(indic.names.slice(0, 3)).toEqual(["uni0661", "uni0662", "uni0663"]);
+    expect(await readBack(indic.bytes)).toBe("العدد ١٢٣");
+  });
+
+  it("mirrors brackets and places marks", async () => {
+    expect((await shaped("(مرحبا)")).names).toEqual(["parenleft", "uniFE8E", "uniFE92", "uniFEA3", "uniFEAE", "uniFEE3", "parenright"]);
+    const marked = await shaped("مُحَمَّد");
+    expect(marked.names).toContain("uni064F"); // damma kept as its own mark glyph
+    expect(await readBack(marked.bytes)).toBe("مُحَمَّد");
+  });
+
+  it("prints Hebrew right to left, and the text reads back", async () => {
+    const { names, bytes } = await shaped("שלום עולם");
+    expect(names).toEqual(["uni05DD", "uni05DC", "uni05D5", "uni05E2", "space", "uni05DD", "uni05D5", "uni05DC", "uni05E9"]);
+    expect(await readBack(bytes)).toBe("שלום עולם");
+  });
+
+  it("embeds only the glyphs used, from the bold files when asked, and measures in proportion", async () => {
+    const weights: number[] = [];
+    const doc = await PDFDocument.create();
+    const painter = await createTextPainter(doc, "فاتورة رقم 7", {
+      rightToLeft: true,
+      bold: true,
+      loadFont: async (subset, weight) => {
+        weights.push(weight);
+        return fromDisk(subset, weight);
+      },
+    });
+    expect(new Set(weights)).toEqual(new Set([700]));
+    expect(painter.width(20) / painter.width(10)).toBeCloseTo(2, 5);
+    expect(painter.slice("فاتورة").width(10)).toBeLessThan(painter.width(10));
+    const { bytes } = await shaped("فاتورة رقم 7 للعميل");
+    expect(bytes.length).toBeLessThan(15_000);
+  });
+
+  it("draws rotated, see-through text that still reads back", async () => {
+    const { bytes } = await shaped("مسودة", { rotate: 45, size: 40 });
+    expect(await readBack(bytes)).toBe("مسودة");
+  });
+
+  it("is used only when the caller allows right-to-left text", async () => {
+    await expect(draw("سلام", { loadFont: fromDisk })).rejects.toThrow(/cannot be printed: س ل ا م/);
+    const doc = await PDFDocument.create();
+    await expect(createTextPainter(doc, "سلام", { rightToLeft: true })).rejects.toThrow(/Arabic or Hebrew letters/);
+    await expect(createTextPainter(doc, "سلام 名前", { rightToLeft: true, loadFont: fromDisk })).rejects.toThrow(/cannot be printed: 名 前\. Use Latin, Cyrillic, Greek, Arabic or Hebrew/);
+    await expect(checkPrintable("سلام", fromDisk, { rightToLeft: true })).resolves.toBeUndefined();
+  });
+});
+
 describe("checkPrintable", () => {
   it("accepts supported text and rejects the rest", async () => {
     await expect(checkPrintable("Привет", fromDisk)).resolves.toBeUndefined();
