@@ -3,12 +3,16 @@
  * Written and checked by the Toolwright team against how the tools actually behave; `updated` is the date of the
  * last real edit. To add one, see docs/seo.md.
  */
+import { SITE } from "../lib/site";
+
 export type GuideBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "table"; caption: string; head: string[]; rows: string[][] }
-  | { type: "tool"; slug: string; text: string };
+  | { type: "tool"; slug: string; text: string }
+  /** A sentence ending in a link: a site path such as /guides/<slug>, or an https:// address that opens in a new tab. */
+  | { type: "link"; href: string; label: string; text: string };
 
 export interface GuideSection {
   heading: string;
@@ -353,6 +357,92 @@ export const GUIDES: Guide[] = [
       { question: "Is a tool that says it is private really private?", answer: "Not necessarily. A claim is only as good as what you can check. The Network tab test and the offline test are quick ways to check it yourself." },
       { question: "Can a website read my files without me choosing them?", answer: "No. A web page can only read files you pick or drop onto it. It cannot browse your disk." },
       { question: "Does HTTPS mean my file is not uploaded?", answer: "No. HTTPS encrypts what is sent so others cannot read it on the way. It says nothing about whether the site receives it." },
+    ],
+  },
+  {
+    slug: "which-online-tools-upload-your-files",
+    seoTitle: "Which Online PDF and Image Tools Upload Files?",
+    h1: "Which online PDF and image tools upload your files? We measured 15",
+    seoDescription: "We measured 25 jobs on 15 well-known PDF and image sites to see which send your file to a server. The results, the method, and how to check any tool.",
+    answer: "Tested on 14 December 2026: in 20 of 25 jobs on 15 well-known PDF and image sites, the test file left the browser and went to a server. All nine PDF compressors from other services sent the file. Five jobs ran in the browser without sending the file: PDF24's image compressor, PDFgear's PDF merger, CompressJPEG, Optimizilla and Squoosh. Toolwright did not send the file in any of its three jobs.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    tools: ["compress-pdf", "merge-pdf", "image-compressor"],
+    sections: [
+      {
+        heading: "The results",
+        blocks: [
+          { type: "p", text: "Each row is one job on one site: compress a PDF, merge two PDFs, or compress a JPG. Sites that do not offer a job have no row for it. \"Sent\" means one server received at least as many bytes as the test file after the file was chosen, and a request to that server carried it. The list is not a ranking; it is a set of well-known services for these jobs." },
+          {
+            type: "table",
+            caption: "Upload test results, measured 14 December 2026",
+            head: ["Service", "Job", "File sent to a server", "Where it went", "Sign-in or payment asked", "Tested"],
+            rows: [
+              ["Adobe Acrobat online", "Compress PDF", "Yes", "unity-ew1.adobe.io", "No (the test stopped before the result)", "14 Dec 2026"],
+              ["Adobe Acrobat online", "Merge PDF", "Yes", "acp-aep-cs-blobstore-prod-jpn3-data.adobe.io", "No (the test stopped before the result)", "14 Dec 2026"],
+              ["Compressor.io", "Compress JPG", "Yes", "compressor.io", "No", "14 Dec 2026"],
+              ["CompressJPEG", "Compress JPG", "No", "Not sent", "No", "14 Dec 2026"],
+              ["FreeConvert", "Compress PDF", "Yes", "s110-spsl.freeconvert.com", "No", "14 Dec 2026"],
+              ["FreeConvert", "Compress JPG", "Yes", "s163-isny.freeconvert.com", "No", "14 Dec 2026"],
+              ["iLoveIMG", "Compress JPG", "Yes", "api1.iloveimg.com", "No", "14 Dec 2026"],
+              ["iLovePDF", "Compress PDF", "Yes", "api93.ilovepdf.com", "No", "14 Dec 2026"],
+              ["iLovePDF", "Merge PDF", "Yes", "api105.ilovepdf.com", "No", "14 Dec 2026"],
+              ["Optimizilla (imagecompressor.com)", "Compress JPG", "No", "Not sent", "No", "14 Dec 2026"],
+              ["PDF24 Tools", "Compress PDF", "Yes", "filetools19.pdf24.org", "No", "14 Dec 2026"],
+              ["PDF24 Tools", "Merge PDF", "Yes", "filetools49.pdf24.org", "No", "14 Dec 2026"],
+              ["PDF24 Tools", "Compress JPG", "No", "Not sent", "No", "14 Dec 2026"],
+              ["PDF2Go", "Compress PDF", "Yes", "www18.pdf2go.com", "No", "14 Dec 2026"],
+              ["PDF2Go", "Merge PDF", "Yes", "www2.pdf2go.com and www27.pdf2go.com, one file each", "No (the test stopped before the result)", "14 Dec 2026"],
+              ["PDFgear online", "Compress PDF", "Yes", "convfiles2.pdfgear.com", "No", "14 Dec 2026"],
+              ["PDFgear online", "Merge PDF", "No", "Not sent", "No", "14 Dec 2026"],
+              ["Sejda", "Compress PDF", "Yes", "www.sejda.com", "No", "14 Dec 2026"],
+              ["Sejda", "Merge PDF", "Yes", "www.sejda.com", "A free limit of 3 tasks per hour was shown after the upload; it was our fourth Sejda task that hour", "14 Dec 2026"],
+              ["Smallpdf", "Compress PDF", "Yes", "A storage bucket named smallpdf-production-files on r2.cloudflarestorage.com", "No (the test stopped before the result)", "14 Dec 2026"],
+              ["Smallpdf", "Merge PDF", "Yes", "The same storage bucket on r2.cloudflarestorage.com", "No", "14 Dec 2026"],
+              ["Soda PDF online", "Compress PDF", "Yes", "api-gw.sodapdf.com", "A page to choose a paid plan was shown before the result", "14 Dec 2026"],
+              ["Soda PDF online", "Merge PDF", "Yes", "api-gw.sodapdf.com", "A page to choose a paid plan was shown before the result", "14 Dec 2026"],
+              ["Squoosh", "Compress JPG", "No", "Not sent", "No", "14 Dec 2026"],
+              ["TinyPNG", "Compress JPG", "Yes", "tinypng.com", "No", "14 Dec 2026"],
+              ["Toolwright", "Compress PDF", "No", "Not sent", "No", "14 Dec 2026"],
+              ["Toolwright", "Merge PDF", "No", "Not sent", "No", "14 Dec 2026"],
+              ["Toolwright", "Compress JPG", "No", "Not sent", "No", "14 Dec 2026"],
+            ],
+          },
+          { type: "p", text: "Sending a file to a server is not proof of misuse. Several of these services say on their pages that they delete files after a set time. What this test shows is narrower: on that day, the file left the visitor's device." },
+          { type: "p", text: "The same site can behave differently from one tool to the next. PDF24 compressed the JPG in the browser but sent both PDF jobs to its servers. PDFgear merged the PDFs in the browser but sent the PDF it compressed. So check the tool you are about to use, not the site in general." },
+          { type: "p", text: "On some pages other hosts, such as error-reporting and analytics services, also received many bytes after the file was chosen. What those bytes contained cannot be seen from outside, so the table names only the host whose request carried the file. The evidence files list every host." },
+        ],
+      },
+      {
+        heading: "How we measured it",
+        blocks: [
+          { type: "ol", items: ["We made three test files that hold no personal data: two 2-page PDFs of about 700 KB each and a JPG of about 600 KB.", "Each job ran in a new Chromium profile with no cookies, no extensions and no account. Where a cookie banner had a button to decline, we declined.", "Every connection went through a small proxy on the test machine that counts the bytes the browser sends to each host. It does not decrypt anything, so it catches an upload however the page sends it.", "We chose the file, pressed the page's main button when it had one, and waited until the byte counts stopped moving.", "A job counts as sent when one host received at least the size of the test file and a request to that host carried it, such as a POST to an upload address or a PUT to a storage address. A job counts as not sent only if the page finished the job (it showed the result or a download button) and no host received that many bytes."] },
+          { type: "p", text: "Limits of the test: it shows what each page did on one day, from one network location, in Chromium. Pages change, and some show different versions to different visitors. Adobe's pages showed an Access Denied page to the automated browser in its hidden (headless) mode, so its two jobs ran in a visible browser window. We did not download or open the results, so the table does not say whether a watermark was added." },
+          { type: "link", href: `${SITE.repo}/tree/main/docs/research/upload-test`, label: "See the evidence for every row", text: "For each row, the bytes sent to every host, the requests, the visible text at the end and the test files are saved in the project's public repository, with the script that ran the test." },
+        ],
+      },
+      {
+        heading: "Repeat the test yourself in two minutes",
+        blocks: [
+          { type: "ol", items: ["Open a private window so no earlier sign-in or cookie is involved, and go to the tool's page.", "Press F12 (or Ctrl or Cmd plus Shift plus I), choose the Network tab, tick Preserve log, and clear the list.", "Choose a file that holds nothing private, a little larger than 500 KB so it stands out, and run the job.", "Look for a request with the method POST or PUT. Click it and look at its Payload tab and request headers: a payload that names your file, or a content-length close to your file's size, means the file was sent.", "Note the address the request went to. That is where the file went."] },
+          { type: "p", text: "The Size column in the Network tab shows what came back, not what was sent, so an upload can look small there. The request's own payload and headers are what to read." },
+        ],
+      },
+      {
+        heading: "How to check any tool yourself",
+        blocks: [
+          { type: "link", href: "/guides/does-this-tool-upload-my-files", label: "How to tell whether an online tool uploads your files", text: "The quickest checks, including the offline test and what each check proves and does not prove, are in our guide" },
+          { type: "p", text: "Toolwright's tools run in the browser, and the site's content security policy lets pages connect only to toolwright.com, so the browser itself blocks a request to anywhere else. Each tool page shows a live count of requests made to other sites. You can run the steps above on any of them." },
+          { type: "tool", slug: "compress-pdf", text: "Run the test on a PDF compressor that keeps the file on your device." },
+          { type: "tool", slug: "merge-pdf", text: "Merge PDFs in the browser and watch the Network tab stay quiet." },
+          { type: "tool", slug: "image-compressor", text: "Compress a JPG, PNG or WebP image without sending it anywhere." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Does an upload mean a service misuses my file?", answer: "No. An upload means the file reached the service's server. Many services say they delete files after a set time. This test cannot see what a server does with a file after it arrives." },
+      { question: "Why did one site upload in one job and not in another?", answer: "Sites build each tool separately. Some jobs are done in the browser and others on a server, even on the same site, so check the tool you are about to use." },
+      { question: "How often is this test repeated?", answer: "The plan is to run it again every six months. The date at the top of the page is the date of the last run." },
     ],
   },
   {

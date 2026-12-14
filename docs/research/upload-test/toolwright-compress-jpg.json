@@ -1,0 +1,19 @@
+{
+  "site": "toolwright",
+  "name": "Toolwright",
+  "job": "compress-jpg",
+  "url": "https://toolwright.com/tools/image-compressor",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {},
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [],
+  "notes": [],
+  "visibleTextAtEnd": "Skip to content Toolwright Tools161 Guides Requests Privacy Contribute Search the catalogue Ctrl K GitHub ↗ TOOLS / IMAGE / IMAGE COMPRESSOR Image Compressor Image Compressor reduces the file size of JPG, PNG and WebP images in your browser. Choose a quality, optionally resize, compare the sizes before and after, and download many images at once as a ZIP. Nothing is uploaded. Favorite TOOL 051 · IMAGE Drop images here, or click to browse JPG, PNG, WebP, GIF, BMP, AVIF and more. Images are processed on your device and never uploaded. Output format Keep original format JPEG PNG WebP AVIF (if supported) Quality: 75% Lower values make smaller files. Resize Keep original size Fit within a maximum size Scale by percentage Exact dimensions Fill transparency with color 1 image Clear upload-test-compressed.jpg 1600×1200 · 594 KB → 288 KB −52% Download Continue with this image: Resize Convert format Remove EXIF Crop & rotate More tools… Compress to target size Add text or watermark Inspect EXIF To Base64 Trace to SVG Read text (OCR) Compare images Make GIF Scan QR code Make favicons Pick colors OUTSIDE REQUESTS 0 HOW TO CHECK RUNS ON THIS DEVICE WORKS OFFLINE ONCE OPENED How to use Image Compressor 1 Drop one or more images. 2 Pick a quality (75% is a good start) or choose WebP for the smallest files. 3 Check the before and after sizes, then download. Frequently asked questions Is my image uploaded to a server? + Will compression remove EXIF metadata? + Why did my PNG not get smaller? + Can I compress images to a specific size like 100 KB? + Guides What EXIF data is, and how to remove it from your photos JPG vs PNG vs WebP: which image format should you use? PDF to JPG: which DPI should you pick? Next step Still too big? Resize the image to smaller dimensions as well. Open Image Resizer. Related tools 042 HEIC to JPG Convert iPhone HEIC and HEIF photos to JPG or PNG in your browser. 052 Image Converter Convert between JPG, PNG, WebP and AVIF in your browser. 054 Image Resizer Resize images by pixels or percentage, in bulk. 027 EXIF & Metadata Remover Strip GPS location and camera data from photos, losslessly. 161 TOOLS Toolwright Tools for ordinary jobs, kept honest. Everything runs on your device. No accounts, no uploads, no tracking scripts. Open source under the MIT license. OUTSIDE REQUESTS 0 · 39 FILES FROM THIS SITE HOW TO CHECK CATALOGUE Text 11 Developer 39 Data converters 03 Encoders & hashes 09 Image 18 PDF 34 Markdown 13 Color & design 11 Generators 07 Calculators 16 PROJECT Guides Compare Changelog About How privacy works Request a tool Contribute Source on GitHub ↗ YouTube ↗ Instagram ↗ TikTok ↗ © 2026 TOOLWRIGHT. DEVELOPED AND MAINTAINED BY RAYDAN.DEV."
+}

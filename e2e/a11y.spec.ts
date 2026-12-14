@@ -23,6 +23,7 @@ const PAGES = [
   "/guides/pdf-to-jpg-which-dpi-to-pick",
   "/guides/how-to-redact-a-pdf-properly",
   "/guides/remove-location-data-from-photos",
+  "/guides/which-online-tools-upload-your-files",
   "/requests",
   "/privacy",
   "/about",

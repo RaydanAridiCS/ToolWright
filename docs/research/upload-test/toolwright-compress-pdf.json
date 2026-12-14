@@ -1,0 +1,21 @@
+{
+  "site": "toolwright",
+  "name": "Toolwright",
+  "job": "compress-pdf",
+  "url": "https://toolwright.com/tools/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "toolwright.com": 647
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [],
+  "notes": [],
+  "visibleTextAtEnd": "Skip to content Toolwright Tools161 Guides Requests Privacy Contribute Search the catalogue Ctrl K GitHub ↗ TOOLS / PDF / COMPRESS PDF Compress PDF Compress PDF reduces a PDF's size in your browser with no upload. Choose Light, Balanced, Strong or Target size (such as 200 KB or 1 MB). Keep text recompresses photos while keeping selectable text; Smallest file turns pages into pictures. If a target cannot be met, it says so and never returns a larger file. Favorite TOOL 013 · PDF upload-test-a.pdf 680 KB · 2 pages FILE SIZE 680 KB PAGES 2 IMAGES 2 IMAGES TAKE 100% Keep text Smallest file Recompresses the JPEG photos inside the PDF. Text, links, forms and bookmarks are not touched. 677 KB of this file can be recompressed, so it can shrink by at most about that much. By strength Target size Light Balanced Strong Custom Advanced Compress PDF KEEP TEXT: NEW SIZE 680 KB → 240 KB −65% · saved 439 KB Recompressed 2 images of 2, from 677 KB of images to 239 KB. Photographic detection: 2 photographs recompressed. Your smaller file is ready. upload-test-a-compressed.pdf · 240 KB Download Continue with this file: Edit Sign Organize pages Merge with more PDFs More tools… Insert pages Mix with another PDF Add watermark Add page numbers Add header and footer Rotate pages Crop Make grayscale Resize pages Pages per sheet Make a booklet Split Delete pages Extract pages Remove blank pages Redact Remove hidden data Add a password Fill form Flatten Edit metadata Convert to images Copy the text Read scanned text (OCR) Make scans searchable Convert to Word Convert to Markdown Extract images Visual comparison Page 1 of 2 Split slider Side by side ⟷ Compressed (240 KB) Original (680 KB) Drag the divider or use arrow keys: left is compressed, right is original. OUTSIDE REQUESTS 0 HOW TO CHECK RUNS ON THIS DEVICE WORKS OFFLINE ONCE OPENED How to use Compress PDF 1 Drop a PDF. The tool lists how much of it is images. 2 Choose Keep text (recompress photos only) or Smallest file (every page becomes a picture, so text can no longer be selected). 3 Pick By strength (Light, Balanced or Strong) or Target size (200 KB, 500 KB, 1 MB, 2 MB or your own limit), then compress and download. Frequently asked questions Can I compress a PDF to a target size like 200 KB or 1 MB? + Is my PDF uploaded to a server? + What is the difference between Keep text and Smallest file? + Why did Keep text save nothing? + Can it make my file bigger? + What about password-protected and signed PDFs? + Will the colors change? + Is there a size limit? + Guides How to compress a PDF without uploading it How to reduce a PDF's size to under 1 MB How to merge PDF files without uploading them How to tell whether an online tool uploads your files Next step Compressing several files? Merge the PDFs into one first. Open Merge PDF. Related tools 084 Merge PDF Combine PDFs into one: whole files or chosen pages, in any order, with a bookmark per file. 123 Split PDF Split a PDF where you click, at its bookmarks, by file "
+}

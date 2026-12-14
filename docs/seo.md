@@ -120,13 +120,21 @@ Prefer improving the title and copy. If a slug must change:
 
 ## Adding a guide
 
-1. Add an entry to `GUIDES` in `apps/web/src/content/guides.ts`: `slug`, `seoTitle` (25 to 47 characters), `h1`, `seoDescription` (110 to 160), an answer-first `answer`, `published` and `updated` (the real date), the `tools` it uses, `sections` made of paragraphs, lists, tables and `tool` blocks, and a `faq`.
+1. Add an entry to `GUIDES` in `apps/web/src/content/guides.ts`: `slug`, `seoTitle` (25 to 47 characters), `h1`, `seoDescription` (110 to 160), an answer-first `answer`, `published` and `updated` (the real date), the `tools` it uses, `sections` made of paragraphs, lists, tables, `tool` blocks and `link` blocks (a sentence ending in a link to another page of the site or an `https://` address), and a `faq`.
 2. Write only what you can make accurate and better than what already exists. Check every statement about a tool against the tool. Link to the tool with a descriptive sentence.
 3. The tests enforce the length bands, true dates, at least 350 words, three sections, a link to a real tool and no banned words. The guide is added to the sitemap, `llms.txt`, the guides index and the pages of the tools it lists automatically.
 4. Add the page to `PAGES` in `e2e/a11y.spec.ts` if it is a new kind of page.
 5. Change `updated` only when you change the content in a way a reader would notice.
 
 Guides are bylined to the Toolwright team and say so; the policy ("every statement is checked against what the tool does; the date is the date of the last real edit") is on `/guides`.
+
+### The upload test guide
+
+`/guides/which-online-tools-upload-your-files` reports measurements, not opinions. Re-run the test every 6 months
+(last run: 2026-12-14) with `node scripts/upload-test.mjs`, check each "not sent" row by hand on the screenshots in
+`test-results/upload-test-pages/`, then update the table, the counts in `answer` and `seoDescription`, and `updated`.
+`apps/web/tests/upload-test-guide.test.ts` fails when a row has no matching file in `docs/research/upload-test/` or
+disagrees with it. The method and its limits are in `docs/research/upload-test/README.md`.
 
 ## Comparison pages
 

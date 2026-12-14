@@ -1,0 +1,461 @@
+{
+  "site": "adobe",
+  "name": "Adobe Acrobat online",
+  "job": "compress-pdf",
+  "url": "https://www.adobe.com/acrobat/online/compress-pdf.html",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, visible window",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "o4505393339695104.ingest.us.sentry.io",
+    "unity-ew1.adobe.io"
+  ],
+  "bytesSentAfterFileChosen": {
+    "o4505393339695104.ingest.us.sentry.io": 3228844,
+    "unity-ew1.adobe.io": 702736,
+    "acrobat.adobe.com": 108930,
+    "dc-api.adobe.io": 89913,
+    "www.adobe.com": 65339,
+    "www.google.com": 42212,
+    "googleads.g.doubleclick.net": 35187,
+    "www.google.com.lb": 22389,
+    "servedby.flashtalking.com": 10371,
+    "adobeid-na1.services.adobe.com": 9022,
+    "www.googleadservices.com": 7844,
+    "platform-cs-edge.adobe.io": 7815,
+    "unity.adobe.io": 7395,
+    "assets.adobedtm.com": 5912,
+    "pixel.everesttech.net": 5645,
+    "www.everestjs.net": 5339,
+    "platform-cs-edge-jpn3.adobe.io": 5079,
+    "d9.flashtalking.com": 4846,
+    "dc-meteriq.adobe.io": 4112,
+    "9212252.fls.doubleclick.net": 4068,
+    "ad.doubleclick.net": 3964,
+    "geo2.adobe.com": 3881,
+    "adservice.google.com": 3225,
+    "www.facebook.com": 3057,
+    "p13n.adobe.io": 2939,
+    "alb.reddit.com": 2865,
+    "lasteventf-tm.everesttech.net": 2860,
+    "dpm.demdex.net": 2792,
+    "www.googletagmanager.com": 2650,
+    "pt.ispot.tv": 2599,
+    "www.redditstatic.com": 2575,
+    "api.demandbase.com": 652,
+    "acroipm2.adobe.com": 641
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity-ew1.adobe.io",
+      "path": "/api/v1/asset/upload",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.doubleclick.net",
+      "path": "/ccm/s/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.doubleclick.net",
+      "path": "/activity;src=9212252;type=invmedia;cat=gtag_00e;rcb=15;ord=1;num=2894892791016;",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.doubleclick.net",
+      "path": "/activity;src=9212252;type=invmedia;cat=gtag_004;rcb=15;ord=2946593381078;npa=0;",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "unity-ew1.adobe.io",
+      "path": "/api/v1/asset/connector",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "unity.adobe.io",
+      "path": "/api/v1/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "adobeid-na1.services.adobe.com",
+      "path": "/ims/check/v6/token",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "adobeid-na1.services.adobe.com",
+      "path": "/ims/check/v6/token",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/interact",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/v2/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "adobeid-na1.services.adobe.com",
+      "path": "/ims/check/v6/token",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/tr/",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/csp",
+      "type": "other"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/v2/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "acrobat.adobe.com",
+      "path": "/experienceedge/irl1/v1/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "dc-api.adobe.io",
+      "path": "/system/log",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "o4505393339695104.ingest.us.sentry.io",
+      "path": "/api/4508258615361536/envelope/",
+      "type": "fetch"
+    }
+  ],
+  "notes": [
+    "action button not found or not clickable"
+  ],
+  "visibleTextAtEnd": "Adobe Acrobat Edit Convert E-Sign Sign in Compress PDF upload upload-test-a a - t s e t - PDF • 680KB Select compression level: High Best compression Smallest size, standard quality Estimated 278.8KB Medium Medium size, better quality Estimated 550.7KB Low Larger size, highest quality Estimated 605.1KB CancelCompress Copyright © 2026 Adobe. All rights reserved. / Privacy / Terms of Use / Cookie preferences / Do not sell my personal information"
+}

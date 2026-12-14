@@ -1,0 +1,152 @@
+{
+  "site": "iloveimg",
+  "name": "iLoveIMG",
+  "job": "compress-jpg",
+  "url": "https://www.iloveimg.com/compress-image",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "api1.iloveimg.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "api1.iloveimg.com": 618381,
+    "data.ad-score.com": 39443,
+    "servedby.flashtalking.com": 6910,
+    "googleads.g.doubleclick.net": 5290,
+    "ib.adnxs.com": 4907,
+    "pagead2.googlesyndication.com": 4869,
+    "analytics.google.com": 4307,
+    "www.iloveimg.com": 4131,
+    "cm.g.doubleclick.net": 3005,
+    "securepubads.g.doubleclick.net": 2977,
+    "cm-mx.advolve.io": 2812,
+    "pixelfnt-us.dsp-api.moloco.com": 2749,
+    "ads.travelaudience.com": 2735,
+    "ssp.api.tappx.com": 2721,
+    "analytics.pangle-ads.com": 2694,
+    "1f065c4824f64cfcc43de2041f4ba2fb.safeframe.googlesyndication.com": 2693,
+    "a.c.appier.net": 2688,
+    "client-side-metrics.fr3.eu.criteo.net": 2524,
+    "ep1.adtrafficquality.google": 2409,
+    "d9.flashtalking.com": 1867,
+    "evt.iloveimg.com": 1159,
+    "cdn.flashtalking.com": 938,
+    "us-u.openx.net": 491,
+    "match.prod.bidr.io": 402,
+    "www.google.com": 391,
+    "agen-assets.ftstatic.com": 254,
+    "ep2.adtrafficquality.google": 147
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "api1.iloveimg.com",
+      "path": "/v1/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api1.iloveimg.com",
+      "path": "/v1/process",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "COMPRESS IMAGE RESIZE IMAGE CROP IMAGE CONVERT TO JPG PHOTO EDITOR MORE TOOLS Login Sign up Your IMAGES have been compressed! Download compressed IMAGES 58% SAVED Your Images are now 58% smaller! 594.02 KB 253.73 KB Continue to... Resize IMAGE Crop IMAGE Rotate IMAGE Convert from JPG Watermark IMAGE How can you thank us? Spread the word! Please share the tool to inspire more productive people! Trustpilot Facebook Twitter LinkedIn Your trusted online image editor, loved by users worldwide iLoveIMG is your simple solution for editing images online. Access all the tools you need to enhance your images easily, straight from the web, with 100% security. PRODUCT Home Features Pricing Tools FAQ RESOURCES iLoveSign iLoveAPI iLovePDF LEGAL Privacy policy Terms & conditions Cookies COMPANY About us Contact us Blog Press English © iLoveIMG 2026 ® - Your Image Editor"
+}

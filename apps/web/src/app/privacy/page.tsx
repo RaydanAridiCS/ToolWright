@@ -56,6 +56,9 @@ export default function PrivacyPage() {
           For a stronger test, switch your device to airplane mode after the page has loaded. Tools you have opened keep working, because nothing needed the network in the first place.
         </li>
       </ol>
+      <p>
+        We ran the same kind of check on other well-known PDF and image sites and published what we measured: <Link href="/guides/which-online-tools-upload-your-files">which online tools upload your files</Link>.
+      </p>
 
       <h2>The Content Security Policy</h2>
       <p>

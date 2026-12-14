@@ -1,0 +1,21 @@
+{
+  "site": "squoosh",
+  "name": "Squoosh",
+  "job": "compress-jpg",
+  "url": "https://squoosh.app/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "squoosh.app": 2745
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [],
+  "notes": [],
+  "visibleTextAtEnd": "100 % Compress Original Image (upload-test.jpg) AVIF Browser JPEG Browser PNG JPEG XL (beta) MozJPEG OxiPNG QOI WebP WebP v2 (unstable) 608 kB 0 % Edit Resize Reduce palette Compress Original Image (upload-test.jpg) AVIF Browser JPEG Browser PNG JPEG XL (beta) MozJPEG OxiPNG QOI WebP WebP v2 (unstable) Quality: 75 Advanced settings 243 kB ↓ 60 %"
+}

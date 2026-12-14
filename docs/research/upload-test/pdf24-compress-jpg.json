@@ -1,0 +1,157 @@
+{
+  "site": "pdf24",
+  "name": "PDF24 Tools",
+  "job": "compress-jpg",
+  "url": "https://tools.pdf24.org/en/compress-images",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "data.ad-score.com": 38588,
+    "cdn.flashtalking.com": 8008,
+    "servedby.flashtalking.com": 7862,
+    "googleads.g.doubleclick.net": 7229,
+    "cm.g.doubleclick.net": 6993,
+    "tpc.googlesyndication.com": 4458,
+    "d9.flashtalking.com": 4253,
+    "analytics.pdf24.org": 4135,
+    "analytics.google.com": 4044,
+    "dsum-sec.casalemedia.com": 3275,
+    "ib.adnxs.com": 3142,
+    "pagead2.googlesyndication.com": 3123,
+    "dclk-match.dotomi.com": 2960,
+    "creativecdn.com": 2930,
+    "sync.ipredictive.com": 2930,
+    "sync.teads.tv": 2840,
+    "sync.theagenticx.ai": 2821,
+    "t.adx.opera.com": 2754,
+    "pixelfnt-us.dsp-api.moloco.com": 2652,
+    "secure.flashtalking.com": 2619,
+    "www.temu.com": 2557,
+    "js.ad-score.com": 2438,
+    "agen-assets.ftstatic.com": 2393,
+    "ajs-assets.ftstatic.com": 2388,
+    "tools.pdf24.org": 1888,
+    "ep1.adtrafficquality.google": 1391,
+    "www.google.com": 1146,
+    "ep2.adtrafficquality.google": 316
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "PDF24 Tools All tools Compress images Reduce the file size of photos and graphics in JPG, PNG and WebP format, scale them down to a maximum size in pixels and convert them to WebP if you like – right in your browser Free Online No limits Secure JPG 0.6 MB upload-test.jpg Quality Lossless High Medium Low Maximum size Keep size 3840 px 2560 px 1920 px 1280 px 1024 px 800 px Compress images Advertisement 😀 100% free thanks to advertising Information Windows Linux MAC iPhone Android JPG, PNG and WebP Photos in JPG and WebP are saved again with the quality you choose. PNG graphics get an optimized palette of up to 256 colors – transparency is kept. Smaller in pixels too Photos from phones often have 12 megapixels or more. Scale them down to 1920 or 1280 pixels for e-mail, websites or chats – that saves the most. Your files stay with you The images are compressed in your browser and are not uploaded to our servers. Only when you email the result, save it to the cloud or continue with another tool is it uploaded for that. Never larger If an image cannot be made smaller without changing its size or format, you get it back unchanged. Location data removed Saving the image again removes metadata such as the camera and the GPS location. The orientation of photos is kept. Many images at once Add as many images as you like and download the results one by one or as a ZIP file. Developed by Stefan Ziegler Questions and Answers How do I compress an image? Which quality should I choose? How do I make an image smaller in pixels? Why are PNG files sometimes not much smaller? Is the quality of my photos reduced? Are my images uploaded? Is it free? Ask a new question Please rate this app Submit Please report problems here Please share PDF24 with friends Help our new, cool and free tools to grow! Write an article about our tools on your forum, blog or website. Related Tools Compress PDF Images to PDF PNG to JPG WEBP to JPG HEIC to JPG SVG to JPG More great tools Merge PDF Split PDF Compress PDF Edit PDF Sign PDF PDF Converter Images to PDF PDF to Images Extract PDF images Protect PDF Unlock PDF Rotate PDF pages Remove PDF pages Extract PDF pages Rearrange PDF pages Webpage to PDF PDF OCR Add watermark Add page numbers PDF Overlay Compare PDFs Web optimize PDF Redact PDF Create PDF All tools About Us FAQ Help Contact Chrome Extension Install PDF24 as an app Legal notice Terms of use Privacy policy Privacy settings English tools.pdf24.org © 2026 geek software GmbH — WE love PDF"
+}

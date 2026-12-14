@@ -1,0 +1,286 @@
+{
+  "site": "pdf2go",
+  "name": "PDF2Go",
+  "job": "merge-pdf",
+  "url": "https://www.pdf2go.com/merge-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "www2.pdf2go.com",
+    "www27.pdf2go.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "www2.pdf2go.com": 704281,
+    "www27.pdf2go.com": 701640,
+    "p.clarity.ms": 62706,
+    "dragon.pdf2go.com": 14272,
+    "www.pdf2go.com": 8931,
+    "fundingchoicesmessages.google.com": 7254,
+    "data.ad-score.com": 6782,
+    "www.google-analytics.com": 2356,
+    "pagead2.googlesyndication.com": 1859,
+    "stats.pdf2go.com": 1277,
+    "www.clarity.ms": 691,
+    "accounts.google.com": 314,
+    "cm.g.doubleclick.net": 234
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/workflows",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www2.pdf2go.com",
+      "path": "/v2/dl/web7/upload-file/e0f90cb1-8b35-4745-b420-d9d4f94b1982",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www27.pdf2go.com",
+      "path": "/v2/dl/web7/upload-file/18ceae07-1c05-4a90-aac6-b7aa9c353502",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/workflows/62f1652b7756b588/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/workflows/62f1652b7756b588/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "stats.pdf2go.com",
+      "path": "/piwik/piwik.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxWwC7T_CoPu7FeenbKDCROKenxh-N1KRqw1Yn-r9E9VJY38rLz740_yBo1sb6HWShaid_Km",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxUPsixTFs6E3jWH76SmaVprRxuRhX1SJopBOKGOySBFk4G3S5D0yvovCbE1rMhl7sR-TGFx",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "fundingchoicesmessages.google.com",
+      "path": "/el/AGSKWxVVlLNtnZFV-nK7EnFej9UBVacC3sUD41sA4QK-q621QADIIpdUfpRVZpstDXI77xqE6vR8",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "p.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    }
+  ],
+  "notes": [
+    "action button not found or not clickable"
+  ],
+  "visibleTextAtEnd": "File Merge PDF Untitled Create Account Share Apps Merge PDF Merge PDF Run More settings Merge New task Put the files in the order you want them merged. Split a file to merge only some of its pages, or turn it. OUTPUT FILE NAME The name used for the merged PDF. You started this on the Merge PDF page. It finishes here. Merge PDF 4 pages New task Merge Rotate left Rotate right Delete Duplicate Deselect all Split Name (A–Z) Name (Z–A) Undo Redo Reset Zoom out Zoom in 2 pages 1 upload-test-a.pdf 2 pages 2 upload-test-b.pdf Add files Give feedback"
+}

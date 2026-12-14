@@ -5,7 +5,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | ID | Group | Task | Owner | Status |
 | --- | --- | --- | --- | --- |
 | 001 | Platform | [Request board: create the database tables on the live site](001-request-board-migrations.md) | agent (part A), owner (part B) | part A done, part B waiting on owner |
-| 002 | SEO | [Research page: which online PDF and image tools upload your file?](002-upload-test-research-page.md) | agent, owner approves publishing | todo |
+| 002 | SEO | [Research page: which online PDF and image tools upload your file?](002-upload-test-research-page.md) | agent, owner approves publishing | waiting on owner: approve the results table (2026-12-14) |
 | 003 | SEO | [SEO hygiene: markup on the static pages, sitemap date, stale numbers](003-seo-hygiene.md) | agent | done (2026-12-11) |
 | 004 | SEO | [Comparison framework and the `/compare` hub](004-comparison-framework-and-hub.md) | agent, owner approves publishing | waiting on owner: approve the text |
 | 005 | SEO | [Competitor pages: iLovePDF, Smallpdf, Adobe Acrobat online, PDF24 and TinyPNG](005-competitor-pages.md) | agent, owner approves publishing | waiting on owner: approve the text (2026-12-13) |

@@ -1,0 +1,49 @@
+{
+  "site": "pdfgear",
+  "name": "PDFgear online",
+  "job": "merge-pdf",
+  "url": "https://www.pdfgear.com/merge-pdf/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "n.clarity.ms": 3339,
+    "analytics.google.com": 2059,
+    "www.pdfgear.com": 1509
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "n.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "n.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "PDFgear AI Chat PDF Intellectualize and chat PDFs using AI Assistant AI PDF Editor Handle PDF Tasks with the Free Generative AI-Powered PDF Editor. PDF Copilot First AI Assistant to Help People Interact with PDFs. PDF Software Software PDFgear for Windows Unleash Business Productivity with PDFgear for Windows. PDFgear for macOS Efficient PDF Workflows on Mac Powered by PDFgear. PDFgear for iOS The Intuitive PDF Editor to Go Paperless on iOS. PDFgear for Android Versatile and OCR-Powered PDF Editor and Reader for Android. Features Edit PDF Organize PDF Convert PDF OCR PDF Merge PDF Sign PDF Split PDF PDF Form Compress PDF Read PDF PDF Online Tools Edit & Read Edit PDF Read PDF Compress PDF Merge PDF Crop PDF Highlight PDF Annotate PDF Unlock PDF Split PDF Convert from PDF PDF to Word PDF to PNG PDF to JPG PDF to Excel PDF to PPT PDF to PPTX PDF to PSD Convert to PDF HEIC to PDF Excel to PDF RTF to PDF TXT to PDF Word to PDF JPG to PDF PNG to PDF PPT to PDF PSD to PDF More eSign PDF Sign PDF Extract PDF Rotate PDF Delete PDF Pages Add Pages to PDF Fill out PDF Create Fillable PDF Flatten PDF All PDF Tools Utilities PDFgear Scan Scan Paper Documents to PDF, Word, and Images Using OCR on Mobile. Record Go High-Quality and High Frame Rate Screen Recorder for MacOS. TextaVoice Free Online Text to Speech Converter with Natural AI Voices. SayTXT Free Text to Speech App for PDFs, EPUBs, and Web Articles on Mobile. Resources Blog Guide User Review Media Remark Free Download EN English Bahasa Indonesia Deutsch Español Français Italiano Português Tiếng Việt Русский عربي 简体中文 日本語 Merge PDF Online 4.9 (10,000+ Reviews) Combine PDFs into one for free without losing quality Your file is ready upload-test-a_Merged.pdf Download File The result will be removed from this session. Files saved on your device will not be deleted. Start Over Sharing is caring Find PDFgear helpful? Share and help others discover it. Your support means the world to us! Your files stay private and are processed locally in your browser. Files selected for merging stay in your browser PDF file contents are not uploaded for merging Merging takes place on your device Learn why PDFgear is free, or contact us if you need help. Private Browser Processing Combine PDF files locally in your browser without uploading their contents. Your documents stay on your device throughout the merging process. Free PDF Merger, No Sign-Up Merge PDF files online for free without creating an account or entering payment details. Combine your documents and download the result without installing software. Combine PDFs into One Join two or more PDF files into one document. Bring single-page files and multi-page reports together in the order you need for easier sharing. Desktop and Mobile Support The online PDF combiner works in your browser on Windows, Mac, iPhone, iPad, and Android, with no app installation required. Arrange Files and Pages Arrange your PDF files before merging, and add or remove files as needed. Swit"
+}

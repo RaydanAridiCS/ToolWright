@@ -231,6 +231,9 @@ describe("guides", () => {
       const toolBlocks = g.sections.flatMap((s) => s.blocks).filter((b) => b.type === "tool");
       expect(toolBlocks.length, `${g.slug} links to a tool`).toBeGreaterThanOrEqual(1);
       for (const b of toolBlocks) expect(g.tools).toContain((b as { slug: string }).slug);
+      for (const b of g.sections.flatMap((s) => s.blocks)) {
+        if (b.type === "link") expect(b.href, `${g.slug} link`).toMatch(/^(\/[a-z0-9/-]*|https:\/\/\S+)$/);
+      }
       const words = JSON.stringify(g.sections).split(/\s+/).length;
       expect(words, `${g.slug} has ${words} words`).toBeGreaterThanOrEqual(350);
       expect(g.sections.length).toBeGreaterThanOrEqual(3);

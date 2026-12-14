@@ -1,0 +1,76 @@
+{
+  "site": "ilovepdf",
+  "name": "iLovePDF",
+  "job": "merge-pdf",
+  "url": "https://www.ilovepdf.com/merge_pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "api105.ilovepdf.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "api105.ilovepdf.com": 1402740,
+    "www.ilovepdf.com": 7054,
+    "www.google-analytics.com": 3338,
+    "d07741057ac5d8315966882bfca1c2c5.safeframe.googlesyndication.com": 2693,
+    "securepubads.g.doubleclick.net": 1612,
+    "ep1.adtrafficquality.google": 1313,
+    "evt.ilovepdf.com": 1149,
+    "cm.g.doubleclick.net": 418,
+    "pagead2.googlesyndication.com": 186,
+    "ep2.adtrafficquality.google": 147
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "api105.ilovepdf.com",
+      "path": "/v1/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api105.ilovepdf.com",
+      "path": "/v1/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "api105.ilovepdf.com",
+      "path": "/v1/process",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "MERGE PDF SPLIT PDF COMPRESS PDF CONVERT PDF ALL PDF TOOLS Login Sign up PDFs have been merged! Download merged PDF Continue to... Compress PDF Split PDF Add page numbers Add watermark Rotate PDF Protect PDF See more Work offline and enjoy powerful batch editing with iLovePDF Desktop App. Get the App Secure. Private. In your control For over a decade, iLovePDF has securely processed documents with no storage, no tracking, and complete privacy. Your files are always handled safely and automatically deleted after 2 hours. Learn more The PDF software trusted by millions of users iLovePDF is your number 1 web app for editing PDF with ease. Enjoy all the tools you need to work efficiently with your digital documents while keeping your data safe and secure. iOS Android MacOS Windows Web PRODUCT Home Features Pricing Tools FAQ RESOURCES iLovePDF Desktop iLovePDF Mobile iLoveSign iLoveAPI iLoveIMG SOLUTIONS Business Education LEGAL Security Privacy policy Terms & conditions Cookies COMPANY About us Contact us Blog Press English © iLovePDF 2026 ® - Your PDF Editor"
+}

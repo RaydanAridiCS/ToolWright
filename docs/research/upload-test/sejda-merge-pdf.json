@@ -1,0 +1,55 @@
+{
+  "site": "sejda",
+  "name": "Sejda",
+  "job": "merge-pdf",
+  "url": "https://www.sejda.com/merge-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "www.sejda.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "www.sejda.com": 1396876
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload-check",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload-check",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/tasks",
+      "type": "xhr"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Sejda All Tools Compress Edit Fill & Sign Merge Delete Pages Crop Pricing Desktop Log in Merge PDF Files Online Combine multiple PDFs and images into one You reached your free limit of 3 tasks per hour. Please upgrade to continue processing this task or break for 00:30:02. Upgrade Log in Already have an account? Log in Pages view Files view Add Files Add Pages Reorder upload-test-a upload-test-b Merge PDF files More options"
+}

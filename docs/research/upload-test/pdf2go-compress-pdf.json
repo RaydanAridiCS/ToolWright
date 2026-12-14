@@ -1,0 +1,146 @@
+{
+  "site": "pdf2go",
+  "name": "PDF2Go",
+  "job": "compress-pdf",
+  "url": "https://www.pdf2go.com/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "www18.pdf2go.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "www18.pdf2go.com": 703699,
+    "o.clarity.ms": 142584,
+    "dragon.pdf2go.com": 18211,
+    "securepubads.g.doubleclick.net": 4661,
+    "www12.pdf2go.com": 3271,
+    "pagead2.googlesyndication.com": 2347,
+    "www.pdf2go.com": 1765,
+    "www.google.com": 616,
+    "tpc.googlesyndication.com": 263
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/workflows",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www18.pdf2go.com",
+      "path": "/v2/dl/web7/upload-file/84e5de57-c84e-48d1-92eb-aa3bcf20f34c",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "o.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/workflows/35e3d52704dced17/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "o.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs/7adc96f0-6662-4dda-9aa5-a008dde46cd0/input",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/jobs/7adc96f0-6662-4dda-9aa5-a008dde46cd0/conversions",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "o.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "dragon.pdf2go.com",
+      "path": "/api/bat",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "o.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Apps Design Product Plans Log In Sign Up Improve PDF files Compress PDF Protect PDF Change page size Unlock PDF OCR PDF Repair PDF Optimize PDF Validate PDF/A Chat With PDF Translate PDF Extract facts from PDF Spellcheck PDF Summarize PDF Compress PDF Reduce the file size of your PDF in your browser. Free, fast and private. Your files are ready Results Select All 1 file Name A-Z All types Group NAME SIZE TYPE STATUS upload-test-a.pdf Complete 184 KB -73% · 496 KB saved PDF Download Download More actions 1 file Ready to download 1 file · 184 KB Download Continue in Workspace Continue with 4 Export As 3 Convert Another File Change Options Delete Task Want to support us? Let friends in on the secret and share your new favorite tool! Facebook Twitter LinkedIn ADVERTISEMENT How was your experience? Your feedback helps us improve. Rate us and optionally leave a comment. 0/5 Stars Tell us more (optional)... Submit Feedback ADVERTISEMENT 100% Free No installation required Secure & private TRUSTED BY RATE THIS TOOL 4.5/5 · 27,123 votes Need to do more with your PDF? Pick from 50 apps, all free to try: convert, edit, merge, compress, sign, or chat with a PDF using AI. Or open the workspace to run several on one file. Use All PDF Apps Open the workspace Three ways to compress a PDF Pick the control that matches what you need: a balance, the smallest possible file, or an exact size. Basic Strong High quality Medium file Medium quality Much smaller Basic or strong compression Basic compression is the default and aims for a medium file size at high quality. Strong compression goes further and accepts medium quality in return for a much smaller PDF. Image resolution Insane 20 dpi Minimum 40 Normal 72 Ebook 150 Printer 300 Prepress 300 smaller file higher quality Six quality presets Each preset states the image resolution it targets, from Insane at 20 dpi through Normal at 72 dpi up to Prepress at 300 dpi with colours preserved. You choose how far the images are downsampled. your target 10 MB Your PDF Too large Compressed Fits Compress to a target size Give the compressor a size to aim for instead of a quality level, or use the one-click email preset when an attachment limit is what you are actually fighting. Compress a PDF without losing quality Basic compression is the setting to reach for when the document still has to look right. It keeps text sharp and leaves the layout untouched, and it reduces file size mainly by downsampling the images inside the PDF rather than by degrading the page itself. If you want to control exactly how far the images are reduced, switch the quality preset. Normal targets 72 dpi images and suits anything that will be read on a screen. Ebook targets 150 dpi. Printer and Prepress both target 300 dpi, and Prepress additionally preserves colour information, which is what a print shop will ask for. Because the compressor works on a copy, the PDF you uploaded is never modified. If a result is smaller than you wanted, change the preset an"
+}

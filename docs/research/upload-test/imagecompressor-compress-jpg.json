@@ -1,0 +1,22 @@
+{
+  "site": "imagecompressor",
+  "name": "Optimizilla (imagecompressor.com)",
+  "job": "compress-jpg",
+  "url": "https://imagecompressor.com/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "webby.io": 4081,
+    "imagecompressor.com": 652
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [],
+  "notes": [],
+  "visibleTextAtEnd": "Home How-to Blog Compress Images Online Compress and optimize your JPEG, PNG, WebP, GIF and SVG images. This free online tool uses advanced compression algorithms to reduce file sizes while maintaining quality. All processing happens in your browser – your files never leave your device. Drop JPEG, PNG, WebP, GIF or SVG images. Click COMPRESS, then save or adjust quality. Converter Compressor EXIF SELECT FILES CLEAR upload-….jpg JPG PROCESSING... ERROR -38% SAVE Drop Your Files Here COMPRESS SAVE ALL 1 upload-test.jpg Before: 594.0 KB After: 365.4 KB (-38%) 100% Quality APPLY 4.3 · 430 ratings Discover more Image compression service JPEG compressor tool Data compression software Image optimization tool WebP converter PNG optimization service Try Editing Apps Compression compression Earn a CS Degree How It Works This tool runs entirely in your browser – no server uploads required. Add your images and click COMPRESS. The tool automatically analyzes each file and selects optimal compression settings. Once processing is complete, you can save the result immediately or use the comparison view to fine-tune quality with the slider. Each image can be adjusted individually before saving. How to compress images — step by step A walk-through guide with screenshots: upload your files, choose JPEG / PNG / WebP quality, compare against the original, save the result. Read the guide → JPEG Compression For JPEG files, the tool detects the original quality level from the file's quantization tables. The default target quality is 80, which provides an excellent balance between file size and visual quality for most images. You can use the slider to adjust this – higher values preserve more detail but result in larger files, while lower values create smaller files with more visible compression artifacts. For even smaller files, consider converting to WebP or AVIF. PNG Optimization PNG images are converted to PNG8 format with up to 256 colors. This format is ideal for web graphics, icons, logos, screenshots, and illustrations where color count is limited. Transparency is fully preserved. The Colors slider lets you reduce the palette further for additional compression. If your PNG is a photograph or contains smooth gradients with many colors, PNG8 may not be suitable. In this case, convert your image to JPG or WebP for better results. WebP Compression WebP images are compressed using lossy compression similar to JPEG. WebP typically achieves 25-35% smaller file sizes than JPEG at equivalent visual quality. The quality slider works the same way as for JPEG – adjust it to find the right balance for your needs. GIF Optimization Animated GIFs are optimized by analyzing and reducing the color palette while preserving animation frames. The Colors slider controls the maximum palette size from 2 to 256 colors. Reducing colors can dramatically decrease file size, especially for animations with simple graphics. For even better compression, consider converting GIF to WebP animation"
+}

@@ -1,0 +1,233 @@
+{
+  "site": "smallpdf",
+  "name": "Smallpdf",
+  "job": "merge-pdf",
+  "url": "https://smallpdf.com/merge-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com": 1402622,
+    "pluto.smallpdf.com": 13743,
+    "files.smallpdf.com": 4506,
+    "faro.sst.smallpdf.com": 3742,
+    "task.smallpdf.com": 3232,
+    "q.clarity.ms": 2091,
+    "s.smallpdf.com": 1442,
+    "www.google-analytics.com": 1273,
+    "bat.bing.net": 1032,
+    "pagead2.googlesyndication.com": 951,
+    "www.googletagmanager.com": 112
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "bat.bing.net",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "faro.sst.smallpdf.com",
+      "path": "/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "q.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "PUT",
+      "host": "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com",
+      "path": "/48010ceaebcc09afc737894625e54927.pdf",
+      "type": "xhr"
+    },
+    {
+      "method": "PUT",
+      "host": "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com",
+      "path": "/55dff24350acb852a165b4e9f6acd0d1.pdf",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "task.smallpdf.com",
+      "path": "/v1/tasks/external",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "PUT",
+      "host": "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com",
+      "path": "/e377e12fe899baadbdfa8f6af3d0faec.json",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bat.bing.net",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "q.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Compress Convert Organize Edit Sign AI PDF More Documents Account Merge Free Trial Log In Add more files Done upload-test-a-merged .pdf 1 MB - 4 pages Download Export As Or continue in Compress Number Pages Annotate Sign Protect Show more Start over"
+}

@@ -1,0 +1,332 @@
+[
+  {
+    "site": "toolwright",
+    "name": "Toolwright",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "toolwright",
+    "name": "Toolwright",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "toolwright",
+    "name": "Toolwright",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "adobe",
+    "name": "Adobe Acrobat online",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, visible window",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "o4505393339695104.ingest.us.sentry.io",
+      "unity-ew1.adobe.io"
+    ],
+    "notes": [
+      "action button not found or not clickable"
+    ]
+  },
+  {
+    "site": "adobe",
+    "name": "Adobe Acrobat online",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, visible window",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "o4505393339695104.ingest.us.sentry.io",
+      "acp-aep-cs-blobstore-prod-jpn3-data.adobe.io"
+    ],
+    "notes": [
+      "action button not found or not clickable"
+    ]
+  },
+  {
+    "site": "smallpdf",
+    "name": "Smallpdf",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "smallpdf",
+    "name": "Smallpdf",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "ilovepdf",
+    "name": "iLovePDF",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "api93.ilovepdf.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "ilovepdf",
+    "name": "iLovePDF",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "api105.ilovepdf.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "iloveimg",
+    "name": "iLoveIMG",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "api1.iloveimg.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdf24",
+    "name": "PDF24 Tools",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "filetools19.pdf24.org"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdf24",
+    "name": "PDF24 Tools",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "filetools49.pdf24.org"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdf24",
+    "name": "PDF24 Tools",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "sejda",
+    "name": "Sejda",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "www.sejda.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "sejda",
+    "name": "Sejda",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "www.sejda.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdfgear",
+    "name": "PDFgear online",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "convfiles2.pdfgear.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdfgear",
+    "name": "PDFgear online",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "pdf2go",
+    "name": "PDF2Go",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "www18.pdf2go.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "pdf2go",
+    "name": "PDF2Go",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "www2.pdf2go.com",
+      "www27.pdf2go.com"
+    ],
+    "notes": [
+      "action button not found or not clickable"
+    ]
+  },
+  {
+    "site": "sodapdf",
+    "name": "Soda PDF online",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "api-gw.sodapdf.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "sodapdf",
+    "name": "Soda PDF online",
+    "job": "merge-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "api-gw.sodapdf.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "freeconvert",
+    "name": "FreeConvert",
+    "job": "compress-pdf",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "j.clarity.ms",
+      "s110-spsl.freeconvert.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "freeconvert",
+    "name": "FreeConvert",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "s163-isny.freeconvert.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "tinypng",
+    "name": "TinyPNG",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "tinypng.com"
+    ],
+    "notes": []
+  },
+  {
+    "site": "compressjpeg",
+    "name": "CompressJPEG",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "imagecompressor",
+    "name": "Optimizilla (imagecompressor.com)",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  },
+  {
+    "site": "compressorio",
+    "name": "Compressor.io",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": true,
+    "hostsOverFileSize": [
+      "compressor.io"
+    ],
+    "notes": []
+  },
+  {
+    "site": "squoosh",
+    "name": "Squoosh",
+    "job": "compress-jpg",
+    "date": "2026-12-14",
+    "browser": "Chromium, headless",
+    "uploaded": false,
+    "hostsOverFileSize": [],
+    "notes": []
+  }
+]

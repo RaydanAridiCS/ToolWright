@@ -187,6 +187,15 @@ test.describe("category, catalogue and guide pages without JavaScript", () => {
     expect(jsonLd(page).some((x) => x["@type"] === "FAQPage")).toBe(true);
   });
 
+  test("the upload test guide shows its dated results table and links to the check guide and the evidence", async ({ request }) => {
+    const page = await html(request, "/guides/which-online-tools-upload-your-files");
+    expect(head(page).h1s).toEqual(["Which online PDF and image tools upload your files? We measured 15"]);
+    expect(strip(page)).toContain("Tested on 14 December 2026");
+    expect(page).toContain("Upload test results, measured 14 December 2026");
+    expect(page).toContain('href="/guides/does-this-tool-upload-my-files"');
+    expect(page).toMatch(/href="https:\/\/github\.com\/[^"]+\/tree\/main\/docs\/research\/upload-test" target="_blank" rel="noopener noreferrer"/);
+  });
+
   test("guide pages make no request that leaves the site", async ({ page, baseURL }) => {
     const tracker = trackRequests(page);
     await page.goto("/guides/does-this-tool-upload-my-files");

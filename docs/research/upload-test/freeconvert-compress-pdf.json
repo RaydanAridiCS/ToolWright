@@ -1,0 +1,297 @@
+{
+  "site": "freeconvert",
+  "name": "FreeConvert",
+  "job": "compress-pdf",
+  "url": "https://www.freeconvert.com/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "j.clarity.ms",
+    "s110-spsl.freeconvert.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "j.clarity.ms": 1018163,
+    "s110-spsl.freeconvert.com": 703804,
+    "exchange.kueezrtb.com": 27048,
+    "exchange.cootlogix.com": 26988,
+    "securepubads.g.doubleclick.net": 15330,
+    "ssb-global.smartadserver.com": 12567,
+    "pagead2.googlesyndication.com": 10409,
+    "prebid.media.net": 8574,
+    "prebid.trustedstack.com": 8364,
+    "hb.ascendeummedia.com": 8032,
+    "hb.minutemedia-prebid.com": 7948,
+    "hbopenbid.pubmatic.com": 7892,
+    "mweb-hb.presage.io": 7734,
+    "www.freeconvert.com": 7530,
+    "grid-bidder.criteo.com": 7204,
+    "api.freeconvert.com": 7060,
+    "api.w.inmobi.com": 6722,
+    "bid.contextweb.com": 6656,
+    "s.seedtag.com": 6198,
+    "ad.360yield.com": 6178,
+    "tlx.3lift.com": 5385,
+    "ib.adnxs.com": 5321,
+    "notification.freeconvert.com": 4795,
+    "analytics.google.com": 4794,
+    "protected-by.clarium.io": 4735,
+    "web-banner.ads.aps.amazon-adsystem.com": 4405,
+    "cdn.freeconvert.com": 3502
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.freeconvert.com",
+      "path": "/cdn-cgi/rum",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.freeconvert.com",
+      "path": "/cdn-cgi/rum",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api.freeconvert.com",
+      "path": "/v1/process/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "web-banner.ads.aps.amazon-adsystem.com",
+      "path": "/e/dtb/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "api.w.inmobi.com",
+      "path": "/openrtb/bidder/prebidjs",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hb.minutemedia-prebid.com",
+      "path": "/hb-mm-multi",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.360yield.com",
+      "path": "/2445/pb",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "prebid.media.net",
+      "path": "/rtb/prebid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "prebid.trustedstack.com",
+      "path": "/rtb/trustedstack",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hbopenbid.pubmatic.com",
+      "path": "/translator",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "grid-bidder.criteo.com",
+      "path": "/openrtb_2_5/pbjs/auction/request",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hb.ascendeummedia.com",
+      "path": "/hb-multi",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.cootlogix.com",
+      "path": "/prebid/multi/66321540501c3b1a6fd7d8d0",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.cootlogix.com",
+      "path": "/prebid/multi/66321540501c3b1a6fd7d8d0",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.cootlogix.com",
+      "path": "/prebid/multi/66321540501c3b1a6fd7d8d0",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.cootlogix.com",
+      "path": "/prebid/multi/66321540501c3b1a6fd7d8d0",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "mweb-hb.presage.io",
+      "path": "/api/header-bidding-request",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "tlx.3lift.com",
+      "path": "/header/auction",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ib.adnxs.com",
+      "path": "/ut/v3/prebid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "s.seedtag.com",
+      "path": "/c/hb/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bid.contextweb.com",
+      "path": "/header/ortb",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "s110-spsl.freeconvert.com",
+      "path": "/api/resumable/6b1f88fa932dcf106b480bef",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "s110-spsl.freeconvert.com",
+      "path": "/api/resumable/join/6b1f88fa932dcf106b480bef",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "s110-spsl.freeconvert.com",
+      "path": "/api/upload/6b1f88fa932dcf106b480bef",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "j.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Convert Compress Tools API Pricing Log In Sign Up Home Compress PDF Compression Results upload-test-a.pdf Saved 30% Download Compress More PDFs! Converted files are automatically deleted after 8 hours to protect your privacy. Please download files before they are deleted Continue in Edit PDF Sign PDF Split PDF Rotate PDF Merge PDF Unlock PDF Compress PDF Password Protect PDF Flatten PDF Organize PDF ProPDF.com by FreeConvert, Advanced, intelligent PDF tools for power users Explore all PDF tools Are you a happy user? Want more features? Upgrade to Pro Buy us Coffee Donate Sharing is caring Facebook Twitter Reddit Linkedin Come back! Bookmark Page Link to this tool Copy Send Feedback Contact us Want to convert large files without a queue or Ads? Upgrade Now Sign Up Video Converter MP4 Converter Video to GIF MOV to MP4 Video Converter Audio Converter MP3 Converter MP4 to MP3 Video to MP3 Audio Converter Image Converter JPG to PDF PDF to JPG HEIC to JPG Image to PDF Image Converter Document & Ebook PDF to WORD EPUB to PDF EPUB to MOBI Document Converter Archive & Time RAR to Zip PST to EST CST to EST Archive Converter Unit Converter Lbs to Kg Kg to Lbs Feet to Meters Unit Converter Web Apps Collage Maker Image Resizer Crop Image Color Picker Mobile Apps Collage Maker Android Collage Maker iOS Image Converter Android Image Converter iOS About Us Blog Donate Privacy Terms Security and Compliance Contact Status © FreeConvert.com v2.30 All rights reserved (2026) English English Deutsch Español Français Português Italiano Dutch 日本語 简体中文 繁體中文 한국어 Svenska Türkçe Bahasa Indonesia Polish"
+}

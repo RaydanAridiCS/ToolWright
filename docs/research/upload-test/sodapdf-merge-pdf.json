@@ -1,0 +1,540 @@
+{
+  "site": "sodapdf",
+  "name": "Soda PDF online",
+  "job": "merge-pdf",
+  "url": "https://www.sodapdf.com/pdf-merge/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "api-gw.sodapdf.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "api-gw.sodapdf.com": 1415255,
+    "secure.sodapdf.com": 220595,
+    "cloud.sodapdf.com": 130250,
+    "r.clarity.ms": 99898,
+    "www.sodapdf.com": 57564,
+    "www.google.com": 31324,
+    "www.google.com.lb": 21155,
+    "alb.reddit.com": 16889,
+    "www.facebook.com": 16478,
+    "api.axept.io": 15150,
+    "googleads.g.doubleclick.net": 11756,
+    "www.googleadservices.com": 11724,
+    "avqservice.avanquest.com": 11491,
+    "cgate.sodapdf.com": 10877,
+    "apm.yahoo.co.jp": 8918,
+    "b98.yahoo.co.jp": 8272,
+    "oauth.sodapdf.com": 7790,
+    "www.clarity.ms": 4897,
+    "bzr.openai.com": 4694,
+    "b99.yahoo.co.jp": 4340,
+    "bat.bing.com": 2883,
+    "qti.avanquest.com": 2865,
+    "accounts.avanquest.com": 2624,
+    "dm.slim02.jp": 2556,
+    "b.sf-syn.com": 2441,
+    "s.yimg.jp": 2340,
+    "cdn.jsdelivr.net": 2250,
+    "avqgate.avanquest.com": 1801,
+    "fonts.googleapis.com": 565,
+    "fonts.axept.io": 549,
+    "static.axept.io": 470,
+    "client.axept.io": 381,
+    "c.bing.com": 369,
+    "ad.doubleclick.net": 348,
+    "avqtools.avanquest.com": 170,
+    "gate.upclick.com": 141
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/event",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/tr/",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "alb.reddit.com",
+      "path": "/rp",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.googleadservices.com",
+      "path": "/ccm/conversion/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "googleads.g.doubleclick.net",
+      "path": "/pagead/viewthroughconversion/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "accounts.avanquest.com",
+      "path": "/connect/token",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "bzr.openai.com",
+      "path": "/v1/sdk/events",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "oauth.sodapdf.com",
+      "path": "/api/token",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api-gw.sodapdf.com",
+      "path": "/api/processing/v1/pdf/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api-gw.sodapdf.com",
+      "path": "/api/processing/v1/pdf/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/tr/",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "api-gw.sodapdf.com",
+      "path": "/api/processing/v1/pdf/merge/async",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sodapdf.com",
+      "path": "/pdf-merge/limitation/",
+      "type": "xhr"
+    },
+    {
+      "method": "PUT",
+      "host": "qti.avanquest.com",
+      "path": "/api/parameters",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "alb.reddit.com",
+      "path": "/rp",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bat.bing.com",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "api.axept.io",
+      "path": "/v1/analytics/evts",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/user",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/session",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.sodapdf.com",
+      "path": "/telemetry/checkin",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bzr.openai.com",
+      "path": "/v1/sdk/events",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "PUT",
+      "host": "qti.avanquest.com",
+      "path": "/api/parameters",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.doubleclick.net",
+      "path": "/ccm/s/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.googleadservices.com",
+      "path": "/ccm/conversion/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "alb.reddit.com",
+      "path": "/rp",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "googleads.g.doubleclick.net",
+      "path": "/pagead/viewthroughconversion/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bat.bing.com",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "api.axept.io",
+      "path": "/v1/analytics/evts",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/user",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/session",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/event",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "avqservice.avanquest.com",
+      "path": "/api/v1/services/eventsfunnel",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bzr.openai.com",
+      "path": "/v1/sdk/events",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "cloud.sodapdf.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bzr.openai.com",
+      "path": "/v1/sdk/events",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bzr.openai.com",
+      "path": "/v1/sdk/events",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "r.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/1030987357/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Edit Merge Convert Compress More tools Plans Try Soda PDF Desktop Sign in Sign up EN Soda PDF Desktop software Online tools Avanquest Developers Best PDF Tools Edit PDF Merge PDF Word to PDF TXT to PDF Unlock PDF PDF to Word Compress PDF Convert PDF TIFF to PDF AI PDF Tools Chat with PDF Translate PDF AI PDF summarizer Resources Resource Center Contact sales team Blog Government forms All PDF tools Plans Product Soda® is a registered trademark of Avanquest Software®. Avanquest Corporate Website Job Opportunities Copyright © 2026 All rights reserved. Privacy Policy Cookie Policy Terms of Service EULA Do Not Sell or Share My Personal Information Cookie preferences"
+}

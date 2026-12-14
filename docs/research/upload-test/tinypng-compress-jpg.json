@@ -1,0 +1,57 @@
+{
+  "site": "tinypng",
+  "name": "TinyPNG",
+  "job": "compress-jpg",
+  "url": "https://tinypng.com/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "tinypng.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "tinypng.com": 610591,
+    "www.google.com": 1899,
+    "analytics.google.com": 729,
+    "vtm-a.hbwrapper.com": 427
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "tinypng.com",
+      "path": "/backend/opt/store",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "tinypng.com",
+      "path": "/backend/opt/process",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "vtm-a.hbwrapper.com",
+      "path": "/",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Skip to content Tinify home Tools Solutions Integrations Resources Pricing Log in Sign up Drop your images here! Up to 20 images, max 5 MB each. | Get Web Pro Convert my images automatically George the Panda just saved you 66% 1 image optimized 404 KB TOTAL Get Web Pro Download all images upload-test.jpg JPEG 608 kB –66% 205 kB JPEG Get Web Pro Download all images OUR PRODUCTS Smart AVIF, JPEG XL, WebP, PNG and JPEG Compression for Faster Websites Tailored solutions for website owners, developers, and designers, ensuring optimal website performance for every project. Discover the advantages of faster loading times with our image optimization tools. Web Pro and Web Ultra The online compressor empowers you to easily optimize your images. Seamlessly convert to WebP or efficiently compress extensive batches to minimize file sizes, all with ease. Buy now Tinify CDN Power up your website with Tinify's Image CDN. Harness the power of multiple content delivery networks along with advanced image optimization for unmatched reliability and performance. Learn more API Integration Integrate Tinify’s powerful image API seamlessly into your workflow. Explore advanced features like resizing, converting, and cropping for a comprehensive experience. Learn more WordPress Plugin Accelerate your WordPress website with the TinyPNG plugin. Automated image compression for fast page load times and enhanced user experience. Go to WP plugin Trusted by thousands of companies around the world IMAGE COMPRESSION AND CONVERSION WITHOUT VISIBLE QUALITY LOSS Can you tell the difference? Move the slider to compare the compressed and converted image with the original. The file size is reduced by more than 85%! Discover how much Tinify can improve your website's performance. Analyze now TESTIMONIALS What our customers say Performance is more and more important for our clients, and by using Tinify CDN’s services we are able to get outstanding performance scores. Michael Mol Founder We prioritize performance due to the high-resolution images on our websites. For instance, one site serves up 200GB of images alone. Tinify CDN not only accelerates the website but also speeds up the import process. Matt Neal Project Manager Infrastructure costs and improving SEO are recurring challenges in the e-commerce industry. Image compression is also one of them, and Tinify's API has proven to be an effective solution. Nicolás Villegas CTO 4.0 Average from 331 ratings Speed up your website with Tinify Maximize your website’s performance and improve SEO rankings with Tinify’s image optimization. General How does it work? Web compressor Web Pro & Web Ultra General Why should I compress my images for my website? Optimizing your images with the TinyPNG algorithm brings several benefits to your website. TinyPNG reduces file sizes by up to 80% without sacrificing quality, leading to faster page loads. This optimization is essential for keeping user attention and ensuring an enjoyable user experience. Addi"
+}

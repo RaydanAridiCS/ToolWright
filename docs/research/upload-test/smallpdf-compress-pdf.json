@@ -1,0 +1,195 @@
+{
+  "site": "smallpdf",
+  "name": "Smallpdf",
+  "job": "compress-pdf",
+  "url": "https://smallpdf.com/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com": 701023,
+    "pluto.smallpdf.com": 7310,
+    "www.google.com": 6449,
+    "i.clarity.ms": 3889,
+    "faro.sst.smallpdf.com": 3750,
+    "www.google.com.lb": 3654,
+    "logs.browser-intake-datadoghq.eu": 3141,
+    "googleads.g.doubleclick.net": 3033,
+    "analytics.google.com": 2990,
+    "ad.doubleclick.net": 2648,
+    "stats.g.doubleclick.net": 2588,
+    "files.smallpdf.com": 2387,
+    "s.smallpdf.com": 1441,
+    "www.google-analytics.com": 1352,
+    "usage.trackjs.com": 797,
+    "bat.bing.com": 710,
+    "www.clarity.ms": 691,
+    "bat.bing.net": 688,
+    "pagead2.googlesyndication.com": 484,
+    "smallpdf.com": 389,
+    "pro.smallpdf.com": 167,
+    "www.googletagmanager.com": 112
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "bat.bing.net",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "faro.sst.smallpdf.com",
+      "path": "/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "PUT",
+      "host": "smallpdf-production-files.0eb7351a55248d53ef0d306ef341ddfd.r2.cloudflarestorage.com",
+      "path": "/0935a3863e0aa3f6351fdef8f929c3f3.pdf",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "i.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google-analytics.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "logs.browser-intake-datadoghq.eu",
+      "path": "/api/v2/logs",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "stats.g.doubleclick.net",
+      "path": "/g/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/rmkt/collect/10944410766/",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/ccm/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.doubleclick.net",
+      "path": "/ccm/s/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bat.bing.com",
+      "path": "/actionp/0",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "i.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pluto.smallpdf.com",
+      "path": "/v2/pluto",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Tools Compress Convert Merge Edit Sign AI PDF Pricing Teams Log In Free Trial Home › Compress PDF Compress PDF for Free CHOOSE FILES or drop files here Compress Convert Organize Edit Sign AI PDF More Documents Account Compress Free Trial Log In Select files Add PDF, image, Word, Excel, and PowerPoint files Supported formats: PDF DOC XLS PPT PNG JPG Compress your PDF to the smallest possible size without losing quality. Smallpdf’s PDF compressor is free, secure, and browser-based – no installation needed. Reduce PDF size by up to 99% Fast and secure PDF compressor made in Switzerland Trusted by over 1 billion users since 2013 Shrink PDF Size, Preserve Quality Compress PDFs online for free while maintaining document quality. Reduce the size of your large files for easy sharing and storage in just a few clicks. Fast & Effective PDF Compressor Compress your PDF effortlessly and instantly. Simply drag and drop your file, and our compressor will automatically optimize it within seconds. Enjoy seamless online compression across all major platforms: Mac, Windows, Linux, iOS, and Android. Smaller PDFs, Same High Quality Select between Basic, Moderate, and Strong PDF compression for the optimal balance. Reduce file size without noticeable quality loss. Secure Compression, Trusted Worldwide Your PDFs are secured with TLS encryption, comply with GDPR, and are ISO/IEC 27001-certified. For extra peace of mind, we automatically delete files after one hour. How To Compress a PDF Online for Free Drag & drop your file into Smallpdf’s free PDF compressor. Choose Basic, Moderate (Pro), or Strong (Pro) compression, then click ‘Compress’. If needed, edit your PDF with our other tools. Download or share your compressed PDF when you’re done. Everything You Need in a PDF Compressor Compress Immediately—No Installation Compress PDFs directly in your browser—no installations, sign-ups, or learning curves. Just upload, compress, and be on your way. Compress PDFs on Any Device Smallpdf’s tools are cloud-based, so you can reduce your file size online via any browser and on any device, from desktop to tablet and mobile. Compress PDFs & Other File Formats Compress more than just PDFs. Use the tool to reduce other file types, such as Word, PPT, Excel, JPG, PNG, GIF, and TIFF. GDPR Compliance Smallpdf is GDPR-compliant, which means we’re transparent about how we collect, store, and process your personal data. ISO/IEC 27001 Certified Security We’re ISO/IEC 27001 certified, so we’re audited annually to ensure the safety, security, and integrity of your documents. File Transfer Encryption Smallpdf keeps your documents secure, even while you’re working on them, with state-of-the-art TLS encryption. PDF Compressing FAQs Is Smallpdf’s PDF compressor free to use? Absolutely! Our PDF compressor is free for reducing file size, like our other tools. You can also compress MS Office files, as well as JPG, PNG, GIF, TIFF, and other image formats, without quality loss. Note that usage limits m"
+}

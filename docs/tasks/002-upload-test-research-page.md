@@ -1,6 +1,6 @@
 # 002 Research page: which online PDF and image tools upload your file?
 
-Status: todo
+Status: waiting on owner: read the results table and approve publishing (2026-12-14)
 
 ## Why
 

@@ -1,0 +1,392 @@
+{
+  "site": "freeconvert",
+  "name": "FreeConvert",
+  "job": "compress-jpg",
+  "url": "https://www.freeconvert.com/compress-jpeg",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "s163-isny.freeconvert.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "s163-isny.freeconvert.com": 615442,
+    "pixel.rubiconproject.com": 26435,
+    "exchange.kueezrtb.com": 23298,
+    "s.seedtag.com": 22946,
+    "rtb-csync.smartadserver.com": 21264,
+    "token.rubiconproject.com": 20792,
+    "b1sync.outbrain.com": 17108,
+    "ssb-global.smartadserver.com": 12391,
+    "uipglob.semasio.net": 12234,
+    "syncingbridge.com": 11792,
+    "t.adx.opera.com": 11288,
+    "cs.admanmedia.com": 11220,
+    "sync.srv.stackadapt.com": 10972,
+    "securepubads.g.doubleclick.net": 9580,
+    "x.bidswitch.net": 8604,
+    "sync.1rx.io": 8482,
+    "pagead2.googlesyndication.com": 8410,
+    "ad.turn.com": 7882,
+    "ut.pubmatic.com": 7323,
+    "sync.mathtag.com": 7217,
+    "simage2.pubmatic.com": 6942,
+    "grid-bidder.criteo.com": 6802,
+    "bh.contextweb.com": 6628,
+    "csync.smartadserver.com": 6421,
+    "id5-sync.com": 6074,
+    "match.prod.bidr.io": 6066,
+    "c1.adform.net": 6056,
+    "i.liadm.com": 5933,
+    "csync.loopme.me": 5704,
+    "prebid.media.net": 5694,
+    "hb.minutemedia-prebid.com": 5691,
+    "hb.ascendeummedia.com": 5686,
+    "cs.media.net": 5683,
+    "e.clarity.ms": 5594,
+    "hbopenbid.pubmatic.com": 5586,
+    "prebid.trustedstack.com": 5416,
+    "creativecdn.com": 5229,
+    "image2.pubmatic.com": 5052,
+    "ap.lijit.com": 4964,
+    "cm.g.doubleclick.net": 4952,
+    "notification.freeconvert.com": 4822,
+    "eus.rubiconproject.com": 4757,
+    "secure.adnxs.com": 4648,
+    "ups.analytics.yahoo.com": 4431,
+    "www.freeconvert.com": 4336,
+    "simage4.pubmatic.com": 4219,
+    "us-u.openx.net": 4168,
+    "image6.pubmatic.com": 4114,
+    "eb2.3lift.com": 4082,
+    "sea1-sync.a-mo.net": 4081,
+    "bid.contextweb.com": 4003,
+    "ms-cookie-sync.presage.io": 3961,
+    "ssp-sync.criteo.com": 3932,
+    "ad.360yield.com": 3910,
+    "hb.trustedstack.com": 3891,
+    "ib.adnxs.com": 3829,
+    "mweb-hb.presage.io": 3699,
+    "ads.pubmatic.com": 3698,
+    "um.simpli.fi": 3620,
+    "sync.targeting.unrulymedia.com": 3547,
+    "sync-tm.everesttech.net": 3490,
+    "eu-u.openx.net": 3482,
+    "u.openx.net": 3451,
+    "apps.smartadserver.com": 3419,
+    "dsum-sec.casalemedia.com": 3406,
+    "ssbsync-global.smartadserver.com": 3406,
+    "ogury.cm.bluevoox.com": 3405,
+    "dis.criteo.com": 3291,
+    "pixel-sync.sitescout.com": 3253,
+    "pool.liftdsp.com": 3185,
+    "tlx.3lift.com": 3155,
+    "ssum-sec.casalemedia.com": 3139,
+    "pixel-eu.rubiconproject.com": 3125,
+    "hbx.media.net": 3095,
+    "gum.criteo.com": 3084,
+    "contextual.media.net": 3070,
+    "rtb.openx.net": 3045,
+    "s.amazon-adsystem.com": 2994,
+    "id.rlcdn.com": 2992,
+    "sync.crwdcntrl.net": 2981,
+    "cms.quantserve.com": 2979,
+    "px.ads.linkedin.com": 2978,
+    "sync.richaudience.com": 2962,
+    "image4.pubmatic.com": 2934,
+    "pixel.tapad.com": 2926,
+    "medianet-match.dotomi.com": 2926,
+    "secure-assets.rubiconproject.com": 2921,
+    "id.a-mx.com": 2907,
+    "www.temu.com": 2892,
+    "ads.betweendigital.com": 2890,
+    "aax-eu.amazon-adsystem.com": 2885,
+    "sync.ipredictive.com": 2883,
+    "dsp.adkernel.com": 2872,
+    "cs.seedtag.com": 2857,
+    "dsum.casalemedia.com": 2854,
+    "rtb.mfadsrvr.com": 2853,
+    "c21lg-d.media.net": 2844,
+    "pubmatic-match.dotomi.com": 2843,
+    "go.mediagotechnology.com": 2831,
+    "sync.smartadserver.com": 2823,
+    "beachfront-match.dotomi.com": 2806,
+    "capi.connatix.com": 2795,
+    "cr-p10.ladsp.com": 2770,
+    "s.ad.smaato.net": 2769,
+    "prebid.a-mo.net": 2761,
+    "s.tribalfusion.com": 2757,
+    "ads.creative-serving.com": 2734,
+    "stx-match.dotomi.com": 2715,
+    "sync.sharethis.com": 2698,
+    "acdn.adnxs.com": 2696,
+    "protect.checkpoint.com": 2696,
+    "rtd-tm.everesttech.net": 2692,
+    "ogury-match.dotomi.com": 2691,
+    "a.tribalfusion.com": 2680,
+    "se.semasio.net": 2670,
+    "us.ck-ie.com": 2665,
+    "equativ-match.dotomi.com": 2662,
+    "ipac.ctnsnet.com": 2659,
+    "ics.travelaudience.com": 2650,
+    "pulsepoint-match.dotomi.com": 2648,
+    "bttrack.com": 2648,
+    "sync.adotmob.com": 2640,
+    "pxl.iqm.com": 2635,
+    "match.deepintent.com": 2621,
+    "sync.kueezrtb.com": 2615,
+    "s.c.appier.net": 2612,
+    "dsp.360yield.com": 2611,
+    "i.ctnsnet.com": 2595,
+    "dpm.demdex.net": 2583,
+    "ads.avads.net": 2583,
+    "user-sync.fwmrm.net": 2578,
+    "tr.blismedia.com": 2574,
+    "idsync.rlcdn.com": 2573,
+    "sonata-notifications.taptapnetworks.com": 2571,
+    "crb.kargo.com": 2568,
+    "dsp.nrich.ai": 2565,
+    "ssp.disqus.com": 2544,
+    "s.company-target.com": 2540,
+    "onetag-sys.com": 2520,
+    "mweb.ck.inmobi.com": 2519,
+    "ds.uncn.jp": 2516,
+    "d.adroll.com": 2515,
+    "live.primis.tech": 2492,
+    "partners.tremorhub.com": 2486,
+    "ssp.wp.pl": 2482,
+    "ssc-cms.33across.com": 2475,
+    "csync-apac.smartadserver.com": 2469,
+    "pippio.com": 2469,
+    "wt.rqtrk.eu": 2461,
+    "ce.lijit.com": 2459,
+    "csync-global.smartadserver.com": 2441,
+    "pbs.yahoo.com": 2418,
+    "ced-ns.sascdn.com": 2415,
+    "trc.taboola.com": 2404,
+    "sync.a-mo.net": 2399,
+    "ittpx.eskimi.com": 2394,
+    "dsp-cookie.adfarm1.adition.com": 2394,
+    "match.adsrvr.org": 2234,
+    "protected-by.clarium.io": 2204,
+    "analytics.google.com": 1925,
+    "web-banner.ads.aps.amazon-adsystem.com": 1880,
+    "cpm.chocolateplatform.com": 1869,
+    "api.freeconvert.com": 1389,
+    "cdn.freeconvert.com": 1001,
+    "s0.2mdn.net": 638
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "e.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "e.clarity.ms",
+      "path": "/collect",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.freeconvert.com",
+      "path": "/cdn-cgi/rum",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.freeconvert.com",
+      "path": "/cdn-cgi/rum",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "api.freeconvert.com",
+      "path": "/v1/process/jobs",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "web-banner.ads.aps.amazon-adsystem.com",
+      "path": "/e/dtb/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "exchange.kueezrtb.com",
+      "path": "/prebid/multi/64c8fdf2f0dba81d51d30d7c",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "mweb-hb.presage.io",
+      "path": "/api/header-bidding-request",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ad.360yield.com",
+      "path": "/2445/pb",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "s.seedtag.com",
+      "path": "/c/hb/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "prebid.media.net",
+      "path": "/rtb/prebid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hb.minutemedia-prebid.com",
+      "path": "/hb-mm-multi",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hb.ascendeummedia.com",
+      "path": "/hb-multi",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "prebid.trustedstack.com",
+      "path": "/rtb/trustedstack",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "grid-bidder.criteo.com",
+      "path": "/openrtb_2_5/pbjs/auction/request",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "bid.contextweb.com",
+      "path": "/header/ortb",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ssb-global.smartadserver.com",
+      "path": "/api/bid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "tlx.3lift.com",
+      "path": "/header/auction",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "ib.adnxs.com",
+      "path": "/ut/v3/prebid",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "hbopenbid.pubmatic.com",
+      "path": "/translator",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "e.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "s163-isny.freeconvert.com",
+      "path": "/api/resumable/6b1f891a1b208cf8f87b5716",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "s163-isny.freeconvert.com",
+      "path": "/api/resumable/join/6b1f891a1b208cf8f87b5716",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "s163-isny.freeconvert.com",
+      "path": "/api/upload/6b1f891a1b208cf8f87b5716",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "e.clarity.ms",
+      "path": "/collect",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Convert Compress Tools API Pricing Log In Sign Up Home Compress JPEG Compression Results upload-test.jpg Saved 57% Download Compress More JPEG! Converted files are automatically deleted after 8 hours to protect your privacy. Please download files before they are deleted Continue in Background Remover White Background Transparent Background Magic Eraser Image Enhancer Generative Fill Blur Background Background Generator ClipSnap.com by FreeConvert, AI-powered tools to edit and enhance your photos Explore all AI photo tools Are you a happy user? Want more features? Upgrade to Pro Buy us Coffee Donate Sharing is caring Facebook Twitter Reddit Linkedin Come back! Bookmark Page Link to this tool Copy Send Feedback Contact us Want to convert large files without a queue or Ads? Upgrade Now Sign Up Video Converter MP4 Converter Video to GIF MOV to MP4 Video Converter Audio Converter MP3 Converter MP4 to MP3 Video to MP3 Audio Converter Image Converter JPG to PDF PDF to JPG HEIC to JPG Image to PDF Image Converter Document & Ebook PDF to WORD EPUB to PDF EPUB to MOBI Document Converter Archive & Time RAR to Zip PST to EST CST to EST Archive Converter Unit Converter Lbs to Kg Kg to Lbs Feet to Meters Unit Converter Web Apps Collage Maker Image Resizer Crop Image Color Picker Mobile Apps Collage Maker Android Collage Maker iOS Image Converter Android Image Converter iOS About Us Blog Donate Privacy Terms Security and Compliance Contact Status © FreeConvert.com v2.30 All rights reserved (2026) English English Deutsch Español Français Português Italiano Dutch 日本語 简体中文 繁體中文 한국어 Svenska Türkçe Bahasa Indonesia Polish"
+}

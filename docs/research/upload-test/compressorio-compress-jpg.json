@@ -1,0 +1,37 @@
+{
+  "site": "compressorio",
+  "name": "Compressor.io",
+  "job": "compress-jpg",
+  "url": "https://compressor.io/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": false,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "compressor.io"
+  ],
+  "bytesSentAfterFileChosen": {
+    "compressor.io": 610003,
+    "pagead2.googlesyndication.com": 12456
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "compressor.io",
+      "path": "/app/compress",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/ping",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Features Go Premium Login Fast & efficient image compression Optimize JPEG, PNG, SVG, GIF and WEBP PRO ONLY RESIZE: px percentage max size: 10000 x 10000 Width px Height px Resize to fit Constrain side to: px GLOBALS: Keep EXIF data Fix orientation RENAME: prefix suffix Override file name: Auto incremental numbering IMAGE QUALITY: JPG: 20 40 60 80 max PNG: 20 40 60 80 max WebP: 20 40 60 80 max COMPRESSION TYPE : LOSSY LOSSLESS CUSTOM drop your images or click to Browse compress jpg, png, gif, svg, webp. Max 10 MB. Select files Name Before Status After Action upload-test.jpg Compare 594 KB Saved 64% 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0 KB Download Clear list Saved: 384 KB Download All Discover more Image compression service Data compression tool Image compression API Lossy compression tutorial Lossless compression guide PNG optimization service FEATURES Choose between lossy or lossless compression to get the best balance between image quality and file size. See any difference? Smaller images, Faster websites Websites images are usually too big and unoptimized for web purposes. It is easy to save a few megabytes by compressing your assets without noticing any loss in quality. SEO and Lighthouse optimized Compress your images and improve your SEO ranking. Get a higher Lighthouse score and increase your visibility in search engines. High quality image compression Achieve huge compressions while keeping the quality of the picture intact. Compressor.io can help you reduce drastically the size of your images and photos whilst maintaining a high quality with almost no difference visible to the eye. Get Web Compressor Pro Advanced compression settings Image resizing Automatic file renaming and more... Subscribe to Pro © 2026 Compressor.io. All rights reserved. HomeFeaturesPricingPrivacyT&CsContact Twitter"
+}

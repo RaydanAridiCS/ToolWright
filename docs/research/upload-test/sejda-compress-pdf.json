@@ -1,0 +1,42 @@
+{
+  "site": "sejda",
+  "name": "Sejda",
+  "job": "compress-pdf",
+  "url": "https://www.sejda.com/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "www.sejda.com"
+  ],
+  "bytesSentAfterFileChosen": {
+    "www.sejda.com": 700608
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload-check",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/files/upload",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "www.sejda.com",
+      "path": "/api/tasks",
+      "type": "xhr"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "Sejda All Tools Compress Edit Fill & Sign Merge Delete Pages Crop Pricing Desktop Log in Compress PDF Reduce the size of your PDF Selected: upload-test-a.pdf Image quality: Medium Good Best Compress PDF More options"
+}

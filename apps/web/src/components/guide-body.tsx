@@ -73,6 +73,22 @@ export function GuideBlocks({ blocks }: { blocks: readonly GuideBlock[] }) {
               </p>
             );
           }
+          case "link":
+            return (
+              <p key={i} className="max-w-[66ch] text-lg leading-relaxed">
+                {block.text}{" "}
+                {block.href.startsWith("/") ? (
+                  <Link href={block.href} className={link}>
+                    {block.label}
+                  </Link>
+                ) : (
+                  <a href={block.href} target="_blank" rel="noopener noreferrer" className={link}>
+                    {block.label}
+                  </a>
+                )}
+                .
+              </p>
+            );
         }
       })}
     </div>

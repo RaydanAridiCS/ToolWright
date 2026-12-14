@@ -1,0 +1,273 @@
+{
+  "site": "pdf24",
+  "name": "PDF24 Tools",
+  "job": "compress-pdf",
+  "url": "https://tools.pdf24.org/en/compress-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "filetools19.pdf24.org"
+  ],
+  "bytesSentAfterFileChosen": {
+    "filetools19.pdf24.org": 702457,
+    "data.ad-score.com": 78489,
+    "googleads.g.doubleclick.net": 14591,
+    "servedby.flashtalking.com": 13902,
+    "cm.g.doubleclick.net": 9244,
+    "cdn.flashtalking.com": 8889,
+    "pagead2.googlesyndication.com": 6906,
+    "d9.flashtalking.com": 6031,
+    "analytics.google.com": 5502,
+    "analytics.pdf24.org": 4958,
+    "tpc.googlesyndication.com": 4362,
+    "pixelfnt-us.dsp-api.moloco.com": 3346,
+    "dsum-sec.casalemedia.com": 3275,
+    "us-u.openx.net": 3175,
+    "sync.teads.tv": 3150,
+    "ads.travelaudience.com": 3042,
+    "ib.adnxs.com": 2890,
+    "sync.theagenticx.ai": 2823,
+    "dsp.adkernel.com": 2791,
+    "a.c.appier.net": 2754,
+    "a.rfihub.com": 2748,
+    "onetag-sys.com": 2662,
+    "secure.flashtalking.com": 2651,
+    "gtrace.mediago.io": 2631,
+    "www.temu.com": 2625,
+    "agen-assets.ftstatic.com": 2621,
+    "server.smartytech.io": 2605,
+    "bh.contextweb.com": 2601,
+    "js.ad-score.com": 2502,
+    "ep1.adtrafficquality.google": 2422,
+    "ajs-assets.ftstatic.com": 2420,
+    "tools.pdf24.org": 1600,
+    "www.google.com": 1276,
+    "ep2.adtrafficquality.google": 242
+  },
+  "smallestFileBytes": 696232,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools19.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools19.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools19.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools19.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "PDF24 Tools All tools Compress PDF Shrink PDF files by reducing image resolution and quality and removing unneeded data, all adjustable Free Online No limits Secure 2 pages 0.7 MB 100% upload-test-a.pdf DPI Image quality % Compress DPI: 144, Image quality: 75, Remove thumbnails, Deduplicate streams, Rasterize heavy graphics, Subset embedded fonts Advertisement 😀 100% free thanks to advertising Information Windows Linux MAC iPhone Android How to compress PDF files Select your PDF files which you would like to compress or drop them into the file box and start the compression. A few seconds later you can download your compressed PDF files. Adjustable quality You can adjust the compression quality so that you can tune the compression algorithm in order to get a perfect result. PDF files with images can be compressed better than PDF files with text only. Easy to use PDF24 makes it as easy and fast as possible for you to compress your files. You don't need to install any software, you only have to select your files and start the compression. Runs on your system The compression tool does not need any special system in order to compress your PDF files. The app is browser based and works under all operating systems. No installation required You do not need to download and install any software. PDF files are compressed in the cloud on our servers. The app does not consume your system resources. Secure online compression The compression tool does not keep your files longer than necessary on our server. Your files and results will be deleted from our server no later than one hour after their last use. Developed by Stefan Ziegler What others are saying PDF files with images are often very large, too large to be sent by email. With this tool here I can often reduce the size of the PDF files considerably. A really simple and cool tool to compress PDF files. With this, I usually still get my PDF files a little smaller without any loss of quality. Questions and Answers How to compress a PDF to reduce its file size? What does compressing a PDF do? How do I reduce the size of a PDF without losing quality? Why is my PDF so big? Does compressing a PDF reduce quality? Do PDFs compress well? How do I reduce the size of a PDF offline? Ask a new question Please rate this app Submit Please report problems here Please share PDF24 with friends Help our new, cool and free tools to grow! Write an article about our tools on your forum, blog or website. Alternative: PDF24 Creator Desktop software for Windows with similar functions PDF24 Creator More great tools Merge PDF Split PDF Compress PDF Edit PDF Sign PDF PDF Converter Images to PDF PDF to Images Extract PDF images Protect PDF Unlock PDF Rotate PDF pages Remove PDF pages Extract PDF pages Rearrange PDF pages Webpage to PDF PDF OCR Add watermark Add page numbers PDF Overlay Compare PDFs Web optimize PDF Redact PDF Create PDF All tools About Us FAQ Help Contact Chrome Extension Install PDF24 as an app Legal notice Terms of"
+}

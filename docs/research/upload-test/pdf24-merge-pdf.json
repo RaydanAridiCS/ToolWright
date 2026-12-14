@@ -1,0 +1,264 @@
+{
+  "site": "pdf24",
+  "name": "PDF24 Tools",
+  "job": "merge-pdf",
+  "url": "https://tools.pdf24.org/en/merge-pdf",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test-a.pdf (696232 bytes)",
+    "upload-test-b.pdf (693494 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": true,
+  "hostsOverFileSize": [
+    "filetools49.pdf24.org"
+  ],
+  "bytesSentAfterFileChosen": {
+    "filetools49.pdf24.org": 1398817,
+    "data.ad-score.com": 62415,
+    "servedby.flashtalking.com": 13498,
+    "googleads.g.doubleclick.net": 12539,
+    "cdn.flashtalking.com": 9069,
+    "pagead2.googlesyndication.com": 8311,
+    "analytics.pdf24.org": 6844,
+    "d9.flashtalking.com": 6060,
+    "analytics.google.com": 5061,
+    "securepubads.g.doubleclick.net": 5033,
+    "cm.g.doubleclick.net": 4822,
+    "cm.bluevoox.com": 3767,
+    "dsum-sec.casalemedia.com": 3307,
+    "ib.adnxs.com": 3237,
+    "us-u.openx.net": 3214,
+    "eb2.3lift.com": 2978,
+    "match.adsrvr.org": 2960,
+    "ups.analytics.yahoo.com": 2931,
+    "www.temu.com": 2833,
+    "a.c.appier.net": 2752,
+    "analytics.pangle-ads.com": 2694,
+    "s.seedtag.com": 2661,
+    "ssp.api.tappx.com": 2655,
+    "pixelfnt-us.dsp-api.moloco.com": 2651,
+    "gtrace.mediago.io": 2628,
+    "ssbsync.smartadserver.com": 2626,
+    "agen-assets.ftstatic.com": 2609,
+    "bh.contextweb.com": 2567,
+    "sync.teads.tv": 2561,
+    "ep1.adtrafficquality.google": 2483,
+    "js.ad-score.com": 2443,
+    "ajs-assets.ftstatic.com": 2414,
+    "tools.pdf24.org": 2074,
+    "www.google.com": 1125,
+    "tpc.googlesyndication.com": 385,
+    "ep2.adtrafficquality.google": 342
+  },
+  "smallestFileBytes": 693494,
+  "writeRequestsAfterFileChosen": [
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools49.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "filetools49.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "www.google.com",
+      "path": "/measurement/conversion",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools49.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.pdf24.org",
+      "path": "/matomo/matomo.php",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "d9.flashtalking.com",
+      "path": "/lgc",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "filetools49.pdf24.org",
+      "path": "/client.php",
+      "type": "xhr"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "data.ad-score.com",
+      "path": "/data/cors",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "pagead2.googlesyndication.com",
+      "path": "/pagead/gen_204",
+      "type": "ping"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    },
+    {
+      "method": "POST",
+      "host": "analytics.google.com",
+      "path": "/g/collect",
+      "type": "fetch"
+    }
+  ],
+  "notes": [],
+  "visibleTextAtEnd": "PDF24 Tools All tools Merge PDF Combine multiple PDFs into a single PDF without losing quality – also works with images, Word documents and other files Free Online No limits Secure Order of files can be changed by drag and drop 2 pages 0.7 MB 100% upload-test-a.pdf 2 pages 0.7 MB 100% upload-test-b.pdf Page mode Create bookmarks Merge PDF Advertisement 😀 100% free thanks to advertising Information Windows Linux MAC iPhone Android How to merge PDF files Select your PDF files you want to merge or drop the files into the file box. The pages of the PDFs are shown. Click on the pages you want to add to the new file. Save your new PDF. No quality loss Don't worry about the quality. Merging PDFs will not affect the quality of the page content. Our PDF merger combines the pages of the PDF files in such a way that the content quality is exactly preserved. Easy to use PDF24 makes it as easy and fast as possible to combine PDF files. You do not need to install or set up anything, just select your PDF files in the app and merge pages. Supports your system No special requirements are necessary to merge PDF files online. The application works with all current operating systems and browsers. Just use this app in your browser and start merging. No installation required You do not need to download and install any software. PDF files are merged in the cloud on our servers so that this PDF merger does not take up the resources of your system. Secure merging of PDFs This PDF merging tool does not store your files on our server longer than necessary. Your files and results will be deleted from our server no later than one hour after their last use. Developed by Stefan Ziegler What others are saying A new PDF file is quickly and easily merged with this tool. Simply select files, click merge and save the new PDF. It couldn't be simpler. A free compilation of a new PDF based on pages of other files is exactly what I often need and now I have a simple and free tool for it. Thank you. Questions and Answers How to merge PDF files? How to merge multiple Word documents? How can I merge PDFs offline? Ask a new question Please rate this app Submit Please report problems here Please share PDF24 with friends Help our new, cool and free tools to grow! Write an article about our tools on your forum, blog or website. Alternative: PDF24 Creator Desktop software for Windows with similar functions PDF24 Creator More great tools Merge PDF Split PDF Compress PDF Edit PDF Sign PDF PDF Converter Images to PDF PDF to Images Extract PDF images Protect PDF Unlock PDF Rotate PDF pages Remove PDF pages Extract PDF pages Rearrange PDF pages Webpage to PDF PDF OCR Add watermark Add page numbers PDF Overlay Compare PDFs Web optimize PDF Redact PDF Create PDF All tools About Us FAQ Help Contact Chrome Extension Install PDF24 as an app Legal notice Terms of use Privacy policy Privacy settings English tools.pdf24.org © 2026 geek software GmbH — WE love PDF"
+}

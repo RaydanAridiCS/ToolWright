@@ -1,0 +1,22 @@
+{
+  "site": "compressjpeg",
+  "name": "CompressJPEG",
+  "job": "compress-jpg",
+  "url": "https://compressjpeg.com/",
+  "date": "2026-12-14",
+  "filesChosen": [
+    "upload-test.jpg (608277 bytes)"
+  ],
+  "actionPressed": true,
+  "browser": "Chromium, headless",
+  "uploaded": false,
+  "hostsOverFileSize": [],
+  "bytesSentAfterFileChosen": {
+    "webby.io": 4201,
+    "compressjpeg.com": 651
+  },
+  "smallestFileBytes": 608277,
+  "writeRequestsAfterFileChosen": [],
+  "notes": [],
+  "visibleTextAtEnd": "English English العربية Čeština Deutsch Ελληνικά Español Français עברית Indonesia Italiano 日本語 한국어 Nederlands Polski Português Română Русский Svenska Türkçe Українська Tiếng việt 中文 繁體中文 Choose up to 20 JPG photos from your device, or drop them into the drop zone. Press COMPRESS to begin. All processing happens in your browser — your files never leave your device. Tap any thumbnail to fine-tune quality settings. Save files one by one or grab everything at once. JPEG PNG GIF EXIF SELECT FILES CLEAR upload-….jpg JPG PROCESSING... ERROR -38% SAVE Drop Your Files Here COMPRESS SAVE ALL 1 upload-test.jpg Before: 594.0 KB After: 365.4 KB (-38%) 100% Quality APPLY 4.2 · 458 ratings JPEG Compression: Complete Guide JPEG compression reduces file sizes by removing image data that the human eye typically doesn't notice. Our tool uses MozJPEG, an advanced encoder developed by Mozilla that achieves better compression ratios than standard JPEG encoders while maintaining excellent visual quality. Key Fact: A typical high-resolution photo can be compressed by 60-80% without visible quality loss. This means faster page loads, easier sharing, and significant storage savings. Why Compress JPEG Images? Large image files create real problems across many use cases: Website Performance Images typically account for 50-70% of a webpage's total size. Unoptimized photos slow down page load times, hurt SEO rankings, and increase bounce rates. Google explicitly uses page speed as a ranking factor. Storage and Bandwidth Whether you're storing photos in the cloud, on your device, or hosting them on a server, smaller files mean lower costs and more capacity. Email services and messaging apps often have strict size limits that uncompressed photos exceed. Faster Sharing Compressed images upload and download faster, making sharing smoother on any connection—especially important for mobile users on limited data plans. Pro Tip: For web use, aim for images under 200KB. Most photos can reach this size at quality 75-85 without visible degradation. How JPEG Compression Works JPEG uses lossy compression, which means some image data is permanently removed to achieve smaller files. The compression process: Converts colors to a format where brightness and color information are separated Divides the image into 8×8 pixel blocks Applies mathematical transforms to identify less important visual information Removes data based on the quality setting you choose MozJPEG improves on standard JPEG encoding by using smarter algorithms to decide what data to remove, achieving 5-15% better compression at the same visual quality. Important: Each time you save a JPEG, it's compressed again. Avoid repeatedly editing and saving the same JPEG—work with the original or use a lossless format for editing. Choosing the Right Quality Level Quality Best For Typical Reduction 90-100 Archiving, professional photography 20-40% 75-89 Web images, social media, email 50-70% 60-74 Thumbnails, previews 70-85% Below 60 Max"
+}
