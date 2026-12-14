@@ -1,6 +1,8 @@
 # 022 New tool: image background remover (research first)
 
-Status: todo
+Status: waiting on owner: choose a model (or none)
+
+Research (part A) done on 2026-12-14: see `docs/research/background-remover.md`. Part B waits for the decision.
 
 Owner: agent researches, owner decides, then agent builds
 
