@@ -30,9 +30,11 @@ export class InMemoryToolRequestRepository implements ToolRequestRepository {
     };
   }
 
-  async list({ status, sort = "top", limit = 50, offset = 0, voterHash }: ListOptions = {}): Promise<ToolRequest[]> {
+  async list({ status, sort = "top", limit = 50, offset = 0, voterHash, query }: ListOptions = {}): Promise<ToolRequest[]> {
+    const needle = query?.toLowerCase();
     return [...this.rows.values()]
       .filter((r) => !status || r.status === status)
+      .filter((r) => !needle || r.title.toLowerCase().includes(needle) || r.description.toLowerCase().includes(needle))
       .sort((a, b) => (sort === "new" ? b.createdAt.getTime() - a.createdAt.getTime() : b.voters.size - a.voters.size || b.createdAt.getTime() - a.createdAt.getTime()))
       .slice(offset, offset + limit)
       .map((r) => this.view(r, voterHash));
@@ -94,5 +96,31 @@ export class InMemoryToolRequestRepository implements ToolRequestRepository {
     if (!row) return false;
     row.status = status;
     return true;
+  }
+
+  async remove(id: string): Promise<{ votes: number } | null> {
+    const row = this.rows.get(id);
+    if (!row) return null;
+    this.rows.delete(id);
+    return { votes: row.voters.size };
+  }
+
+  async countRequestVotesSince(requestId: string, since: Date): Promise<number | null> {
+    const row = this.rows.get(requestId);
+    if (!row) return null;
+    return [...row.voters.values()].filter((votedAt) => votedAt >= since).length;
+  }
+
+  async removeRequestVotesSince(requestId: string, since: Date): Promise<number | null> {
+    const row = this.rows.get(requestId);
+    if (!row) return null;
+    let removed = 0;
+    for (const [voter, votedAt] of row.voters) {
+      if (votedAt >= since) {
+        row.voters.delete(voter);
+        removed++;
+      }
+    }
+    return removed;
   }
 }

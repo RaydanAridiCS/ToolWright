@@ -119,3 +119,51 @@ describe("RequestService.list", () => {
     await expect(service.setStatus("00000000-0000-4000-8000-000000000000", "planned")).rejects.toMatchObject({ code: "not_found" });
   });
 });
+
+describe("RequestService maintainer methods", () => {
+  const UNKNOWN = "00000000-0000-4000-8000-000000000000";
+
+  it("validates ids, statuses, search text and times before touching the store", async () => {
+    const { service } = setup();
+    await expect(service.setStatus("not-an-id", "planned")).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/not a request id/) });
+    await expect(service.setStatus(UNKNOWN, "bogus" as never)).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/one of: open, planned/) });
+    await expect(service.getForModeration("x")).rejects.toMatchObject({ code: "invalid" });
+    await expect(service.remove("x")).rejects.toMatchObject({ code: "invalid" });
+    await expect(service.countVotesSince(UNKNOWN, new Date("nope"))).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/valid date/) });
+    await expect(service.removeVotesSince("x", new Date())).rejects.toMatchObject({ code: "invalid" });
+    await expect(service.listForModeration({ status: "bogus" })).rejects.toMatchObject({ code: "invalid" });
+    await expect(service.listForModeration({ query: "   " })).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/empty/) });
+    await expect(service.listForModeration({ limit: 0 })).rejects.toMatchObject({ code: "invalid" });
+  });
+
+  it("reports unknown requests as not found", async () => {
+    const { service } = setup();
+    await expect(service.getForModeration(UNKNOWN)).rejects.toMatchObject({ code: "not_found" });
+    await expect(service.remove(UNKNOWN)).rejects.toMatchObject({ code: "not_found" });
+    await expect(service.countVotesSince(UNKNOWN, new Date())).rejects.toMatchObject({ code: "not_found" });
+    await expect(service.removeVotesSince(UNKNOWN, new Date())).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("lists newest first with filters, removes ideas and removes recent votes", async () => {
+    let clock = new Date("2026-12-01T00:00:00Z");
+    const repo = new InMemoryToolRequestRepository(() => clock);
+    const service = new RequestService(repo, { now: () => clock });
+    const old = await service.create({ title: "Old idea", token: TOKEN_A });
+    clock = new Date("2026-12-10T00:00:00Z");
+    const recent = await service.create({ title: "Recent idea", description: "about PDFs", token: TOKEN_B });
+    await service.vote(old.id, { token: TOKEN_B });
+
+    expect((await service.listForModeration()).map((r) => r.title)).toEqual(["Recent idea", "Old idea"]);
+    expect((await service.listForModeration({ query: "pdf" })).map((r) => r.title)).toEqual(["Recent idea"]);
+    expect((await service.listForModeration({ limit: 1 })).map((r) => r.title)).toEqual(["Recent idea"]);
+    expect(await service.listForModeration({ status: "shipped" })).toEqual([]);
+
+    const since = new Date("2026-12-05T00:00:00Z");
+    expect(await service.countVotesSince(old.id, since)).toBe(1);
+    expect(await service.removeVotesSince(old.id, since)).toBe(1);
+    expect((await service.getForModeration(old.id)).votes).toBe(1);
+
+    expect(await service.remove(recent.id)).toEqual({ votes: 1 });
+    expect((await service.listForModeration()).map((r) => r.title)).toEqual(["Old idea"]);
+  });
+});

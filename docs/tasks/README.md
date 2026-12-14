@@ -42,7 +42,7 @@ Work items for maintainers and agents. Take the first `todo` task unless a note 
 | 036 | Security | [Security headers and edge settings](036-security-headers-and-edge.md) | agent, owner confirms the edge settings | waiting on owner: confirm CDN edge settings checklist |
 | 037 | Security | [Content security policy: try to drop `'unsafe-inline'` from scripts](037-csp-without-unsafe-inline.md) | agent | done (2026-12-14), unsafe-inline kept (see docs/security/csp.md) |
 | 038 | Security | [Request board API: stricter requests and real limits](038-request-board-api-hardening.md) | agent, owner sets the edge rule | waiting on owner: create CDN edge rate-limit rule |
-| 039 | Security | [Request board moderation: a maintainer command, no new public route](039-request-board-moderation-cli.md) | agent builds, owner runs it | todo |
+| 039 | Security | [Request board moderation: a maintainer command, no new public route](039-request-board-moderation-cli.md) | agent builds, owner runs it | waiting on owner: run list on the live board after 001 part B (2026-12-14) |
 | 040 | Security | [Supply chain: updates, audits and pinned actions](040-supply-chain.md) | agent | done (2026-12-11) |
 | 041 | Security | [Hostile files: limits, timeouts and safer SVG output](041-hostile-files.md) | agent | done (2026-12-12) |
 | 042 | Security | [Review the tools that make security promises, and write the threat model](042-security-review-and-threat-model.md) | agent | done (2026-12-13), outside reader needed for the crypto |

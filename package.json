@@ -28,7 +28,8 @@
     "check:deploy": "node scripts/check-deploy.mjs",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "db:generate": "pnpm --filter @toolwright/db generate",
-    "db:migrate": "pnpm --filter @toolwright/db migrate"
+    "db:migrate": "pnpm --filter @toolwright/db migrate",
+    "db:moderate": "pnpm --filter @toolwright/db moderate"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

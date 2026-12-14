@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { toolRequestVotes, toolRequests, type RequestStatus as DbStatus } from "./schema";
 import { DuplicateRequestError, normalizeTitle, type ListOptions, type NewToolRequest, type RequestStatus, type ToolRequest, type ToolRequestRepository, type VoteResult } from "./repository";
@@ -45,11 +45,18 @@ export class DrizzleToolRequestRepository implements ToolRequestRepository {
     };
   }
 
-  async list({ status, sort = "top", limit = 50, offset = 0, voterHash }: ListOptions = {}): Promise<ToolRequest[]> {
+  async list({ status, sort = "top", limit = 50, offset = 0, voterHash, query }: ListOptions = {}): Promise<ToolRequest[]> {
+    // ILIKE treats % and _ as wildcards and \ as the escape character, so the text is matched literally.
+    const pattern = query ? `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : undefined;
     const rows = await this.db
       .select(this.columns(voterHash))
       .from(toolRequests)
-      .where(status ? eq(toolRequests.status, status as DbStatus) : undefined)
+      .where(
+        and(
+          status ? eq(toolRequests.status, status as DbStatus) : undefined,
+          pattern ? or(ilike(toolRequests.title, pattern), ilike(toolRequests.description, pattern)) : undefined,
+        ),
+      )
       .orderBy(...(sort === "new" ? [desc(toolRequests.createdAt)] : [desc(this.voteCount()), desc(toolRequests.createdAt)]))
       .limit(limit)
       .offset(offset);
@@ -127,5 +134,30 @@ export class DrizzleToolRequestRepository implements ToolRequestRepository {
     if (!(await this.exists(id))) return false;
     await this.db.update(toolRequests).set({ status: status as DbStatus }).where(eq(toolRequests.id, id));
     return true;
+  }
+
+  async remove(id: string): Promise<{ votes: number } | null> {
+    if (!(await this.exists(id))) return null;
+    return this.db.transaction(async (tx) => {
+      const votes = await tx.delete(toolRequestVotes).where(eq(toolRequestVotes.requestId, id)).returning({ id: toolRequestVotes.requestId });
+      const removed = await tx.delete(toolRequests).where(eq(toolRequests.id, id)).returning({ id: toolRequests.id });
+      return removed.length > 0 ? { votes: votes.length } : null;
+    });
+  }
+
+  private votesOnSince(requestId: string, since: Date) {
+    return and(eq(toolRequestVotes.requestId, requestId), gte(toolRequestVotes.createdAt, since));
+  }
+
+  async countRequestVotesSince(requestId: string, since: Date): Promise<number | null> {
+    if (!(await this.exists(requestId))) return null;
+    const [row] = await this.db.select({ n: count() }).from(toolRequestVotes).where(this.votesOnSince(requestId, since));
+    return Number(row?.n ?? 0);
+  }
+
+  async removeRequestVotesSince(requestId: string, since: Date): Promise<number | null> {
+    if (!(await this.exists(requestId))) return null;
+    const removed = await this.db.delete(toolRequestVotes).where(this.votesOnSince(requestId, since)).returning({ id: toolRequestVotes.requestId });
+    return removed.length;
   }
 }

@@ -10,7 +10,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "migrate": "drizzle-kit migrate",
+    "moderate": "node scripts/build-moderate.mjs && node dist/moderate.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.11",
-    "drizzle-kit": "^0.31.5"
+    "drizzle-kit": "^0.31.5",
+    "esbuild": "0.25.12"
   }
 }

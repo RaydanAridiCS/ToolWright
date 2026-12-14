@@ -23,13 +23,30 @@ Operational details for people who run the official toolwright.com deployment or
 
 ### Moderating the request board
 
-There is no admin UI by design (no accounts to protect). Use SQL:
+There is no admin page and no admin route by design (no accounts or passwords to protect). Moderation is a command you run where `DATABASE_URL` is set. It goes through the same service and repository code as the site, and every change is a **dry run unless you add `--yes`**.
+
+In the server's terminal (the prompt is `/app $`), or after `docker exec -it <container> sh` where you run the container yourself:
+
+```bash
+node migrator/moderate.mjs help
+node migrator/moderate.mjs list                                  # newest first: id, status, votes, created (UTC), title
+node migrator/moderate.mjs list --status open --search pdf --limit 20
+node migrator/moderate.mjs set-status <id> shipped               # prints what it would change
+node migrator/moderate.mjs set-status <id> shipped --yes         # changes it
+node migrator/moderate.mjs remove <id> --yes                     # deletes the idea and its votes, permanently
+node migrator/moderate.mjs remove-votes <id> --since 6h --yes    # deletes the votes on <id> cast in the last 6 hours
+```
+
+From a checkout, against a database that accepts connections from your machine: `DATABASE_URL=… pnpm run db:moderate list` (it bundles `packages/db/scripts/moderate.ts` first, then runs it).
+
+- `--since` takes a span back from now (`30m`, `6h`, `2d`) or a time with its zone (`2026-12-14T08:00Z`, `2026-12-14T10:00+02:00`). A time without a zone is refused, so the server's time zone never changes what gets deleted.
+- Exit codes: 0 done (including a dry run), 1 failed (unknown id, database problem), 2 the command was not understood.
+- Titles come from the public, so control characters and direction overrides in them are printed as `?`. The command never prints the connection string or a database error message.
+- Statuses are `open`, `planned`, `building`, `shipped` and `declined`; the board shows every status except `open` as a badge on the idea.
+
+For a burst of inflated votes (task 038), find it with the read-only query below in your provider's SQL console, check the idea with `list`, then remove the votes from the start of the burst with `remove-votes <id> --since <time>`, first without `--yes`. Votes are anonymous, so this removes every vote on that idea since that time, including any real ones cast in the same window.
 
 ```sql
--- change a status
-update tool_requests set status = 'planned' where id = '…';
--- remove spam (votes cascade)
-delete from tool_requests where id = '…';
 -- see what's popular
 select r.title, count(v.*) as votes
 from tool_requests r left join tool_request_votes v on v.request_id = r.id
@@ -99,7 +116,7 @@ To run it by hand, open the server's terminal (the prompt is `/app $`) and run:
 node migrator/migrate.mjs
 ```
 
-It exits 0 and prints `applied: …` on success, or prints `failed: …` and exits 1. The image has no pnpm or drizzle-kit: the migrator (`packages/db/scripts/migrate.mjs`) needs only `drizzle-orm` and `postgres`, which the image copies into `/app/migrator/node_modules` together with the committed SQL in `/app/migrator/drizzle`.
+It exits 0 and prints `applied: …` on success, or prints `failed: …` and exits 1. The image has no pnpm or drizzle-kit: the migrator (`packages/db/scripts/migrate.mjs`) needs only `drizzle-orm` and `postgres`, which the image copies into `/app/migrator/node_modules` together with the committed SQL in `/app/migrator/drizzle`. The moderation command sits next to it as `/app/migrator/moderate.mjs`, one file bundled at build time by `packages/db/scripts/build-moderate.mjs` (see [Moderating the request board](#moderating-the-request-board)).
 
 From a checkout, without the server's terminal, either run `DATABASE_URL=… node packages/db/scripts/migrate.mjs` or the one-off job from the `migrate` build target (the database must accept connections from your machine):
 

@@ -1,6 +1,9 @@
 # 039 Request board moderation: a maintainer command, no new public route
 
-Status: todo
+Status: waiting on owner: run list on the live board after 001 part B
+
+Note (2026-12-14): built and tested against PGlite. The Docker image build was not completed: `pnpm install` inside
+Docker timed out twice downloading the large packages. The bundled command was run in `node:22-alpine` by itself.
 
 Owner: agent builds, owner runs it
 

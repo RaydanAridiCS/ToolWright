@@ -154,6 +154,58 @@ describe.each(factories)("ToolRequestRepository contract: %s", (_name, make) => 
     expect(await repo.countCreatedSince(HASH_A, new Date(Date.now() + 60_000))).toBe(0);
   });
 
+  it("filters by text in the title or description, ignoring case and treating wildcards literally", async () => {
+    const repo = await make();
+    await repo.create({ title: "PDF compressor", description: "Make files smaller", creatorHash: HASH_A });
+    await repo.create({ title: "Image resizer", description: "Resize PNG and JPG", creatorHash: HASH_A });
+    await repo.create({ title: "100% offline OCR", description: "snake_case names", creatorHash: HASH_A });
+    expect((await repo.list({ query: "pdf" })).map((r) => r.title)).toEqual(["PDF compressor"]);
+    expect((await repo.list({ query: "png" })).map((r) => r.title)).toEqual(["Image resizer"]);
+    expect((await repo.list({ query: "100%" })).map((r) => r.title)).toEqual(["100% offline OCR"]);
+    expect((await repo.list({ query: "%" })).map((r) => r.title)).toEqual(["100% offline OCR"]);
+    expect((await repo.list({ query: "e_c" })).map((r) => r.title)).toEqual(["100% offline OCR"]);
+    expect(await repo.list({ query: "nothing like this" })).toEqual([]);
+    expect((await repo.list({ query: "RESIZ", status: "open" })).map((r) => r.title)).toEqual(["Image resizer"]);
+    expect(await repo.list({ query: "resiz", status: "shipped" })).toEqual([]);
+  });
+
+  it("removes a request together with its votes", async () => {
+    const repo = await make();
+    const keep = await repo.create(input("Keep me"));
+    const gone = await repo.create(input("Remove me"));
+    await repo.vote(gone.id, HASH_A);
+    await repo.vote(gone.id, HASH_B);
+    await repo.vote(keep.id, HASH_A);
+    expect(await repo.remove(gone.id)).toEqual({ votes: 2 });
+    expect(await repo.getById(gone.id)).toBeNull();
+    expect(await repo.remove(gone.id)).toBeNull();
+    expect(await repo.remove("not-a-uuid")).toBeNull();
+    expect((await repo.list()).map((r) => r.title)).toEqual(["Keep me"]);
+    expect((await repo.getById(keep.id))?.votes).toBe(1);
+    const dayAgo = new Date(Date.now() - 86_400_000);
+    expect(await repo.countVotesSince(HASH_B, dayAgo)).toBe(0);
+  });
+
+  it("counts and removes the votes on one request cast since a time", async () => {
+    const repo = await make();
+    const target = await repo.create(input("Inflated"));
+    const other = await repo.create(input("Untouched"));
+    await repo.vote(target.id, HASH_A);
+    await repo.vote(target.id, HASH_B);
+    await repo.vote(other.id, HASH_A);
+    const dayAgo = new Date(Date.now() - 86_400_000);
+    const later = new Date(Date.now() + 60_000);
+    expect(await repo.countRequestVotesSince(target.id, dayAgo)).toBe(2);
+    expect(await repo.countRequestVotesSince(target.id, later)).toBe(0);
+    expect(await repo.removeRequestVotesSince(target.id, later)).toBe(0);
+    expect(await repo.removeRequestVotesSince(target.id, dayAgo)).toBe(2);
+    expect((await repo.getById(target.id))?.votes).toBe(0);
+    expect((await repo.getById(other.id))?.votes).toBe(1);
+    expect(await repo.countRequestVotesSince("00000000-0000-4000-8000-000000000000", dayAgo)).toBeNull();
+    expect(await repo.removeRequestVotesSince("00000000-0000-4000-8000-000000000000", dayAgo)).toBeNull();
+    expect(await repo.removeRequestVotesSince("garbage", dayAgo)).toBeNull();
+  });
+
   it("counts votes cast by a voter within a window", async () => {
     const repo = await make();
     const a = await repo.create(input("Vote window 1", HASH_A));
@@ -185,6 +237,21 @@ describe("Postgres schema", () => {
     const { rows } = await pg.query<{ n: number }>("select count(*)::int as n from tool_request_votes");
     expect(rows[0]?.n).toBe(0);
   });
+  it("removes only the votes cast at or after the given time", async () => {
+    await pg.exec("truncate table tool_request_votes, tool_requests cascade");
+    const repo = new DrizzleToolRequestRepository(drizzle(pg, { schema }));
+    const { id } = await repo.create({ title: "Old and new votes", description: "", creatorHash: HASH_A });
+    await repo.vote(id, HASH_A);
+    await repo.vote(id, HASH_B);
+    await repo.vote(id, HASH_C);
+    await pg.query("update tool_request_votes set created_at = now() - interval '3 days' where voter_hash = $1", [HASH_A]);
+    const since = new Date(Date.now() - 86_400_000);
+    expect(await repo.countRequestVotesSince(id, since)).toBe(2);
+    expect(await repo.removeRequestVotesSince(id, since)).toBe(2);
+    const { rows } = await pg.query<{ voter_hash: string }>("select voter_hash from tool_request_votes where request_id = $1", [id]);
+    expect(rows.map((r) => r.voter_hash)).toEqual([HASH_A]);
+  });
+
   it("enforces the status enum", async () => {
     await expect(pg.query("insert into tool_requests (title, normalized_title, creator_hash, status) values ('x', 'x', $1, 'bogus')", [HASH_A])).rejects.toThrow();
   });

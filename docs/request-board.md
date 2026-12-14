@@ -11,7 +11,7 @@ The request board (`/requests`) lets visitors suggest tools and vote on ideas. I
 - State-changing endpoints (`POST` and `DELETE`) require same-origin requests (`Origin` and `Sec-Fetch-Site`), accept `x-tw-token` from the request header only (never the body), require `Content-Type: application/json` for requests with a body, and cancel streamed request bodies as soon as they pass 10 KB.
 - IP-based rate limiting is configured at the CDN edge (Cloudflare, `POST`/`DELETE` on `/api/requests*`, see [maintainers.md](maintainers.md#cdn-dashboard-checklist-owner-confirmation)), never in the app or database, so the app stores no IP addresses.
 - A creator's own idea starts with their vote.
-- Statuses: `open`, `planned`, `building`, `shipped`, `declined`. Maintainers change status directly in the database (or via `RequestService.setStatus`). The board can be filtered to Open, Planned, In progress or Shipped, so visitors can see what got built.
+- Statuses: `open`, `planned`, `building`, `shipped`, `declined`. Maintainers change status with the moderation command (see [Moderation](#moderation)). Every status except `open` shows as a badge on the idea. The board can be filtered to Open, Planned, In progress or Shipped, so visitors can see what got built.
 - Ideas can also be added from the home page: the "Tool N is yours to name" ticket (N is the next free number) sends a real idea (4 characters or more) straight to this API and confirms it in place. With an empty or too-short field it just opens the board. If the server cannot take the idea, the ticket keeps what was typed and links to the board with it prefilled.
 - If the database is down the board says so calmly with a *Try again* button (see `unavailable` below), and the rest of the site keeps working.
 
@@ -102,6 +102,30 @@ API route ──► RequestService ──► ToolRequestRepository (interface)
 ```
 
 Routes only translate HTTP ⇄ service calls and map `ServiceError` to status codes. Swapping storage means implementing `ToolRequestRepository` and running the shared contract tests (`packages/db/tests/repository.test.ts`).
+
+## Moderation
+
+There is no moderation route and no admin token in the app. A maintainer runs a command where `DATABASE_URL` is set: in the container it is `node migrator/moderate.mjs`, from a checkout `DATABASE_URL=… pnpm run db:moderate`. Every change prints what it would do and changes nothing unless `--yes` is added.
+
+| Command | What it does |
+| --- | --- |
+| `list [--status <status>] [--search <text>] [--limit <n>]` | Newest first, with id, status, vote count, creation time (UTC) and title. `--search` matches the title or description, ignoring case. Default limit 100. |
+| `set-status <id> <status> [--yes]` | Changes the status (`open`, `planned`, `building`, `shipped`, `declined`). |
+| `remove <id> [--yes]` | Deletes the idea and all its votes, permanently. |
+| `remove-votes <id> --since <time> [--yes]` | Deletes the votes on one idea cast at or after `<time>` (`6h`, `2d`, or a time with its zone such as `2026-12-14T08:00Z`). |
+
+Examples:
+
+```bash
+$ node migrator/moderate.mjs set-status 3f2c9a7e-5b1d-4c8e-9f60-2a4d7c1b8e93 shipped
+Would change "JSON diff and merge" (3f2c9a7e-5b1d-4c8e-9f60-2a4d7c1b8e93, open, 12 votes) from open to shipped.
+Dry run: nothing was changed. Run the same command with --yes to apply it.
+
+$ node migrator/moderate.mjs remove-votes 3f2c9a7e-5b1d-4c8e-9f60-2a4d7c1b8e93 --since 2026-12-14T08:00Z --yes
+Deleted 40 votes on "JSON diff and merge" (3f2c9a7e-5b1d-4c8e-9f60-2a4d7c1b8e93) cast since 2026-12-14T08:00:00.000Z. It now has 12 votes.
+```
+
+(The id, title and counts above are made up to show the format.) The command (`packages/db/src/moderation.ts`) calls `RequestService` maintainer methods, which validate the id, status and time and use the repository methods `remove`, `countRequestVotesSince` and `removeRequestVotesSince`. Its tests run against PGlite (`packages/db/tests/moderation.test.ts`), including the dry-run default and the bundled file. The routine (opening the container's shell, spotting vote bursts) is in [maintainers.md](maintainers.md#moderating-the-request-board).
 
 ## Working on it
 

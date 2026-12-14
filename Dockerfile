@@ -9,6 +9,8 @@
 #
 # Database migrations run on every start, before the server (a no-op when there is nothing new; if they fail the
 # site starts anyway). To run them by hand in the server's terminal: node migrator/migrate.mjs
+# Request board moderation (list, set-status, remove, remove-votes; a dry run unless --yes), in the same terminal:
+#   node migrator/moderate.mjs help
 # As a one-off job from a checkout instead:
 #   docker build --target migrate -t toolwright-migrate .
 #   docker run --rm -e DATABASE_URL=postgres://... toolwright-migrate
@@ -48,8 +50,10 @@ RUN pnpm run build
 
 # The runtime migrator: the script, the committed SQL and its two dependencies, in a folder of their own so they
 # do not depend on what Next.js traced into the standalone output. -L copies pnpm's symlinked packages as real files.
+# The moderation command is bundled into one file with everything it needs, because the image has no TypeScript.
 RUN mkdir -p /migrator/node_modules \
  && cp packages/db/scripts/migrate.mjs /migrator/ \
+ && node packages/db/scripts/build-moderate.mjs /migrator/moderate.mjs \
  && cp -r packages/db/drizzle /migrator/drizzle \
  && cp -rL packages/db/node_modules/drizzle-orm packages/db/node_modules/postgres /migrator/node_modules/
 

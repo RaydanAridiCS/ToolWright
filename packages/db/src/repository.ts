@@ -29,6 +29,8 @@ export interface ListOptions {
   limit?: number;
   offset?: number;
   voterHash?: string;
+  /** Only requests whose title or description contains this text, ignoring case. */
+  query?: string;
 }
 
 export interface VoteResult {
@@ -57,6 +59,12 @@ export interface ToolRequestRepository {
   countCreatedSince(creatorHash: string, since: Date): Promise<number>;
   countVotesSince(voterHash: string, since: Date): Promise<number>;
   setStatus(id: string, status: RequestStatus): Promise<boolean>;
+  /** Deletes a request and all its votes. Returns how many votes went with it, or `null` when it does not exist. */
+  remove(id: string): Promise<{ votes: number } | null>;
+  /** Votes on one request cast at or after `since`, or `null` when the request does not exist. */
+  countRequestVotesSince(requestId: string, since: Date): Promise<number | null>;
+  /** Deletes the votes on one request cast at or after `since`. Returns how many, or `null` when it does not exist. */
+  removeRequestVotesSince(requestId: string, since: Date): Promise<number | null>;
 }
 
 export function normalizeTitle(title: string): string {
