@@ -12,7 +12,7 @@ export default defineTool({
   seoDescription:
     "Trim audio clips, add fades, and convert any browser-playable sound file to uncompressed WAV on your device. No upload or sign-up.",
   answer:
-    "Audio Trimmer & WAV Converter cuts any audio file your browser can decode and saves a 16-bit or 24-bit PCM WAV file in your tab. Nothing is uploaded; MP3 output is omitted because open-source MP3 encoders use LGPL.",
+    "Audio Trimmer & WAV Converter cuts any audio file your browser can decode and saves a 16-bit or 24-bit PCM WAV file in your tab. Nothing is uploaded. It saves WAV only and does not make MP3 files.",
   category: "text",
   keywords: [
     "audio trimmer",
@@ -31,9 +31,10 @@ export default defineTool({
     "Click Export WAV to build the clip on your device, listen to the result and download the .wav file.",
   ],
   goodToKnow: [
-    { label: "Output format", text: "Saves uncompressed 16-bit or 24-bit PCM WAV. MP3 export is omitted because open-source MP3 encoders such as LAME use LGPL." },
+    { label: "Output format", text: "Saves uncompressed 16-bit or 24-bit PCM WAV only. It does not make MP3, M4A or OGG files." },
     { label: "Input formats", text: "Opens whatever your browser's Web Audio decoder supports, typically MP3, WAV, OGG, WebM, AAC/M4A and FLAC." },
-    { label: "Limits", text: "Input files up to 200 MB and exported WAV buffers up to 256 MB so long uncompressed tracks do not crash the tab." },
+    { label: "Sample rate", text: "Keeps the file's own sample rate for WAV, MP3, FLAC and OGG files. Other formats, such as M4A, are decoded at your device's rate, and the page says so." },
+    { label: "Limits", text: "Files up to 200 MB, and the decoded sound has to fit in 256 MB of memory: about 12 minutes of stereo or 25 minutes of mono at 44,100 Hz. Longer audio is refused with a message." },
   ],
   uses: [
     "Cut silence from the start or end of a voice memo or podcast clip.",
@@ -48,9 +49,9 @@ export default defineTool({
         "No. Your browser decodes the file in memory with the Web Audio API, trims and mixes the raw samples in this tab, and writes the WAV header and bytes locally.",
     },
     {
-      question: "Why does the tool export WAV instead of MP3?",
+      question: "Can it save MP3 or M4A files?",
       answer:
-        "Open-source MP3 encoders in JavaScript and WebAssembly are based on LAME, which is LGPL-licensed rather than MIT-compatible. Writing uncompressed PCM WAV needs zero third-party encoders and keeps every byte lossless.",
+        "No. It saves uncompressed PCM WAV only. Converting an MP3 or M4A to WAV does not bring back detail that the compressed file already dropped; it only avoids compressing the sound a second time.",
     },
     {
       question: "Why is the exported WAV file larger than my MP3 or M4A?",

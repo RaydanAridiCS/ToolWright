@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import {
   Alert,
@@ -21,15 +21,18 @@ import {
   AUDIO_LIMITS,
   buildAudioOutputName,
   checkAudioFile,
+  checkDecodedAudioSize,
   clampAudioRange,
   computeWaveformPeaks,
   encodeWav,
   estimateWavBytes,
   formatAudioTime,
+  maxAudioSeconds,
   processAudioChannels,
   type ChannelMode,
   type WavBitDepth,
 } from "@toolwright/core/audio-trimmer";
+import { probeAudio } from "@toolwright/core/audio-probe";
 import { errorMessage } from "../../shared/format";
 import { NumberField, num } from "../../shared/number-field";
 import { useObjectUrl } from "../../shared/svg-preview";
@@ -39,6 +42,8 @@ interface DecodedAudio {
   sampleRate: number;
   duration: number;
   peaks: number[];
+  /** True when `sampleRate` is the rate the file itself is stored at, false when it is the rate this device decodes at. */
+  ownRate: boolean;
 }
 
 interface ExportedAudio {
@@ -51,6 +56,11 @@ interface ExportedAudio {
 }
 
 const PEAKS_BUCKETS = 240;
+const WAVE_WIDTH = 720;
+const WAVE_HEIGHT = 120;
+/** How many minutes of CD-rate sound fit in the decoded-memory limit, for the hint under the drop box. */
+const STEREO_MINUTES = Math.floor(maxAudioSeconds(44_100, 2) / 60);
+const MONO_MINUTES = Math.floor(maxAudioSeconds(44_100, 1) / 60);
 
 const SAMPLE_RATE_OPTIONS = [
   { value: "original", label: "Keep original" },
@@ -59,6 +69,28 @@ const SAMPLE_RATE_OPTIONS = [
   { value: "22050", label: "22,050 Hz (smaller)" },
   { value: "16000", label: "16,000 Hz (voice)" },
 ] as const;
+
+/**
+ * A context to decode in. `decodeAudioData` resamples to the rate of its context, so when the file's own rate is known an
+ * offline context at that rate keeps the samples as they are. Without a known rate, or when the browser refuses that
+ * rate, a normal context decodes at the device's rate.
+ */
+function openDecodingContext(rate: number | null): { ctx: BaseAudioContext; close: () => void } | null {
+  if (typeof window === "undefined") return null;
+  const prefixed = window as unknown as { webkitAudioContext?: typeof AudioContext; webkitOfflineAudioContext?: typeof OfflineAudioContext };
+  const Offline = (window.OfflineAudioContext as typeof OfflineAudioContext | undefined) ?? prefixed.webkitOfflineAudioContext;
+  if (rate !== null && Offline) {
+    try {
+      return { ctx: new Offline(1, 1, rate), close: () => undefined };
+    } catch {
+      // This browser does not make a context at this rate, so the device's rate is used instead.
+    }
+  }
+  const Live = (window.AudioContext as typeof AudioContext | undefined) ?? prefixed.webkitAudioContext;
+  if (!Live) return null;
+  const ctx = new Live();
+  return { ctx, close: () => void ctx.close().catch(() => undefined) };
+}
 
 export default function Tool() {
   const [file, setFile] = useState<File | null>(null);
@@ -78,7 +110,6 @@ export default function Tool() {
   const [exported, setExported] = useState<ExportedAudio | null>(null);
 
   const loadToken = useRef(0);
-  const waveCanvas = useRef<HTMLCanvasElement | null>(null);
   const sourceUrl = useObjectUrl(file);
   const outputUrl = useObjectUrl(exported?.blob ?? null);
 
@@ -96,24 +127,34 @@ export default function Tool() {
     setError(null);
     setDecoding(true);
 
-    let ctx: AudioContext | null = null;
+    let closeContext: (() => void) | null = null;
     try {
-      const AudioCtx = typeof window !== "undefined" ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
-      if (!AudioCtx) throw new Error("This browser cannot decode audio with the Web Audio API.");
-
       const buffer = await next.arrayBuffer();
       if (token !== loadToken.current) return;
-      ctx = new AudioCtx();
-      const decoded = await ctx.decodeAudioData(buffer.slice(0));
+
+      // The header says what rate the file is stored at, and for some formats how long it is, before anything is decoded.
+      const probe = probeAudio(new Uint8Array(buffer));
+      if (probe?.durationSeconds !== undefined) {
+        const tooLong = checkDecodedAudioSize(probe.durationSeconds * probe.sampleRate, probe.channels, probe.sampleRate);
+        if (tooLong) throw new Error(tooLong);
+      }
+
+      const context = openDecodingContext(probe?.sampleRate ?? null);
+      if (!context) throw new Error("This browser cannot decode audio with the Web Audio API.");
+      closeContext = context.close;
+      let decoded: AudioBuffer;
+      try {
+        decoded = await context.ctx.decodeAudioData(buffer);
+      } catch {
+        throw new Error(`This browser could not decode “${next.name}”. Try WAV, MP3, OGG, M4A or FLAC.`);
+      }
       if (token !== loadToken.current) return;
 
       if (decoded.length === 0 || decoded.numberOfChannels === 0) {
         throw new Error("This audio file contains no sound samples.");
       }
-      const approxBytes = decoded.length * decoded.numberOfChannels * 4;
-      if (approxBytes > AUDIO_LIMITS.maxDecodedBytes) {
-        throw new Error("This audio expands past 256 MB in memory. Trim or split shorter files instead.");
-      }
+      const tooLong = checkDecodedAudioSize(decoded.length, decoded.numberOfChannels, decoded.sampleRate);
+      if (tooLong) throw new Error(tooLong);
 
       const channels: Float32Array[] = [];
       for (let c = 0; c < decoded.numberOfChannels; c++) {
@@ -124,14 +165,14 @@ export default function Tool() {
       const range = clampAudioRange(0, duration, duration);
       setStart(range.start);
       setEnd(range.end);
-      setAudio({ channels, sampleRate: decoded.sampleRate, duration, peaks });
+      setAudio({ channels, sampleRate: decoded.sampleRate, duration, peaks, ownRate: probe !== null && decoded.sampleRate === probe.sampleRate });
     } catch (err) {
       if (token === loadToken.current) {
         setFile(null);
         setError(errorMessage(err, `This browser could not decode “${next.name}”. Try WAV, MP3, OGG, M4A or FLAC.`));
       }
     } finally {
-      if (ctx) void ctx.close().catch(() => undefined);
+      closeContext?.();
       if (token === loadToken.current) setDecoding(false);
     }
   }
@@ -166,41 +207,9 @@ export default function Tool() {
   const clipDuration = audio ? Math.max(0, end - start) : 0;
   const estimatedBytes = audio ? estimateWavBytes(clipDuration, targetRate, targetChannels, bitDepth) : 0;
 
-  // Draw the waveform with the active [start, end] selection highlighted using theme tokens.
-  useEffect(() => {
-    const canvas = waveCanvas.current;
-    if (!canvas || !audio) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const styles = getComputedStyle(canvas);
-    const mutedColor = styles.getPropertyValue("--muted-foreground").trim() || "gray";
-    const activeColor = styles.getPropertyValue("--primary").trim() || "green";
-    const bgColor = styles.getPropertyValue("--card").trim() || "white";
-
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, w, h);
-
-    const startRatio = audio.duration > 0 ? start / audio.duration : 0;
-    const endRatio = audio.duration > 0 ? end / audio.duration : 1;
-    const count = audio.peaks.length;
-    const step = w / count;
-    const barW = Math.max(1, step - 1);
-    const midY = h / 2;
-
-    for (let i = 0; i < count; i++) {
-      const pos = (i + 0.5) / count;
-      const inRange = pos >= startRatio && pos <= endRatio;
-      const amp = audio.peaks[i] ?? 0;
-      const barH = Math.max(2, amp * (h - 12));
-      ctx.fillStyle = inRange ? activeColor : mutedColor;
-      ctx.globalAlpha = inRange ? 1 : 0.35;
-      ctx.fillRect(Math.floor(i * step), Math.round(midY - barH / 2), Math.max(1, Math.floor(barW)), Math.round(barH));
-    }
-    ctx.globalAlpha = 1;
-  }, [audio, start, end]);
+  // The waveform is an SVG whose bars take their colour from the theme, so it follows a switch between light and dark.
+  const startRatio = audio && audio.duration > 0 ? start / audio.duration : 0;
+  const endRatio = audio && audio.duration > 0 ? end / audio.duration : 1;
 
   function moveStart(nextStart: number) {
     if (!audio) return;
@@ -260,7 +269,7 @@ export default function Tool() {
         <FileDropzone
           accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm"
           label={decoding ? "Decoding audio…" : "Drop an audio file here, or click to browse"}
-          hint={`MP3, WAV, M4A, OGG, FLAC or WebM up to ${AUDIO_LIMITS.maxFileBytes / 1048576} MB. Decoded in this tab and never uploaded.`}
+          hint={`MP3, WAV, M4A, OGG, FLAC or WebM up to ${AUDIO_LIMITS.maxFileBytes / 1048576} MB and about ${STEREO_MINUTES} minutes of stereo sound (${MONO_MINUTES} of mono). Decoded in this tab and never uploaded.`}
           maxSizeMB={AUDIO_LIMITS.maxFileBytes / 1048576}
           disabled={decoding}
           onReject={setError}
@@ -271,14 +280,14 @@ export default function Tool() {
           <FileListItem
             name={file.name}
             size={file.size}
-            detail={`${formatAudioTime(audio.duration)} · ${audio.sampleRate.toLocaleString("en-US")} Hz · ${audio.channels.length === 1 ? "Mono" : `${audio.channels.length} ch`}`}
+            detail={`${formatAudioTime(audio.duration)} · ${audio.ownRate ? "" : "decoded at "}${audio.sampleRate.toLocaleString("en-US")} Hz · ${audio.channels.length === 1 ? "Mono" : `${audio.channels.length} ch`}`}
             onRemove={reset}
           />
         </ul>
       )}
 
       <p className="text-sm text-muted-foreground">
-        Outputs uncompressed PCM WAV only (16-bit or 24-bit). MP3 export is omitted because open-source MP3 encoders such as LAME use LGPL rather than an MIT-compatible licence.
+        Saves uncompressed PCM WAV only (16-bit or 24-bit). It does not make MP3 files.
       </p>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
@@ -294,15 +303,33 @@ export default function Tool() {
             }
           >
             <div className="border border-border bg-card p-3">
-              <canvas
-                ref={waveCanvas}
-                width={720}
-                height={120}
+              <svg
+                viewBox={`0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`}
+                preserveAspectRatio="none"
                 role="img"
                 aria-label="Waveform showing the selected audio clip"
                 className="block h-28 w-full"
                 data-testid="audio-waveform"
-              />
+              >
+                {audio.peaks.map((amp, i) => {
+                  const step = WAVE_WIDTH / audio.peaks.length;
+                  const position = (i + 0.5) / audio.peaks.length;
+                  const selected = position >= startRatio && position <= endRatio;
+                  const barHeight = Math.max(2, amp * (WAVE_HEIGHT - 12));
+                  return (
+                    <rect
+                      key={i}
+                      x={i * step}
+                      y={(WAVE_HEIGHT - barHeight) / 2}
+                      width={Math.max(1, step - 1)}
+                      height={barHeight}
+                      fill="currentColor"
+                      fillOpacity={selected ? 1 : 0.35}
+                      className={selected ? "text-primary" : "text-muted-foreground"}
+                    />
+                  );
+                })}
+              </svg>
             </div>
 
             {sourceUrl ? (
@@ -379,7 +406,7 @@ export default function Tool() {
                   <Select id={id} value={sampleRateChoice} onChange={(e) => (setSampleRateChoice(e.target.value), setExported(null))}>
                     {SAMPLE_RATE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.value === "original" ? `Keep original (${audio.sampleRate.toLocaleString("en-US")} Hz)` : opt.label}
+                        {opt.value === "original" ? `${audio.ownRate ? "Keep original" : "Keep decoded rate"} (${audio.sampleRate.toLocaleString("en-US")} Hz)` : opt.label}
                       </option>
                     ))}
                   </Select>
@@ -405,6 +432,11 @@ export default function Tool() {
                 ]}
               />
             </div>
+            {audio.ownRate ? null : (
+              <p className="mt-3 text-sm text-muted-foreground" data-testid="audio-rate-note">
+                For this format the file&apos;s own sample rate is not read. The browser decoded it at this device&apos;s rate, {audio.sampleRate.toLocaleString("en-US")} Hz.
+              </p>
+            )}
           </Panel>
 
           <div className="flex flex-wrap items-center gap-3">

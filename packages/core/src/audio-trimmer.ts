@@ -53,6 +53,25 @@ export function checkAudioFile(bytes: number, label = "This audio file"): string
   return null;
 }
 
+/** The longest audio, in seconds, whose decoded samples fit in `AUDIO_LIMITS.maxDecodedBytes` (4 bytes per sample). */
+export function maxAudioSeconds(sampleRate: number, channels: number): number {
+  const rate = Math.max(1, Number.isFinite(sampleRate) ? sampleRate : 1);
+  const count = Math.max(1, Number.isFinite(channels) ? Math.round(channels) : 1);
+  return AUDIO_LIMITS.maxDecodedBytes / (4 * rate * count);
+}
+
+/**
+ * Returns a readable error when audio of this many frames per channel would not fit in memory once decoded, or null
+ * when it fits. The message gives the length of the audio and the longest length that does fit at its rate and channels.
+ */
+export function checkDecodedAudioSize(frames: number, channels: number, sampleRate: number): string | null {
+  const count = Math.max(1, Math.round(channels));
+  if (!(frames > 0) || !(sampleRate > 0) || frames * count * 4 <= AUDIO_LIMITS.maxDecodedBytes) return null;
+  const fits = Math.floor(maxAudioSeconds(sampleRate, count) / 60);
+  const layout = count === 1 ? "mono" : count === 2 ? "stereo" : `${count}-channel`;
+  return `This audio is ${formatAudioTime(frames / sampleRate)} long. The tool opens up to about ${fits} minutes of ${layout} sound at ${Math.round(sampleRate).toLocaleString("en-US")} Hz, because it holds the decoded sound in this tab's memory (${AUDIO_LIMITS.maxDecodedBytes / 1048576} MB at most).`;
+}
+
 /** Keeps start and end inside `[0, duration]` and at least `minLength` apart. */
 export function clampAudioRange(
   start: number,

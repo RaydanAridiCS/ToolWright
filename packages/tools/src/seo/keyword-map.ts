@@ -82,7 +82,7 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
   "audio-trimmer": { primary: "audio trimmer", intent: "do", volume: "high", difficulty: "high", serp: "text",
     secondary: ["trim audio online", "cut audio", "wav converter", "mp3 to wav", "m4a to wav", "ogg to wav", "audio cutter no upload"],
     modifiers: ["free", "online", "no upload", "browser"],
-    edge: "Decodes and trims in your browser to 16-bit or 24-bit PCM WAV with fades and resampling; states plainly why MP3 is omitted." },
+    edge: "Decodes and trims in your browser to 16-bit or 24-bit PCM WAV with fades and resampling; states plainly that it saves WAV only." },
   "barcode-generator": { primary: "barcode generator", intent: "do", volume: "high", difficulty: "high", serp: "gen",
     secondary: ["free barcode generator", "code 128 barcode generator", "ean 13 barcode generator", "upc a barcode generator", "upc e barcode generator", "code 93 barcode", "codabar barcode", "create barcode online", "barcode generator svg", "barcode generator png", "ean 8 barcode", "itf 14 barcode", "code 39 generator"],
     modifiers: ["free", "online", "no sign-up", "svg", "png"],

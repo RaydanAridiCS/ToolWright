@@ -3,12 +3,14 @@ import {
   AUDIO_LIMITS,
   buildAudioOutputName,
   checkAudioFile,
+  checkDecodedAudioSize,
   clampAudioRange,
   computeWaveformPeaks,
   convertChannels,
   encodeWav,
   estimateWavBytes,
   formatAudioTime,
+  maxAudioSeconds,
   parseWavHeader,
   processAudioChannels,
   resampleLinear,
@@ -19,6 +21,19 @@ describe("audio-trimmer", () => {
     expect(checkAudioFile(0, "song.mp3")).toBe("song.mp3 is empty.");
     expect(checkAudioFile(AUDIO_LIMITS.maxFileBytes + 1, "huge.wav")).toContain("limit is");
     expect(checkAudioFile(1024, "ok.wav")).toBeNull();
+  });
+
+  it("says how long audio may be for the decoded-memory limit, in minutes at the file's rate and channels", () => {
+    // 256 MB of 4-byte samples: 760.9 s of 44,100 Hz stereo, twice that in mono.
+    expect(maxAudioSeconds(44_100, 2)).toBeCloseTo(760.87, 1);
+    expect(maxAudioSeconds(44_100, 1)).toBeCloseTo(1521.74, 1);
+    expect(checkDecodedAudioSize(44_100 * 600, 2, 44_100)).toBeNull();
+    expect(checkDecodedAudioSize(AUDIO_LIMITS.maxDecodedBytes / 8, 2, 48_000)).toBeNull();
+    expect(checkDecodedAudioSize(48_000 * 2700, 1, 48_000)).toBe(
+      "This audio is 45:00.00 long. The tool opens up to about 23 minutes of mono sound at 48,000 Hz, because it holds the decoded sound in this tab's memory (256 MB at most).",
+    );
+    expect(checkDecodedAudioSize(44_100 * 1800, 2, 44_100)).toContain("up to about 12 minutes of stereo sound at 44,100 Hz");
+    expect(checkDecodedAudioSize(0, 2, 44_100)).toBeNull();
   });
 
   it("clamps start and end within duration and enforces minimum length", () => {
