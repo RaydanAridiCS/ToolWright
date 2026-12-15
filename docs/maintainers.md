@@ -278,6 +278,23 @@ dependencies and GitHub Actions:
     prebuilt OCR runtime needs no build script.
   - `unrs-resolver: true` — installs the native module resolution binary used by ESLint (`eslint-plugin-import`).
 
+## Comparison sources
+
+Comparison claims in `apps/web/src/content/comparisons.ts` link to competitor pages and must stay true and within
+183 days (`apps/web/tests/comparisons.test.ts`). To check whether cited pages still contain the key phrases behind each
+claim, run the manual checker on your own machine:
+
+```bash
+node scripts/check-comparison-sources.mjs
+node scripts/check-comparison-sources.mjs --competitor ilovepdf
+node scripts/check-comparison-sources.mjs --json
+```
+
+Run it by hand only — never import it from the site and never run it in CI. It deduplicates fetches per `sourceUrl`
+and prints `OK`, `MISSING` (phrases not found in the stripped page text), `ERROR` (HTTP error or timeout), or `SKIP`
+(internal Toolwright claims and "Not stated on their site" rows). It exits `1` when any claim is `MISSING` or `ERROR`;
+review any flagged row in a browser before updating `comparisons.ts`.
+
 ## Monitoring ideas
 
 The app intentionally has no telemetry. For uptime, a simple external check on `/` and `/api/requests` is enough. Build-time and bundle-size regressions can be watched with `next build` output in CI.
