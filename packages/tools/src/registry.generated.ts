@@ -3,6 +3,7 @@ import type { ToolMeta } from "./define";
 import meta_ai_token_counter from "./tools/ai-token-counter/meta";
 import meta_alternate_mix_pdf from "./tools/alternate-mix-pdf/meta";
 import meta_apng_maker from "./tools/apng-maker/meta";
+import meta_audio_trimmer from "./tools/audio-trimmer/meta";
 import meta_barcode_generator from "./tools/barcode-generator/meta";
 import meta_base64_encoder from "./tools/base64-encoder/meta";
 import meta_bmi_calculator from "./tools/bmi-calculator/meta";
@@ -169,6 +170,7 @@ export const tools: readonly ToolMeta[] = [
   meta_ai_token_counter,
   meta_alternate_mix_pdf,
   meta_apng_maker,
+  meta_audio_trimmer,
   meta_barcode_generator,
   meta_base64_encoder,
   meta_bmi_calculator,

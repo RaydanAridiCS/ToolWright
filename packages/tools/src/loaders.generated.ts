@@ -7,6 +7,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "ai-token-counter": () => import("./tools/ai-token-counter/Tool"),
   "alternate-mix-pdf": () => import("./tools/alternate-mix-pdf/Tool"),
   "apng-maker": () => import("./tools/apng-maker/Tool"),
+  "audio-trimmer": () => import("./tools/audio-trimmer/Tool"),
   "barcode-generator": () => import("./tools/barcode-generator/Tool"),
   "base64-encoder": () => import("./tools/base64-encoder/Tool"),
   "bmi-calculator": () => import("./tools/bmi-calculator/Tool"),
