@@ -200,7 +200,9 @@ test.describe("theme", () => {
     expect(background).toBe("rgb(244, 240, 230)"); // paper #f4f0e6
   });
 
-  test("'match system' follows the OS, with no flash of the wrong theme", async ({ page }) => {
+  test("'match system' follows the OS, with no flash of the wrong theme", async ({ page, browserName }) => {
+    // Playwright Firefox resets colour-scheme emulation on navigation, so THEME_INIT_SCRIPT sees light on initial load.
+    test.skip(browserName === "firefox", "Playwright Firefox ignores emulated colour-scheme across navigation.");
     await page.addInitScript(() => localStorage.setItem("tw-theme", "system"));
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");

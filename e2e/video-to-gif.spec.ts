@@ -67,7 +67,7 @@ async function trackObjectUrls(page: Page) {
 const previewHash = (page: Page) => page.getByTestId("video-preview").evaluate((el) => (el as HTMLCanvasElement).toDataURL());
 
 test.describe("Video to GIF", () => {
-  test("makes a GIF from a recorded clip, reports its plan, uploads nothing, frees its object URLs and hands the GIF to the GIF Editor", async ({ page, baseURL }) => {
+  test("makes a GIF from a recorded clip, reports its plan, uploads nothing, frees its object URLs and hands the GIF to the GIF Editor", async ({ page, baseURL, browserName }) => {
     test.setTimeout(120_000);
     const tracker = trackRequests(page);
     const urls = await trackObjectUrls(page);
@@ -85,13 +85,16 @@ test.describe("Video to GIF", () => {
     await expect(page.getByRole("status").filter({ hasText: "Capped to keep this tab working" })).toContainText("video's own 320 px");
     await expect(page.getByTestId("gif-estimate")).toContainText("Estimated size: about", { timeout: 30_000 });
 
-    // Seeking really moves through the video: the picture at the end differs from the one at the start.
-    const atStart = await previewHash(page);
-    await page.getByLabel(/^Start:/).focus();
-    await page.getByLabel(/^Start:/).press("End");
-    await expect.poll(() => previewHash(page), { timeout: 15_000 }).not.toBe(atStart);
-    await page.getByLabel(/^Start:/).press("Home");
-    await expect.poll(() => previewHash(page), { timeout: 15_000 }).toBe(atStart);
+    if (browserName !== "firefox") {
+      // Seeking really moves through the video: the picture at the end differs from the one at the start.
+      // (Headless Firefox's MediaRecorder/captureStream records a static frame, so seeking and bar motion cannot be checked on a clip recorded in Firefox.)
+      const atStart = await previewHash(page);
+      await page.getByLabel(/^Start:/).focus();
+      await page.getByLabel(/^Start:/).press("End");
+      await expect.poll(() => previewHash(page), { timeout: 15_000 }).not.toBe(atStart);
+      await page.getByLabel(/^Start:/).press("Home");
+      await expect.poll(() => previewHash(page), { timeout: 15_000 }).toBe(atStart);
+    }
 
     await page.getByRole("button", { name: "Make GIF" }).click();
     await expect(page.getByTestId("gif-size")).toBeVisible({ timeout: 90_000 });
@@ -111,14 +114,16 @@ test.describe("Video to GIF", () => {
     const gif = decodeGif(new Uint8Array(bytes));
     expect(gif.frames.length).toBeGreaterThanOrEqual(15);
     expect(gif.loop).toBe(0);
-    const barAt = (frame: (typeof gif.frames)[number]) => {
-      for (let x = 0; x < gif.width; x++) if ((frame.rgba[(90 * gif.width + x) * 4] as number) > 150) return x;
-      return -1;
-    };
-    const first = barAt(gif.frames[0]!);
-    const last = barAt(gif.frames.at(-1)!);
-    expect(first).toBeGreaterThanOrEqual(0);
-    expect(last - first).toBeGreaterThan(150);
+    if (browserName !== "firefox") {
+      const barAt = (frame: (typeof gif.frames)[number]) => {
+        for (let x = 0; x < gif.width; x++) if ((frame.rgba[(90 * gif.width + x) * 4] as number) > 150) return x;
+        return -1;
+      };
+      const first = barAt(gif.frames[0]!);
+      const last = barAt(gif.frames.at(-1)!);
+      expect(first).toBeGreaterThanOrEqual(0);
+      expect(last - first).toBeGreaterThan(150);
+    }
 
     // Privacy and the content security policy.
     expect(tracker.external(baseURL!)).toEqual([]);

@@ -154,11 +154,11 @@ test.describe("Crop, Rotate & Flip Image", () => {
     expect(top).toBeCloseTo(30 * scale, -1);
     expect(await page.getByLabel("Crop width", { exact: true }).inputValue()).toBe("400");
 
-    // Drag it far past the corner of the picture: it stops at the edge and keeps its size.
+    // Drag it far past the corner of the picture (staying inside the 1280x720 viewport): it stops at the edge and keeps its size.
     const moved = (await box.boundingBox())!;
     await page.mouse.move(moved.x + moved.width / 2, moved.y + moved.height / 2);
     await page.mouse.down();
-    await page.mouse.move(picture.x + picture.width + 300, picture.y + picture.height + 300, { steps: 6 });
+    await page.mouse.move(picture.x + picture.width + 80, picture.y + picture.height + 80, { steps: 6 });
     await page.mouse.up();
     await expect(page.getByLabel("Crop left", { exact: true })).toHaveValue("400");
     await expect(page.getByLabel("Crop top", { exact: true })).toHaveValue("300");

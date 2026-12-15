@@ -85,3 +85,58 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  e2e-firefox:
+    name: End-to-end tests (Firefox)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dlx playwright install --with-deps firefox
+      - name: Run Firefox end-to-end suite
+        env:
+          E2E_BROWSERS: firefox
+        run: pnpm exec playwright test --project=firefox
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-report-firefox
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  docker:
+    name: Container image
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build container image
+        run: docker build --build-arg NEXT_BUILD_CPUS=2 -t toolwright-ci .
+      - name: Smoke-test moderation CLI
+        run: docker run --rm toolwright-ci node migrator/moderate.mjs help
+      - name: Smoke-test web server
+        run: |
+          docker run -d --name toolwright-smoke -p 3000:3000 toolwright-ci
+          trap 'docker logs toolwright-smoke || true; docker rm -f toolwright-smoke >/dev/null 2>&1 || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:3000/; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          home_code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/)
+          tool_code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/tools/merge-pdf)
+          echo "GET / -> $home_code, GET /tools/merge-pdf -> $tool_code"
+          test "$home_code" = "200"
+          test "$tool_code" = "200"

@@ -62,7 +62,8 @@ test.describe("Image to Markdown", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test("takes a screenshot pasted onto the page", async ({ page }) => {
+  test("takes a screenshot pasted onto the page", async ({ page, browserName }) => {
+    test.skip(browserName === "firefox", "Firefox drops clipboardData on synthetic ClipboardEvent paste events.");
     await page.goto("/tools/image-to-markdown");
     const png = (await documentImage(page)).toString("base64");
     // The listener is attached once the page has hydrated, so paste until it is picked up.

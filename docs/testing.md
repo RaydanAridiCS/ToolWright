@@ -113,6 +113,17 @@ WebKit build is not Safari. Known differences, handled in the specs and not in t
   Three specs skip, and one spec checks the page says the photos were kept.
 - Tab skips links, as Safari does by default; the focus spec checks the first stop and its ring instead.
 
+### Running the specs in Firefox
+
+Off locally by default; CI runs the full `firefox` project via `E2E_BROWSERS=firefox pnpm exec playwright test --project=firefox`.
+Known Playwright Firefox harness limits, handled in the specs and not in the app:
+
+- `emulateMedia({ colorScheme: "dark" })` resets across navigation, so the initial `"match system"` dark-theme spec skips in Firefox.
+- Untrusted `new ClipboardEvent("paste", { clipboardData })` events lose `clipboardData` in Firefox, so the screenshot paste spec skips and the Markdown Table Generator spec fills cells directly instead.
+- `context.setOffline(true)` still reaches `localhost` in Playwright Firefox, so the uncached-page offline fallback spec skips.
+- Headless Firefox's `MediaRecorder` + `captureStream` clip records a static frame, so the first `video-to-gif` spec skips the seek-preview and bar-motion checks in Firefox while still checking the plan, encoding, download, axe and object URL cleanup.
+- Playwright Firefox drops mouse moves outside the viewport to `(0, 0)`, so the `image-crop` drag-past-edge check stops 80 px past the picture rather than 300 px.
+
 ### Writing a privacy-sensitive test
 
 ```ts

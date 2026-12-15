@@ -20,7 +20,9 @@ test.describe("offline support", () => {
     await context.setOffline(false);
   });
 
-  test("pages that were never opened fall back to the offline page", async ({ page, context }) => {
+  test("pages that were never opened fall back to the offline page", async ({ page, context, browserName }) => {
+    // Playwright Firefox's setOffline(true) still reaches localhost, so uncached navigations load from the server instead of falling back.
+    test.skip(browserName === "firefox", "Playwright Firefox still reaches localhost when setOffline(true) is active.");
     await page.goto("/");
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.reload();
