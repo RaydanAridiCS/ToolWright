@@ -163,6 +163,19 @@ describe("HeroBench (universal drop anything intake)", () => {
     expect(screen.getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/tools/json-formatter");
   });
 
+  it("detects text that was typed before the page's scripts started", async () => {
+    // The server-rendered box can be typed into before React attaches; no change event comes for that text afterwards.
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(<HeroBench />);
+    container.querySelector("textarea")!.value = '{"typed":"early"}';
+    const view = render(<HeroBench />, { container, hydrate: true });
+    expect(await within(container).findByText("JSON")).toBeInTheDocument();
+    expect(within(container).getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/tools/json-formatter");
+    view.unmount();
+    container.remove();
+  });
+
   it("every tool slug suggested by the detector exists in the live registry", () => {
     const fileCases = [
       [{ name: "a.pdf", type: "application/pdf", size: 100 }],

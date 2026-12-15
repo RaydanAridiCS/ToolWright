@@ -88,6 +88,7 @@ export function HeroBench() {
   const inputId = useId();
   const pasteId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
 
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -120,6 +121,12 @@ export function HeroBench() {
     setPastedText(value);
     setDetected(detectPastedText(value));
   }, []);
+
+  // Text typed or pasted before the page's scripts started is already in the box, but no change event will come for it.
+  useEffect(() => {
+    const early = pasteRef.current?.value ?? "";
+    if (early !== "") handleTextChange(early);
+  }, [handleTextChange]);
 
   const clear = useCallback(() => {
     setFiles([]);
@@ -257,6 +264,7 @@ export function HeroBench() {
               </label>
               <Textarea
                 id={pasteId}
+                ref={pasteRef}
                 rows={2}
                 value={pastedText}
                 onChange={(e) => handleTextChange(e.target.value)}
