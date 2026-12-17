@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Can I edit the recognized words?", answer: "This tool adds searchable text without changing the visible scan. To review and edit extracted plain text, use Image to Text. This does not convert the document to Word." },
   ],
   nextStep: { slug: "pdf-to-text", text: "Extract the text from your searchable PDF as a plain text file." },
-  related: ["image-to-text", "pdf-to-text", "compress-pdf", "split-pdf"],
+  related: ["image-to-text", "photo-to-scanned-pdf", "pdf-to-text", "compress-pdf", "split-pdf"],
 });

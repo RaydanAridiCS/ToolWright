@@ -122,6 +122,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "pdf-watermark": () => import("./tools/pdf-watermark/Tool"),
   "pdf417-generator": () => import("./tools/pdf417-generator/Tool"),
   "percentage-calculator": () => import("./tools/percentage-calculator/Tool"),
+  "photo-to-scanned-pdf": () => import("./tools/photo-to-scanned-pdf/Tool"),
   "port-numbers": () => import("./tools/port-numbers/Tool"),
   "powerpoint-to-markdown": () => import("./tools/powerpoint-to-markdown/Tool"),
   "prime-factors": () => import("./tools/prime-factors/Tool"),

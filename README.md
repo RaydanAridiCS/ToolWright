@@ -30,12 +30,12 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-178 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+179 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
 | **Developer** | 39 | JSON formatter & validator, JSON diff, JWT decoder and signer, regex tester, cron explainer, SQL formatter, Unix timestamp converter, JSON to TypeScript, XML formatter, IP & subnet calculator, Mermaid editor, SVG sanitizer, SVG to React |
-| **PDF** | 36 | Merge, split, compress, rotate, crop, organize, edit, sign, redact, protect and unlock, fill forms, compare, flatten, sanitize, grayscale, N-up, booklet, page numbers, watermark, searchable PDF (OCR), PDF to Word, images and text |
+| **PDF** | 37 | Merge, split, compress, rotate, crop, organize, edit, sign, redact, protect and unlock, fill forms, compare, flatten, sanitize, grayscale, N-up, booklet, page numbers, watermark, photos of paper to a scanned PDF, searchable PDF (OCR), PDF to Word, images and text |
 | **Calculators** | 16 | Units, percentages, dates, time zones, loans and mortgages, compound interest, number bases, salary to hourly |
 | **Image** | 22 | Compressor, compress to a target size, converter, resizer, crop / rotate / flip, hide parts of an image, combine images, passport photos, EXIF viewer and remover, image to text (OCR), compare two images, SVG to PNG, image to SVG, GIF maker and editor, APNG maker |
 | **Markdown** | 13 | PDF, Word, PowerPoint, HTML, CSV, JSON and images to Markdown, Markdown to PDF and Word, Markdown preview, table generator, AI token counter, clean text for AI |

@@ -14,7 +14,7 @@ const LOADS_ON_FIRST_USE: ReadonlySet<string> = new Set(
   image-to-markdown image-to-svg image-to-text images-to-pdf insert-pdf-pages invoice-generator javascript-formatter
   json-to-markdown markdown-to-pdf markdown-to-word merge-pdf mermaid-editor ocr-pdf passport-photo-maker pdf-booklet pdf-header-footer
   pdf-metadata-editor pdf-n-up pdf-organizer pdf-page-numbers pdf-to-excel pdf-to-images pdf-to-markdown pdf-to-text
-  pdf-to-word pdf-watermark pdf417-generator powerpoint-to-markdown protect-pdf qr-code-scanner redact-pdf
+  pdf-to-word pdf-watermark pdf417-generator photo-to-scanned-pdf powerpoint-to-markdown protect-pdf qr-code-scanner redact-pdf
   remove-blank-pages resize-pdf rotate-pdf sanitize-pdf sign-pdf split-pdf svg-optimizer unlock-pdf unzip-files
   video-to-gif word-to-markdown word-to-pdf zip-files
   `

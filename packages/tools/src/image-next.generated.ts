@@ -20,6 +20,7 @@ export const imageNext: Readonly<Record<string, { name: string; next: readonly s
   "image-to-svg": { name: "Image to SVG", next: ["svg-optimizer", "svg-editor", "svg-recolor", "image-converter", "svg-to-png"] },
   "image-to-text": { name: "Image to Text (OCR)", next: ["whitespace-cleaner", "ocr-pdf", "pdf-to-text", "image-crop", "word-counter", "pdf-to-images", "hide-part-of-image"] },
   "passport-photo-maker": { name: "Passport Photo Maker", next: ["image-target-size", "image-crop", "image-resizer", "heic-to-jpg", "exif-remover", "images-to-pdf"] },
+  "photo-to-scanned-pdf": { name: "Photo to Scanned PDF", next: ["ocr-pdf", "images-to-pdf", "heic-to-jpg", "compress-pdf", "image-crop", "merge-pdf"] },
   "qr-code-scanner": { name: "QR Code Scanner", next: ["url-parser", "qr-code-generator", "url-cleaner", "barcode-generator"] },
   "svg-data-uri": { name: "SVG to Data URI", next: ["svg-optimizer", "svg-to-react", "image-to-base64", "base64-encoder"] },
   "svg-editor": { name: "SVG Editor", next: ["svg-optimizer", "svg-path-tools", "svg-recolor", "svg-to-png", "svg-sanitizer", "xml-formatter"] },

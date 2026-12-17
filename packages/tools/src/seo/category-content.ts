@@ -26,7 +26,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free PDF Tools: Merge, Split, Compress, Sign",
     seoDescription: "Free online PDF tools: merge, split, compress, rotate, sign and convert PDFs. No upload, no sign-up, no watermark. Files stay on your device.",
     intro: [
-      "These PDF tools do the everyday jobs: merge several files into one, split a PDF into parts, pull out or delete pages, rotate sideways scans, compress a large file, add page numbers or a watermark, sign a document, and turn pages into pictures or text.",
+      "These PDF tools do the everyday jobs: merge several files into one, split a PDF into parts, pull out or delete pages, rotate sideways scans, compress a large file, add page numbers or a watermark, sign a document, turn photos of paper into a scanned PDF, and turn pages into pictures or text.",
       "Everything runs in your browser. Your PDF is read from your disk into the page's memory, changed there and saved back to your disk, so nothing is uploaded, you do not sign up, and the results carry no watermark of ours.",
       "Because the work happens on your device, very large files are limited by your device's memory, and a few jobs have honest limits that each tool page spells out: Compress PDF cannot make a file bigger, PDF to Text cannot read a scan, and Sign PDF adds a visible signature, not a certified digital one.",
     ],

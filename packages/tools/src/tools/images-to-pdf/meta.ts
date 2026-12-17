@@ -37,5 +37,5 @@ export default defineTool({
     { question: "Which page sizes and image formats work?", answer: "JPG, PNG, WebP, GIF and BMP images work (JPG and PNG are embedded directly; others are converted to PNG first). Choose A4, US Letter, US Legal or A5 in portrait or landscape, or Fit to each image (which matches each image's own size and orientation)." },
   ],
   nextStep: { slug: "compress-pdf", text: "PDF too large? Compress it next." },
-  related: ["merge-pdf", "image-converter", "image-compressor", "compress-pdf", "combine-images"],
+  related: ["photo-to-scanned-pdf", "merge-pdf", "image-converter", "image-compressor", "compress-pdf", "combine-images"],
 });

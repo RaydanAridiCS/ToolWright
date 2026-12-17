@@ -174,6 +174,7 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
             { slug: "watermark-image", label: "Watermark & Add Text", note: "Stamp text or a logo onto the batch", handoff: true },
             { slug: "combine-images", label: "Combine Images", note: "Side by side, in a grid or as one long picture", handoff: true },
             { slug: "images-to-pdf", label: "Images to PDF", note: "Combine images into one PDF document", handoff: false },
+            { slug: "photo-to-scanned-pdf", label: "Photo to Scanned PDF", note: "Straighten photos of paper into one PDF", handoff: true },
           ]
         : [
             { slug: "image-compressor", label: "Image Compressor", note: "Shrink size with live quality preview", handoff: true },
