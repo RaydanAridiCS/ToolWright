@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Can I strip EXIF data from several photos at once?", answer: "Yes. Drop multiple photos and download them one by one or all together as a single ZIP file, all processed locally in your browser." },
   ],
   nextStep: { slug: "exif-viewer", text: "Want to see what a photo reveals first? Open it in the EXIF Viewer." },
-  related: ["exif-viewer", "heic-to-jpg", "image-compressor", "pdf-metadata-editor", "image-crop"],
+  related: ["exif-viewer", "heic-to-jpg", "image-compressor", "pdf-metadata-editor", "hide-part-of-image"],
 });

@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "pdf-metadata-editor", text: "Redacted? Check the file for leftover properties next." },
-  related: ["pdf-metadata-editor", "sign-pdf", "compress-pdf", "pdf-watermark", "crop-pdf"],
+  related: ["pdf-metadata-editor", "sign-pdf", "compress-pdf", "hide-part-of-image", "crop-pdf"],
 });

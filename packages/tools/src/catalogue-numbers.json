@@ -173,5 +173,6 @@
   "scam-message-checker": 172,
   "email-header-analyzer": 173,
   "file-type-checker": 174,
-  "excel-to-csv": 175
+  "excel-to-csv": 175,
+  "hide-part-of-image": 176
 }

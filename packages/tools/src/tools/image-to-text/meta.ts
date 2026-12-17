@@ -25,5 +25,5 @@ export default defineTool({
     { question: "Why are some words wrong?", answer: "OCR is an estimate. Use clear, upright images with strong contrast and review names and numbers carefully. Handwriting, small text and complicated tables may not read correctly. Formatting is not preserved." },
   ],
   nextStep: { slug: "whitespace-cleaner", text: "Clean up extra spaces and line breaks in the extracted text." },
-  related: ["ocr-pdf", "pdf-to-text", "image-crop", "word-counter", "pdf-to-images"],
+  related: ["ocr-pdf", "pdf-to-text", "image-crop", "word-counter", "pdf-to-images", "hide-part-of-image"],
 });

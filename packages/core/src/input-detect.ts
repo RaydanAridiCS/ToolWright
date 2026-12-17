@@ -178,6 +178,7 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
             { slug: "image-compressor", label: "Image Compressor", note: "Shrink size with live quality preview", handoff: true },
             { slug: "image-converter", label: "Image Converter", note: "Convert between JPG, PNG and WebP", handoff: true },
             { slug: "image-crop", label: "Crop & Rotate Image", note: "Crop, rotate, flip or make a round cut", handoff: true },
+            { slug: "hide-part-of-image", label: "Hide Parts of an Image", note: "Cover names, numbers or faces before sharing", handoff: true },
             { slug: "exif-remover", label: "EXIF Remover", note: "Strip GPS location and camera metadata", handoff: true },
             { slug: "qr-code-scanner", label: "QR Code Scanner", note: "Decode any QR code inside the image", handoff: true },
             { slug: "image-to-text", label: "Image to Text (OCR)", note: "Copy printed text from the image", handoff: true },

@@ -129,7 +129,7 @@ A tool that stores something in the browser (`localStorage`, IndexedDB or a cach
 `### File tools
 `
 `- Read files with `file.arrayBuffer()` and pass bytes to `core`.
-`- Wrap async work in `useJob()` (from `shared/pdf-ui`) so you get busy and error state for free.
+`- Wrap async work in `useJob()` (from `shared/pdf-ui` in a PDF tool, else from `shared/job-ui`, which does not load pdf-lib) so you get busy and error state for free.
 - Big files: ask first, refuse late. The sizes for a kind of file are in one place, `packages/core/src/file-limits.ts`, and `checkOpenSize` decides. A PDF tool that uses `usePdfSource()` has the question already. One that opens its own files uses `useBigFileGate()` and `BigFileQuestion` from `shared/big-file.tsx`, before it reads a file. Limits against trap files (page count, nesting, pixels, compression ratio) have no "Continue anyway".
 - PDF tools: load files with `usePdfSource()` and render `<PdfLoadStatus pdf={pdf} />` under the drop zone, so hand-offs, the question about big files and password-protected files work, and add the slug to `HANDOFF_TARGETS` in `shared/pdf-handoff.ts` if the tool takes one PDF. If the same settings make sense for many files, use `PdfBatchDrop` + `PdfSourceList` + `runOnAll` so people get one ZIP.
 - Text tools that can open with text from the home page box or another tool: pass `initialInput={useTextHandoff(slug)?.text}` to `TransformTool`, or use `useTextState` in place of `useShareableState` (`shared/use-text-handoff.ts`). Both keep the carried text out of the URL. Add next steps for a result to `TEXT_TARGETS` in `shared/text-handoff.ts`.

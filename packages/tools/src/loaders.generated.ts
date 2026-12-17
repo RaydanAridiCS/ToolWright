@@ -55,6 +55,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "heic-to-jpg": () => import("./tools/heic-to-jpg/Tool"),
   "hex-binary-converter": () => import("./tools/hex-binary-converter/Tool"),
   "hidden-character-finder": () => import("./tools/hidden-character-finder/Tool"),
+  "hide-part-of-image": () => import("./tools/hide-part-of-image/Tool"),
   "hide-private-data": () => import("./tools/hide-private-data/Tool"),
   "html-entities": () => import("./tools/html-entities/Tool"),
   "html-formatter": () => import("./tools/html-formatter/Tool"),
