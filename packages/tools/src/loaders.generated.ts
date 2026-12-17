@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 export type ToolLoader = () => Promise<{ default: ComponentType }>;
 
 export const toolLoaders: Record<string, ToolLoader> = {
+  "ai-image-checker": () => import("./tools/ai-image-checker/Tool"),
   "ai-text-to-word": () => import("./tools/ai-text-to-word/Tool"),
   "ai-token-counter": () => import("./tools/ai-token-counter/Tool"),
   "alternate-mix-pdf": () => import("./tools/alternate-mix-pdf/Tool"),

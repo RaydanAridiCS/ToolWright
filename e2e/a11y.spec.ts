@@ -113,6 +113,7 @@ const PAGES = [
   "/tools/hidden-character-finder",
   "/tools/ai-text-to-word",
   "/tools/hide-private-data",
+  "/tools/ai-image-checker",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

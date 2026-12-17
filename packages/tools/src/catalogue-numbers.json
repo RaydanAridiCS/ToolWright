@@ -166,5 +166,6 @@
   "zip-files": 165,
   "hidden-character-finder": 166,
   "ai-text-to-word": 167,
-  "hide-private-data": 168
+  "hide-private-data": 168,
+  "ai-image-checker": 169
 }
