@@ -4,6 +4,86 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: four tools for photos and paper
+
+- **New tool: `/tools/hide-part-of-image`.** Covers parts of a screenshot or photo with solid color or large pixels, with several pictures at once. It can find lines of text on your device and offer to cover them. The covered pixels are replaced in the saved file, and a test reads the file to check it.
+- **New tool: `/tools/combine-images`.** Puts pictures side by side, one below the other or in a grid, with space and a background color. For screenshots of one long page it finds the repeated part, shows where the two meet, and leaves it out when you say so. It shows the final size first and offers a smaller one when a browser could not draw it.
+- **New tool: `/tools/passport-photo-maker`.** Crops a photo to one of ten official sizes or your own, and measures the head on the print. Each size links to its official page with the day it was read. Saves one photo at 300 or 600 dpi, or a sheet with cutting marks for 10 × 15 cm, A4 or Letter as PDF or JPEG. The office that receives the photo decides whether it is accepted.
+- **New tool: `/tools/photo-to-scanned-pdf`.** Straightens photos of paper from four corners, evens out the light, and saves the pages in color, gray or black and white as one A4 or Letter PDF. Corners are suggested when the edges are clear. It cannot flatten a curved book page.
+
+### Added: five tools for suspicious messages and files
+
+- **New tool: `/tools/suspicious-link-checker`.** Shows the domain that decides where a link goes and the tricks in its address, without opening it.
+- **New tool: `/tools/scam-message-checker`.** Marks the signs of a scam in an English message, checks its links without opening them, and says what to do next. No score, and a message without signs can still be a scam.
+- **New tool: `/tools/email-header-analyzer`.** Shows the route of an email, the recorded SPF, DKIM and DMARC results, and which lines a sender can forge. It asks no server, so it reports what was recorded and does not check a signature itself.
+- **New tool: `/tools/file-type-checker`.** Names what a file really is from its first bytes and marks names that hide a program. It is not a virus scan.
+- **New tool: `/tools/excel-to-csv`.** Turns the sheets of an .xlsx workbook into CSV, TSV or JSON, and warns about long numbers that Excel already cut, formulas without a saved result, and texts that could run as a formula.
+
+### Added: five tools for AI texts and pictures
+
+- **New tool: `/tools/hidden-character-finder`.** Shows zero-width characters, unusual spaces, look-alike letters and messages written in invisible characters, and cleans the ones you choose.
+- **New tool: `/tools/ai-text-to-word`.** Copies an AI answer as formatted text for Word, Google Docs or an email, or as plain text without the marks.
+- **New tool: `/tools/hide-private-data`.** Replaces email addresses, card numbers, keys and the names you add with placeholders before you paste a text into an AI chat, and puts the real values back into the answer. The page lists what it can miss.
+- **New tool: `/tools/ai-image-checker`.** Reads the labels in a picture that say whether AI made or edited it. It does not check signatures and cannot see an invisible watermark, so no label proves nothing.
+- **New tool: `/tools/ai-writing-signs`.** Marks chat leftovers, hidden characters and stock phrases in an English draft, each with a reason. No score and no verdict.
+
+### Added: tools for documents, photos, video and sound
+
+- **New tool: `/tools/word-to-pdf`.** Turns .docx files into PDFs with selectable text, headings, lists, simple tables, pictures, links and bookmarks. The text is laid out again, so exact fonts, columns, headers and footers are not kept.
+- **New tool: `/tools/pdf-to-excel`.** Finds aligned tables in a PDF, lets you check and correct the columns, and saves CSV or Excel files. Leading zeros stay.
+- **New tool: `/tools/heic-to-jpg`.** Converts iPhone HEIC photos to JPG or PNG, many at once, and removes the location data unless you keep it.
+- **New tool: `/tools/video-to-gif`.** Makes an animated GIF from a part of a video that your browser can play.
+- **New tool: `/tools/audio-trimmer`.** Cuts a recording, changes its volume, fades it in and out, and saves it as WAV. It does not write MP3.
+
+### Added: contact page, problem reports and your saved data
+
+- **Contact page.** `/contact` says where to report a broken tool, suggest a new one, report a security problem in private, or ask about work. Nothing on it sends anything by itself.
+- **Report a problem.** Every tool page and the page shown after a crash have a link that opens a short report. You read it, change it and send it yourself with a GitHub account. It holds the page, the browser, the window size and what you write into it. It never holds what you put into the tool or the part of the address after #, and the text of an error is added only when you ask for it.
+- **Your data.** `/your-data` lists what this browser has stored for the site: favorites, recent tools, settings. Delete one thing or everything, undo it, or save it as a file to open on another device.
+
+### Improved: bigger files, with a question first
+
+- **PDFs of up to 300 MB** (200 MB before). Before a PDF of more than 100 MB is opened, or more than 50 MB on a small device, the page says that it can be slow or run out of memory and asks whether to go on. The limits against files built to exhaust a browser are unchanged.
+- The same question comes before a big file in the tools that join several PDFs, Encrypt & Decrypt File and Unlock PDF.
+
+### Improved: the home page and search
+
+- **Paste or drop first.** The home page starts with one box. Paste a text or drop a file, and it suggests the tools that fit. A file opens in the tool you choose, and now a pasted text does too. The text goes there in memory, never in the address or in storage.
+- **Typing in the box** no longer swaps it for the suggestions after the first key. They update after a pause.
+- **From one text tool to the next.** A result can go on to another text tool without copying it.
+- **Search** forgives typing mistakes and filler words, and also finds guides and unit conversion pages. The list of tools loads when search is opened, not on every page: the JavaScript that every page loads went from 319.9 to 173.9 KB compressed, the new problem report included.
+- **Catalogue numbers.** Every tool has a fixed number that does not change when tools are added. Audio and video, and Security, are new drawers.
+
+### Improved: working offline
+
+- Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.
+- The line under each tool says the truth about it: some tools work offline once opened, others only after their first use, because they load a part when you first need it. Text-to-Speech depends on the voices of your device.
+
+### Improved: Arabic and Hebrew on PDF pages
+
+- Watermark PDF, the text boxes of Edit PDF, and Fill PDF Form print joined Arabic and Hebrew letters.
+- Markdown to PDF sets Arabic and Hebrew from right to left in paragraphs, lists, quotes and tables.
+
+### Improved: facts on the pages
+
+- The most used tools have "Good to know" and "Common uses" sections, and tool pages show the day they were last updated.
+- **Comparison pages** at `/compare` set Toolwright next to other services, with a source link and a date for each statement. They were checked again on 15 December and corrected.
+- **New guide** on how to see whether an online tool uploads your file, with our own measurements.
+- EXIF Remover removes Content Credentials from JPEG, PNG and WebP by default, with a switch to keep them.
+- Image tools load less code: about 220 KB compressed instead of 365, and the GIF tools about 200 KB instead of 555. The size budgets were lowered to match.
+
+### Fixed
+
+- **A file made with old settings** no longer appears when you change something while the file is still being made. This could happen in the tools that make PDFs and pictures.
+- **Text-to-Speech** said that nothing is sent to a third party. Some browsers offer voices that send the text to an online service, and the page now says so.
+- **Dark theme:** the accessibility tests now really run in it. Contrast was repaired in the SVG preview, Mermaid Editor and Salary and Hourly Pay Converter.
+- **Number Base Converter:** the custom base field can be typed in normally.
+- **Page not found** has a search button. The menu on phones moves the keyboard focus in and out correctly, recently used tools can be cleared, and the browser's own bar follows the theme.
+- **JWT Decoder** accepts a token that starts with "Bearer".
+- **Video to GIF** reads the real length of some MP4 files in Firefox and stops cleanly when you cancel.
+- **Audio Trimmer** keeps the sample rate of the file.
+- Several descriptions that did not match what the tool does were corrected.
+
 ### Added: CI quality gates
 
 - **Size budgets.** `pnpm run check:bundle` (`scripts/check-bundle-size.mjs`) reads the production build and fails when the JavaScript every page loads, or the JavaScript a tool page loads before the tool is usable, grows past its budget. Tools that load a heavy library as part of their first screen (the PDF tools, the SQL Formatter) have their own budget and a reason. New `bundle-size` job in CI.
