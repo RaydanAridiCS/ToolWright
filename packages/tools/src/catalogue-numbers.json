@@ -171,5 +171,6 @@
   "ai-writing-signs": 170,
   "suspicious-link-checker": 171,
   "scam-message-checker": 172,
-  "email-header-analyzer": 173
+  "email-header-analyzer": 173,
+  "file-type-checker": 174
 }

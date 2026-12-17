@@ -30,7 +30,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-173 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+174 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
@@ -45,7 +45,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 | **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |
 | **Data converters** | 3 | JSON to CSV, JSON to YAML, CSV delimiters |
 | **Audio and video** | 3 | Audio trimmer and WAV converter, video to GIF, text-to-speech |
-| **Security** | 7 | Passwords and passphrases, encrypting files and text |
+| **Security** | 8 | Passwords and passphrases, encrypting files and text |
 
 See the [full catalogue](docs/tools.md). Missing something? [Request a tool](https://toolwright.com/requests) or build it.
 

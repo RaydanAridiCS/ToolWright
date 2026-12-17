@@ -41,6 +41,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "extract-pdf-pages": () => import("./tools/extract-pdf-pages/Tool"),
   "favicon-generator": () => import("./tools/favicon-generator/Tool"),
   "fetch-to-curl": () => import("./tools/fetch-to-curl/Tool"),
+  "file-type-checker": () => import("./tools/file-type-checker/Tool"),
   "fill-pdf-form": () => import("./tools/fill-pdf-form/Tool"),
   "find-and-replace": () => import("./tools/find-and-replace/Tool"),
   "flatten-pdf": () => import("./tools/flatten-pdf/Tool"),

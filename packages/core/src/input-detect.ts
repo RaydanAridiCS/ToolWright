@@ -4,6 +4,8 @@
  * and suggests the best matching Toolwright tools.
  */
 
+import { sniffFileKind } from "./file-signatures";
+
 export type DetectedInputKind =
   | "pdf"
   | "image-raster"
@@ -61,45 +63,23 @@ export interface DroppedFileProbe {
   textSample?: string;
 }
 
-const ASCII = new TextDecoder("ascii", { fatal: false });
-
 function extOf(name: string): string {
   const dot = name.lastIndexOf(".");
   return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
 }
 
-function sniffMagic(head?: Uint8Array): DetectedInputKind | null {
-  if (!head || head.length < 4) return null;
-  // %PDF-
-  if (head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46) return "pdf";
-  // PNG
-  if (head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) return "image-raster";
-  // JPEG
-  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return "image-raster";
-  // GIF87a / GIF89a
-  if (head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x38) return "image-gif";
-  // BMP
-  if (head[0] === 0x42 && head[1] === 0x4d) return "image-raster";
-  // WebP: RIFF....WEBP
-  if (
-    head.length >= 12 &&
-    head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 &&
-    head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50
-  ) {
-    return "image-raster";
-  }
-  // ISO BMFF (HEIC / HEIF / AVIF): ....ftyp<brand>
-  if (head.length >= 12 && head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70) {
-    const brand = ASCII.decode(head.subarray(8, Math.min(head.length, 24))).toLowerCase();
-    if (/heic|heix|hevc|hevx|mif1|msf1/.test(brand)) return "image-heic";
-    if (/avif|avis/.test(brand)) return "image-raster";
-  }
-  // Legacy OLE2 Compound Document (.doc / .xls / .ppt)
-  if (head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11 && head[3] === 0xe0) return "word-legacy-doc";
-  // ZIP magic (could be .zip or .docx — caller disambiguates by extension)
-  if (head[0] === 0x50 && head[1] === 0x4b && (head[2] === 0x03 || head[2] === 0x05 || head[2] === 0x07)) return "zip";
+/** What this box calls the types it knows. The signatures are shared with the File Type Checker. */
+const KIND_OF: Readonly<Record<string, DetectedInputKind>> = {
+  pdf: "pdf",
+  png: "image-raster", jpeg: "image-raster", bmp: "image-raster", webp: "image-raster", avif: "image-raster",
+  gif: "image-gif",
+  heic: "image-heic",
+  ole: "word-legacy-doc",
+  zip: "zip", // also .docx; the ending tells them apart
+};
 
-  return null;
+function sniffMagic(head?: Uint8Array): DetectedInputKind | null {
+  return (head && KIND_OF[sniffFileKind(head)?.id ?? ""]) ?? null;
 }
 
 function classifySingleFile(file: DroppedFileProbe): { kind: DetectedInputKind; label: string } {
