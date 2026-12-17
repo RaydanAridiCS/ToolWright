@@ -18,7 +18,7 @@ export default defineTool({
   icon: PenLine,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "One PDF of up to 200 MB and 5,000 pages. A password-protected file asks for its password." },
+    { label: "Limits", text: "One PDF of up to 300 MB and 5,000 pages. A password-protected file asks for its password." },
     { label: "Not digital", text: "This places a picture of your signature. It is not a digital or cryptographic signature, and a PDF that is already digitally signed gets a warning that its signature will break." },
     { label: "Signature", text: "Draw it, type a name in one of three styles that use fonts installed on your device, or upload a PNG, JPEG or WebP of up to 20 MB. Ink is black, blue or green." },
     { label: "Placement", text: "Drag it on the page preview, with a width of 5% to 90% of the page. Put it on this page, the last page, every page or a list such as 1, 3-5." },

@@ -6,6 +6,7 @@ import { isPdf } from "@toolwright/core/pdf";
 import { decryptPdf, PdfPasswordError, readPdfSecurity, type PdfSecurity } from "@toolwright/core/pdf-crypto";
 import { DownloadResult, JobError, RunButton, runOnAll, useJob, type BatchOutput } from "../../shared/pdf-ui";
 import { PasswordField } from "../../shared/password-field";
+import { BigFileQuestion, useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
 
 interface Item {
@@ -32,9 +33,8 @@ export default function Tool() {
   const [loading, setLoading] = useState(false);
   const job = useJob<BatchOutput>();
 
-  const add = async (files: File[]) => {
+  const read = async (files: File[]) => {
     job.reset();
-    setLoadError(null);
     setLoading(true);
     const added: Item[] = [];
     const problems: string[] = [];
@@ -48,8 +48,13 @@ export default function Tool() {
       }
     }
     setItems((current) => [...current, ...added]);
-    if (problems.length) setLoadError(problems.join(" "));
+    if (problems.length) setLoadError((current) => [current, ...problems].filter(Boolean).join(" "));
     setLoading(false);
+  };
+  const gate = useBigFileGate();
+  const add = (files: File[]) => {
+    const refused = gate.admit(files, (fitting) => void read(fitting), items.reduce((sum, item) => sum + item.file.size, 0));
+    setLoadError(refused.length > 0 ? refused.join(" ") : null);
   };
 
   const protectedItems = items.filter((i) => i.security);
@@ -86,9 +91,11 @@ export default function Tool() {
         hint="Your PDF and password stay in this tab. Nothing is uploaded."
         disabled={loading}
         onReject={setLoadError}
-        onFiles={(files) => void add(files)}
+        maxSizeMB={Infinity}
+        onFiles={add}
       />
       {loadError ? <Alert tone="error">{loadError}</Alert> : null}
+      <BigFileQuestion gate={gate} />
       {plain.length ? (
         <Alert tone="info">
           {plain.length === 1 ? `${plain[0]!.file.name} has` : `${plain.length} files have`} no password or restrictions, so there is nothing to remove{protectedItems.length ? "; they are left out" : ""}.

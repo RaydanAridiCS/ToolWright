@@ -8,9 +8,19 @@ import { QR_SCAN_LIMITS } from "./qr-code-scanner";
 
 const MB = 1024 * 1024;
 
+/**
+ * PDF sizes. Every PDF tool reads them from here. Above `warnBytes` the visitor is asked before the file is read, on a
+ * small device from `smallDeviceWarnBytes` on. Above `maxBytes` one file is refused, on every device.
+ */
+export const PDF_SIZES = {
+  warnBytes: 100 * MB,
+  smallDeviceWarnBytes: 50 * MB,
+  maxBytes: 300 * MB,
+} as const;
+
 export const FILE_LIMITS = {
   pdf: {
-    maxBytes: 250 * MB,
+    maxBytes: PDF_SIZES.maxBytes,
     maxPages: 5_000,
     maxNestingDepth: 200,
   },
@@ -67,6 +77,57 @@ export const FILE_LIMITS = {
 } as const;
 
 export type FileKind = "pdf" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
+
+export interface LimitCheck {
+  /** Set when the file must not be processed. */
+  refuse?: string;
+  /** Set when it can be processed but may be slow. */
+  warn?: string;
+}
+
+/** What the browser tells about the device. Both are hints: they move the warning and never refuse a file. */
+export interface DeviceHint {
+  /** `navigator.deviceMemory`, rounded by the browser. Missing in Firefox and Safari. */
+  memoryGB?: number;
+  /** The main pointer is a finger. Used only when the memory is not known. */
+  coarsePointer?: boolean;
+}
+
+export function isSmallDevice({ memoryGB, coarsePointer }: DeviceHint): boolean {
+  return memoryGB === undefined ? coarsePointer === true : memoryGB <= 4;
+}
+
+/** "240 MB", "300.4 MB". One decimal, and only when it says something. */
+export function formatMegabytes(bytes: number): string {
+  return `${(Math.ceil((bytes / MB) * 10) / 10).toString()} MB`;
+}
+
+/**
+ * Asked before files are read into memory. `sizes` are the new files, `openBytes` is what the tool already holds: the
+ * warning counts them together, the refusal looks at each file alone.
+ */
+export function checkOpenSize(kind: "pdf", sizes: readonly number[], device: DeviceHint = {}, openBytes = 0): LimitCheck {
+  const limits = { pdf: PDF_SIZES }[kind];
+  const largest = Math.max(0, ...sizes);
+  if (largest > limits.maxBytes) {
+    return { refuse: `This file is ${formatMegabytes(largest)}. A PDF can be up to ${formatMegabytes(limits.maxBytes)} here. Split it or make it smaller with a program on your computer first.` };
+  }
+  const total = sizes.reduce((sum, size) => sum + size, openBytes);
+  const big = isSmallDevice(device) ? total >= limits.smallDeviceWarnBytes : total > limits.warnBytes;
+  if (!big) return {};
+  const what = sizes.length === 1 && openBytes === 0 ? `This is a big file (${formatMegabytes(total)}).` : `Together these files are big (${formatMegabytes(total)}).`;
+  return { warn: `${what} Your device may slow down, or this tab may crash. Save your other work first.` };
+}
+
+const OUT_OF_MEMORY = /array buffer allocation failed|^out of memory$|allocation size overflow|invalid (?:typed )?array (?:buffer )?length|invalid string length|length out of range of buffer|could not allocate memory/i;
+
+/** True for the errors browsers report when a script asks for more memory than there is. A crash of the tab reports nothing. */
+export function isOutOfMemory(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return OUT_OF_MEMORY.test(message.trim());
+}
+
+export const OUT_OF_MEMORY_MESSAGE = "The browser ran out of memory. Close other tabs and try again, or use a smaller file.";
 
 export class FileLimitError extends Error {
   constructor(message: string) {

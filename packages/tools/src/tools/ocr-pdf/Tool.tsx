@@ -10,7 +10,7 @@ import { errorMessage, pluralize } from "../../shared/format";
 interface Result { data: Uint8Array; skipped: number; empty: number; recognized: number; pages: number }
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePdfSource({ checkSize: checkOcrFile });
   const [language, setLanguage] = useState<OcrLanguage>("eng");
   const [skipExistingText, setSkipExistingText] = useState(true);
   const [progress, setProgress] = useState<OcrProgress | null>(null);

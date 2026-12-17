@@ -102,7 +102,7 @@ test.describe("tool pages without JavaScript", () => {
     expect(text).toContain("Common uses");
     expect(text.indexOf("How to use Compress PDF")).toBeLessThan(text.indexOf("Good to know"));
     expect(text.indexOf("Common uses")).toBeLessThan(text.indexOf("Frequently asked questions"));
-    expect(text).toContain("One PDF of up to 200 MB");
+    expect(text).toContain("One PDF of up to 300 MB");
     const other = strip(await html(request, "/tools/subnet-calculator"));
     expect(other).not.toContain("Good to know");
     expect(other).not.toContain("Common uses");

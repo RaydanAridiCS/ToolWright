@@ -154,7 +154,7 @@ function ColumnBoundaryEditor({
 }
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePdfSource({ checkSize: checkWordFile });
   const [items, setItems] = useState<ReviewTable[]>([]);
   const [emptyPages, setEmptyPages] = useState(0);
   const [totalPages, setTotalPages] = useState(0);

@@ -91,7 +91,7 @@ describe("PDF and image guide worked examples", () => {
     expect(text).toContain("JPG");
     expect(text).toContain("WebP");
     expect(PAGE_IMAGE_LIMITS).toMatchObject({
-      maxFileBytes: 200 * 1024 * 1024,
+      maxFileBytes: 300 * 1024 * 1024,
       maxPages: 500,
       maxPagePixels: 16_000_000,
       maxTotalBytes: 400 * 1024 * 1024,

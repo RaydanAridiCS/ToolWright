@@ -79,7 +79,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Limits worth knowing",
         blocks: [
-          { type: "ul", items: ["Password-protected PDFs ask for their password and are opened in your browser; the compressed copy is saved without a password.", "A digitally signed PDF can be compressed, but any change makes its signature invalid.", "Files up to 200 MB are accepted, and up to 1,000 pages for Smallest file, because a browser tab has limited memory.", "Compression is not magic: a PDF that is already small or has no images may not shrink at all."] },
+          { type: "ul", items: ["Password-protected PDFs ask for their password and are opened in your browser; the compressed copy is saved without a password.", "A digitally signed PDF can be compressed, but any change makes its signature invalid.", "Files up to 300 MB are accepted, and up to 1,000 pages for Smallest file, because a browser tab has limited memory.", "Compression is not magic: a PDF that is already small or has no images may not shrink at all."] },
           { type: "p", text: "If a file is too large to handle, split it into parts, compress each part and merge them again." },
           { type: "tool", slug: "split-pdf", text: "Split a large PDF into parts first." },
         ],
@@ -770,7 +770,7 @@ export const GUIDES: Guide[] = [
         heading: "JPG, PNG or WebP — and browser memory limits",
         blocks: [
           { type: "p", text: "Resolution is only half of file size; format matters just as much. PDF to Images exports three formats: PNG (lossless, sharpest for text and diagrams, largest files), JPG (lossy, smaller files with a quality slider from 40 to 100, default 90), and WebP (usually the smallest lossy files)." },
-          { type: "ul", items: ["Choose JPG or WebP at 150 DPI and quality 80 to 90 when you need readable pages under an email attachment limit.", "Choose PNG at 150 or 200 DPI for diagrams, CAD drawings or crisp small text where JPEG artifacts would stand out.", "PDF to Images caps each page at 16 million pixels so huge architectural posters do not exhaust browser memory (for example, an A1 poster at 300 DPI is scaled down automatically with a note). Runs also cap at 200 MB input, 500 pages per run and 400 MB total output."] },
+          { type: "ul", items: ["Choose JPG or WebP at 150 DPI and quality 80 to 90 when you need readable pages under an email attachment limit.", "Choose PNG at 150 or 200 DPI for diagrams, CAD drawings or crisp small text where JPEG artifacts would stand out.", "PDF to Images caps each page at 16 million pixels so huge architectural posters do not exhaust browser memory (for example, an A1 poster at 300 DPI is scaled down automatically with a note). Runs also cap at 300 MB input, 500 pages per run and 400 MB total output."] },
           { type: "p", text: "If you exported high-resolution images and later need smaller copies for an upload form, run the finished pictures through Image Compressor without re-rendering the PDF." },
           { type: "tool", slug: "image-compressor", text: "Shrink exported JPG, PNG or WebP images further in batch." },
         ],

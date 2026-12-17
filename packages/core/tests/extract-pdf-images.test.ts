@@ -73,7 +73,7 @@ async function makeImagePdf(options: { jpeg?: boolean; png?: boolean; pages?: nu
 describe("checkFileSize", () => {
   it("accepts ordinary files and refuses huge ones", () => {
     expect(checkFileSize(2 * MB)).toEqual({});
-    expect(checkFileSize(EXTRACT_PDF_IMAGES_LIMITS.maxFileBytes + 1).refuse).toMatch(/200 MB/);
+    expect(checkFileSize(EXTRACT_PDF_IMAGES_LIMITS.maxFileBytes + 1).refuse).toMatch(/300 MB/);
   });
 });
 

@@ -18,7 +18,7 @@ export default defineTool({
   icon: Merge,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "Each PDF can be up to 200 MB and 5,000 pages. Page thumbnails are drawn when there are 20 files or fewer." },
+    { label: "Limits", text: "Each PDF can be up to 300 MB and 5,000 pages, with a warning when all files together are over 100 MB. Page thumbnails are drawn when there are 20 files or fewer." },
     { label: "Protected files", text: "A PDF that only restricts printing or copying opens automatically. A password-protected file asks for its password." },
     { label: "Pages", text: "Take pages from each file with ranges such as 1-3, 5, or last, or arrange single pages across files, turning or removing them." },
     { label: "Kept", text: "A bookmark per file and each file's own bookmarks are on by default, and forms stay fillable. If two files share a field name, the second is renamed with _2." },

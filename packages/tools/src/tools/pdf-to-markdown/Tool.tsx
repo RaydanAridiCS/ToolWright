@@ -14,7 +14,7 @@ import { errorMessage, formatInt, pluralize } from "../../shared/format";
 interface Result { markdown: string; stats: PdfMarkdownStats; ocrPages: number; emptyPages: number }
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePdfSource({ checkSize: checkWordFile });
   const [mode, setMode] = useState<WordReadMode>("auto");
   const [language, setLanguage] = useState<OcrLanguage>("eng");
   const [detectTables, setDetectTables] = useState(true);

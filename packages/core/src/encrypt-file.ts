@@ -28,6 +28,8 @@ export const ENCRYPT_LIMITS = {
   maxChunkBytes: 16 * MB,
   defaultChunkBytes: 1 * MB,
   maxFileBytes: 250 * MB,
+  /** The format adds a header and 16 bytes to every block, so an encrypted file may be a little larger. */
+  maxEncryptedBytes: 258 * MB,
   maxTextChars: 2_000_000,
 } as const;
 
@@ -313,8 +315,8 @@ export async function decryptBytes(
   options: DecryptOptions = {},
 ): Promise<Uint8Array> {
   if (!password) throw new CryptoFormatError("Enter the password to decrypt.");
-  if (encrypted.length > ENCRYPT_LIMITS.maxFileBytes + 8 * MB) {
-    throw new CryptoFormatError(`File exceeds the ${Math.round(ENCRYPT_LIMITS.maxFileBytes / MB)} MB browser limit.`);
+  if (encrypted.length > ENCRYPT_LIMITS.maxEncryptedBytes) {
+    throw new CryptoFormatError(`File exceeds the ${Math.round(ENCRYPT_LIMITS.maxEncryptedBytes / MB)} MB browser limit.`);
   }
 
   const header = inspectEncryptedHeader(encrypted);

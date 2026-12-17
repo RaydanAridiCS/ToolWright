@@ -61,7 +61,7 @@ describe("checkRun", () => {
     expect(checkRun(1000, PAGE_IMAGE_LIMITS.maxPages + 1).refuse).toMatch(/At most 500/);
   });
   it("refuses huge files and empty selections", () => {
-    expect(checkRun(300 * 1024 * 1024, 1).refuse).toMatch(/300 MB/);
+    expect(checkRun(301 * 1024 * 1024, 1).refuse).toMatch(/301 MB.*300 MB/);
     expect(checkRun(10, 0).refuse).toMatch(/No pages/);
   });
 });

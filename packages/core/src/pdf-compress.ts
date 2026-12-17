@@ -8,6 +8,7 @@
  */
 
 import { PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, decodePDFRawStream } from "pdf-lib";
+import { formatMegabytes, PDF_SIZES, type LimitCheck } from "./file-limits";
 import { loadPdf, PdfError } from "./pdf";
 
 /* ----------------------------------------------------------------------------------------------- */
@@ -88,7 +89,7 @@ const MB = 1024 * 1024;
 export const COMPRESS_LIMITS = {
   warnBytes: 50 * MB,
   warnPages: 200,
-  maxBytes: 200 * MB,
+  maxBytes: PDF_SIZES.maxBytes,
   maxSmallestPages: 1000,
   /** Largest canvas drawn for one page in Smallest file mode (the iOS Safari canvas ceiling is about 16.7 MP). */
   maxPagePixels: 16_000_000,
@@ -101,19 +102,12 @@ export const SMALLEST_MIN_GAIN = 0.1;
 /** Keep text only replaces an image when the new one is at least this much smaller. */
 export const IMAGE_MIN_GAIN = 0.1;
 
-export interface LimitCheck {
-  /** Set when the file must not be processed. */
-  refuse?: string;
-  /** Set when it can be processed but may be slow. */
-  warn?: string;
-}
-
 const sizeLabel = (bytes: number) => (bytes >= MB ? `${(bytes / MB).toFixed(bytes >= 10 * MB ? 0 : 1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 /** Checked from `file.size` before the file is read into memory. */
 export function checkFileSize(bytes: number): LimitCheck {
   if (bytes > COMPRESS_LIMITS.maxBytes) {
-    return { refuse: `This file is ${sizeLabel(bytes)}. Compress PDF handles files up to ${sizeLabel(COMPRESS_LIMITS.maxBytes)} in a browser tab. Split it first with Split PDF.` };
+    return { refuse: `This file is ${formatMegabytes(bytes)}. Compress PDF handles files up to ${formatMegabytes(COMPRESS_LIMITS.maxBytes)} in a browser tab. Split it with a program on your computer first.` };
   }
   if (bytes >= COMPRESS_LIMITS.warnBytes) return { warn: `This file is ${sizeLabel(bytes)}. It can take a minute or more. Keep this tab open.` };
   return {};

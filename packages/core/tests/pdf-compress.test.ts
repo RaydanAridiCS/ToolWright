@@ -359,7 +359,7 @@ describe("settings and limits", () => {
   it("refuses files that are too large before reading them, and warns on big ones", () => {
     expect(checkFileSize(10 * 1024 * 1024)).toEqual({});
     expect(checkFileSize(COMPRESS_LIMITS.warnBytes).warn).toMatch(/Keep this tab open/);
-    expect(checkFileSize(COMPRESS_LIMITS.maxBytes + 1).refuse).toMatch(/up to 200 MB.*Split PDF/);
+    expect(checkFileSize(COMPRESS_LIMITS.maxBytes + 1).refuse).toMatch(/up to 300 MB.*Split it/);
   });
 
   it("limits the number of pages drawn by Smallest file only", () => {
@@ -484,7 +484,7 @@ describe("validateTargetBytes and TARGET_PRESETS", () => {
     expect(() => validateTargetBytes(0, "KB")).toThrow(/at least 1 KB/);
     expect(() => validateTargetBytes(-10, "KB")).toThrow(/at least 1 KB/);
     expect(() => validateTargetBytes(0.5, "KB")).toThrow(/at least 1 KB/);
-    expect(() => validateTargetBytes(250, "MB")).toThrow(/up to 200 MB/);
+    expect(() => validateTargetBytes(350, "MB")).toThrow(/up to 300 MB/);
   });
 });
 

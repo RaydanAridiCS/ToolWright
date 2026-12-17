@@ -10,6 +10,7 @@ import { usePdfHandoff } from "../../shared/pdf-handoff";
 import { PageThumb, useThumbStores } from "../../shared/pdf-thumbs";
 import { moveInList } from "../../shared/drag-reorder";
 import { NumberField, num } from "../../shared/number-field";
+import { useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
 
 interface Item {
@@ -51,8 +52,7 @@ export default function Tool() {
   const append = (added: PdfSource[]) => setItems((current) => [...current, ...added.map((s, k) => toItem(s, current.length + k))]);
   const locks = useLockedPdfs((s) => append([s]));
 
-  const addFiles = async (files: File[]) => {
-    setError(null);
+  const readFiles = async (files: File[]) => {
     const added: PdfSource[] = [];
     const waiting: LockedPdf[] = [];
     const problems: string[] = [];
@@ -66,11 +66,18 @@ export default function Tool() {
         problems.push(`${file.name}: ${errorMessage(err, "could not be read.")}`);
       }
     }
-    if (problems.length) setError(problems.join(" "));
+    if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
+    if (mode === "one") setItems([]);
     if (added.length) append(added);
     locks.addLocked(waiting);
   };
-  usePdfHandoff((file) => void addFiles([file]));
+  const gate = useBigFileGate();
+  const addFiles = (files: File[]) => {
+    const held = mode === "one" ? 0 : items.reduce((sum, it) => sum + it.file.size, 0) + locks.locked.reduce((sum, l) => sum + l.file.size, 0);
+    const refused = gate.admit(files, (fitting) => void readFiles(fitting), held);
+    setError(refused.length > 0 ? refused.join(" ") : null);
+  };
+  usePdfHandoff((file) => addFiles([file]));
 
   const update = (id: number, change: Partial<Item>) => setItems((c) => c.map((x) => (x.id === id ? { ...x, ...change } : x)));
   const ranges = useMemo(() => new Map(items.map((it) => [it.id, rangeOf(it)])), [items]);
@@ -120,13 +127,11 @@ export default function Tool() {
         label={mode === "one" ? (single ? "Replace the PDF" : "Drop the scanned PDF here, or click to browse") : items.length ? "Add more PDFs" : "Drop the PDFs here, or click to browse"}
         hint={mode === "one" ? "One PDF with every front first and every back after them. It never leaves your device." : "For a one-sided scan, add the fronts first, then the backs. They never leave your device."}
         onReject={setError}
-        onFiles={(fs) => {
-          if (mode === "one") setItems([]);
-          void addFiles(mode === "one" ? fs.slice(0, 1) : fs);
-        }}
+        maxSizeMB={Infinity}
+        onFiles={(fs) => addFiles(mode === "one" ? fs.slice(0, 1) : fs)}
       />
       {error ? <Alert tone="warning">{error}</Alert> : null}
-      <PdfLoadStatus pdf={{ error: null, ...locks }} />
+      <PdfLoadStatus pdf={{ error: null, ...locks, question: gate.question }} />
 
       {mode === "files" && items.length > 0 ? (
         <ol aria-label="Files to mix, in turn order" className="flex flex-col gap-2">

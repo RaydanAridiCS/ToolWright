@@ -5,6 +5,8 @@
  * (columns, tables, scans). Keep this file free of React, the DOM and the network.
  */
 
+import { PDF_SIZES } from "./file-limits";
+
 export interface TextPiece {
   str: string;
   /** Left edge, in points. */
@@ -27,7 +29,7 @@ export interface TextOptions {
 export const DEFAULT_TEXT_OPTIONS: TextOptions = { joinHyphens: true };
 
 export const TEXT_LIMITS = {
-  maxFileBytes: 200 * 1024 * 1024,
+  maxFileBytes: PDF_SIZES.maxBytes,
   maxPages: 2000,
   warnPages: 500,
   /** Per page. A page with more runs than this is almost certainly a drawing made of letters; the rest is skipped. */

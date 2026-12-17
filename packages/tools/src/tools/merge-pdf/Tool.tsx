@@ -9,6 +9,7 @@ import { DownloadResult, isLockedPdf, JobError, PdfLoadStatus, readPdfFile, RunB
 import { useMultiPdfHandoff } from "../../shared/pdf-handoff";
 import { PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
 import { moveInList, useDragReorder } from "../../shared/drag-reorder";
+import { useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
 
 interface Item {
@@ -67,8 +68,7 @@ export default function Tool() {
   // Password-protected files wait for their password, then join the end of the list.
   const locks = useLockedPdfs((s) => append([toItem(s)]));
 
-  const addFiles = async (files: File[]) => {
-    setError(null);
+  const readFiles = async (files: File[]) => {
     const added: Item[] = [];
     const waiting: LockedPdf[] = [];
     const problems: string[] = [];
@@ -82,13 +82,21 @@ export default function Tool() {
         problems.push(`${file.name}: ${errorMessage(err, "could not be read.")}`);
       }
     }
-    if (problems.length) setError(problems.join(" "));
+    if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
     if (added.length) append(added);
     locks.addLocked(waiting);
   };
 
+  // All files are held in memory together, so the warning counts the ones that are already in the list.
+  const gate = useBigFileGate();
+  const addFiles = (files: File[]) => {
+    const held = items.reduce((sum, it) => sum + it.size, 0) + locks.locked.reduce((sum, l) => sum + l.file.size, 0);
+    const refused = gate.admit(files, (fitting) => void readFiles(fitting), held);
+    setError(refused.length > 0 ? refused.join(" ") : null);
+  };
+
   // Files passed on from another tool or the home intake box load straight into the merge queue.
-  useMultiPdfHandoff((files) => void addFiles(files));
+  useMultiPdfHandoff(addFiles);
 
   /** A change to the files that decides the page order again (it replaces a hand-made page order). */
   const changeFiles = (next: (current: Item[]) => Item[]) => {
@@ -148,9 +156,9 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept=".pdf,application/pdf" multiple label={items.length ? "Add more PDFs" : "Drop PDFs here, or click to browse"} hint="Add two or more PDF files. They never leave your device." onReject={setError} onFiles={addFiles} />
+      <FileDropzone accept=".pdf,application/pdf" multiple label={items.length ? "Add more PDFs" : "Drop PDFs here, or click to browse"} hint="Add two or more PDF files. They never leave your device." maxSizeMB={Infinity} onReject={setError} onFiles={addFiles} />
       {error ? <Alert tone="warning">{error}</Alert> : null}
-      <PdfLoadStatus pdf={{ error: null, ...locks }} />
+      <PdfLoadStatus pdf={{ error: null, ...locks, question: gate.question }} />
 
       {items.length > 0 ? (
         <>

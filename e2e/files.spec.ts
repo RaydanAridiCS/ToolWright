@@ -362,12 +362,12 @@ test.describe("Compress PDF in a real browser", () => {
 
   test("a file over the size limit is refused before it is read", async ({ page }) => {
     const huge = join(tmpdir(), `toolwright-huge-${process.pid}.pdf`);
-    await writeFile(huge, Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(201 * 1024 * 1024)]));
+    await writeFile(huge, Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(301 * 1024 * 1024)]));
     try {
       await page.goto("/tools/compress-pdf");
       await page.locator('input[type="file"]').setInputFiles(huge);
-      await expect(appAlert(page)).toContainText("up to 200 MB");
-      await expect(appAlert(page)).toContainText("Split PDF");
+      await expect(appAlert(page)).toContainText("up to 300 MB");
+      await expect(appAlert(page)).toContainText("Split it with a program on your computer first");
       await expect(page.getByRole("button", { name: "Compress PDF", exact: true })).toHaveCount(0);
     } finally {
       await rm(huge, { force: true });

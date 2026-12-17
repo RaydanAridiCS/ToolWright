@@ -3,6 +3,7 @@
  * is done by PDF.js in the browser (`packages/tools/src/shared/pdf-raster.ts`). Keep this file free of React, the DOM and the network.
  */
 
+import { PDF_SIZES, type LimitCheck } from "./file-limits";
 import { PdfError, parsePageRanges } from "./pdf";
 import { planRaster, type RasterPlan } from "./pdf-compress";
 
@@ -26,7 +27,7 @@ const MB = 1024 * 1024;
 
 /** Starting values. Real memory use depends on the device, so these are conservative and meant to be tuned. */
 export const PAGE_IMAGE_LIMITS = {
-  maxFileBytes: 200 * MB,
+  maxFileBytes: PDF_SIZES.maxBytes,
   /** Pages drawn in one run. */
   maxPages: 500,
   warnPages: 100,
@@ -48,13 +49,6 @@ export function selectPages(spec: string, pageCount: number): number[] {
   if (spec.trim() === "") return all;
   const chosen = [...new Set(parsePageRanges(spec, pageCount))].sort((a, b) => a - b);
   return chosen;
-}
-
-export interface LimitCheck {
-  /** Set when the run must not start. */
-  refuse?: string;
-  /** Set when it can run but may be slow or large. */
-  warn?: string;
 }
 
 export function checkRun(fileBytes: number, selectedPages: number): LimitCheck {

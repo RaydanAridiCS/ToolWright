@@ -8,6 +8,7 @@
 
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFRef, PDFStream, decodePDFRawStream } from "pdf-lib";
 import pkg from "@pdf-lib/upng";
+import { PDF_SIZES } from "./file-limits";
 import { loadPdf, PdfError } from "./pdf";
 
 const UPNG = ((pkg as unknown as { default: typeof pkg }).default ?? pkg) as {
@@ -53,14 +54,14 @@ const MB = 1024 * 1024;
 
 /** Files over this are refused before parsing, because everything is held in memory. */
 export const EXTRACT_PDF_IMAGES_LIMITS = {
-  maxFileBytes: 200 * MB,
+  maxFileBytes: PDF_SIZES.maxBytes,
 } as const;
 
 /** Refuse huge files early so a browser tab does not run out of memory. */
 export function checkFileSize(bytes: number): { refuse?: string } {
   if (bytes > EXTRACT_PDF_IMAGES_LIMITS.maxFileBytes) {
     return {
-      refuse: `This file is ${Math.round(bytes / MB)} MB. The limit here is ${EXTRACT_PDF_IMAGES_LIMITS.maxFileBytes / MB} MB so a normal browser tab does not run out of memory. Split it first with Split PDF.`,
+      refuse: `This file is ${Math.round(bytes / MB)} MB. The limit here is ${EXTRACT_PDF_IMAGES_LIMITS.maxFileBytes / MB} MB so a normal browser tab does not run out of memory. Split it with a program on your computer first.`,
     };
   }
   return {};

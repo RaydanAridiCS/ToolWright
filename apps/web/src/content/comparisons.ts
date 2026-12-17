@@ -171,7 +171,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright have per-task file limits like iLovePDF Basic Free?",
           answer:
-            "Not tiered ones. Toolwright has no account tiers and no paid upgrades, so its limits are the same for everyone: Merge PDF takes PDFs of up to 200 MB each, and Compress PDF takes one PDF of up to 200 MB. iLovePDF's pricing page lists Basic Free limits such as 25 files / 100 MB for Merge PDF and 2 files / 200 MB for Compress PDF.",
+            "Not tiered ones. Toolwright has no account tiers and no paid upgrades, so its limits are the same for everyone: Merge PDF takes PDFs of up to 300 MB each, and Compress PDF takes one PDF of up to 300 MB. iLovePDF's pricing page lists Basic Free limits such as 25 files / 100 MB for Merge PDF and 2 files / 200 MB for Compress PDF.",
         },
         {
           question: "Can I verify that Toolwright works without uploading?",

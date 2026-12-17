@@ -11,7 +11,7 @@ import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
 type Result = Awaited<ReturnType<typeof convertPdfToWord>>;
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePdfSource({ checkSize: checkWordFile });
   const [mode, setMode] = useState<WordReadMode>("auto");
   const [language, setLanguage] = useState<OcrLanguage>("eng");
   const [includeImages, setIncludeImages] = useState(true);

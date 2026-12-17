@@ -9,7 +9,7 @@ import { errorMessage } from "../../shared/format";
 import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePdfSource({ checkSize: checkOcrFile });
   const [image, setImage] = useState<File | null>(null);
   const [language, setLanguage] = useState<OcrLanguage>("eng");
   const [text, setText] = useState("");

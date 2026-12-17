@@ -78,13 +78,17 @@ export default function Tool() {
 
   const strength = useMemo(() => assessPasswordStrength(password), [password]);
 
+  // An encrypted file is slightly larger than its original, so what this page encrypted can also be opened again.
+  const maxBytes = action === "encrypt" ? ENCRYPT_LIMITS.maxFileBytes : ENCRYPT_LIMITS.maxEncryptedBytes;
+  const maxMB = Math.round(maxBytes / (1024 * 1024));
+
   const handleSelectFile = async (files: File[]) => {
     const picked = files[0];
     if (!picked) return;
     clearResult();
     setHeaderInfo(null);
-    if (picked.size > ENCRYPT_LIMITS.maxFileBytes) {
-      setError(`File exceeds the ${Math.round(ENCRYPT_LIMITS.maxFileBytes / (1024 * 1024))} MB browser limit.`);
+    if (picked.size > maxBytes) {
+      setError(`This file is ${formatFileSize(picked.size)}. Files up to ${maxMB} MB can be ${action === "encrypt" ? "encrypted" : "decrypted"} here.`);
       setFile(null);
       return;
     }
@@ -210,7 +214,8 @@ export default function Tool() {
                   ? "Drop any file to encrypt"
                   : "Drop an encrypted .twenc file to decrypt"
             }
-            hint={`Up to ${Math.round(ENCRYPT_LIMITS.maxFileBytes / (1024 * 1024))} MB. Processed in 1 MiB authenticated chunks locally in your browser.`}
+            maxSizeMB={Infinity} // handleSelectFile checks the size and says what is allowed
+            hint={`Up to ${maxMB} MB. Processed in 1 MiB authenticated chunks locally in your browser.`}
           />
           {headerInfo ? (
             <p className="font-mono text-xs text-muted-foreground">

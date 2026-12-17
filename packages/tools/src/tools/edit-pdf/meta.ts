@@ -31,7 +31,7 @@ export default defineTool({
   icon: FilePen,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "One PDF of up to 200 MB and 5,000 pages. Pictures to place can be PNG, JPEG, WebP, GIF, BMP or AVIF, up to 30 MB each." },
+    { label: "Limits", text: "One PDF of up to 300 MB and 5,000 pages. Pictures to place can be PNG, JPEG, WebP, GIF, BMP or AVIF, up to 30 MB each." },
     { label: "Tools", text: "Text, edit existing text, draw, highlight, whiteout, rectangle, ellipse, line, arrow, check, cross, dot, picture and signature." },
     { label: "Edit caps", text: "Up to 5,000 edits per save, 20,000 characters per text box and font sizes from 4 to 200 pt." },
     { label: "Covering text", text: "Whiteout and Edit existing text cover the old content with a coloured rectangle and draw on top. Nothing removes the text underneath." },

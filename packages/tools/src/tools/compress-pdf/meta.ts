@@ -18,11 +18,11 @@ export default defineTool({
   icon: Shrink,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "One PDF of up to 200 MB, with a warning from 50 MB up. A PDF of 200 pages or more also gets a warning in either mode, and Smallest file mode takes at most 1,000 pages." },
+    { label: "Limits", text: "One PDF of up to 300 MB, with a warning from 50 MB up. A PDF of 200 pages or more also gets a warning in either mode, and Smallest file mode takes at most 1,000 pages." },
     { label: "Quality", text: "Quality runs from 30 to 95 and resolution from 50 to 600 dpi. The presets are Light (85, 300 dpi), Balanced (72, 150 dpi, the default) and Strong (55, 100 dpi)." },
     { label: "Keep text mode", text: "Recompresses only JPEG-encoded images and replaces one only if the new one is at least 10% smaller. Masks, CMYK and other image types are left as they are, and text, links and bookmarks are untouched." },
     { label: "Smallest file mode", text: "Draws every page as a JPEG picture. Selectable text, links, fillable fields and bookmarks are lost, and the result is offered only if it is at least 10% smaller." },
-    { label: "Target size", text: "A target size from 1 KB to 200 MB can be set. The search makes at most 16 attempts, then offers the original if nothing smaller was found." },
+    { label: "Target size", text: "A target size from 1 KB to 300 MB can be set. The search makes at most 16 attempts, then offers the original if nothing smaller was found." },
   ],
   uses: [
     "Shrink a PDF to fit an email attachment limit.",
@@ -68,7 +68,7 @@ export default defineTool({
     },
     {
       question: "Is there a size limit?",
-      answer: "Files up to 200 MB, and up to 1,000 pages for Smallest file. Bigger files can exhaust a browser tab's memory, so the tool refuses them and suggests splitting the file first. Large files can take a minute or more; you can cancel at any time.",
+      answer: "Files up to 300 MB, and up to 1,000 pages for Smallest file. Bigger files can exhaust a browser tab's memory, so the tool refuses them and suggests splitting the file first. Large files can take a minute or more; you can cancel at any time.",
     },
   ],
   nextStep: { slug: "merge-pdf", text: "Compressing several files? Merge the PDFs into one first." },

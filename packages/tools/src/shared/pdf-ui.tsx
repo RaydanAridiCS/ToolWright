@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Loader2 } from "lucide-react";
 import { Alert, Button, DownloadButton, FileDropzone, FileListItem, ReportLink, Select, baseName, formatFileSize } from "@toolwright/ui";
 import { getPdfInfo, isPdf, type PdfInfo } from "@toolwright/core/pdf";
+import { BigFileQuestion, useBigFileGate, type BigFileGate } from "./big-file";
 import { errorMessage } from "./format";
 import { createZip, type ZipEntry } from "./zip";
 import { canHandOff, currentToolSlug, handOffPdf, HANDOFF_TARGETS, usePdfHandoff } from "./pdf-handoff";
@@ -103,16 +104,25 @@ export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
  *
  * Tools that support batch work call `loadMany` with every dropped file: `all` then holds each readable PDF,
  * `source` is the first one (for previews and page counts), and files that could not be read are reported by name.
- * Password-protected files wait in `locked` until `unlock(password)` opens them (render `PdfLoadStatus`).
+ * Password-protected files wait in `locked` until `unlock(password)` opens them, and big files until the visitor
+ * chooses "Continue anyway" (render `PdfLoadStatus`, which shows both questions).
+ *
+ * `checkSize` is for a tool whose own limit is lower than the one for PDFs. It throws the message to show.
  */
-export function usePdfSource({ handoff = true }: { handoff?: boolean } = {}) {
+export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean; checkSize?: (bytes: number) => void } = {}) {
   const [all, setAll] = useState<PdfSource[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const locks = useLockedPdfs((source) => setAll((current) => [...current, source]));
   const { addLocked } = locks;
+  const gate = useBigFileGate();
+  const { admit, dismiss } = gate;
+  const heldBytes = useRef(0);
+  useEffect(() => {
+    heldBytes.current = all.reduce((sum, s) => sum + s.file.size, 0) + locks.locked.reduce((sum, l) => sum + l.file.size, 0);
+  });
 
-  const load = useCallback(
+  const read = useCallback(
     async (file: File) => {
       setLoading(true);
       setError(null);
@@ -131,11 +141,32 @@ export function usePdfSource({ handoff = true }: { handoff?: boolean } = {}) {
     [addLocked],
   );
 
-  /** Adds files to the batch (keeping the ones already there). */
-  const loadMany = useCallback(
+  const load = useCallback(
+    async (file: File) => {
+      let refused: string[];
+      let reading: Promise<void> | undefined;
+      try {
+        checkSize?.(file.size);
+        refused = admit([file], () => {
+          reading = read(file);
+        });
+      } catch (err) {
+        dismiss();
+        refused = [errorMessage(err)];
+      }
+      if (refused.length > 0) {
+        setAll([]);
+        addLocked([], true);
+        setError(refused.join(" "));
+      }
+      await reading;
+    },
+    [checkSize, admit, dismiss, read, addLocked],
+  );
+
+  const readMany = useCallback(
     async (files: File[]) => {
       setLoading(true);
-      setError(null);
       const read: PdfSource[] = [];
       const waiting: LockedPdf[] = [];
       const problems: string[] = [];
@@ -150,10 +181,27 @@ export function usePdfSource({ handoff = true }: { handoff?: boolean } = {}) {
       }
       setAll((current) => [...current, ...read]);
       addLocked(waiting);
-      if (problems.length) setError(problems.join(" "));
+      if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
       setLoading(false);
     },
     [addLocked],
+  );
+
+  /** Adds files to the batch (keeping the ones already there). The size warning counts all of them together. */
+  const loadMany = useCallback(
+    async (files: File[]) => {
+      let reading: Promise<void> | undefined;
+      const refused = admit(
+        files,
+        (fitting) => {
+          reading = readMany(fitting);
+        },
+        heldBytes.current,
+      );
+      setError(refused.length > 0 ? refused.join(" ") : null);
+      await reading;
+    },
+    [admit, readMany],
   );
 
   const remove = useCallback((index: number) => {
@@ -164,18 +212,19 @@ export function usePdfSource({ handoff = true }: { handoff?: boolean } = {}) {
     setAll([]);
     addLocked([], true);
     setError(null);
-  }, [addLocked]);
+    dismiss();
+  }, [addLocked, dismiss]);
 
   // A file passed on from another tool ("Continue with…") loads as if it had been dropped.
   usePdfHandoff((file) => void load(file), handoff);
 
-  return { source: all[0] ?? null, all, ...locks, error, setError, loading, load, loadMany, remove, clear };
+  return { source: all[0] ?? null, all, ...locks, question: gate.question, error, setError, loading, load, loadMany, remove, clear };
 }
 
 export type PdfSourceState = ReturnType<typeof usePdfSource>;
 
-/** The load error, if any, and a password prompt for each password-protected file waiting to be opened. */
-export function PdfLoadStatus({ pdf }: { pdf: Pick<PdfSourceState, "error" | "locked" | "unlockError" | "unlocking" | "unlock" | "skipLocked"> }) {
+/** The load error, the question about big files, and a password prompt for each protected file waiting to be opened. */
+export function PdfLoadStatus({ pdf }: { pdf: Pick<PdfSourceState, "error" | "locked" | "unlockError" | "unlocking" | "unlock" | "skipLocked"> & Pick<BigFileGate, "question"> }) {
   const [password, setPassword] = useState("");
   const first = pdf.locked[0];
   const submit = () => {
@@ -187,6 +236,7 @@ export function PdfLoadStatus({ pdf }: { pdf: Pick<PdfSourceState, "error" | "lo
   return (
     <>
       {pdf.error ? <Alert tone="error">{pdf.error}</Alert> : null}
+      <BigFileQuestion gate={pdf} />
       {first ? (
         <div className="flex flex-col gap-3 border border-l-4 border-foreground border-l-marker bg-card p-4" role="group" aria-label={`Password for ${first.file.name}`}>
           <p className="text-sm">
@@ -216,6 +266,7 @@ export function PdfDrop({ onFile, onReject, loading }: { onFile: (file: File) =>
       accept=".pdf,application/pdf"
       label={loading ? "Reading PDF…" : "Drop a PDF here, or click to browse"}
       hint="Your PDF is processed in this tab and never uploaded."
+      maxSizeMB={Infinity} // the gate in usePdfSource decides, and says what to do instead
       disabled={loading}
       onReject={onReject}
       onFiles={([f]) => f && onFile(f)}
@@ -231,6 +282,7 @@ export function PdfBatchDrop({ onFiles, onReject, loading, more = false }: { onF
       multiple
       label={loading ? "Reading PDFs…" : more ? "Add more PDFs" : "Drop one or more PDFs here, or click to browse"}
       hint={more ? "Every file gets the same settings." : "Drop several files to process them all at once. Nothing is uploaded."}
+      maxSizeMB={Infinity}
       disabled={loading}
       onReject={onReject}
       onFiles={onFiles}

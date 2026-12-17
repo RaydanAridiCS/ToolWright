@@ -29,6 +29,7 @@ import {
 import { CompressAborted, CompressSession } from "../../shared/pdf-compress-client";
 import { rasterizePdf } from "../../shared/pdf-raster";
 import { ContinueWith, isLockedPdf, JobError, PdfLoadStatus, readPdfFile, RunButton, RunProgress, useJob, useLockedPdfs } from "../../shared/pdf-ui";
+import { useBigFileGate } from "../../shared/big-file";
 import { usePdfHandoff } from "../../shared/pdf-handoff";
 import { NumberField, num } from "../../shared/number-field";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
@@ -115,11 +116,11 @@ export default function Tool() {
   }, [release, job]);
 
   // Password-protected files: once opened, the decrypted copy is compressed like any other.
-  const loadRef = useRef<(file: File) => Promise<void>>(async () => undefined);
-  const locks = useLockedPdfs((source) => void loadRef.current(source.file));
+  const openRef = useRef<(file: File) => Promise<void>>(async () => undefined);
+  const locks = useLockedPdfs((source) => void openRef.current(source.file));
   const { addLocked } = locks;
 
-  const load = useCallback(
+  const open = useCallback(
     async (next: File) => {
       release();
       addLocked([], true);
@@ -127,8 +128,6 @@ export default function Tool() {
       setAnalysis(null);
       setLoadError(null);
       setFile(null);
-      const size = checkFileSize(next.size);
-      if (size.refuse) return setLoadError(size.refuse);
       if (next.size < 8 || (await next.slice(0, 5).text()) !== "%PDF-") return setLoadError(`${next.name} does not look like a PDF file.`);
       setFile(next);
       setLoading(true);
@@ -148,7 +147,7 @@ export default function Tool() {
           try {
             const read = await readPdfFile(next);
             if (isLockedPdf(read)) addLocked([read], true);
-            else void loadRef.current(read.file);
+            else void openRef.current(read.file);
           } catch (inner) {
             setLoadError(errorMessage(inner, "This PDF could not be read."));
           }
@@ -162,11 +161,20 @@ export default function Tool() {
     },
     [release, job, addLocked],
   );
-  // A file passed on from another tool ("Continue with…") loads as if it had been dropped.
-  usePdfHandoff((next) => void load(next));
   useEffect(() => {
-    loadRef.current = load;
+    openRef.current = open;
   });
+  // Asks before a very big file is read. A protected file that was opened with its password is not asked about again.
+  const gate = useBigFileGate();
+  const load = (next: File) => {
+    clear();
+    addLocked([], true);
+    const { refuse } = checkFileSize(next.size);
+    if (refuse) setLoadError(refuse);
+    else gate.admit([next], () => void open(next));
+  };
+  // A file passed on from another tool ("Continue with…") loads as if it had been dropped.
+  usePdfHandoff(load);
 
   const edit = (patch: Partial<typeof values>) => {
     job.reset();
@@ -327,14 +335,14 @@ export default function Tool() {
           accept=".pdf,application/pdf"
           label={loading ? "Reading PDF…" : "Drop a PDF here, or click to browse"}
           hint="Your PDF is processed in this tab and never uploaded."
-          maxSizeMB={4096}
+          maxSizeMB={Infinity}
           disabled={loading}
           onReject={setLoadError}
           onFiles={([f]) => f && load(f)}
         />
       )}
       <JobError error={loadError} />
-      <PdfLoadStatus pdf={{ error: null, ...locks }} />
+      <PdfLoadStatus pdf={{ error: null, ...locks, question: gate.question }} />
 
       {file && loading ? <p className="text-sm text-muted-foreground">Reading the file and counting its images…</p> : null}
 

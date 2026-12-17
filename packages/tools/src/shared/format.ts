@@ -1,4 +1,5 @@
 /** Small formatting helpers shared by tool UIs. */
+import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "@toolwright/core/file-limits";
 
 export const formatInt = (n: number) => n.toLocaleString("en-US");
 
@@ -23,5 +24,6 @@ export function pluralize(count: number, singular: string, plural = `${singular}
 }
 
 export function errorMessage(err: unknown, fallback = "Something went wrong."): string {
+  if (isOutOfMemory(err)) return OUT_OF_MEMORY_MESSAGE;
   return err instanceof Error && err.message ? err.message : fallback;
 }
