@@ -13,7 +13,7 @@ export default defineTool({
     "Generate strong random passwords or passphrases with your browser's secure random source. See the entropy. Nothing is sent or stored.",
   answer:
     "Password & Passphrase Generator makes strong random passwords or word-based passphrases using your browser's cryptographic random source. It shows the entropy in bits, lets you tune the length and character sets, and sends and stores nothing.",
-  category: "generators",
+  category: "security",
   keywords: ["password generator", "random password", "strong password", "passphrase generator", "secure password"],
   icon: ShieldCheck,
   popular: true,

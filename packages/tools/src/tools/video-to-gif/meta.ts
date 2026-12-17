@@ -13,7 +13,7 @@ export default defineTool({
     "Turn part of a video into an animated GIF in your browser. Choose the start, end, width and frame rate. No upload and no watermark.",
   answer:
     "Video to GIF turns part of a video into an animated GIF in your browser. Choose the start and end, the width and the frame rate, and download the GIF. The video is never uploaded, and a GIF has no sound.",
-  category: "image",
+  category: "audio-video",
   keywords: ["video to gif", "mp4 to gif", "convert video to gif", "make gif from video", "mov to gif", "webm to gif", "screen recording to gif", "clip to gif"],
   icon: Clapperboard,
   howTo: [

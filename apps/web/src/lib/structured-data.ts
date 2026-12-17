@@ -26,6 +26,8 @@ const APPLICATION_CATEGORY: Record<CategoryId, string> = {
   design: "DesignApplication",
   generators: "UtilitiesApplication",
   calculators: "UtilitiesApplication",
+  "audio-video": "MultimediaApplication",
+  security: "SecurityApplication",
 };
 
 export function organizationLd(): Ld {

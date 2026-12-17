@@ -134,7 +134,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Does any text I paste leave my browser?",
         answer:
-          "Nothing is sent to a server. Counting, comparing, sorting, replacing and cleaning run locally in JavaScript. Several text tools keep your input in this page's link after the #, so do not share the link if it holds something private. For Text-to-Speech, your browser's Web Speech API reads the text aloud (some OS voices are labelled as network voices by the OS, not Toolwright).",
+          "Nothing is sent to a server. Counting, comparing, sorting, replacing and cleaning run locally in JavaScript. Several text tools keep your input in this page's link after the #, so do not share the link if it holds something private.",
       },
       {
         question: "Do the text tools handle accented characters and emoji accurately?",
@@ -233,20 +233,20 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     ],
   },
   generators: {
-    h1: "Free generators: passwords, UUIDs, barcodes and text",
-    seoTitle: "Free Generators: Passwords, UUIDs, Barcodes",
-    seoDescription: "Generate strong passwords, UUIDs, ULIDs, barcodes and lorem ipsum text. Free, and everything is made in your browser with no sign-up.",
+    h1: "Free generators: UUIDs, barcodes, invoices and text",
+    seoTitle: "Free Generators: UUIDs, Barcodes, Lorem Ipsum",
+    seoDescription: "Generate UUIDs, ULIDs, barcodes, Data Matrix codes, invoices and lorem ipsum text. Free, and made in your browser with no sign-up.",
     intro: [
-      "Make a strong random password or passphrase, generate UUIDs, ULIDs and NanoIDs in bulk, create Code 128, EAN and UPC barcodes as SVG or PNG, or produce placeholder text for a layout.",
-      "Everything is generated on your device. Passwords and identifiers use your browser's cryptographic random number generator, and nothing you generate is sent or stored, so a password never leaves the page you made it on.",
-      "A few honest notes: a barcode generator can draw any valid-looking number, but real product numbers come from GS1, and the strength of a generated password is shown as entropy in bits, so you can judge it yourself.",
+      "Generate UUIDs, ULIDs and NanoIDs in bulk, create Code 128, EAN and UPC barcodes, Data Matrix and PDF417 codes as SVG or PNG, fill in an invoice and save it as a PDF, or produce placeholder text for a layout.",
+      "Everything is generated on your device. Identifiers use your browser's cryptographic random number generator, and nothing you generate is sent to a server, so an invoice with a customer's address on it stays with you.",
+      "A few honest notes: a barcode generator can draw any valid-looking number, but real product numbers come from GS1, and a unique ID is made to be unique, not secret. For a password, use the generator in the Security drawer.",
     ],
-    mostUsed: ["password-generator", "unique-id-generator", "barcode-generator", "lorem-ipsum", "data-matrix-generator", "pdf417-generator"],
+    mostUsed: ["unique-id-generator", "barcode-generator", "lorem-ipsum", "invoice-generator", "data-matrix-generator", "pdf417-generator"],
     faq: [
       {
-        question: "How are passwords and UUIDs generated?",
+        question: "How are the unique IDs generated?",
         answer:
-          "Password & Passphrase Generator and UUID, ULID & NanoID Generator use your browser's cryptographically secure random generator (crypto.getRandomValues). Nothing generated is logged, stored or sent to a server.",
+          "UUID, ULID & NanoID Generator uses your browser's cryptographically secure random generator (crypto.getRandomValues). Nothing generated is logged or sent to a server.",
       },
       {
         question: "Can I generate real retail EAN or UPC product barcodes here?",
@@ -256,7 +256,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "How many IDs or placeholder paragraphs can I generate at once?",
         answer:
-          "UUID, ULID & NanoID Generator creates up to 1,000 IDs in one batch, Lorem Ipsum Generator creates up to 1,000 paragraphs, sentences or words, and Password Generator creates fresh passwords or passphrases on demand.",
+          "UUID, ULID & NanoID Generator creates up to 1,000 IDs in one batch, and Lorem Ipsum Generator creates up to 1,000 paragraphs, sentences or words.",
       },
     ],
   },
@@ -318,6 +318,72 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
         question: "Do Time Zone Converter and Meeting Time Planner handle daylight saving time?",
         answer:
           "Yes. Both use your browser's built-in IANA time zone rules for the specific date you pick, so spring-forward and fall-back transitions are reflected accurately.",
+      },
+    ],
+  },
+  "audio-video": {
+    h1: "Free audio and video tools, no upload",
+    seoTitle: "Free Audio and Video Tools, No Upload",
+    seoDescription: "Trim audio and save it as WAV, turn part of a video into a GIF and have text read aloud. Free, in your browser: nothing is uploaded.",
+    intro: [
+      "Cut a recording and save the part you need as a WAV file, turn a few seconds of video into an animated GIF, or have your browser read a text aloud while you check it.",
+      "Recordings are large and often personal, so these tools open them on your own device. Your browser does the decoding, which means a file works here when your browser can play it, and a file it cannot play is refused with a message. Nothing is uploaded, and no watermark is added.",
+      "The limits are written on each page. Audio Trimmer saves uncompressed WAV and does not make MP3 files. Video to GIF is for short clips, because a GIF stores every frame as a picture and has no sound. Text-to-Speech plays the voices of your browser and device, and it does not save an audio file.",
+    ],
+    mostUsed: ["text-to-speech", "audio-trimmer", "video-to-gif"],
+    faq: [
+      {
+        question: "Are my recordings and videos uploaded?",
+        answer:
+          "No. Audio Trimmer decodes the sound in your browser's memory, and Video to GIF plays the video in your own browser and copies its frames. Neither file is sent anywhere.",
+      },
+      {
+        question: "Which audio and video formats can I open?",
+        answer:
+          "Whatever your browser can play. MP3, WAV and MP4 (H.264) work in most browsers, while FLAC, OGG, M4A, MOV and others depend on the browser and the device. Each page tells you when a file cannot be opened.",
+      },
+      {
+        question: "How long can a recording or a clip be?",
+        answer:
+          "Audio Trimmer opens files up to 200 MB whose decoded sound fits in 256 MB of memory, which is about 12 minutes of stereo at 44,100 Hz. Video to GIF opens videos up to 500 MB and makes at most 300 frames.",
+      },
+      {
+        question: "Can I trim a video and save it as a video?",
+        answer:
+          "Not here. Part of a video can be saved as a GIF, which has no sound and at most 256 colours per frame, but there is no tool that cuts a video and saves it as a video.",
+      },
+    ],
+  },
+  security: {
+    h1: "Free security tools that run on your device",
+    seoTitle: "Free Security Tools That Run in Your Browser",
+    seoDescription: "Make strong random passwords and encrypt files or text with a password. Free, nothing is uploaded, and each page says what it cannot do.",
+    intro: [
+      "Make a random password, or a passphrase that is easier to remember, and encrypt a file or a text so that it can only be opened with the password you chose.",
+      "Both tools run in your browser. The password, the text and the file stay in the memory of the page, are never uploaded and are not put in the page address. That is the point of doing it here: you should not have to hand a secret to a website in order to look after it.",
+      "No tool makes you secure by itself, and these pages say where each one stops. An encrypted file is only as strong as its password, and nobody can recover a password you lost. A strong password does not help when you type it into a fake page, or when the device it is typed on is infected.",
+    ],
+    mostUsed: ["password-generator", "encrypt-file"],
+    faq: [
+      {
+        question: "Can these tools keep me secure on their own?",
+        answer:
+          "No. Each one does a single job, such as making a password that is hard to guess. They cannot protect an infected device, a password you share, or an account that has already been taken over.",
+      },
+      {
+        question: "Is a password or a file I use here sent or stored anywhere?",
+        answer:
+          "No. Passwords, files and messages stay in the memory of the open page. They are not uploaded, not saved in the browser's storage and not added to the page address, and they are gone when you close the tab.",
+      },
+      {
+        question: "How long should a password be?",
+        answer:
+          "For a random password, 16 or more characters is a good default. For a passphrase, use at least 5 random words, and 6 or more for important accounts. Use a different one for every account and keep them in a password manager.",
+      },
+      {
+        question: "What if I forget the password of an encrypted file?",
+        answer:
+          "Then the file stays locked. There is no copy of the password, no reset and no way around it, so keep the password somewhere you can find it again before you delete the original file.",
       },
     ],
   },

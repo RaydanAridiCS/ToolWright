@@ -51,7 +51,7 @@ const slug = positional[0];
 if (!slug) fail("Usage: pnpm run new-tool <slug> [-- --name \"My Tool\" --category developer --icon Wrench --template transform|custom --no-core]");
 if (!SLUG.test(slug)) fail(`"${slug}" is not a valid slug. Use lowercase letters, digits and single hyphens, e.g. "json-diff".`);
 
-const categories = [...readFileSync(join(root, "packages/tools/src/categories.ts"), "utf8").matchAll(/id: "([a-z]+)"/g)].map((m) => m[1]);
+const categories = [...readFileSync(join(root, "packages/tools/src/categories.ts"), "utf8").matchAll(/id: "([a-z-]+)"/g)].map((m) => m[1]);
 const category = String(flags.category ?? "developer");
 if (!categories.includes(category)) fail(`Unknown category "${category}". Choose one of: ${categories.join(", ")}.`);
 

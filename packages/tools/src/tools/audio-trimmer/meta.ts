@@ -13,7 +13,7 @@ export default defineTool({
     "Trim audio clips, add fades, and convert any browser-playable sound file to uncompressed WAV on your device. No upload or sign-up.",
   answer:
     "Audio Trimmer & WAV Converter cuts any audio file your browser can decode and saves a 16-bit or 24-bit PCM WAV file in your tab. Nothing is uploaded. It saves WAV only and does not make MP3 files.",
-  category: "text",
+  category: "audio-video",
   keywords: [
     "audio trimmer",
     "trim audio online",

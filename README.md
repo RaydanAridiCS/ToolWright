@@ -30,20 +30,22 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-151 tools in ten drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+165 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
-| **Developer** | 34 | JSON formatter & validator, JSON diff, JWT decoder and signer, regex tester, cron explainer, SQL formatter, Unix timestamp converter, JSON to TypeScript, XML formatter, IP & subnet calculator, Mermaid editor, SVG sanitizer, SVG to React |
-| **PDF** | 34 | Merge, split, compress, rotate, crop, organize, edit, sign, redact, protect and unlock, fill forms, compare, flatten, sanitize, grayscale, N-up, booklet, page numbers, watermark, searchable PDF (OCR), PDF to Word, images and text |
+| **Developer** | 39 | JSON formatter & validator, JSON diff, JWT decoder and signer, regex tester, cron explainer, SQL formatter, Unix timestamp converter, JSON to TypeScript, XML formatter, IP & subnet calculator, Mermaid editor, SVG sanitizer, SVG to React |
+| **PDF** | 36 | Merge, split, compress, rotate, crop, organize, edit, sign, redact, protect and unlock, fill forms, compare, flatten, sanitize, grayscale, N-up, booklet, page numbers, watermark, searchable PDF (OCR), PDF to Word, images and text |
 | **Calculators** | 16 | Units, percentages, dates, time zones, loans and mortgages, compound interest, number bases, salary to hourly |
-| **Image** | 15 | Compressor, compress to a target size, converter, resizer, crop / rotate / flip, EXIF viewer and remover, image to text (OCR), compare two images, SVG to PNG, image to SVG, GIF maker and editor, APNG maker |
+| **Image** | 18 | Compressor, compress to a target size, converter, resizer, crop / rotate / flip, EXIF viewer and remover, image to text (OCR), compare two images, SVG to PNG, image to SVG, GIF maker and editor, APNG maker |
 | **Markdown** | 13 | PDF, Word, PowerPoint, HTML, CSV, JSON and images to Markdown, Markdown to PDF and Word, Markdown preview, table generator, AI token counter, clean text for AI |
-| **Text** | 11 | Word counter, word frequency, diff checker, case converter, find & replace, sort and dedupe lines, remove extra spaces, text-to-speech, readability score |
+| **Text** | 10 | Word counter, word frequency, diff checker, case converter, find & replace, sort and dedupe lines, remove extra spaces, readability score |
 | **Color & design** | 11 | Color converter, WCAG contrast checker, palette generator, QR codes (static, never expire), favicon generator, SVG optimizer, editor, recolor and shape generator |
 | **Encoders & hashes** | 8 | Base64, URL and HTML entity encoding, hash generator (MD5/SHA/HMAC), hex/binary, string and Unicode escaping |
-| **Generators** | 6 | Passwords & passphrases, UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417 |
+| **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |
 | **Data converters** | 3 | JSON to CSV, JSON to YAML, CSV delimiters |
+| **Audio and video** | 3 | Audio trimmer and WAV converter, video to GIF, text-to-speech |
+| **Security** | 2 | Passwords and passphrases, encrypting files and text |
 
 See the [full catalogue](docs/tools.md). Missing something? [Request a tool](https://toolwright.com/requests) or build it.
 

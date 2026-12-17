@@ -13,7 +13,7 @@ export default defineTool({
     "Encrypt and decrypt files or text with a password using Web Crypto AES-256-GCM in your browser. Nothing is uploaded and no password is stored.",
   answer:
     "Encrypt & Decrypt File or Text locks or unlocks files and text with a password using Web Crypto AES-256-GCM and PBKDF2 (600,000 iterations) in your browser. Neither your file nor your password leaves the device; a lost password cannot be recovered, and the filename and approximate size stay visible.",
-  category: "encoding",
+  category: "security",
   keywords: [
     "encrypt file",
     "decrypt file",

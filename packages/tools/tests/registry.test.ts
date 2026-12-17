@@ -101,7 +101,7 @@ describe("tool metadata", () => {
   });
 
   it("mentions the privacy model on tools that handle files", () => {
-    for (const tool of tools.filter((t) => t.category === "pdf" || t.category === "image")) {
+    for (const tool of tools.filter((t) => t.category === "pdf" || t.category === "image" || t.category === "audio-video")) {
       const text = `${tool.description} ${tool.tagline}`.toLowerCase();
       expect(/upload|browser|device|local|private|never leave/.test(text), tool.slug).toBe(true);
     }

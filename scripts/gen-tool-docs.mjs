@@ -17,7 +17,7 @@ const field = (source, key) => {
 };
 
 const categoriesSource = readFileSync(join(root, "packages/tools/src/categories.ts"), "utf8");
-const categories = [...categoriesSource.matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", description: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2], description: m[3] }));
+const categories = [...categoriesSource.matchAll(/\{ id: "([a-z-]+)", name: "([^"]+)", description: "([^"]+)"/g)].map((m) => ({ id: m[1], name: m[2], description: m[3] }));
 
 const tools = readdirSync(toolsDir)
   .filter((d) => existsSync(join(toolsDir, d, "meta.ts")))

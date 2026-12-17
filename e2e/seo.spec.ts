@@ -127,7 +127,7 @@ test.describe("tool pages without JavaScript", () => {
 
 test.describe("category, catalogue and guide pages without JavaScript", () => {
   test("every category page has its own H1, Start here row, guides section, FAQPage matching visible text and all drawer tools", async ({ request }) => {
-    const categories = ["text", "developer", "data", "encoding", "image", "pdf", "markdown", "design", "generators", "calculators"];
+    const categories = ["text", "developer", "data", "encoding", "image", "pdf", "markdown", "design", "generators", "calculators", "audio-video", "security"];
     for (const id of categories) {
       const page = await html(request, `/category/${id}`);
       const h = head(page);
@@ -141,7 +141,7 @@ test.describe("category, catalogue and guide pages without JavaScript", () => {
       const links = new Set([...page.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]));
       const ld = jsonLd(page);
       const listed = ld.find((x) => x["@type"] === "CollectionPage")!.mainEntity.numberOfItems;
-      expect(listed, id).toBeGreaterThanOrEqual(3);
+      expect(listed, id).toBeGreaterThanOrEqual(2);
       expect(links.size, id).toBe(listed);
       expect(ld.some((x) => x["@type"] === "BreadcrumbList"), id).toBe(true);
 

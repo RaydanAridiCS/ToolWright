@@ -68,7 +68,7 @@ describe("SEO fields", () => {
   });
 
   it("file tools say the work is local in their search description", () => {
-    for (const t of tools.filter((x) => x.category === "pdf" || x.category === "image")) {
+    for (const t of tools.filter((x) => x.category === "pdf" || x.category === "image" || x.category === "audio-video")) {
       expect(/upload|browser|device|private|local/i.test(t.seoDescription ?? ""), t.slug).toBe(true);
     }
   });

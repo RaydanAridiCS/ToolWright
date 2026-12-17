@@ -7,7 +7,7 @@ export default defineTool({
   tagline: "Hear your text read aloud with any voice in your browser.",
   description:
     "Type or paste text and listen to it with your browser's voices. Adjust speed, pitch and volume, or try the sample. Nothing is uploaded or recorded.",
-  category: "text",
+  category: "audio-video",
   keywords: [
     "text to speech",
     "tts",

@@ -20,11 +20,10 @@ One primary query per page, for all 165 tools. **None of the volume, difficulty 
 
 Our angle on every page is the same, and it is true: your files never leave your device, there is no sign-up, no watermark, and nothing to pay for.
 
-## Text (12)
+## Text (10)
 
 | Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Audio Trimmer & WAV Converter](../packages/tools/src/tools/audio-trimmer) | **audio trimmer** | do | high | high | trim audio online, cut audio, wav converter, mp3 to wav, m4a to wav, ogg to wav, audio cutter no upload | free, online, no upload, browser | Decodes and trims in your browser to 16-bit or 24-bit PCM WAV with fades and resampling; states plainly that it saves WAV only. |
 | [Case Converter](../packages/tools/src/tools/case-converter) | **case converter** | do | high | high | camelcase converter, snake case converter, kebab case converter, title case converter, uppercase to lowercase, pascal case converter, constant case, sentence case converter | online, free | Developer cases (camel, snake, kebab, constant, dot, path) and editorial cases in one tool, line by line. |
 | [Find & Replace](../packages/tools/src/tools/find-and-replace) | **find and replace text** | do | medium | high | search and replace text, regex replace online, bulk replace text, replace text online, find replace regex, text replace tool | online, free | Regex with capture groups, case and whole-word options, all local. |
 | [Sort & Dedupe Lines](../packages/tools/src/tools/line-tools) | **sort lines** | do | high | medium | remove duplicate lines, dedupe list, alphabetize list, shuffle lines, unique lines, remove blank lines, sort text alphabetically | online, free | Sort, natural sort, dedupe, trim, reverse and shuffle in one place. |
@@ -32,7 +31,6 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [Slug Generator](../packages/tools/src/tools/slug-generator) | **slug generator** | do | medium | medium | slugify, url slug generator, seo friendly url, permalink generator, kebab case url | online, free | Strips accents and punctuation, one slug per line. |
 | [Text Diff Checker](../packages/tools/src/tools/text-diff) | **diff checker** | do | very-high | high | compare text, text compare, find differences between two texts, code diff, unified diff, compare two documents | online, free, no upload | Line, word or character diff, side by side or inline, with a copyable patch. |
 | [Text Reverser](../packages/tools/src/tools/text-reverser) | **reverse text** | do | medium | medium | reverse string, backwards text, flip text, reverse words, reverse text online | online, free | Emoji and combined characters stay intact. |
-| [Text-to-Speech](../packages/tools/src/tools/text-to-speech) | **text to speech** | do | high | high | tts, read text aloud, text reader, speech synthesis, voice reader, online text to speech, free text to speech, text to speech browser | online, free, no upload, no recording | Uses the voices already on the device; nothing is uploaded or recorded. |
 | [Remove Extra Spaces & Line Breaks](../packages/tools/src/tools/whitespace-cleaner) | **remove extra spaces** | do | high | medium | remove line breaks, trim whitespace, clean text, strip newlines, remove extra spaces from text, remove blank lines | online, free | Spaces, line ends and blank lines in one pass. |
 | [Word & Character Counter](../packages/tools/src/tools/word-counter) | **word counter** | do | very-high | very-high | word count, character count, letter counter, text length, reading time calculator, sentence counter, character counter | online, free | Also UTF-8 bytes and speaking time; text stays in the tab. |
 | [Word Frequency Counter](../packages/tools/src/tools/word-frequency) | **word frequency counter** | do | medium | medium | keyword density checker, most common words, word occurrences, repeated words, word frequency counter online | online, free | Ranked list for editing, not a ranking target. |
@@ -89,12 +87,11 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [JSON to CSV Converter](../packages/tools/src/tools/json-csv-converter) | **json to csv** | do | high | high | csv to json, json to excel, convert csv, tsv to json, flatten json, json array to csv, json to csv online | online, free, no upload | Flattens nested objects to dotted columns; large files stay in the tab. |
 | [JSON to YAML Converter](../packages/tools/src/tools/json-yaml-converter) | **json to yaml** | do | high | medium | yaml to json, yaml converter, convert yaml, kubernetes yaml to json, docker compose to json, yaml to json online | online, free, no upload | Config files and secrets stay in the browser. |
 
-## Encoders & hashes (9)
+## Encoders & hashes (8)
 
 | Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Base64 Encode & Decode](../packages/tools/src/tools/base64-encoder) | **base64 encode** | do | high | high | base64 decode, base64 encoder, base64 decoder, decode base64 online, base64 to text, text to base64, url safe base64, base64url, utf-8 base64 | online, free, no upload | UTF-8 safe, URL-safe option, and the input never leaves the tab (useful for tokens). |
-| [Encrypt & Decrypt File or Text](../packages/tools/src/tools/encrypt-file) | **encrypt file** | do | high | high | decrypt file, encrypt file online, encrypt file with password, aes 256 file encryption, password encrypt text, browser file encryption | free, online, no upload | Web Crypto AES-256-GCM and PBKDF2-HMAC-SHA-256 (600,000 iterations) in authenticated chunks, documented open format, nothing uploaded or written to the URL, and explicit security boundaries. |
 | [Hash Generator](../packages/tools/src/tools/hash-generator) | **hash generator** | do | high | high | md5 generator, sha256 generator, sha1 generator, file checksum, hmac generator, crc32 calculator, md5 hash of file, sha512 generator | online, free, no upload | Files are hashed in the tab, never uploaded. |
 | [Text to Hex & Binary Converter](../packages/tools/src/tools/hex-binary-converter) | **text to hex** | do | high | medium | text to binary, binary to text, hex to text, ascii to hex, text to hexadecimal, binary translator | online, free | UTF-8 aware, choose separators and case. |
 | [HTML Entity Encoder & Decoder](../packages/tools/src/tools/html-entities) | **html entities** | do | medium | medium | html escape, html unescape, escape html online, decode html entities, html special characters, html encode | online, free | Named, decimal and hex entities, both directions. |
@@ -103,7 +100,7 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [Unicode Escape & Unescape](../packages/tools/src/tools/unicode-escape) | **unicode escape** | do | medium | low | unicode to text, u escape sequence, emoji to unicode, utf-16 escape, unicode escape sequence converter | online, free | Handles four-digit and braced forms. |
 | [URL Encoder & Decoder](../packages/tools/src/tools/url-encoder) | **url encode** | do | very-high | high | url decode, percent encoding, encodeuricomponent, query string encoder, url encoder decoder, decode url | online, free | Component and full-URL modes. |
 
-## Image (19)
+## Image (18)
 
 | Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +121,6 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [Image to Text (OCR)](../packages/tools/src/tools/image-to-text) | **image to text** | do | high | high | picture to text, screenshot to text, arabic ocr, english ocr, scanned pdf to text, extract text from image | free, online, no upload, browser | English and Arabic OCR for images and scanned PDFs, processed locally with editable plain text and no third-party engine downloads. |
 | [QR Code Scanner](../packages/tools/src/tools/qr-code-scanner) | **qr code scanner from image** | do | high | high | scan qr code from image, scan qr code from screenshot, qr code reader online, decode qr code image, qr scanner without camera, read qr code from photo | free, online, no upload, no camera | Reads images and pasted screenshots locally with no camera access, handles rotated, inverted, low-contrast and multiple codes, and highlights domains before visiting. |
 | [SVG to PNG Converter](../packages/tools/src/tools/svg-to-png) | **svg to png** | do | very-high | high | convert svg to png, svg to jpg, rasterize svg, svg export, svg to image, svg to png transparent | no upload, no sign-up, no watermark, free, online | Up to 8x or exact width, transparent or colored background. |
-| [Video to GIF](../packages/tools/src/tools/video-to-gif) | **video to gif** | do | very-high | very-high | mp4 to gif, convert video to gif, make a gif from a video, mov to gif, webm to gif, screen recording to gif, video to gif no upload, clip to gif | free, online, no upload, no watermark | Reads frames with the browser's own video player, so the clip never leaves the device and there is no watermark; says what was capped (frames, size) instead of failing, and sends the GIF on to the GIF Editor. |
 | [Watermark & Add Text to Image](../packages/tools/src/tools/watermark-image) | **watermark image** | do | high | high | watermark photo, add watermark to photo, add text to image, batch watermark images, tile watermark, add logo to photo | free, online, no upload | Text boxes or single/tiled text and logo watermarks at full resolution, batch ZIP download, bundled local fonts and explicit EXIF metadata choice with no upload. |
 
 ## PDF (36)
@@ -202,7 +198,7 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [SVG Recolor](../packages/tools/src/tools/svg-recolor) | **svg recolor** | do | medium | low | change svg color, svg color changer, svg currentcolor, invert svg, replace color in svg, svg grayscale | online, free, no upload | Lists every color and edits attributes, style and style blocks. |
 | [SVG Shape Generator](../packages/tools/src/tools/svg-shape-generator) | **svg blob generator** | do | medium | medium | svg wave generator, random blob svg, svg polygon generator, svg star generator, section divider svg, wave divider, blob shape generator | online, free | Seeded shapes: the same seed gives the same result; SVG and PNG. |
 
-## Generators (7)
+## Generators (6)
 
 | Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -210,7 +206,6 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [Data Matrix Generator](../packages/tools/src/tools/data-matrix-generator) | **data matrix generator** | do | medium | medium | data matrix barcode, 2d barcode generator, create data matrix, data matrix svg, free data matrix generator, ecc200 generator | free, online, no upload, svg | Generates the 2D barcode locally as an SVG; nothing is uploaded. |
 | [Invoice Generator](../packages/tools/src/tools/invoice-generator) | **invoice generator** | do | very-high | very-high | free invoice generator, pdf invoice maker, create invoice online, freelance invoice generator, invoice template pdf, no account invoice generator | free, online, no upload, no sign-up | Selectable-text A4/Letter PDF built locally with exact integer minor-unit math, mixed tax rates, discounts, JSON backup and opt-in browser draft storage. |
 | [Lorem Ipsum Generator](../packages/tools/src/tools/lorem-ipsum) | **lorem ipsum generator** | do | high | high | placeholder text, dummy text, filler text, sample text, lorem ipsum paragraphs, lorem ipsum html | free, online | Paragraphs, sentences or words, with optional HTML tags. |
-| [Password & Passphrase Generator](../packages/tools/src/tools/password-generator) | **password generator** | do | very-high | very-high | random password, strong password generator, passphrase generator, secure password generator, password generator online, xkcd password | free, no data stored | Browser crypto randomness, entropy shown, nothing sent or stored. |
 | [PDF417 Generator](../packages/tools/src/tools/pdf417-generator) | **pdf417 generator** | do | medium | medium | pdf417 barcode, 2d barcode generator, create pdf417, pdf417 svg, free pdf417 generator, shipping barcode generator | free, online, no upload, svg | Generates the 2D barcode locally as an SVG; nothing is uploaded. |
 | [UUID, ULID & NanoID Generator](../packages/tools/src/tools/unique-id-generator) | **uuid generator** | do | very-high | high | guid generator, uuid v4 generator, uuid v7, ulid generator, nanoid generator, random id generator, bulk uuid generator | online, free | Up to 1,000 at once, cryptographic randomness. |
 
@@ -234,6 +229,21 @@ Our angle on every page is the same, and it is true: your files never leave your
 | [Tip & Bill Splitter](../packages/tools/src/tools/tip-calculator) | **tip calculator** | do | very-high | high | split bill calculator, bill splitter, gratuity calculator, restaurant tip calculator, tip and split | free, online | Tip and split in one, with optional rounding up per person. |
 | [Unit Converter](../packages/tools/src/tools/unit-converter) | **unit converter** | do | very-high | very-high | metric to imperial, cm to inches, kg to lbs, celsius to fahrenheit, mb to gb, mph to kph, unit conversion | free, online | Eleven categories with a full table, works offline. |
 | [Unit Price Comparison](../packages/tools/src/tools/unit-price-comparison) | **unit price calculator** | do | medium | medium | price per ounce calculator, price per 100g, compare prices, cheapest per unit, grocery price comparison, which is cheaper | free, online | Mixes metric and US units and handles multipacks. |
+
+## Audio and video (3)
+
+| Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [Audio Trimmer & WAV Converter](../packages/tools/src/tools/audio-trimmer) | **audio trimmer** | do | high | high | trim audio online, cut audio, wav converter, mp3 to wav, m4a to wav, ogg to wav, audio cutter no upload | free, online, no upload, browser | Decodes and trims in your browser to 16-bit or 24-bit PCM WAV with fades and resampling; states plainly that it saves WAV only. |
+| [Text-to-Speech](../packages/tools/src/tools/text-to-speech) | **text to speech** | do | high | high | tts, read text aloud, text reader, speech synthesis, voice reader, online text to speech, free text to speech, text to speech browser | online, free, no upload, no recording | Uses the voices already on the device; nothing is uploaded or recorded. |
+| [Video to GIF](../packages/tools/src/tools/video-to-gif) | **video to gif** | do | very-high | very-high | mp4 to gif, convert video to gif, make a gif from a video, mov to gif, webm to gif, screen recording to gif, video to gif no upload, clip to gif | free, online, no upload, no watermark | Reads frames with the browser's own video player, so the clip never leaves the device and there is no watermark; says what was capped (frames, size) instead of failing, and sends the GIF on to the GIF Editor. |
+
+## Security (2)
+
+| Tool | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [Encrypt & Decrypt File or Text](../packages/tools/src/tools/encrypt-file) | **encrypt file** | do | high | high | decrypt file, encrypt file online, encrypt file with password, aes 256 file encryption, password encrypt text, browser file encryption | free, online, no upload | Web Crypto AES-256-GCM and PBKDF2-HMAC-SHA-256 (600,000 iterations) in authenticated chunks, documented open format, nothing uploaded or written to the URL, and explicit security boundaries. |
+| [Password & Passphrase Generator](../packages/tools/src/tools/password-generator) | **password generator** | do | very-high | very-high | random password, strong password generator, passphrase generator, secure password generator, password generator online, xkcd password | free, no data stored | Browser crypto randomness, entropy shown, nothing sent or stored. |
 
 ## Image format pairs (6)
 
