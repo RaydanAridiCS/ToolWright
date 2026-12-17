@@ -8,6 +8,7 @@ describe("File Type Checker", () => {
     const files: Record<string, Uint8Array> = {
       "a.mp3": strToU8("ID3\u0004\u0000\u0000\u0000\u0000\u0000\u0000"),
       "a.mp4": strToU8("\u0000\u0000\u0000\u0010ftypisom\u0000\u0000\u0000\u0000"),
+      "a.xlsx": zipSync({ "[Content_Types].xml": strToU8("x"), "xl/workbook.xml": strToU8("x") }),
       "a.pptx": zipSync({ "[Content_Types].xml": strToU8("x"), "ppt/presentation.xml": strToU8("x") }),
       "a.enc": strToU8("TWENC\u0001\u0000\u0000"),
       "a.html": strToU8("<!doctype html><p>Hi"),

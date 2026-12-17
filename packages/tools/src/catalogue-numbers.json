@@ -172,5 +172,6 @@
   "suspicious-link-checker": 171,
   "scam-message-checker": 172,
   "email-header-analyzer": 173,
-  "file-type-checker": 174
+  "file-type-checker": 174,
+  "excel-to-csv": 175
 }

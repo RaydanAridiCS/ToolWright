@@ -31,6 +31,7 @@ import meta_dockerfile_linter from "./tools/dockerfile-linter/meta";
 import meta_edit_pdf from "./tools/edit-pdf/meta";
 import meta_email_header_analyzer from "./tools/email-header-analyzer/meta";
 import meta_encrypt_file from "./tools/encrypt-file/meta";
+import meta_excel_to_csv from "./tools/excel-to-csv/meta";
 import meta_exif_remover from "./tools/exif-remover/meta";
 import meta_exif_viewer from "./tools/exif-viewer/meta";
 import meta_extract_pdf_images from "./tools/extract-pdf-images/meta";
@@ -207,6 +208,7 @@ export const tools: readonly ToolMeta[] = [
   meta_edit_pdf,
   meta_email_header_analyzer,
   meta_encrypt_file,
+  meta_excel_to_csv,
   meta_exif_remover,
   meta_exif_viewer,
   meta_extract_pdf_images,

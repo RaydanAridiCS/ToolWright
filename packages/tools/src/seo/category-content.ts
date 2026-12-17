@@ -153,11 +153,11 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Data Converters: JSON, YAML and CSV",
     seoDescription: "Convert JSON to CSV, CSV to JSON, JSON to YAML, YAML to JSON, change CSV delimiters and make Markdown tables. Free, in your browser.",
     intro: [
-      "Move data between the formats you actually meet: JSON to CSV and back, JSON to YAML and back, CSV to TSV or from a semicolon-separated export to commas, and spreadsheet cells to a Markdown table.",
+      "Move data between the formats you actually meet: an Excel workbook to CSV or JSON, JSON to CSV and back, JSON to YAML and back, CSV to TSV or from a semicolon-separated export to commas, and spreadsheet cells to a Markdown table.",
       "The conversion runs in your browser, so a configuration file with secrets in it, or a customer export, stays on your device. Quoting is kept intact, and each tool reports an error you can act on when the input is not valid.",
       "Converting between formats can lose information, because the formats do not hold the same things. CSV has no nesting, so nested JSON is flattened into dotted column names, and YAML comments do not survive a trip through JSON. The tool pages say what happens.",
     ],
-    mostUsed: ["json-csv-converter", "json-yaml-converter", "csv-delimiter-converter"],
+    mostUsed: ["json-csv-converter", "excel-to-csv", "json-yaml-converter", "csv-delimiter-converter"],
     faq: [
       {
         question: "Are CSV exports or configuration files uploaded?",

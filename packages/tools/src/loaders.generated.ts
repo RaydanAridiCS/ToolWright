@@ -35,6 +35,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "edit-pdf": () => import("./tools/edit-pdf/Tool"),
   "email-header-analyzer": () => import("./tools/email-header-analyzer/Tool"),
   "encrypt-file": () => import("./tools/encrypt-file/Tool"),
+  "excel-to-csv": () => import("./tools/excel-to-csv/Tool"),
   "exif-remover": () => import("./tools/exif-remover/Tool"),
   "exif-viewer": () => import("./tools/exif-viewer/Tool"),
   "extract-pdf-images": () => import("./tools/extract-pdf-images/Tool"),

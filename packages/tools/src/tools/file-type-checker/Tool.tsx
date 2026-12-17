@@ -22,6 +22,8 @@ const SHOWN_BYTES = 32;
 const MIME: Record<string, string> = {
   pdf: "application/pdf", png: "image/png", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", bmp: "image/bmp", gif: "image/gif", heic: "image/heic", svg: "image/svg+xml", zip: "application/zip",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
 };
 
 interface Entry {

@@ -29,6 +29,13 @@ export const FILE_LIMITS = {
     maxXmlBytes: 120 * MB,
     maxCompressionRatio: 100,
   },
+  xlsx: {
+    maxBytes: 100 * MB,
+    maxEntries: 5_000,
+    maxEntryBytes: 128 * MB,
+    maxTotalExtractedBytes: 400 * MB,
+    maxCompressionRatio: 100,
+  },
   zip: ZIP_LIMITS,
   svg: {
     maxBytes: 20 * MB,
@@ -59,7 +66,7 @@ export const FILE_LIMITS = {
   },
 } as const;
 
-export type FileKind = "pdf" | "docx" | "pptx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
+export type FileKind = "pdf" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
 
 export class FileLimitError extends Error {
   constructor(message: string) {
@@ -240,8 +247,8 @@ export function checkSvgSafety(source: string, maxBytes: number = FILE_LIMITS.sv
 }
 
 /**
- * Checks XML text extracted from Office containers (.docx / .pptx) for entity declarations
- * before passing it to DOMParser.
+ * Checks XML text extracted from Office containers (.docx / .pptx / .xlsx) for entity declarations
+ * before it is parsed.
  */
 export function checkXmlEntitySafety(xmlText: string): void {
   if (/<!ENTITY\b/i.test(xmlText)) {
@@ -252,20 +259,20 @@ export function checkXmlEntitySafety(xmlText: string): void {
 }
 
 /**
- * Inspects a ZIP-based container (ZIP, DOCX or PPTX) via its Central Directory without decompressing
+ * Inspects a ZIP-based container (ZIP, DOCX, PPTX or XLSX) via its Central Directory without decompressing
  * any entry, refusing oversized archives, excessive entry counts, zip bombs (>100× ratio) or
  * total uncompressed sizes above the per-format limit.
  */
-export function checkArchiveSafety(bytes: Uint8Array, kind: "zip" | "docx" | "pptx"): ZipArchiveIndex {
+export function checkArchiveSafety(bytes: Uint8Array, kind: "zip" | "docx" | "pptx" | "xlsx"): ZipArchiveIndex {
   checkFileSize(kind, bytes.length, `This ${kind.toUpperCase()} file`);
   const opts =
-    kind === "docx"
+    kind === "docx" || kind === "xlsx"
       ? {
-          maxArchiveBytes: FILE_LIMITS.docx.maxBytes,
-          maxEntries: FILE_LIMITS.docx.maxEntries,
-          maxEntryBytes: FILE_LIMITS.docx.maxEntryBytes,
-          maxTotalExtractedBytes: FILE_LIMITS.docx.maxTotalExtractedBytes,
-          maxCompressionRatio: FILE_LIMITS.docx.maxCompressionRatio,
+          maxArchiveBytes: FILE_LIMITS[kind].maxBytes,
+          maxEntries: FILE_LIMITS[kind].maxEntries,
+          maxEntryBytes: FILE_LIMITS[kind].maxEntryBytes,
+          maxTotalExtractedBytes: FILE_LIMITS[kind].maxTotalExtractedBytes,
+          maxCompressionRatio: FILE_LIMITS[kind].maxCompressionRatio,
         }
       : kind === "pptx"
         ? {

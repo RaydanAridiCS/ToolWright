@@ -246,6 +246,7 @@ const TOOLS: Record<string, FileReport["tool"]> = {
   tiff: undefined,
   ...Object.fromEntries("mp3 wav flac ogg opus m4a aac".split(" ").map((id) => [id, { slug: "audio-trimmer", label: "Audio Trimmer & WAV Converter", handoff: false }])),
   ...Object.fromEntries("mp4 mov webm ogv".split(" ").map((id) => [id, { slug: "video-to-gif", label: "Video to GIF", handoff: false }])),
+  ...Object.fromEntries(["xlsx", "xlsm"].map((id) => [id, { slug: "excel-to-csv", label: "Excel to CSV, TSV & JSON", handoff: true }])),
   pptx: { slug: "powerpoint-to-markdown", label: "PowerPoint to Markdown", handoff: false },
   twenc: { slug: "encrypt-file", label: "Encrypt & Decrypt File or Text", handoff: false },
   html: { slug: "html-formatter", label: "HTML Formatter", handoff: false },

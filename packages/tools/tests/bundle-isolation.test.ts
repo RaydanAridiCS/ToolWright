@@ -77,6 +77,11 @@ describe("PDF.js stays out of shared bundles", () => {
     expect(valueImporters("image-trace")).toEqual(["packages/tools/src/shared/image-trace.worker.ts"]);
   });
 
+  it("reads Excel workbooks only in the Excel worker", () => {
+    const pattern = /^import\s+(?!type\b)[^;]*from\s+["']@toolwright\/core\/(?:xlsx-reader|sheet-export)["']/m;
+    expect(FILES.filter((f) => pattern.test(f.src)).map((f) => f.rel)).toEqual(["packages/tools/src/shared/excel.worker.ts"]);
+  });
+
   it("keeps the 2.4 MB tokenizer inside its worker", () => {
     const only = (needle: RegExp) => FILES.filter((f) => needle.test(f.src)).map((f) => f.rel);
     expect(only(/["']gpt-tokenizer/)).toEqual(["packages/tools/src/shared/token-count.ts"]);

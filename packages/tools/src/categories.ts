@@ -11,7 +11,7 @@ export interface Category {
 export const CATEGORIES: Category[] = [
   { id: "text", name: "Text", description: "Count, clean, compare and transform text.", icon: Type },
   { id: "developer", name: "Developer", description: "Format, decode, test and inspect code and data.", icon: Braces },
-  { id: "data", name: "Data converters", description: "Convert between JSON, YAML, CSV and more.", icon: Table2 },
+  { id: "data", name: "Data converters", description: "Convert between Excel, JSON, YAML, CSV and more.", icon: Table2 },
   { id: "encoding", name: "Encoders & hashes", description: "Base64, URL encoding, hashes and escapes.", icon: Binary },
   { id: "image", name: "Image", description: "Compress, convert, resize and clean up images.", icon: ImageIcon },
   { id: "pdf", name: "PDF", description: "Merge, split, rotate and edit PDF files.", icon: FileText },

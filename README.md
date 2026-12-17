@@ -30,7 +30,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-174 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+175 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
@@ -43,7 +43,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 | **Color & design** | 11 | Color converter, WCAG contrast checker, palette generator, QR codes (static, never expire), favicon generator, SVG optimizer, editor, recolor and shape generator |
 | **Encoders & hashes** | 8 | Base64, URL and HTML entity encoding, hash generator (MD5/SHA/HMAC), hex/binary, string and Unicode escaping |
 | **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |
-| **Data converters** | 3 | JSON to CSV, JSON to YAML, CSV delimiters |
+| **Data converters** | 4 | JSON to CSV, JSON to YAML, CSV delimiters |
 | **Audio and video** | 3 | Audio trimmer and WAV converter, video to GIF, text-to-speech |
 | **Security** | 8 | Passwords and passphrases, encrypting files and text |
 
