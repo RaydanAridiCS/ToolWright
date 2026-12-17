@@ -27,11 +27,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const KB = 1024;
 
 /**
- * gzip bytes. Measured 2026-12-13 (shared 303.7 KB; the largest ordinary tool page 356.7 KB) and set about 3% above.
+ * gzip bytes. Measured 2026-12-17 with 170 tools (shared 312.6 KB; the largest ordinary tool page 366.7 KB) and set about
+ * 3% above. The shared part grows with every tool, because the search box loads the whole catalogue, page copy included:
+ * that chunk alone is 142 KB.
  */
 export const BUDGETS = {
-  shared: 313 * KB,
-  toolPage: 368 * KB,
+  shared: 322 * KB,
+  toolPage: 378 * KB,
 };
 
 /**
@@ -43,14 +45,14 @@ export const ALLOW_LIBRARIES = [
   {
     name: "pdf-lib",
     marker: "Trying to parse invalid object",
-    budget: 578 * KB,
-    reason: "pdf-lib (about 160 KB gzip) reads and writes the PDF the tool is given, so it is part of every PDF tool's first screen. Measured 510 to 560 KB for 49 tools.",
+    budget: 596 * KB,
+    reason: "pdf-lib (about 160 KB gzip) reads and writes the PDF the tool is given, so it is part of every PDF tool's first screen. Measured 534 to 579 KB for 49 tools.",
   },
 ];
 
 /** A single tool that needs more than the default, with the reason. Keep this list short. */
 export const ALLOW_TOOLS = {
-  "sql-formatter": { budget: 406 * KB, reason: "The sql-formatter library (about 75 KB gzip, all SQL dialects) formats the text on the first screen." },
+  "sql-formatter": { budget: 416 * KB, reason: "The sql-formatter library (about 75 KB gzip, all SQL dialects) formats the text on the first screen." },
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
