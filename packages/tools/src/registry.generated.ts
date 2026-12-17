@@ -133,6 +133,7 @@ import meta_split_pdf from "./tools/split-pdf/meta";
 import meta_sql_formatter from "./tools/sql-formatter/meta";
 import meta_string_escape from "./tools/string-escape/meta";
 import meta_subnet_calculator from "./tools/subnet-calculator/meta";
+import meta_suspicious_link_checker from "./tools/suspicious-link-checker/meta";
 import meta_svg_data_uri from "./tools/svg-data-uri/meta";
 import meta_svg_editor from "./tools/svg-editor/meta";
 import meta_svg_optimizer from "./tools/svg-optimizer/meta";
@@ -305,6 +306,7 @@ export const tools: readonly ToolMeta[] = [
   meta_sql_formatter,
   meta_string_escape,
   meta_subnet_calculator,
+  meta_suspicious_link_checker,
   meta_svg_data_uri,
   meta_svg_editor,
   meta_svg_optimizer,
