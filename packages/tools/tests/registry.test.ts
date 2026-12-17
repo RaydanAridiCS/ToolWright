@@ -2,9 +2,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, FEATURED_SLUGS, SLUG_PATTERN, categoriesWithCounts, getTool, popularTools, relatedTools, searchTools, tools, toolsByCategory } from "../src";
+import { CATEGORIES, FEATURED_SLUGS, SLUG_PATTERN, categoriesWithCounts, getTool, nextToolNumber, popularTools, relatedTools, searchTools, toolNumber, tools, toolsByCategory } from "../src";
 // @ts-expect-error: plain ESM script without type declarations
-import { generate } from "../../../scripts/gen-registry.mjs";
+import { assignNumbers, generate } from "../../../scripts/gen-registry.mjs";
 
 const toolsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "tools");
 
@@ -26,6 +26,34 @@ describe("generated registry", () => {
 
   it("ships a large catalogue", () => {
     expect(tools.length).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe("catalogue numbers", () => {
+  const numbers = JSON.parse(readFileSync(join(toolsDir, "..", "catalogue-numbers.json"), "utf8")) as Record<string, number>;
+
+  it("gives every tool its own number", () => {
+    for (const t of tools) expect(toolNumber(t.slug), t.slug).toBeGreaterThan(0);
+    const all = Object.values(numbers);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all.every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+    expect(toolNumber("no-such-tool")).toBe(0);
+    expect(toolNumber("toString")).toBe(0);
+  });
+
+  it("keeps the numbers the first 165 tools had when they were fixed", () => {
+    expect(numbers).toMatchObject({ "ai-token-counter": 1, "json-formatter": 67, "merge-pdf": 85, "zip-files": 165 });
+  });
+
+  it("gives a new tool the next number and leaves the others alone", () => {
+    const after = assignNumbers(numbers, [...tools.map((t) => t.slug), "aaa-new-tool"].sort()) as Record<string, number>;
+    expect(after).toEqual({ ...numbers, "aaa-new-tool": nextToolNumber() });
+  });
+
+  it("never gives the number of a removed tool away again", () => {
+    // "c" was removed: its line stays, so the new "d" gets 4, not 3.
+    expect(assignNumbers({ a: 1, b: 2, c: 3 }, ["a", "b", "d"])).toEqual({ a: 1, b: 2, c: 3, d: 4 });
+    expect(assignNumbers({}, ["a", "b"])).toEqual({ a: 1, b: 2 });
   });
 });
 

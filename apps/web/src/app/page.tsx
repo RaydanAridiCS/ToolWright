@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Kbd, buttonClasses } from "@toolwright/ui";
-import { categoriesWithCounts, popularTools, tools } from "@toolwright/tools";
+import { categoriesWithCounts, nextToolNumber, popularTools, tools } from "@toolwright/tools";
 import { FaqList } from "../components/faq-list";
 import { JsonLd } from "../components/json-ld";
 import { HeroBench } from "../components/home/hero-bench";
@@ -154,7 +154,7 @@ export default function HomePage() {
       </section>
 
       <section aria-label="Request a tool" className="mx-auto mt-20 max-w-7xl px-4 sm:mt-28 sm:px-6">
-        <Ticket nextNumber={tools.length + 1} />
+        <Ticket nextNumber={nextToolNumber()} />
       </section>
     </>
   );

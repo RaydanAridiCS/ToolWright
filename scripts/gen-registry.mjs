@@ -3,6 +3,7 @@
  * Scans packages/tools/src/tools/<slug>/ and writes two generated files:
  *   registry.generated.ts  metadata for every tool (safe to import on the server)
  *   loaders.generated.ts   lazy loaders for each tool's UI (client only)
+ * It also adds new tools to catalogue-numbers.json, which keeps one number per tool for good.
  *
  * Run automatically before `dev` and `build`. Also run by the test suite to make sure the files are current.
  */
@@ -44,12 +45,28 @@ export function render(slugs) {
   return { registry, loaders };
 }
 
+/**
+ * Gives every slug without a catalogue number the next free one, in order. Existing numbers never change, and the
+ * entry of a removed tool stays, so its number is never given away again.
+ */
+export function assignNumbers(numbers, slugs) {
+  const result = { ...numbers };
+  let next = Math.max(0, ...Object.values(numbers)) + 1;
+  for (const slug of slugs) if (!Object.hasOwn(result, slug)) result[slug] = next++;
+  return result;
+}
+
+const renderNumbers = (numbers) => `${JSON.stringify(Object.fromEntries(Object.entries(numbers).sort((a, b) => a[1] - b[1])), null, 2)}\n`;
+
 export function generate({ check = false } = {}) {
   const slugs = scanTools();
+  const numbersFile = join(root, "packages", "tools", "src", "catalogue-numbers.json");
+  const numbers = existsSync(numbersFile) ? JSON.parse(readFileSync(numbersFile, "utf8")) : {};
   const { registry, loaders } = render(slugs);
   const targets = [
     [join(root, "packages", "tools", "src", "registry.generated.ts"), registry],
     [join(root, "packages", "tools", "src", "loaders.generated.ts"), loaders],
+    [numbersFile, renderNumbers(assignNumbers(numbers, slugs))],
   ];
   let stale = false;
   for (const [file, content] of targets) {

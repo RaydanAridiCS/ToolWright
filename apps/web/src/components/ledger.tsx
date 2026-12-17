@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@toolwright/ui";
-import { CATEGORY_BY_ID, tools as allTools, type ToolMeta } from "@toolwright/tools";
+import { CATEGORY_BY_ID, toolNumber, type ToolMeta } from "@toolwright/tools";
 import { FavoriteButton } from "./favorite-button";
 import { ToolGlyph } from "./tool-glyph";
 
-/** A tool's catalogue number: its 1-based position in the full list, zero-padded ("014"). */
+/** A tool's catalogue number, zero-padded ("014"). It is fixed when the tool is added (see catalogue-numbers.json). */
 export function catalogueNumber(slug: string): string {
-  return String(allTools.findIndex((t) => t.slug === slug) + 1).padStart(3, "0");
+  return String(toolNumber(slug)).padStart(3, "0");
 }
 
 export interface LedgerProps {

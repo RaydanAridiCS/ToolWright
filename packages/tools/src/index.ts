@@ -3,6 +3,7 @@ import type { CategoryId, ToolMeta } from "./define";
 import { tools } from "./registry.generated";
 
 export { CATEGORIES, CATEGORY_BY_ID, isCategoryId, type Category } from "./categories";
+export { nextToolNumber, toolNumber } from "./catalogue";
 export { defineTool, SLUG_PATTERN, type CategoryId, type ToolFact, type ToolFaq, type ToolMeta } from "./define";
 export { tools };
 

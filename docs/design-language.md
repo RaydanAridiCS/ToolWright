@@ -21,7 +21,7 @@ And because the product's promise is *"your data never leaves your device"*, the
 | **Ledger rows** (numbered, ruled) | This is a catalogue; tools are catalogued parts | Home toolbox, `/tools`, category pages, related tools, favorites |
 | **Ruler** (tick marks, the live tool count) | The catalogue has a measurable size | Under the hero, above the footer |
 | **Crop marks + caption strip** | A tool is a printed plate with a part number | Every tool page, the hero bench, the request log |
-| **Catalogue numbers** (`TOOL 027`) | Each tool has a stable identity | Tool plates, ledger on `/tools`, the ticket ("Tool N is yours to name", where N is the next free number) |
+| **Catalogue numbers** (`TOOL 027`) | Each tool has a stable identity, fixed when it is added (`packages/tools/src/catalogue-numbers.json`) | Tool plates, ledger on `/tools`, the ticket ("Tool N is yours to name", where N is the next free number) |
 | **Highlighter marker** (lime) | "Look here": the active, selected or hovered thing | Headline phrase, hovered rows, active tabs, selection |
 | **Hard offset shadow** | A thing you can press | Primary buttons, result slabs, the ticket |
 | **Network ledger** | The privacy promise, measured | Hero bench, tool plates, footer |
