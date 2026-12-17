@@ -80,6 +80,7 @@ test.describe("privacy guarantees", () => {
       ["/tools/hash-generator", "Text to hash"],
       ["/tools/case-converter", "Text"],
       ["/tools/word-counter", "Your text"],
+      ["/tools/hidden-character-finder", "Text to check"],
     ];
     for (const [path, label] of cases) {
       await page.goto(path);

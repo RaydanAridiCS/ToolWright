@@ -48,6 +48,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "hash-generator": () => import("./tools/hash-generator/Tool"),
   "heic-to-jpg": () => import("./tools/heic-to-jpg/Tool"),
   "hex-binary-converter": () => import("./tools/hex-binary-converter/Tool"),
+  "hidden-character-finder": () => import("./tools/hidden-character-finder/Tool"),
   "html-entities": () => import("./tools/html-entities/Tool"),
   "html-formatter": () => import("./tools/html-formatter/Tool"),
   "html-to-markdown": () => import("./tools/html-to-markdown/Tool"),

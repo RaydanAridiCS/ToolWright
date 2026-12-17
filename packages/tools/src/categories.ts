@@ -20,7 +20,7 @@ export const CATEGORIES: Category[] = [
   { id: "generators", name: "Generators", description: "Unique IDs, barcodes, invoices and placeholder text.", icon: Sparkles },
   { id: "calculators", name: "Calculators", description: "Units, dates, percentages, loans and more.", icon: Calculator },
   { id: "audio-video", name: "Audio and video", description: "Cut sound, turn video into GIFs and listen to text.", icon: AudioLines },
-  { id: "security", name: "Security", description: "Make passwords and encrypt files and text.", icon: KeyRound },
+  { id: "security", name: "Security", description: "Make passwords, encrypt files and find hidden characters in a text.", icon: KeyRound },
 ];
 
 export const CATEGORY_BY_ID: Record<CategoryId, Category> = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;

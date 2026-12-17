@@ -110,6 +110,7 @@ const PAGES = [
   "/tools/encrypt-file",
   "/tools/invoice-generator",
   "/tools/heic-to-jpg",
+  "/tools/hidden-character-finder",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

@@ -163,5 +163,6 @@
   "word-to-pdf": 162,
   "xml-formatter": 163,
   "yaml-validator": 164,
-  "zip-files": 165
+  "zip-files": 165,
+  "hidden-character-finder": 166
 }

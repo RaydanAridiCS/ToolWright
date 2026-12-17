@@ -1,4 +1,4 @@
-import type { Page, Request } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 
 /** Records every network request a page makes (including fetch, XHR, images, workers). */
 export function trackRequests(page: Page) {
@@ -82,3 +82,16 @@ export function withExifOrientation(jpeg: Buffer, orientation: number): Buffer {
 
 /** App alerts, excluding Next.js's built-in (empty) route announcer which also has role="alert". */
 export const appAlert = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
+
+/**
+ * Private text must stay in the page: not in the address, not in the title, not in storage. Give it words from the input
+ * and the title the page had before.
+ */
+export async function expectKeptPrivate(page: Page, words: string[], title: string) {
+  await page.waitForTimeout(700); // let debounced work finish
+  expect(page.url()).not.toContain("#");
+  expect(page.url()).not.toContain("?");
+  expect(await page.title()).toBe(title);
+  const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  for (const word of words) expect(stored).not.toContain(word);
+}

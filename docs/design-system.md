@@ -116,6 +116,13 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `SheetSidePreview` + `SheetPager` | A sheet of paper (`bg-white`, `border-foreground`, the sheet's aspect ratio) with page pictures placed and turned exactly where the PDF puts them, an optional thin border round each page, and a caption; below it, outline chevron buttons round a mono "Sheet 2 of 7". Used by N-up PDF and the Booklet Maker (front and back side by side). |
 | `PdfPageSelector`, `PageThumb` / `useThumbnails` | Page grids with lazy PDF.js previews; selected-to-delete pages use the `danger` frame. |
 
+### `packages/tools/src/shared` (text tools)
+
+| Piece | Notes |
+| --- | --- |
+| `TextSource` | A labelled text box with ghost buttons for Sample, Paste, Open file and Clear. Never touches the page address, so it suits private text. Problems (a refused clipboard, a file over the limit) appear in a warning note below it. |
+| `MarkedText` | A read-only text with its findings marked in place, as plain text, never HTML. `strong` marks use the marker colour, `weak` ones a dashed line; a character nobody can see is shown as a bordered mono label ("ZWSP"). Previous and Next move a `--ring` outline from mark to mark inside the box, and a line with a marker left bar names the current one. A text over 30,000 characters is shown in a window around the current mark. |
+
 ### `apps/web/src/components` (site-specific)
 
 | Component | Notes |

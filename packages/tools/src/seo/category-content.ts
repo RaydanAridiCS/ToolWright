@@ -357,13 +357,13 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
   security: {
     h1: "Free security tools that run on your device",
     seoTitle: "Free Security Tools That Run in Your Browser",
-    seoDescription: "Make strong random passwords and encrypt files or text with a password. Free, nothing is uploaded, and each page says what it cannot do.",
+    seoDescription: "Make strong passwords, encrypt files or text and find hidden characters. Free, nothing is uploaded, and each page says what it cannot do.",
     intro: [
-      "Make a random password, or a passphrase that is easier to remember, and encrypt a file or a text so that it can only be opened with the password you chose.",
-      "Both tools run in your browser. The password, the text and the file stay in the memory of the page, are never uploaded and are not put in the page address. That is the point of doing it here: you should not have to hand a secret to a website in order to look after it.",
+      "Make a random password, or a passphrase that is easier to remember, encrypt a file or a text so that it can only be opened with the password you chose, and see the invisible characters and look-alike letters in a text.",
+      "Every tool here runs in your browser. The password, the text and the file stay in the memory of the page, are never uploaded and are not put in the page address. That is the point of doing it here: you should not have to hand a secret to a website in order to look after it.",
       "No tool makes you secure by itself, and these pages say where each one stops. An encrypted file is only as strong as its password, and nobody can recover a password you lost. A strong password does not help when you type it into a fake page, or when the device it is typed on is infected.",
     ],
-    mostUsed: ["password-generator", "encrypt-file"],
+    mostUsed: ["password-generator", "encrypt-file", "hidden-character-finder"],
     faq: [
       {
         question: "Can these tools keep me secure on their own?",
