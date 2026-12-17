@@ -4,6 +4,7 @@ import { JsonLd } from "../../components/json-ld";
 import { ProsePage } from "../../components/prose-page";
 import { pageMetadata } from "../../lib/seo";
 import { SITE } from "../../lib/site";
+import { FILES_ITEMS, VALUE_ITEMS } from "../../lib/stored-data";
 import { breadcrumbLd, webPageLd } from "../../lib/structured-data";
 
 const DESCRIPTION = "Toolwright tools run entirely in your browser. Here is exactly what that means, what is stored, and how you can verify it yourself.";
@@ -74,15 +75,19 @@ export default function PrivacyPage() {
       </pre>
 
       <h2>What is stored on your device</h2>
-      <p>These live only in your browser (localStorage). We never receive them.</p>
-      <ul>
-        <li>Your theme choice (light, dark or system).</li>
-        <li>Your favorite tools and recently used tools.</li>
-        <li>A random anonymous code used by the tool request board (see below).</li>
-        <li>Your invoice draft (<code>tw-invoice-draft</code>) only if you turn on &ldquo;Remember draft in this browser&rdquo; in the Invoice Generator, which is off by default and has a Delete saved data button.</li>
-        <li>For some tools, your input and settings in the page address after the <code>#</code> so you can share a link. The part of a URL after <code>#</code> is never sent to a server.</li>
-        <li>Cached copies of the site&rsquo;s own files, so tools work offline.</li>
+      <p>
+        These live only in your browser. Only the request board code is ever sent to us, together with what you do on that board (see below). You can look at all of it, delete it or move it to another device on <Link href="/your-data">Your data</Link>.
+      </p>
+      <ul data-testid="stored-items">
+        {[...VALUE_ITEMS, ...FILES_ITEMS].map(({ id, name, purpose }) => (
+          <li key={id}>
+            <strong>{name}.</strong> {purpose}
+          </li>
+        ))}
       </ul>
+      <p>
+        The saved pages are in the browser&rsquo;s cache storage, the language files in its database (IndexedDB), and the rest in localStorage. Some tools also keep your input and settings in the page address after the <code>#</code>, so that you can share a link. The part of an address after <code>#</code> is never sent to a server.
+      </p>
 
       <h2>What does leave your device</h2>
       <p>Being honest about the exceptions matters more than a perfect-sounding slogan:</p>

@@ -74,6 +74,17 @@ export default function Tool() {
     }
   }, []);
 
+  // Another tab deleted the saved draft: stop saving here too, or the next change would bring it back.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if ((event.key !== null && event.key !== STORAGE_KEY) || event.newValue !== null) return;
+      setRememberDraft(false);
+      setHasSavedDraft(false);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   // Persist draft only when the user explicitly opted in.
   useEffect(() => {
     if (!rememberDraft) return;

@@ -28,6 +28,7 @@ const PAGES = [
   "/privacy",
   "/about",
   "/contact",
+  "/your-data",
   "/contribute",
   "/changelog",
   "/compare",

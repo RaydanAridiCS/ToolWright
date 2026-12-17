@@ -34,16 +34,19 @@ export function applyTheme(theme: Theme): void {
   paint(dark);
 }
 
-/** Applies the saved choice. Only for a page that THEME_INIT_SCRIPT could not run on. */
-export function applySavedTheme(): void {
-  let theme: Theme = DEFAULT_THEME;
+function savedTheme(): Theme {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark" || saved === "system") theme = saved;
+    if (saved === "light" || saved === "dark" || saved === "system") return saved;
   } catch {
     /* storage unavailable */
   }
-  applyTheme(theme);
+  return DEFAULT_THEME;
+}
+
+/** Applies the saved choice. Only for a page that THEME_INIT_SCRIPT could not run on. */
+export function applySavedTheme(): void {
+  applyTheme(savedTheme());
 }
 
 const ORDER: Theme[] = ["light", "dark", "system"];
@@ -55,13 +58,16 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
-    } catch {
-      /* storage unavailable */
-    }
+    setTheme(savedTheme());
     setMounted(true);
+    // Another tab, or the page that shows what is stored, changed or deleted the choice.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== THEME_KEY) return;
+      setTheme(savedTheme());
+      applySavedTheme();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   // Follow the OS while in "system" mode.

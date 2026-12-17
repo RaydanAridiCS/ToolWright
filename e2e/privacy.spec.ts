@@ -27,6 +27,21 @@ test.describe("privacy guarantees", () => {
     }
   });
 
+  test("the page that shows the stored data sends none of it", async ({ page, baseURL }) => {
+    const tracker = trackRequests(page);
+    await page.goto("/your-data");
+    await page.evaluate((canary) => localStorage.setItem("tw-token", canary), CANARY);
+    await page.reload();
+    await page.getByRole("button", { name: "View Request board code" }).click();
+    await expect(page.getByText(CANARY)).toBeVisible();
+    await page.getByRole("button", { name: "Delete Request board code" }).click();
+    await page.getByRole("button", { name: /^Undo/ }).click();
+    await page.waitForLoadState("networkidle");
+    expect(tracker.containing(CANARY)).toEqual([]);
+    expect(tracker.external(baseURL!)).toEqual([]);
+    expect(page.url()).not.toContain(CANARY);
+  });
+
   test("serves /.well-known/security.txt with contact, policy and a future expiry", async ({ request }) => {
     const res = await request.get("/.well-known/security.txt");
     expect(res.status()).toBe(200);

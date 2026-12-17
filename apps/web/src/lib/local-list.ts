@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 
 export const FAVORITES_KEY = "tw-favorites";
 export const RECENTS_KEY = "tw-recents";
-const MAX_RECENTS = 8;
+export const MAX_RECENTS = 8;
 
 const EMPTY: readonly string[] = Object.freeze([]);
 const listeners = new Set<() => void>();
@@ -90,4 +90,9 @@ export function pushRecent(slug: string): void {
 
 export function clearList(key: string): void {
   writeList(key, []);
+}
+
+/** Forgets a list that could not be stored, so that what storage holds counts again. */
+export function dropFromMemory(key: string): void {
+  memory.delete(key);
 }

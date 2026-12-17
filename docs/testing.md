@@ -87,6 +87,7 @@ Tips:
 | `a11y.spec.ts` | axe-core (WCAG 2.0/2.1 A + AA) on ~22 pages in **light and dark** themes, the command palette, focus visibility, reduced motion. |
 | `responsive.spec.ts` | No horizontal scroll on key pages at desktop and phone widths; mobile menu; tap-target size. |
 | `report.spec.ts` | "Report a problem" from a tool, from an error message and from each crash page, also by keyboard; no tool input and no part of the address after `#` in a report; the page itself sends nothing. |
+| `your-data.spec.ts` | Everything the site stores: shown, deleted with Undo, deleted at once with nothing left behind, moved to a second browser with a file; other tabs follow; broken, huge and hostile files change nothing; blocked and full storage. |
 | `offline.spec.ts` | A tool keeps working with the network off when it was reached by a link, opened directly on a first visit, or loads a worker on first use; a new worker version clears the old caches; unvisited pages fall back to the offline page; API answers are never saved. |
 | `visual.spec.ts` | Optional `@visual` snapshots (home, catalogue, two tools, request board, light and dark). Baselines are per-OS, so they are excluded from the default run and from CI. See [Quality gates](#quality-gates). |
 | `home.spec.ts` | Home page (headline, working bench, network ledger reads 0, "Try to make it leak" is blocked, no gradient/blur in computed styles), command palette (keyboard and pointer), theme switching, static pages, 404, sitemap/robots/manifest. |

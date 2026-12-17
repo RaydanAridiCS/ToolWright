@@ -107,6 +107,8 @@
 `### Anything else: `custom`
 `
 `Compose primitives from `@toolwright/ui` (`Field`, `Input`, `Select`, `Panel`, `Alert`, `Stat`, `CopyButton`, `DownloadButton`, `FileDropzone`…). Use `useShareableState` for state that should survive reloads and be shareable. Look at `color-converter`, `jwt-decoder` and `loan-calculator` for examples, and `merge-pdf` / `image-compressor` for file workflows.
+
+A tool that stores something in the browser (`localStorage`, IndexedDB or a cache) does it only when the visitor turns it on, and adds it to `apps/web/src/lib/stored-data.ts`, so that `/your-data` can show and delete it and `/privacy` names it. A test fails until it is on that list.
 `
 `#### Show the answer, not a box
 `

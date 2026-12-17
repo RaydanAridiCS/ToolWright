@@ -249,6 +249,7 @@ test.describe("static pages", () => {
     ["/about", "About Toolwright"],
     ["/contribute", "Contribute"],
     ["/contact", "Contact"],
+    ["/your-data", "Your data in this browser"],
     ["/tools", /^All \d+ tools$/],
     ["/requests", "Request a tool"],
   ] as const) {

@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (!url.search && isPage(url.pathname) && isHtml(response)) event.waitUntil(putPage(url.pathname, response.clone()).catch(ignore));
+          if (!url.search && isPage(url.pathname) && isHtml(response)) save(event, putPage(url.pathname, response.clone()));
           return response;
         })
         .catch(async () => (await caches.match(url.pathname, { cacheName: PAGE_CACHE })) || (await caches.match(OFFLINE_URL)) || Response.error()),
@@ -66,7 +66,7 @@ self.addEventListener("fetch", (event) => {
           fetch(request).then((response) => {
             if (response.status === 200) {
               const copy = plain(response.clone());
-              event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.put(url.pathname, copy)).catch(ignore));
+              save(event, caches.open(STATIC_CACHE).then((cache) => cache.put(url.pathname, copy)));
             }
             return response;
           }),
@@ -77,6 +77,15 @@ self.addEventListener("fetch", (event) => {
 
 /** Saving is a bonus: a full disk or a lost connection must not break the page. */
 const ignore = () => undefined;
+
+/** What is being saved right now. /your-data waits for it before it deletes, so nothing comes back afterwards. */
+const saving = new Set();
+function save(event, work) {
+  const done = work.catch(ignore).finally(() => saving.delete(done));
+  saving.add(done);
+  event.waitUntil(done);
+}
+
 const isHtml = (response) => response.ok && !response.redirected && (response.headers.get("content-type") || "").includes("text/html");
 
 /**
@@ -95,9 +104,13 @@ let queue = Promise.resolve();
 
 self.addEventListener("message", (event) => {
   const message = event.data;
+  if (message && message.type === "when-saved") {
+    event.waitUntil(Promise.all(saving).then(() => event.ports[0]?.postMessage("saved")));
+    return;
+  }
   if (!message || message.type !== "save-page" || typeof message.path !== "string" || !Array.isArray(message.files) || !isPage(message.path)) return;
   queue = queue.then(() => savePage(message.path, message.files)).catch(ignore);
-  event.waitUntil(queue);
+  save(event, queue);
 });
 
 async function savePage(path, files) {

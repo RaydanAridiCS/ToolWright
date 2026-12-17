@@ -303,6 +303,11 @@ test.describe("redirects and errors", () => {
     expect(await res.text()).toContain('content="noindex');
   });
 
+  test("the page with the visitor's own data is not indexable and not in the sitemap", async ({ request }) => {
+    expect(await (await request.get("/your-data")).text()).toContain('content="noindex');
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/your-data");
+  });
+
   test("the API and the offline page are marked noindex", async ({ request }) => {
     expect((await request.get("/api/requests")).headers()["x-robots-tag"]).toContain("noindex");
     expect((await request.get("/offline.html")).headers()["x-robots-tag"]).toContain("noindex");

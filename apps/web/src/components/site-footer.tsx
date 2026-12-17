@@ -13,6 +13,7 @@ const PROJECT_LINKS = [
   { href: "/changelog", label: "Changelog" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "How privacy works" },
+  { href: "/your-data", label: "Your data" },
   { href: "/requests", label: "Request a tool" },
   { href: "/contribute", label: "Contribute" },
   { href: "/contact", label: "Contact" },
