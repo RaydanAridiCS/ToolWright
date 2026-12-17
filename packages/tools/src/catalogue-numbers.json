@@ -165,5 +165,6 @@
   "yaml-validator": 164,
   "zip-files": 165,
   "hidden-character-finder": 166,
-  "ai-text-to-word": 167
+  "ai-text-to-word": 167,
+  "hide-private-data": 168
 }

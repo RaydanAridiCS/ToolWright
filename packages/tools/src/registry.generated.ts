@@ -46,6 +46,7 @@ import meta_hash_generator from "./tools/hash-generator/meta";
 import meta_heic_to_jpg from "./tools/heic-to-jpg/meta";
 import meta_hex_binary_converter from "./tools/hex-binary-converter/meta";
 import meta_hidden_character_finder from "./tools/hidden-character-finder/meta";
+import meta_hide_private_data from "./tools/hide-private-data/meta";
 import meta_html_entities from "./tools/html-entities/meta";
 import meta_html_formatter from "./tools/html-formatter/meta";
 import meta_html_to_markdown from "./tools/html-to-markdown/meta";
@@ -215,6 +216,7 @@ export const tools: readonly ToolMeta[] = [
   meta_heic_to_jpg,
   meta_hex_binary_converter,
   meta_hidden_character_finder,
+  meta_hide_private_data,
   meta_html_entities,
   meta_html_formatter,
   meta_html_to_markdown,
