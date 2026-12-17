@@ -43,7 +43,7 @@ export function ReportDialog() {
   if (!request) return null;
 
   const issue = issueLink(SITE.repo, text);
-  const mail = SITE.contactEmail ? mailLink(SITE.contactEmail, text) : null;
+  const mail = mailLink(SITE.email.support, text);
 
   return (
     <dialog
@@ -56,7 +56,7 @@ export function ReportDialog() {
         Report a problem
       </h2>
       <p className="mt-2 text-sm">
-        This page sends nothing. Read the text, change what you like, then send it yourself from your own {mail ? "mail app or GitHub account" : "GitHub account"}. Reports on GitHub are public.
+        This page sends nothing. Read the text, change what you like, then send it yourself from your own mail app or GitHub account. Reports on GitHub are public.
       </p>
       <p className="mt-2 text-sm text-muted-foreground">Please leave out private files and real data. A made-up example is enough.</p>
       <Textarea ref={field} aria-label="Your report" rows={13} value={text} onChange={(e) => setText(e.target.value)} className="mt-4 text-[13px]" />
@@ -74,18 +74,16 @@ export function ReportDialog() {
           Add the error text. It may contain a file name.
         </label>
       ) : null}
-      {issue.cut || mail?.cut ? (
+      {issue.cut || mail.cut ? (
         <p role="status" className="mt-3 text-sm text-warning">
           The text is too long for a link, so part of it will be missing there. Copy it here and paste it in.
         </p>
       ) : null}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        {mail ? (
-          <a href={mail.url} className={buttonClasses("primary", "md")}>
-            Send an email
-          </a>
-        ) : null}
-        <a href={issue.url} target="_blank" rel="noopener noreferrer" className={buttonClasses(mail ? "outline" : "primary", "md")}>
+        <a href={mail.url} className={buttonClasses("primary", "md")}>
+          Send an email
+        </a>
+        <a href={issue.url} target="_blank" rel="noopener noreferrer" className={buttonClasses("outline", "md")}>
           Open a GitHub issue
         </a>
         <CopyButton text={text} label="Copy the text" size="md" />

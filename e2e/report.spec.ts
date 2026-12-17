@@ -29,6 +29,7 @@ const repairList = (page: Page) => page.evaluate(() => (window as unknown as { r
 async function expectErrorIsOptional(page: Page, text: string) {
   await expect(report(page)).not.toHaveValue(new RegExp(text));
   expect((await issueUrl(page)).href).not.toContain(text);
+  expect(await dialog(page).getByRole("link", { name: "Send an email" }).getAttribute("href")).not.toContain(text);
   const box = dialog(page).getByRole("checkbox", { name: /Add the error text/ });
   await box.check();
   await expect(report(page)).toHaveValue(new RegExp(`Error text: .*${text}`));
@@ -62,6 +63,10 @@ test.describe("report a problem", () => {
     expect(url.origin + url.pathname).toBe("https://github.com/RaydanAridiCS/toolwright/issues/new");
     expect(url.searchParams.get("template")).toBe("bug_report.yml");
     expect(url.searchParams.get("tool")).toBe("/tools/json-formatter (JSON Formatter & Validator)");
+    const mail = (await dialog(page).getByRole("link", { name: "Send an email" }).getAttribute("href"))!;
+    expect(mail).toMatch(/^mailto:support@toolwright\.com\?subject=/);
+    expect(decodeURIComponent(mail)).toContain("Page: /tools/json-formatter");
+    for (const secret of [MARKER, hash, hash.replace(/^s=/, "")]) expect(decodeURIComponent(mail)).not.toContain(secret);
     expect(tracker.external(baseURL!)).toEqual([]);
     expect(tracker.all.filter((r) => r.method() !== "GET")).toEqual([]);
     // The work is still there.
@@ -75,6 +80,10 @@ test.describe("report a problem", () => {
     await openWithKeyboard(page, link);
     await page.keyboard.type("I merged two made-up files.");
     expect((await issueUrl(page)).searchParams.get("steps")).toBe("I merged two made-up files.");
+    const mail = dialog(page).getByRole("link", { name: "Send an email" });
+    expect(decodeURIComponent((await mail.getAttribute("href"))!)).toContain("I merged two made-up files.");
+    await page.keyboard.press("Tab");
+    await expect(mail).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(dialog(page).getByRole("link", { name: "Open a GitHub issue" })).toBeFocused();
     await page.keyboard.press("Escape");
@@ -152,7 +161,11 @@ test.describe("contact page", () => {
   test("has one way in for each reason, and the links reach it", async ({ page }) => {
     await page.goto("/contact");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Something is broken", "A tool is missing", "A security or privacy problem", "Work or business"]);
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Something is broken", "A tool is missing", "A security or privacy problem", "Work or anything else"]);
+    for (const address of ["support@toolwright.com", "hello@toolwright.com"]) {
+      await expect(main.getByRole("link", { name: address })).toHaveAttribute("href", `mailto:${address}`);
+      await expect(main.getByRole("button", { name: `Copy ${address}` })).toBeVisible();
+    }
     await expect(main.getByRole("link", { name: "Open the request board" })).toHaveAttribute("href", "/requests");
     await expect(main.getByRole("link", { name: "Report it privately on GitHub" })).toHaveAttribute("href", /\/security\/advisories\/new$/);
     await main.getByRole("link", { name: "Report a problem" }).click();

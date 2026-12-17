@@ -28,6 +28,18 @@ function Reason({ number, title, children, action }: { number: number; title: st
   );
 }
 
+/** The address as text with a copy button, because a mail link does nothing on a device without a mail app. */
+function Address({ email }: { email: string }) {
+  return (
+    <span className="flex flex-wrap items-center gap-3">
+      <a href={`mailto:${email}`} className="font-mono text-sm underline underline-offset-4">
+        {email}
+      </a>
+      <CopyButton text={email} aria-label={`Copy ${email}`} />
+    </span>
+  );
+}
+
 export default function ContactPage() {
   return (
     <>
@@ -52,17 +64,12 @@ export default function ContactPage() {
             action={
               <>
                 <ReportLink className={buttonClasses("primary", "md", "no-underline")}>Report a problem</ReportLink>
-                {SITE.contactEmail ? (
-                  <>
-                    <span className="font-mono text-sm">{SITE.contactEmail}</span>
-                    <CopyButton text={SITE.contactEmail} label="Copy the address" />
-                  </>
-                ) : null}
+                <Address email={SITE.email.support} />
               </>
             }
           >
             <p>
-              Opens a report with the page and your browser already filled in. You read it, change it and send it from your own {SITE.contactEmail ? "mail app or GitHub account" : "GitHub account"}. Reports on GitHub are public, so leave out private data.
+              Opens a report with the page and your browser already filled in. You read it, change it and send it from your own mail app or GitHub account. Reports on GitHub are public, so leave out private data.
             </p>
             <p className="mt-2 text-muted-foreground">For a problem with one tool, use the &ldquo;Report it&rdquo; line under that tool, so the report names it.</p>
           </Reason>
@@ -90,14 +97,16 @@ export default function ContactPage() {
           </Reason>
           <Reason
             number={4}
-            title="Work or business"
-            action={
-              <a href={SITE.author.url} {...outside} className={buttonClasses("outline", "md", "no-underline")}>
-                Go to {SITE.author.name}
-              </a>
-            }
+            title="Work or anything else"
+            action={<Address email={SITE.email.hello} />}
           >
-            <p>Toolwright is developed and maintained by {SITE.author.name}. Use that site to get in touch about anything else.</p>
+            <p>
+              Write an email. Toolwright is developed and maintained by{" "}
+              <a href={SITE.author.url} {...outside} className="underline underline-offset-4">
+                {SITE.author.name}
+              </a>
+              .
+            </p>
           </Reason>
         </ol>
       </div>

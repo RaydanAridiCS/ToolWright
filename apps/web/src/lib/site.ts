@@ -20,8 +20,8 @@ export const SITE = {
   },
   license: "MIT",
   author: { name: "raydan.dev", url: "https://raydan.dev" },
-  /** The public address for problem reports. While it is null, the site offers GitHub only and shows no address. */
-  contactEmail: null as string | null,
+  /** The public addresses: one for problem reports, one for everything else. */
+  email: { support: "support@toolwright.com", hello: "hello@toolwright.com" },
 } as const;
 
 export function absoluteUrl(path = "/"): string {

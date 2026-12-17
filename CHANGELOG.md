@@ -37,8 +37,8 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ### Added: contact page, problem reports and your saved data
 
-- **Contact page.** `/contact` says where to report a broken tool, suggest a new one, report a security problem in private, or ask about work. Nothing on it sends anything by itself.
-- **Report a problem.** Every tool page and the page shown after a crash have a link that opens a short report. You read it, change it and send it yourself with a GitHub account. It holds the page, the browser, the window size and what you write into it. It never holds what you put into the tool or the part of the address after #, and the text of an error is added only when you ask for it.
+- **Contact page.** `/contact` says where to report a broken tool, suggest a new one, report a security problem in private, or ask about work. Write to support@toolwright.com about a problem and to hello@toolwright.com about anything else. Nothing on the page sends anything by itself.
+- **Report a problem.** Every tool page and the page shown after a crash have a link that opens a short report. You read it, change it and send it yourself by email or with a GitHub account. It holds the page, the browser, the window size and what you write into it. It never holds what you put into the tool or the part of the address after #, and the text of an error is added only when you ask for it.
 - **Your data.** `/your-data` lists what this browser has stored for the site: favorites, recent tools, settings. Delete one thing or everything, undo it, or save it as a file to open on another device.
 
 ### Improved: bigger files, with a question first
