@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Field, Input, Select, useShareableState } from "@toolwright/ui";
 import { convertBase } from "@toolwright/core/calc";
 import { ResultRow } from "../../shared/result-row";
@@ -15,8 +15,24 @@ const COMMON = [
   { base: 36, label: "Base 36" },
 ];
 
+const MIN_BASE = 2;
+const MAX_BASE = 36;
+
 export default function Tool() {
   const { state, setState } = useShareableState({ value: "255", base: 10, custom: 7 });
+  // What is being typed in the custom base field. Correcting it on every key would turn the "1" of "16" into "2".
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const typeBase = (text: string) => {
+    setDraft(text);
+    const base = Number(text);
+    if (Number.isInteger(base) && base >= MIN_BASE && base <= MAX_BASE) setState((s) => ({ ...s, custom: base }));
+  };
+  const leaveBase = () => {
+    const base = Math.round(Number(draft));
+    if (draft?.trim() && Number.isFinite(base)) setState((s) => ({ ...s, custom: Math.min(MAX_BASE, Math.max(MIN_BASE, base)) }));
+    setDraft(null);
+  };
 
   const result = useMemo(() => {
     if (!state.value.trim()) return null;
@@ -50,7 +66,7 @@ export default function Tool() {
           )}
         </Field>
         <Field label="Custom output base">
-          {(id) => <Input id={id} type="number" min={2} max={36} value={state.custom} onChange={(e) => setState((s) => ({ ...s, custom: Math.min(36, Math.max(2, Number(e.target.value) || 2)) }))} />}
+          {(id) => <Input id={id} type="number" min={MIN_BASE} max={MAX_BASE} value={draft ?? state.custom} onChange={(e) => typeBase(e.target.value)} onBlur={leaveBase} />}
         </Field>
       </div>
       {result && !result.ok ? <Alert tone="error">{result.error}</Alert> : null}

@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 import { cn } from "@toolwright/ui";
 import { FAVORITES_KEY, toggleFavorite, useLocalList } from "../lib/local-list";
 
-/** A star. Saved tools get a highlighter-filled star outlined in ink. */
+/** A star. Favorites get a highlighter-filled star outlined in ink. */
 export function FavoriteButton({ slug, name, className, withLabel = false }: { slug: string; name: string; className?: string; withLabel?: boolean }) {
   const favorites = useLocalList(FAVORITES_KEY);
   const active = favorites.includes(slug);

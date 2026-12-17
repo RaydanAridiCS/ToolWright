@@ -14,6 +14,8 @@ const MAX_RECENTS = 8;
 const EMPTY: readonly string[] = Object.freeze([]);
 const listeners = new Set<() => void>();
 const cache = new Map<string, { raw: string | null; value: readonly string[] }>();
+/** Lists that could not be written to storage. They win over what storage returns until a write succeeds. */
+const memory = new Map<string, readonly string[]>();
 
 function readRaw(key: string): string | null {
   try {
@@ -34,6 +36,8 @@ export function parseList(raw: string | null): readonly string[] {
 }
 
 function snapshot(key: string): readonly string[] {
+  const held = memory.get(key);
+  if (held) return held;
   const raw = readRaw(key);
   const hit = cache.get(key);
   if (hit && hit.raw === raw) return hit.value;
@@ -57,9 +61,10 @@ function subscribe(callback: () => void): () => void {
 export function writeList(key: string, list: readonly string[]): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(list));
+    memory.delete(key);
   } catch {
     // storage unavailable: keep working in memory for this session
-    cache.set(key, { raw: JSON.stringify(list), value: Object.freeze([...list]) });
+    memory.set(key, Object.freeze([...list]));
   }
   listeners.forEach((l) => l());
 }

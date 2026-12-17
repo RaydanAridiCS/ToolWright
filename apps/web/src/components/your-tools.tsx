@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { getTool, type ToolMeta } from "@toolwright/tools";
-import { FAVORITES_KEY, RECENTS_KEY, useLocalList } from "../lib/local-list";
+import { FAVORITES_KEY, RECENTS_KEY, clearList, useLocalList } from "../lib/local-list";
 import { Ledger } from "./ledger";
 
 function resolve(slugs: readonly string[], limit: number): ToolMeta[] {
@@ -18,13 +18,13 @@ export function YourTools() {
   return (
     <section aria-labelledby="your-tools" className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
       <h2 id="your-tools" className="font-display text-3xl font-extrabold tracking-tight">
-        Your bench
+        {favorites.length > 0 ? "Favorites" : "Recently used"}
       </h2>
       <p className="label-plate mt-1">Saved in this browser only</p>
       {favorites.length > 0 ? <Ledger tools={favorites} compact showCategory={false} className="mt-5" /> : null}
       {recents.length > 0 ? (
         <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-          <span className="label-plate">Recently used</span>
+          {favorites.length > 0 ? <span className="label-plate">Recently used</span> : null}
           {recents.map((t, i) => (
             <span key={t.slug}>
               <Link href={`/tools/${t.slug}`} className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
@@ -33,6 +33,9 @@ export function YourTools() {
               {i < recents.length - 1 ? <span aria-hidden className="ml-3 text-muted-foreground">/</span> : null}
             </span>
           ))}
+          <button type="button" aria-label="Clear recently used tools" className="text-muted-foreground underline underline-offset-4 hover:bg-marker hover:text-marker-foreground" onClick={() => clearList(RECENTS_KEY)}>
+            Clear
+          </button>
         </p>
       ) : null}
     </section>

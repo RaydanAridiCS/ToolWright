@@ -80,7 +80,7 @@ export function ToolBrowser() {
             </RailItem>
           ))}
           <RailItem active={onlyFavorites} count={favorites.length} onClick={() => update({ favorites: onlyFavorites ? null : "1", category: null })}>
-            Saved
+            Favorites
           </RailItem>
         </div>
 
@@ -105,7 +105,7 @@ export function ToolBrowser() {
             ))
           ) : (
             <div className="border border-dashed border-foreground/60 p-10 text-center">
-              <p className="font-display text-2xl font-bold">{onlyFavorites ? "Nothing saved yet." : "No tools match your search."}</p>
+              <p className="font-display text-2xl font-bold">{onlyFavorites ? "No favorites yet." : "No tools match your search."}</p>
               <p className="mt-1 text-sm text-muted-foreground">{onlyFavorites ? "Tap the star on any tool to keep it here." : "Try another word, or ask for the tool you need."}</p>
               {!onlyFavorites ? (
                 <Button className="mt-5" variant="primary" onClick={() => router.push("/requests")}>

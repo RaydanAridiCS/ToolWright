@@ -261,6 +261,9 @@ test.describe("static pages", () => {
     const response = await page.goto("/tools/does-not-exist");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: /isn.t in the workshop/ })).toBeVisible();
+    await page.getByRole("main").getByRole("button", { name: "Search tools" }).click();
+    await page.getByPlaceholder(/Search \d+ tools…$/).fill("merge pdf");
+    await expect(page.getByRole("option", { name: /Merge PDF/ })).toBeVisible();
   });
 
   test("sitemap, robots and manifest are served", async ({ request }) => {

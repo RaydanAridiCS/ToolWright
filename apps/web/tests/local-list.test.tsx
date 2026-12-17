@@ -48,6 +48,26 @@ describe("favorites and recents", () => {
     spy.mockRestore();
   });
 
+  it("keeps working in memory when the browser blocks storage", () => {
+    const blocked = () => {
+      throw new DOMException("blocked", "SecurityError");
+    };
+    const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+    const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+    const { result } = renderHook(() => useLocalList(FAVORITES_KEY));
+    act(() => toggleFavorite("merge-pdf"));
+    act(() => toggleFavorite("json-formatter"));
+    expect(result.current).toEqual(["merge-pdf", "json-formatter"]);
+    act(() => toggleFavorite("merge-pdf"));
+    expect(result.current).toEqual(["json-formatter"]);
+    set.mockRestore();
+    get.mockRestore();
+    // Once storage works again, the next change is written there and read from there.
+    act(() => toggleFavorite("word-counter"));
+    expect(JSON.parse(window.localStorage.getItem(FAVORITES_KEY)!)).toEqual(["json-formatter", "word-counter"]);
+    expect(result.current).toEqual(["json-formatter", "word-counter"]);
+  });
+
   it("useLocalList reacts to changes and returns a stable snapshot between them", () => {
     const { result } = renderHook(() => useLocalList(FAVORITES_KEY));
     const first = result.current;

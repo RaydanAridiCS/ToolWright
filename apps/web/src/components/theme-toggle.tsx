@@ -9,12 +9,29 @@ export const THEME_KEY = "tw-theme";
 /** First-time visitors get the signature light paper look; dark and "match my system" are one click away. */
 export const DEFAULT_THEME: Theme = "light";
 
+/** The color of the browser's own bar on phones: `--background` of each theme in globals.css (checked by a test). */
+export const BAR_COLORS = { light: "#f4f0e6", dark: "#12110d" } as const;
+
+/** Plain source, because it also runs in the script below, before anything else has loaded. */
+const PAINT = `function(d){document.documentElement.classList.toggle("dark",d);var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}m.content=d?"${BAR_COLORS.dark}":"${BAR_COLORS.light}";}`;
+
 /** Runs before first paint (see layout.tsx) so there is no flash of the wrong theme. */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}")||"${DEFAULT_THEME}";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){var p=${PAINT};var d=false;try{var t=localStorage.getItem("${THEME_KEY}")||"${DEFAULT_THEME}";d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}catch(e){}p(d);})();`;
+
+function paint(dark: boolean): void {
+  document.documentElement.classList.toggle("dark", dark);
+  let bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!bar) {
+    bar = document.createElement("meta");
+    bar.name = "theme-color";
+    document.head.appendChild(bar);
+  }
+  bar.content = dark ? BAR_COLORS.dark : BAR_COLORS.light;
+}
 
 export function applyTheme(theme: Theme): void {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", dark);
+  paint(dark);
 }
 
 const ORDER: Theme[] = ["light", "dark", "system"];

@@ -6,9 +6,9 @@
  */
 import { useEffect, useMemo, useRef } from "react";
 import { Command } from "cmdk";
-import { ArrowLeftRight, BookOpen, FolderOpen, Home, Lightbulb, Star, History, ShieldCheck, LayoutGrid, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, FolderOpen, Home, Lightbulb, Star, History, ShieldCheck, LayoutGrid, X, type LucideIcon } from "lucide-react";
 import { CATEGORIES, getTool, popularTools, searchPages, searchTools, type SearchPage, type ToolMeta } from "@toolwright/tools";
-import { FAVORITES_KEY, RECENTS_KEY, useLocalList } from "../lib/local-list";
+import { FAVORITES_KEY, RECENTS_KEY, clearList, useLocalList } from "../lib/local-list";
 import { CONVERSION_PAGES, GUIDE_PAGES } from "../lib/search-pages";
 
 interface Page {
@@ -122,6 +122,9 @@ export function PaletteResults({ query, go, enterPressed }: PaletteResultsProps)
               {recentTools.map((tool) => (
                 <ToolItem key={tool.slug} tool={tool} hint={History} onSelect={() => go(`/tools/${tool.slug}`)} />
               ))}
+              <Command.Item value="clear-recents" onSelect={() => clearList(RECENTS_KEY)} className={itemClass}>
+                <X aria-hidden className="size-4 shrink-0 text-muted-foreground" /> Clear recently used tools
+              </Command.Item>
             </Command.Group>
           ) : null}
           <Command.Group heading="Popular">

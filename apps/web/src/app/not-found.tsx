@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClasses } from "@toolwright/ui";
+import { SearchButton } from "../components/command-palette";
 import { pageMetadata } from "../lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -21,6 +22,7 @@ export default function NotFound() {
         <Link href="/tools" className={buttonClasses("primary", "lg")}>
           Browse all tools
         </Link>
+        <SearchButton className={buttonClasses("outline", "lg")}>Search tools</SearchButton>
         <Link href="/requests" className={buttonClasses("outline", "lg")}>
           Request a tool
         </Link>

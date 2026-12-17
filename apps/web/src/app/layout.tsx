@@ -45,8 +45,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // The default look is light paper whatever the OS says, so the browser UI should match it.
-  themeColor: "#f4f0e6",
+  // No themeColor here: the theme is the visitor's choice, so THEME_INIT_SCRIPT adds the tag and the toggle updates it.
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
