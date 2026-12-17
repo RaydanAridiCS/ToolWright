@@ -131,6 +131,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "rotate-pdf": () => import("./tools/rotate-pdf/Tool"),
   "salary-converter": () => import("./tools/salary-converter/Tool"),
   "sanitize-pdf": () => import("./tools/sanitize-pdf/Tool"),
+  "scam-message-checker": () => import("./tools/scam-message-checker/Tool"),
   "sign-pdf": () => import("./tools/sign-pdf/Tool"),
   "slug-generator": () => import("./tools/slug-generator/Tool"),
   "split-pdf": () => import("./tools/split-pdf/Tool"),

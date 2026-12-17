@@ -169,5 +169,6 @@
   "hide-private-data": 168,
   "ai-image-checker": 169,
   "ai-writing-signs": 170,
-  "suspicious-link-checker": 171
+  "suspicious-link-checker": 171,
+  "scam-message-checker": 172
 }
