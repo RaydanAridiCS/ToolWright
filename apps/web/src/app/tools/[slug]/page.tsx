@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plate, StatusLine } from "@toolwright/ui";
-import { CATEGORY_BY_ID, IMAGE_PAIRS, getTool, relatedTools, tools } from "@toolwright/tools";
+import { CATEGORY_BY_ID, IMAGE_PAIRS, STATUS_NOTES, getTool, offlineSupport, relatedTools, tools } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
 import { ComparisonBlock } from "../../../components/comparison-block";
 import { FavoriteButton } from "../../../components/favorite-button";
@@ -97,8 +97,8 @@ export default async function ToolPage({ params }: Props) {
         footer={
           <StatusLine>
             <NetworkLedger />
-            <span>Runs on this device</span>
-            <span>Works offline once opened</span>
+            <span>{STATUS_NOTES[offlineSupport(tool.slug)].runs}</span>
+            <span>{STATUS_NOTES[offlineSupport(tool.slug)].offline}</span>
           </StatusLine>
         }
       >

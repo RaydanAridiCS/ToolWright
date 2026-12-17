@@ -314,7 +314,7 @@ export const GUIDES: Guide[] = [
     seoTitle: "How to Tell If an Online Tool Uploads Files",
     h1: "How to tell whether an online tool uploads your files",
     seoDescription: "A 60-second check anyone can do with the browser's Network tab, plus what it proves and what it cannot. Works for any website, not just ours.",
-    answer: "To tell whether a website uploads your file, open your browser's developer tools, switch to the Network tab, clear it, use the tool, and look for requests that send data out. If a tool really runs in your browser, no request carries your file, and it keeps working when you go offline after the page has loaded.",
+    answer: "To tell whether a website uploads your file, open your browser's developer tools, switch to the Network tab, clear it, use the tool, and look for requests that send data out. If a tool really runs in your browser, no request carries your file, and it keeps working offline after you have used it once.",
     published: "2026-10-31",
     updated: "2026-10-31",
     tools: ["compress-pdf", "exif-remover"],
@@ -329,7 +329,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "The offline test",
         blocks: [
-          { type: "p", text: "After the page has loaded, turn on airplane mode, or choose Offline in the Network tab, and use the tool again. A tool that depends on a server stops working. One that runs in your browser carries on, because everything it needs is already in the page." },
+          { type: "p", text: "Use the tool once with a test file. Then turn on airplane mode, or choose Offline in the Network tab, and use it again. A tool that depends on a server stops working. One that runs in your browser carries on, because everything it needs is already on your device." },
         ],
       },
       {

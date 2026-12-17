@@ -4,25 +4,48 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Offline · Toolwright</title>
+    <!-- Shown by the service worker (sw.js) when there is no connection and the page was not saved. It must stay one file:
+         nothing else may be needed to draw it. Colors are the tokens in src/app/globals.css, checked by a test. -->
+    <script>
+      try {
+        var t = localStorage.getItem("tw-theme") || "light";
+        if (t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <style>
-      :root { color-scheme: light dark; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f9f9fe; color: #14142b; }
-      main { max-width: 28rem; text-align: center; }
-      h1 { margin: 0 0 8px; font-size: 1.75rem; }
-      p { margin: 0 0 20px; line-height: 1.6; color: #565675; }
-      a { display: inline-block; padding: 10px 20px; border-radius: 10px; background: #4338ca; color: #fff; text-decoration: none; font-weight: 600; }
-      @media (prefers-color-scheme: dark) {
-        body { background: #0a0a18; color: #ececf8; }
-        p { color: #a0a0c6; }
-        a { background: #8b93ff; color: #0a0a18; }
-      }
+      :root { color-scheme: light; --background: #f4f0e6; --foreground: #1b1a15; --card: #fbf9f3; --muted: #eae5d8; --muted-foreground: #5b574a; --marker: #d8ec4e; --marker-foreground: #1b1a15; --shadow-ink: #1b1a15; --ring: #0b6b55; }
+      .dark { color-scheme: dark; --background: #12110d; --foreground: #efeadb; --card: #1b1a15; --muted: #26241d; --muted-foreground: #a8a28f; --marker: #d8ec4e; --marker-foreground: #1b1a15; --shadow-ink: #4a463a; --ring: #46c9a3; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--background); color: var(--foreground); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
+      header { border-bottom: 1px solid var(--foreground); }
+      header div, main { max-width: 80rem; margin: 0 auto; padding: 0 1.5rem; }
+      header div { display: flex; align-items: center; gap: 0.625rem; height: 4rem; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
+      main { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+      h1 { margin: 0; font-size: clamp(2.4rem, 8vw, 4.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+      p { max-width: 62ch; margin: 1.25rem 0 0; font-size: 1.125rem; }
+      a { display: inline-block; margin-top: 2rem; padding: 0.75rem 1.25rem; border: 1px solid var(--foreground); background: var(--marker); color: var(--marker-foreground); font-weight: 700; text-decoration: none; box-shadow: 4px 4px 0 0 var(--shadow-ink); }
+      a:hover { box-shadow: 2px 2px 0 0 var(--shadow-ink); transform: translate(2px, 2px); }
+      a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+      small { display: block; margin-top: 3.5rem; padding-top: 0.75rem; border-top: 1px solid var(--foreground); color: var(--muted-foreground); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; }
     </style>
   </head>
   <body>
+    <header>
+      <div>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="25" fill="var(--foreground)" />
+          <rect x="11" y="2" width="10" height="11" fill="var(--background)" />
+          <circle cx="16" cy="20" r="3.2" fill="var(--background)" />
+          <rect x="2" y="28.5" width="28" height="3" fill="var(--marker)" />
+        </svg>
+        Toolwright
+      </div>
+    </header>
     <main>
       <h1>You&rsquo;re offline</h1>
-      <p>This page hasn&rsquo;t been saved for offline use yet. Tools you&rsquo;ve already opened keep working without a connection.</p>
-      <a href="/">Try again</a>
+      <p>This page is not saved in your browser yet, so it needs a connection. Tools you have already used here keep working without one.</p>
+      <a href="">Try again</a>
+      <small>Go back to return to the page you came from.</small>
     </main>
   </body>
 </html>

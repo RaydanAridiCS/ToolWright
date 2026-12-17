@@ -176,7 +176,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Can I verify that Toolwright works without uploading?",
           answer:
-            "Yes. Open DevTools Network tab before dropping a PDF, run any Toolwright PDF tool, and check that zero requests leave your browser. You can also turn on airplane mode after the page loads and keep working.",
+            "Yes. Open DevTools Network tab before dropping a PDF, run any Toolwright PDF tool, and check that zero requests leave your browser. You can also use a tool once, turn on airplane mode and use it again.",
         },
       ],
     },
@@ -349,7 +349,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright work offline on macOS and Linux too?",
           answer:
-            "Yes. Because Toolwright runs in the web browser, offline local processing works on macOS, Linux, Windows, ChromeOS and mobile once the page loads, without installing a Windows executable.",
+            "Yes. Because Toolwright runs in the web browser, offline local processing works on macOS, Linux, Windows, ChromeOS and mobile once you have used a tool online, without installing a Windows executable.",
         },
         {
           question: "Is Toolwright's code inspectable?",
@@ -813,7 +813,7 @@ export const COMPARE_FAQ: { question: string; answer: string }[] = [
   {
     question: "How can I check where a website processes my file?",
     answer:
-      "Open your browser's developer tools, switch to the Network tab, clear it and run the tool with a test file. A browser-only tool sends no request carrying your file, and keeps working if you switch to Offline after the page has loaded.",
+      "Open your browser's developer tools, switch to the Network tab, clear it and run the tool with a test file. A browser-only tool sends no request carrying your file, and keeps working if you use it once, switch to Offline and use it again.",
   },
   {
     question: "How often are the facts in this table re-checked?",

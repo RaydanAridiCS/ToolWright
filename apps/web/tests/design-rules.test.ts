@@ -26,7 +26,11 @@ function code(file: string): string {
     .replace(/(^|\s)\/\/.*$/gm, "$1");
 }
 
-const FILES = DIRS.flatMap((d) => walk(join(ROOT, d))).map((file) => ({ file, rel: relative(ROOT, file).replaceAll("\\", "/"), src: code(file) }));
+/** Standalone pages in public/ (the offline page) are outside every src folder but are seen by visitors all the same. */
+const PUBLIC = join(ROOT, "apps/web/public");
+const PUBLIC_PAGES = readdirSync(PUBLIC).filter((name) => name.endsWith(".html")).map((name) => join(PUBLIC, name));
+
+const FILES = [...DIRS.flatMap((d) => walk(join(ROOT, d))), ...PUBLIC_PAGES].map((file) => ({ file, rel: relative(ROOT, file).replaceAll("\\", "/"), src: code(file) }));
 
 function offenders(pattern: RegExp): string[] {
   return FILES.flatMap(({ rel, src }) => (pattern.test(src) ? [rel] : []));
@@ -83,6 +87,26 @@ describe("design rules: no AI-slop", () => {
 
   it("avoids marketing filler in the interface copy", () => {
     expect(offenders(/\b(supercharge|unlock the power|seamless(ly)?|revolutionary|game-?chang\w*|cutting-edge|next-level|effortless(ly)?|blazing[- ]fast)\b/i)).toEqual([]);
+  });
+});
+
+describe("design rules: standalone pages in public/", () => {
+  const pages = FILES.filter((f) => f.rel.startsWith("apps/web/public/"));
+
+  it("includes the offline page", () => {
+    expect(pages.map((p) => p.rel)).toContain("apps/web/public/offline.html");
+  });
+
+  it("uses only colors from the design tokens, sharp corners and hard shadows", () => {
+    const tokens = new Set([...code(join(ROOT, "apps/web/src/app/globals.css")).matchAll(/#[0-9a-f]{6}\b/gi)].map(([hex]) => hex.toLowerCase()));
+    for (const { rel, src } of pages) {
+      expect([...src.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([hex]) => hex.toLowerCase()).filter((hex) => !tokens.has(hex)), rel).toEqual([]);
+      expect(src, rel).not.toMatch(/border-radius|rgba?\(/);
+    }
+  });
+
+  it("needs no other file, because it is shown when nothing else can be loaded", () => {
+    for (const { rel, src } of pages) expect(src, rel).not.toMatch(/<link\b|<img\b|\bsrc=|url\(|@import|https?:/i);
   });
 });
 

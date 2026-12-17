@@ -85,7 +85,7 @@ It complements the automated tests in `e2e/privacy.spec.ts`; it does not replace
 
 1. Open any tool, then your browser's developer tools → **Network** tab; clear it.
 2. Use the tool with some data or a file. No request carries your input.
-3. Optional: switch to airplane mode after the page loads. Opened tools keep working.
+3. Optional: switch to airplane mode and use the tool again. It keeps working, because what it needs is already saved.
 
 ## What is stored on the visitor's device
 

@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         </li>
         <li>Paste some data, drop a file, and use the tool. Watch the Network tab: no requests are made with your data.</li>
         <li>
-          For a stronger test, switch your device to airplane mode after the page has loaded. Tools you have opened keep working, because nothing needed the network in the first place.
+          For a stronger test, use a tool once, switch your device to airplane mode and use it again. It keeps working, because everything it needs is already on your device.
         </li>
       </ol>
       <p>

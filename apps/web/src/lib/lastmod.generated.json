@@ -16,7 +16,7 @@
     "color-converter": "2026-12-17",
     "compare-pdf": "2026-11-15",
     "compound-interest-calculator": "2026-10-31",
-    "compress-pdf": "2026-12-13",
+    "compress-pdf": "2026-12-17",
     "contrast-checker": "2026-12-17",
     "cron-explainer": "2026-12-17",
     "crop-pdf": "2026-11-16",
@@ -92,7 +92,7 @@
     "markdown-to-pdf": "2026-12-14",
     "markdown-to-word": "2026-12-05",
     "meeting-planner": "2026-10-31",
-    "merge-pdf": "2026-12-13",
+    "merge-pdf": "2026-12-17",
     "mermaid-editor": "2026-12-17",
     "mime-types": "2026-10-31",
     "mortgage-affordability-calculator": "2026-10-31",
@@ -185,6 +185,6 @@
     "/requests": "2026-12-11",
     "/convert": "2026-12-11",
     "/changelog": "2026-12-13",
-    "/compare": "2026-12-15"
+    "/compare": "2026-12-17"
   }
 }

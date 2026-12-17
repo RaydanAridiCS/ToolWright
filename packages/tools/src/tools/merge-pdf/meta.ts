@@ -37,7 +37,7 @@ export default defineTool({
     "Click Merge and download the combined PDF.",
   ],
   faq: [
-    { question: "Are my PDFs uploaded to a server?", answer: "No. Merging runs in your browser with pdf-lib. You can disconnect from the internet after the page loads and it still works." },
+    { question: "Are my PDFs uploaded to a server?", answer: "No. Merging runs in your browser with pdf-lib. Use it once, disconnect from the internet and it still works." },
     { question: "Is there a size or page limit?", answer: "There is no limit imposed by Toolwright; the practical limit is your device's memory. Merging a few hundred megabytes is usually fine on a modern computer." },
     { question: "Can I merge only some pages of each PDF?", answer: "Yes. Type the pages in a file's Pages box, such as 1-3, 7 or 5-, in the order you want them. Or switch to Single pages to put any page of any file anywhere." },
     { question: "Are bookmarks kept?", answer: "Yes. Each file's own bookmarks are kept, and by default each file also gets a bookmark named after it, with its bookmarks inside, so the merged document is easy to find your way around." },

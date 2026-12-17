@@ -42,7 +42,7 @@ export default defineTool({
     },
     {
       question: "Is my PDF uploaded to a server?",
-      answer: "No. The work happens in a background thread of this tab. Check the Network tab of your browser's developer tools: no request carries your file. Disconnect from the internet after the page loads and it still works.",
+      answer: "No. The work happens in a background thread of this tab. Check the Network tab of your browser's developer tools: no request carries your file. Use it once, disconnect from the internet and it still works.",
     },
     {
       question: "What is the difference between Keep text and Smallest file?",

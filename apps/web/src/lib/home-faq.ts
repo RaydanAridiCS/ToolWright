@@ -10,7 +10,7 @@ export const HOME_FAQ = [
   },
   {
     question: "Does Toolwright work offline?",
-    answer: "Once you have opened a tool, it keeps working without a connection, because the page and its code are saved by your browser. A tool you have never opened needs a connection the first time.",
+    answer: "Yes, for tools you have already opened: your browser saves the page and its code. Some tools load a part only when you first use it, such as page previews or text recognition, so use those once while you are connected. The line under each tool says which kind it is.",
   },
   {
     question: "Do I need to sign up or install anything?",
