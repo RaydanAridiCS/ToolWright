@@ -831,7 +831,7 @@ export const GUIDES: Guide[] = [
     seoDescription: "Check a photo for GPS coordinates and camera EXIF data, then strip metadata losslessly from JPEG, PNG and WebP files in your browser.",
     answer: "To remove location data from a photo before sharing it, inspect the file in EXIF Viewer to see whether GPS coordinates are present, then run it through EXIF & Metadata Remover to strip EXIF, GPS, XMP and IPTC blocks losslessly without recompressing the image pixels. Everything runs in your browser and nothing is uploaded.",
     published: "2026-12-11",
-    updated: "2026-12-11",
+    updated: "2026-12-17",
     tools: ["exif-remover", "exif-viewer"],
     sections: [
       {
@@ -853,7 +853,7 @@ export const GUIDES: Guide[] = [
         heading: "Strip GPS and EXIF losslessly in two steps",
         blocks: [
           { type: "ol", items: ["Open EXIF & Metadata Remover and drop one or many JPEG, PNG or WebP photos into the box. Nothing is uploaded.", "Leave Keep the embedded color profile turned on so colors look identical (or turn it off if you want ICC color profiles stripped too), review the list of removed metadata blocks and bytes for each file, and download individual cleaned files or Download all (ZIP)."] },
-          { type: "table", caption: "What EXIF & Metadata Remover strips per format without re-encoding pixels", head: ["Format", "Metadata removed", "Optional color profile"], rows: [["JPEG", "EXIF and XMP (APP1), Photoshop/IPTC (APP13), comments (COM) and other APP metadata markers", "ICC profile (APP2) kept by default; toggle off to remove"], ["PNG", "eXIf, tEXt, zTXt, iTXt, tIME, pHYs, dSIG and iDOT chunks", "iCCP chunk kept by default; toggle off to remove"], ["WebP", "EXIF and XMP chunks (with VP8X feature flags updated)", "ICCP chunk kept by default; toggle off to remove"]] },
+          { type: "table", caption: "What EXIF & Metadata Remover strips per format without re-encoding pixels", head: ["Format", "Metadata removed", "Optional color profile"], rows: [["JPEG", "EXIF and XMP (APP1), Photoshop/IPTC (APP13), comments (COM), Content Credentials (APP11) and other APP metadata markers", "ICC profile (APP2) kept by default; toggle off to remove"], ["PNG", "eXIf, tEXt, zTXt, iTXt, tIME, pHYs, dSIG and iDOT chunks, and Content Credentials (caBX)", "iCCP chunk kept by default; toggle off to remove"], ["WebP", "EXIF and XMP chunks (with VP8X feature flags updated), and Content Credentials (C2PA)", "ICCP chunk kept by default; toggle off to remove"]] },
           { type: "p", text: "Because EXIF & Metadata Remover operates on raw container markers and chunks rather than redrawing the image on a canvas, the compressed pixel data is copied byte for byte with zero quality loss. Afterwards, drop the cleaned copy back into EXIF Viewer to confirm it reports No GPS location and No metadata found." },
           { type: "tool", slug: "exif-remover", text: "Strip GPS, EXIF, XMP and comments from JPEG, PNG and WebP photos losslessly." },
         ],

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, DownloadButton, FileDropzone, Panel, Toggle, formatFileSize } from "@toolwright/ui";
+import { CONTENT_CREDENTIALS } from "@toolwright/core/content-credentials";
 import { stripImageMetadata, type RemovedItem } from "@toolwright/core/image-meta";
 import { createZip } from "../../shared/zip";
 import { errorMessage } from "../../shared/format";
@@ -14,6 +15,7 @@ interface Cleaned {
   data: Uint8Array;
   mime: string;
   removed: RemovedItem[];
+  kept: RemovedItem[];
   error?: undefined;
 }
 interface Failed {
@@ -27,6 +29,7 @@ const MIME = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as con
 export default function Tool() {
   const [files, setFiles] = useState<File[]>([]);
   const [keepProfile, setKeepProfile] = useState(true);
+  const [keepCredentials, setKeepCredentials] = useState(false);
   const [results, setResults] = useState<(Cleaned | Failed)[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
   const handoff = useImageHandoff((incoming) => {
@@ -42,8 +45,8 @@ export default function Tool() {
         const id = `${i}-${file.name}-${file.size}`;
         try {
           const bytes = new Uint8Array(await file.arrayBuffer());
-          const { data, removed, kind } = stripImageMetadata(bytes, { keepColorProfile: keepProfile });
-          out.push({ id, name: file.name, originalSize: file.size, data, mime: kind in MIME ? MIME[kind as keyof typeof MIME] : "application/octet-stream", removed });
+          const { data, removed, kept, kind } = stripImageMetadata(bytes, { keepColorProfile: keepProfile, keepContentCredentials: keepCredentials });
+          out.push({ id, name: file.name, originalSize: file.size, data, mime: kind in MIME ? MIME[kind as keyof typeof MIME] : "application/octet-stream", removed, kept });
         } catch (err) {
           out.push({ id, name: file.name, error: errorMessage(err) });
         }
@@ -53,9 +56,11 @@ export default function Tool() {
     return () => {
       cancelled = true;
     };
-  }, [files, keepProfile]);
+  }, [files, keepProfile, keepCredentials]);
 
   const cleaned = results.filter((r): r is Cleaned => !("error" in r && r.error));
+  const credentialsRemoved = cleaned.some((c) => c.removed.some((item) => item.name === CONTENT_CREDENTIALS));
+  const credentialsKept = cleaned.some((c) => c.kept.length > 0);
   const cleanName = (n: string) => n.replace(/(\.[^.]+)?$/, "-clean$1");
 
   return (
@@ -64,6 +69,7 @@ export default function Tool() {
       <FileDropzone accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple label="Drop photos here, or click to browse" hint="JPEG, PNG and WebP. Nothing is uploaded and image quality is untouched." onReject={setRejected} onFiles={(f) => (handoff.dismiss(), setRejected(null), setFiles((c) => [...c, ...f]))} />
       {rejected ? <Alert tone="warning">{rejected}</Alert> : null}
       <Toggle label="Keep the embedded color profile" hint="Recommended: keeps colors looking identical. Turn off to remove it as well." checked={keepProfile} onCheckedChange={setKeepProfile} />
+      <Toggle label="Keep Content Credentials" hint="Off: the signed note about who or what made the picture is removed. On: it stays in the file." checked={keepCredentials} onCheckedChange={setKeepCredentials} />
 
       {results.length > 0 ? (
         <Panel
@@ -95,15 +101,17 @@ export default function Tool() {
                       {formatFileSize((r as Cleaned).originalSize)} → {formatFileSize((r as Cleaned).data.length)}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {(r as Cleaned).removed.length === 0 ? (
-                        <Badge>No metadata found</Badge>
-                      ) : (
-                        (r as Cleaned).removed.map((item, i) => (
-                          <Badge key={i} tone="success">
-                            Removed {item.name} · {formatFileSize(item.bytes)}
-                          </Badge>
-                        ))
-                      )}
+                      {(r as Cleaned).removed.length + (r as Cleaned).kept.length === 0 ? <Badge>No metadata found</Badge> : null}
+                      {(r as Cleaned).removed.map((item, i) => (
+                        <Badge key={i} tone="success">
+                          Removed {item.name} · {formatFileSize(item.bytes)}
+                        </Badge>
+                      ))}
+                      {(r as Cleaned).kept.map((item) => (
+                        <Badge key={item.name}>
+                          Kept {item.name} · {formatFileSize(item.bytes)}
+                        </Badge>
+                      ))}
                     </div>
                   </div>
                   <DownloadButton data={(r as Cleaned).data} filename={cleanName(r.name)} mime={(r as Cleaned).mime} label="Download" variant="outline" size="sm" />
@@ -111,6 +119,17 @@ export default function Tool() {
               ),
             )}
           </ul>
+          {credentialsRemoved ? (
+            <Alert tone="info" title="Content Credentials were removed.">
+              They are a signed note in the file about who or what made the picture, and how it was edited. That note is gone from the clean copy. An invisible watermark in the picture itself is not
+              affected.
+            </Alert>
+          ) : null}
+          {credentialsKept ? (
+            <Alert tone="info" title="Content Credentials were kept.">
+              The note was signed for the original file. When other metadata was removed, a tool that checks the signature will report that the file was changed afterwards.
+            </Alert>
+          ) : null}
           {cleaned.length > 0 ? (
             <ContinueWithImage items={cleaned.map((c) => ({ name: cleanName(c.name), bytes: c.data, mime: c.mime }))} />
           ) : null}

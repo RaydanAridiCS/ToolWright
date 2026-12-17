@@ -6,6 +6,7 @@ import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, degrees } from 
 import { scanContent } from "../packages/core/src/pdf-compress";
 import { displaySize, readPageGeometry, userToDisplay } from "../packages/core/src/pdf-sign";
 import { unzipSync } from "fflate";
+import { plainStore, pngChunk, pngWith } from "../packages/core/tests/fixtures/c2pa";
 import { appAlert, makeJpeg, makePng, trackRequests, withExifOrientation } from "./helpers";
 
 async function samplePdf(pages: number, label: string): Promise<Buffer> {
@@ -707,6 +708,23 @@ test.describe("image tools in a real browser", () => {
     // Start-of-image and the scan data + end-of-image marker are untouched.
     expect([...cleaned.subarray(0, 2)]).toEqual([0xff, 0xd8]);
     expect([...cleaned.subarray(-4)]).toEqual([0x12, 0x34, 0xff, 0xd9]);
+  });
+
+  test("EXIF remover finds Content Credentials in a PNG, removes them by default and can keep them", async ({ page }) => {
+    const file = Buffer.from(pngWith(pngChunk("caBX", plainStore(2_000))));
+    await page.goto("/tools/exif-remover");
+    await page.locator('input[type="file"]').setInputFiles({ name: "made.png", mimeType: "image/png", buffer: file });
+    await expect(page.getByText(/^Removed Content Credentials \(origin and edit history\)/)).toBeVisible();
+    await expect(page.getByText("An invisible watermark in the picture itself is not affected.")).toBeVisible();
+    const save = async () => {
+      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download" }).click()]);
+      return readFile((await download.path())!);
+    };
+    expect((await save()).equals(Buffer.from(pngWith()))).toBe(true);
+
+    await page.getByRole("switch", { name: "Keep Content Credentials" }).click();
+    await expect(page.getByText(/^Kept Content Credentials/)).toBeVisible();
+    expect((await save()).equals(file)).toBe(true);
   });
 
   test("image → Base64 → image round trip", async ({ page }) => {
