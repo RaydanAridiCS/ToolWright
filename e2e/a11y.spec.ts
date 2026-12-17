@@ -114,6 +114,7 @@ const PAGES = [
   "/tools/ai-text-to-word",
   "/tools/hide-private-data",
   "/tools/ai-image-checker",
+  "/tools/ai-writing-signs",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

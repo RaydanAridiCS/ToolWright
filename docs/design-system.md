@@ -121,7 +121,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | Piece | Notes |
 | --- | --- |
 | `TextSource` | A labelled text box with ghost buttons for Sample, Paste, Open file and Clear. Never touches the page address, so it suits private text. `fromClipboard` lets a tool read formatted text on paste. Problems (a refused clipboard, a file over the limit) appear in a warning note below it. |
-| `MarkedText` | A read-only text with its findings marked in place, as plain text, never HTML. `strong` marks use the marker colour, `weak` ones a dashed line; a character nobody can see is shown as a bordered mono label ("ZWSP"). Previous and Next move a `--ring` outline from mark to mark inside the box, and a line with a marker left bar names the current one. A text over 30,000 characters is shown in a window around the current mark. |
+| `MarkedText` | A read-only text with its findings marked in place, as plain text, never HTML. `strong` marks use the marker colour, `weak` ones a dashed line; a character nobody can see is shown as a bordered mono label ("ZWSP"). Previous and Next move a `--ring` outline from mark to mark inside the box, and a line with a marker left bar names the current one. A text over 30,000 characters is shown in a window around the current mark. `hiddenMark` turns a finding of the Hidden Character Finder into such a mark. |
 
 ### `apps/web/src/components` (site-specific)
 

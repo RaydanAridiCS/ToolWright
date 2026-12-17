@@ -3,6 +3,7 @@ import type { ToolMeta } from "./define";
 import meta_ai_image_checker from "./tools/ai-image-checker/meta";
 import meta_ai_text_to_word from "./tools/ai-text-to-word/meta";
 import meta_ai_token_counter from "./tools/ai-token-counter/meta";
+import meta_ai_writing_signs from "./tools/ai-writing-signs/meta";
 import meta_alternate_mix_pdf from "./tools/alternate-mix-pdf/meta";
 import meta_apng_maker from "./tools/apng-maker/meta";
 import meta_audio_trimmer from "./tools/audio-trimmer/meta";
@@ -174,6 +175,7 @@ export const tools: readonly ToolMeta[] = [
   meta_ai_image_checker,
   meta_ai_text_to_word,
   meta_ai_token_counter,
+  meta_ai_writing_signs,
   meta_alternate_mix_pdf,
   meta_apng_maker,
   meta_audio_trimmer,

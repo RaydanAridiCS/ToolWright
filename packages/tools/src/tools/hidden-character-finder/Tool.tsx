@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Alert, CopyButton, DownloadButton, Panel, ResultSlab, Textarea, Toggle, useDebounced } from "@toolwright/ui";
-import { HIDDEN_GROUPS, cleanHiddenCharacters, codePointLabel, scanHiddenCharacters, type HiddenFinding, type HiddenGroup } from "@toolwright/core/hidden-character-finder";
+import { HIDDEN_GROUPS, cleanHiddenCharacters, scanHiddenCharacters, type HiddenGroup } from "@toolwright/core/hidden-character-finder";
 import { formatInt, pluralize } from "../../shared/format";
-import { MarkedText, type TextMark } from "../../shared/marked-text";
+import { hiddenMark } from "../../shared/hidden-mark";
+import { MarkedText } from "../../shared/marked-text";
 import { TextSource } from "../../shared/text-source";
 
 const tags = (message: string) => Array.from(message, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("");
@@ -15,14 +16,6 @@ const SAMPLE = [
   "A family \u{1F468}\u200D\u{1F469}\u200D\u{1F467} and a word in Persian (\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645) keep their joiners.",
 ].join("\n");
 
-const toMark = (f: HiddenFinding): TextMark => ({
-  index: f.index,
-  length: f.length,
-  ...(f.group === "look-alike" ? {} : { stand: f.count > 1 && !f.label.includes("×") ? `${f.label} ×${f.count}` : f.label }),
-  title: `${f.name}, ${codePointLabel(f.codePoint)}, at character ${formatInt(f.index + 1)}`,
-  detail: f.effect,
-});
-
 export default function Tool() {
   const [text, setText] = useState("");
   const [skipped, setSkipped] = useState<ReadonlySet<HiddenGroup>>(new Set());
@@ -30,7 +23,7 @@ export default function Tool() {
   const input = useDebounced(text, 150);
 
   const scan = useMemo(() => scanHiddenCharacters(input), [input]);
-  const marks = useMemo(() => scan.findings.map(toMark), [scan]);
+  const marks = useMemo(() => scan.findings.map(hiddenMark), [scan]);
   const groups = HIDDEN_GROUPS.filter((g) => scan.counts[g.id] > 0);
   const cleaned = useMemo(
     () => cleanHiddenCharacters(input, { groups: HIDDEN_GROUPS.map((g) => g.id).filter((id) => !skipped.has(id)), alsoLeftAlone }),

@@ -7,6 +7,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "ai-image-checker": () => import("./tools/ai-image-checker/Tool"),
   "ai-text-to-word": () => import("./tools/ai-text-to-word/Tool"),
   "ai-token-counter": () => import("./tools/ai-token-counter/Tool"),
+  "ai-writing-signs": () => import("./tools/ai-writing-signs/Tool"),
   "alternate-mix-pdf": () => import("./tools/alternate-mix-pdf/Tool"),
   "apng-maker": () => import("./tools/apng-maker/Tool"),
   "audio-trimmer": () => import("./tools/audio-trimmer/Tool"),
