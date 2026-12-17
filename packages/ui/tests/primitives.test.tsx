@@ -19,6 +19,7 @@ import {
   baseName,
   buttonClasses,
   cn,
+  copyRichText,
   copyText,
   downloadBlob,
   fileExtension,
@@ -163,6 +164,21 @@ describe("clipboard and download buttons", () => {
     document.execCommand = vi.fn().mockReturnValue(true);
     expect(await copyText("x")).toBe(true);
     expect(document.execCommand).toHaveBeenCalledWith("copy");
+  });
+  it("copyRichText fills a copy event with both forms when the Clipboard API is missing", async () => {
+    const data: Record<string, string> = {};
+    document.execCommand = vi.fn(() => {
+      const event = new Event("copy", { cancelable: true });
+      Object.defineProperty(event, "clipboardData", { value: { setData: (type: string, value: string) => (data[type] = value) } });
+      document.dispatchEvent(event);
+      return true;
+    });
+    expect(await copyRichText("<b>x</b>", "x")).toBe(true);
+    expect(data).toEqual({ "text/html": "<b>x</b>", "text/plain": "x" });
+  });
+  it("copyRichText says when nothing was copied", async () => {
+    document.execCommand = vi.fn().mockReturnValue(false);
+    expect(await copyRichText("<b>x</b>", "x")).toBe(false);
   });
 
   describe("downloads", () => {

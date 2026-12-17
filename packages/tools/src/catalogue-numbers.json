@@ -164,5 +164,6 @@
   "xml-formatter": 163,
   "yaml-validator": 164,
   "zip-files": 165,
-  "hidden-character-finder": 166
+  "hidden-character-finder": 166,
+  "ai-text-to-word": 167
 }

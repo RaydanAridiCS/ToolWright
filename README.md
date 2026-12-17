@@ -30,7 +30,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-166 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+167 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
@@ -39,7 +39,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 | **Calculators** | 16 | Units, percentages, dates, time zones, loans and mortgages, compound interest, number bases, salary to hourly |
 | **Image** | 18 | Compressor, compress to a target size, converter, resizer, crop / rotate / flip, EXIF viewer and remover, image to text (OCR), compare two images, SVG to PNG, image to SVG, GIF maker and editor, APNG maker |
 | **Markdown** | 13 | PDF, Word, PowerPoint, HTML, CSV, JSON and images to Markdown, Markdown to PDF and Word, Markdown preview, table generator, AI token counter, clean text for AI |
-| **Text** | 10 | Word counter, word frequency, diff checker, case converter, find & replace, sort and dedupe lines, remove extra spaces, readability score |
+| **Text** | 11 | Word counter, word frequency, diff checker, case converter, find & replace, sort and dedupe lines, remove extra spaces, readability score |
 | **Color & design** | 11 | Color converter, WCAG contrast checker, palette generator, QR codes (static, never expire), favicon generator, SVG optimizer, editor, recolor and shape generator |
 | **Encoders & hashes** | 8 | Base64, URL and HTML entity encoding, hash generator (MD5/SHA/HMAC), hex/binary, string and Unicode escaping |
 | **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useRef, useState, type ClipboardEvent, type ReactNode, type Ref } from "react";
 import { ClipboardPaste, Eraser, FileUp, Sparkles } from "lucide-react";
 import { Alert, Button, Panel, Textarea, formatFileSize, readFileText } from "@toolwright/ui";
 
@@ -20,13 +20,15 @@ export interface TextSourceProps {
   /** Extra buttons at the start of the row. */
   actions?: ReactNode;
   textareaRef?: Ref<HTMLTextAreaElement>;
+  /** Turns formatted text from the clipboard into the text to insert. Return null to take the plain form instead. */
+  fromClipboard?: (html: string, plain: string) => string | null;
 }
 
 /**
  * The text box of a tool that does more than "text in, text out": with Sample, Paste, Open file and Clear.
  * It never touches the page address, so it suits private text.
  */
-export function TextSource({ label, value, onChange, sample, accept, maxFileMB = 5, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef }: TextSourceProps) {
+export function TextSource({ label, value, onChange, sample, accept, maxFileMB = 5, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef, fromClipboard }: TextSourceProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -36,10 +38,21 @@ export function TextSource({ label, value, onChange, sample, accept, maxFileMB =
   };
   const paste = async () => {
     try {
-      set(await navigator.clipboard.readText());
+      set((fromClipboard && (await readFormatted(fromClipboard))) ?? (await navigator.clipboard.readText()));
     } catch {
       setProblem("Your browser blocked clipboard access. Paste with Ctrl+V instead.");
     }
+  };
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const html = fromClipboard ? e.clipboardData.getData("text/html") : "";
+    const converted = html && fromClipboard ? fromClipboard(html, e.clipboardData.getData("text/plain")) : null;
+    if (converted === null) return;
+    e.preventDefault();
+    // insertText keeps the browser's undo. Where it is missing, the text goes in directly.
+    if (document.execCommand("insertText", false, converted)) return;
+    const box = e.currentTarget;
+    box.setRangeText(converted, box.selectionStart, box.selectionEnd, "end");
+    set(box.value);
   };
   const open = async (file: File | undefined) => {
     if (!file) return;
@@ -93,8 +106,17 @@ export function TextSource({ label, value, onChange, sample, accept, maxFileMB =
         </>
       }
     >
-      <Textarea ref={textareaRef} aria-label={label} value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} rows={rows} mono={mono} className="min-h-40" />
+      <Textarea ref={textareaRef} aria-label={label} value={value} onChange={(e) => set(e.target.value)} onPaste={onPaste} placeholder={placeholder} rows={rows} mono={mono} className="min-h-40" />
       {problem ? <Alert tone="warning">{problem}</Alert> : null}
     </Panel>
   );
+}
+
+/** The formatted clipboard, converted, or null when there is none or the plain form is the better one. */
+async function readFormatted(convert: (html: string, plain: string) => string | null): Promise<string | null> {
+  if (!navigator.clipboard.read) return null;
+  const [item] = await navigator.clipboard.read();
+  if (!item?.types.includes("text/html")) return null;
+  const read = async (type: string) => (item.types.includes(type) ? (await item.getType(type)).text() : "");
+  return convert(await read("text/html"), await read("text/plain"));
 }

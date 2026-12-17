@@ -125,7 +125,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Online Text Tools: Count, Clean, Compare",
     seoDescription: "Free text tools: word counter, case converter, text diff, find and replace, sort lines and more. They run in your browser, so your text stays private.",
     intro: [
-      "Count words and characters, change text case, compare two versions of a document, find and replace in bulk, sort and deduplicate lists, clean up stray spaces and line breaks, reverse text, make URL slugs, check readability and turn HTML into Markdown.",
+      "Count words and characters, change text case, compare two versions of a document, find and replace in bulk, sort and deduplicate lists, clean up stray spaces and line breaks, reverse text, make URL slugs, check readability and copy an AI answer into Word or an email with its formatting.",
       "Text is often private: drafts, contracts, customer lists, code. These tools process it in your browser and never send it anywhere, so you can paste what you would not paste into a form on a website you do not know.",
       "They are plain tools for plain jobs, with sensible defaults so they work the moment you paste. Where a result is only a guide, such as a readability score, the tool page says so.",
     ],

@@ -81,6 +81,9 @@ describe("hostile files: SVG, Markdown, Office containers and worker watchdogs",
 
   it("ensures no tool passes SVG to dangerouslySetInnerHTML", () => {
     const offenders: string[] = [];
+    // These two show text as HTML, and only after the shared sanitizer, which lets no SVG through.
+    const sanitized = ["markdown-preview", "ai-text-to-word"];
+    for (const slug of sanitized) expect(readFileSync(join(TOOLS_DIR, slug, "Tool.tsx"), "utf8"), slug).toContain("sanitizeMarkdownHtml(");
     for (const slug of readdirSync(TOOLS_DIR)) {
       const toolFile = join(TOOLS_DIR, slug, "Tool.tsx");
       let src: string;
@@ -89,7 +92,7 @@ describe("hostile files: SVG, Markdown, Office containers and worker watchdogs",
       } catch {
         continue;
       }
-      if (src.includes("dangerouslySetInnerHTML") && slug !== "markdown-preview") {
+      if (src.includes("dangerouslySetInnerHTML") && !sanitized.includes(slug)) {
         offenders.push(slug);
       }
     }

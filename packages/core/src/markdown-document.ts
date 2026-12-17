@@ -116,11 +116,11 @@ function inlines(tokens: Token[] | undefined, style: Style = {}, out: MdInline[]
         if ("text" in token && typeof token.text === "string") out.push({ ...style, text: decodeEntities(token.text) });
     }
   }
-  return merge(out);
+  return mergeRuns(out);
 }
 
 /** Join neighbouring runs of the same style, so layout measures and draws fewer pieces. */
-function merge(runs: MdInline[]): MdInline[] {
+export function mergeRuns(runs: MdInline[]): MdInline[] {
   const out: MdInline[] = [];
   for (const run of runs) {
     const last = out[out.length - 1];
@@ -132,7 +132,7 @@ function merge(runs: MdInline[]): MdInline[] {
   return out;
 }
 
-function blocks(tokens: Token[]): MdBlock[] {
+function blocks(tokens: Token[], keepTabs = false): MdBlock[] {
   const out: MdBlock[] = [];
   for (const token of tokens) {
     switch (token.type) {
@@ -153,16 +153,16 @@ function blocks(tokens: Token[]): MdBlock[] {
       case "list": {
         const list = token as Tokens.List;
         const start = typeof list.start === "number" && Number.isFinite(list.start) ? list.start : 1;
-        out.push({ kind: "list", ordered: list.ordered, start, loose: list.loose, items: list.items.map((item) => ({ checked: item.task ? !!item.checked : null, blocks: blocks(item.tokens) })) });
+        out.push({ kind: "list", ordered: list.ordered, start, loose: list.loose, items: list.items.map((item) => ({ checked: item.task ? !!item.checked : null, blocks: blocks(item.tokens, keepTabs) })) });
         break;
       }
       case "code": {
         const code = token as Tokens.Code;
-        out.push({ kind: "code", text: code.text.replace(/\t/g, "    "), lang: (code.lang ?? "").trim().split(/\s+/)[0] ?? "" });
+        out.push({ kind: "code", text: keepTabs ? code.text : code.text.replace(/\t/g, "    "), lang: (code.lang ?? "").trim().split(/\s+/)[0] ?? "" });
         break;
       }
       case "blockquote":
-        out.push({ kind: "quote", blocks: blocks((token as Tokens.Blockquote).tokens) });
+        out.push({ kind: "quote", blocks: blocks((token as Tokens.Blockquote).tokens, keepTabs) });
         break;
       case "table": {
         const table = token as Tokens.Table;
@@ -189,10 +189,13 @@ function blocks(tokens: Token[]): MdBlock[] {
   return out.filter((block) => block.kind !== "paragraph" || block.inlines.some((run) => run.text.trim()));
 }
 
-/** Read GitHub-flavored Markdown into blocks. Throws when the text is longer than the makers accept. */
-export function parseMarkdownDocument(markdown: string): MdBlock[] {
+/**
+ * Read GitHub-flavored Markdown into blocks. Throws when the text is longer than the makers accept. Tabs in code become
+ * four spaces for page layout, unless `keepTabs` asks for the code exactly as written.
+ */
+export function parseMarkdownDocument(markdown: string, options: { keepTabs?: boolean } = {}): MdBlock[] {
   if (markdown.length > MARKDOWN_DOCUMENT_MAX_CHARS) throw new Error(`This Markdown is too long for one document (over ${MARKDOWN_DOCUMENT_MAX_CHARS.toLocaleString("en-US")} characters). Split it into parts.`);
-  return blocks(marked.lexer(markdown.replace(/\r\n?/g, "\n"), { gfm: true }));
+  return blocks(marked.lexer(markdown.replace(/\r\n?/g, "\n"), { gfm: true }), options.keepTabs);
 }
 
 /** The plain text of some runs. */

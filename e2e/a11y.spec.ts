@@ -111,6 +111,7 @@ const PAGES = [
   "/tools/invoice-generator",
   "/tools/heic-to-jpg",
   "/tools/hidden-character-finder",
+  "/tools/ai-text-to-word",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

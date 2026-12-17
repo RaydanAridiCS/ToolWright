@@ -81,6 +81,7 @@ test.describe("privacy guarantees", () => {
       ["/tools/case-converter", "Text"],
       ["/tools/word-counter", "Your text"],
       ["/tools/hidden-character-finder", "Text to check"],
+      ["/tools/ai-text-to-word", "AI answer"],
     ];
     for (const [path, label] of cases) {
       await page.goto(path);

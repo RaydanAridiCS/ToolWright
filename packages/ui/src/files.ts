@@ -44,6 +44,35 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Puts formatted text on the clipboard together with its plain form. False when the browser does not allow it. */
+export async function copyRichText(html: string, text: string): Promise<boolean> {
+  try {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      const part = (type: string, data: string) => new Blob([data], { type });
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": part("text/html", html), "text/plain": part("text/plain", text) })]);
+      return true;
+    }
+  } catch {
+    // fall through to the copy event
+  }
+  let filled = false;
+  const fill = (e: ClipboardEvent) => {
+    if (!e.clipboardData) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/html", html);
+    e.clipboardData.setData("text/plain", text);
+    filled = true;
+  };
+  document.addEventListener("copy", fill, { capture: true, once: true });
+  try {
+    return document.execCommand("copy") && filled;
+  } catch {
+    return false;
+  } finally {
+    document.removeEventListener("copy", fill, { capture: true });
+  }
+}
+
 /** Check a file against an `accept` string such as ".png,image/*". */
 export function matchesAccept(file: { name: string; type: string }, accept?: string): boolean {
   if (!accept) return true;
