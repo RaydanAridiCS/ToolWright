@@ -106,6 +106,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "number-to-words": () => import("./tools/number-to-words/Tool"),
   "ocr-pdf": () => import("./tools/ocr-pdf/Tool"),
   "palette-generator": () => import("./tools/palette-generator/Tool"),
+  "passport-photo-maker": () => import("./tools/passport-photo-maker/Tool"),
   "password-generator": () => import("./tools/password-generator/Tool"),
   "pdf-booklet": () => import("./tools/pdf-booklet/Tool"),
   "pdf-header-footer": () => import("./tools/pdf-header-footer/Tool"),

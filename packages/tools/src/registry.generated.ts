@@ -102,6 +102,7 @@ import meta_number_base_converter from "./tools/number-base-converter/meta";
 import meta_number_to_words from "./tools/number-to-words/meta";
 import meta_ocr_pdf from "./tools/ocr-pdf/meta";
 import meta_palette_generator from "./tools/palette-generator/meta";
+import meta_passport_photo_maker from "./tools/passport-photo-maker/meta";
 import meta_password_generator from "./tools/password-generator/meta";
 import meta_pdf_booklet from "./tools/pdf-booklet/meta";
 import meta_pdf_header_footer from "./tools/pdf-header-footer/meta";
@@ -281,6 +282,7 @@ export const tools: readonly ToolMeta[] = [
   meta_number_to_words,
   meta_ocr_pdf,
   meta_palette_generator,
+  meta_passport_photo_maker,
   meta_password_generator,
   meta_pdf_booklet,
   meta_pdf_header_footer,

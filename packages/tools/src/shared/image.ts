@@ -117,6 +117,28 @@ export function outputName(original: string, mime: string, suffix = ""): string 
   return `${base}${suffix}.${FORMAT_EXTENSIONS[mime] ?? "img"}`;
 }
 
+/** This device cannot draw a picture of this size. Nothing was saved. */
+export class CanvasTooLargeError extends Error {
+  constructor(width: number, height: number) {
+    super(`This device could not draw a picture of ${width.toLocaleString("en-US")} × ${height.toLocaleString("en-US")} px.`);
+    this.name = "CanvasTooLargeError";
+  }
+}
+
+/** A canvas that is too large stays empty, without an error. A pixel in the last corner shows it. Call it before drawing. */
+export function checkCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
+  const [x, y] = [canvas.width - 1, canvas.height - 1];
+  ctx.fillRect(x, y, 1, 1);
+  let drawn = false;
+  try {
+    drawn = ctx.getImageData(x, y, 1, 1).data[3] === 255;
+  } catch {
+    // Some browsers refuse to read instead.
+  }
+  if (!drawn) throw new CanvasTooLargeError(canvas.width, canvas.height);
+  ctx.clearRect(x, y, 1, 1);
+}
+
 export async function blobToBytes(blob: Blob): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }

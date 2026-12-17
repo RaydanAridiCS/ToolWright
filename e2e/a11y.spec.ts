@@ -93,6 +93,7 @@ const PAGES = [
   "/tools/image-crop",
   "/tools/hide-part-of-image",
   "/tools/combine-images",
+  "/tools/passport-photo-maker",
   "/tools/pdf-to-images",
   "/tools/pdf-to-text",
   "/tools/extract-pdf-images",

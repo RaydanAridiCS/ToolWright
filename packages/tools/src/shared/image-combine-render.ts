@@ -1,7 +1,7 @@
 /** Canvas work for Combine Images. Where every picture goes is decided in `@toolwright/core/combine-images`. */
 
 import { printRows, type CombinePlan, type Placed, type RowPrint } from "@toolwright/core/combine-images";
-import { loadImage, type OutputFormat } from "./image";
+import { CanvasTooLargeError, checkCanvas, loadImage, type OutputFormat } from "./image";
 
 /** A small copy for the screen. Only these stay in memory: ten decoded phone photos would take half a gigabyte. */
 export interface OpenedPicture {
@@ -70,14 +70,6 @@ export function drawSeam(canvas: HTMLCanvasElement, above: OpenedPicture, cutBot
   piece(below, cutTop, half);
 }
 
-/** This device cannot draw a picture of this size. Nothing was saved. */
-export class CanvasTooLargeError extends Error {
-  constructor(width: number, height: number) {
-    super(`This device could not draw a picture of ${width.toLocaleString("en-US")} × ${height.toLocaleString("en-US")} px.`);
-    this.name = "CanvasTooLargeError";
-  }
-}
-
 /** The finished picture. The files are opened one after the other, so only one is decoded at a time. */
 export async function renderCombined(files: readonly Blob[], plan: CombinePlan, background: string | null, type: OutputFormat, quality: number): Promise<Blob> {
   const canvas = document.createElement("canvas");
@@ -85,17 +77,7 @@ export async function renderCombined(files: readonly Blob[], plan: CombinePlan, 
   canvas.height = plan.height;
   try {
     const ctx = context(canvas);
-    // A canvas that is too large stays empty, without an error. A pixel in the last corner shows it.
-    const [x, y] = [plan.width - 1, plan.height - 1];
-    ctx.fillRect(x, y, 1, 1);
-    let drawn = false;
-    try {
-      drawn = ctx.getImageData(x, y, 1, 1).data[3] === 255;
-    } catch {
-      // Some browsers refuse to read instead.
-    }
-    if (!drawn) throw new CanvasTooLargeError(plan.width, plan.height);
-    ctx.clearRect(x, y, 1, 1);
+    checkCanvas(canvas, ctx);
     if (background) {
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, plan.width, plan.height);

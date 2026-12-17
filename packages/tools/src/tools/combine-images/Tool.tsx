@@ -6,8 +6,8 @@ import { Alert, Button, Field, FileDropzone, Input, Panel, SegmentedControl, Tog
 import { COMBINE_LIMITS, findOverlap, fits, planCombined, planWithin, type Align, type CombineOptions, type CombinePlan, type Layout, type Overlap, type Part } from "@toolwright/core/combine-images";
 import { moveInList, useDragReorder } from "../../shared/drag-reorder";
 import { errorMessage } from "../../shared/format";
-import { blobToBytes, FORMAT_EXTENSIONS } from "../../shared/image";
-import { CanvasTooLargeError, drawPreview, drawSeam, openPicture, readRows, renderCombined, type OpenedPicture } from "../../shared/image-combine-render";
+import { blobToBytes, CanvasTooLargeError, FORMAT_EXTENSIONS } from "../../shared/image";
+import { drawPreview, drawSeam, openPicture, readRows, renderCombined, type OpenedPicture } from "../../shared/image-combine-render";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 import { JobError, ResultCard, RunButton, useJob } from "../../shared/job-ui";
 import { NumberField, num } from "../../shared/number-field";

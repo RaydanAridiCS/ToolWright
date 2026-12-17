@@ -37,5 +37,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "image-compressor", text: "Don't need a size limit? Compress with a quality slider instead." },
-  related: ["image-compressor", "image-resizer", "image-converter", "image-crop", "images-to-pdf"],
+  related: ["image-compressor", "image-resizer", "image-converter", "image-crop", "passport-photo-maker", "images-to-pdf"],
 });
