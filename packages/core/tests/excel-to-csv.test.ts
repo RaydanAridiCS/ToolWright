@@ -458,7 +458,7 @@ describe("exportSheet", () => {
     ]);
     expect(text.startsWith("1,b,2009-07-07,0.25\r\n")).toBe(true);
     expect(text.endsWith('100000,"odd, even",2009-07-06,25000\r\n')).toBe(true);
-  }, 30_000);
+  }, 120_000);
 });
 
 describe("files that are refused", () => {

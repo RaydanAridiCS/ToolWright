@@ -8,6 +8,7 @@ export default defineConfig({
           name: "core",
           environment: "node",
           include: ["packages/core/tests/**/*.test.ts"],
+          testTimeout: 30_000,
         },
       },
       {
