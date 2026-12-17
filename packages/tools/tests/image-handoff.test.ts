@@ -1,8 +1,9 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getTool } from "../src";
+import { getTool, tools } from "../src";
+import { imageNext } from "../src/image-next.generated";
 import { registerToolNavigator } from "../src/shared/file-handoff";
 import {
   IMAGE_HANDOFF_TARGETS,
@@ -27,6 +28,19 @@ describe("Image & SVG hand-off", () => {
       const src = readFileSync(join(TOOLS, slug, "Tool.tsx"), "utf8");
       expect(/useImageHandoff\(|ImageWorkbench/.test(src), `${slug} must call useImageHandoff or ImageWorkbench`).toBe(true);
     }
+  });
+
+  it("knows the name and the next tools of every tool that hands images on, without loading the catalogue", () => {
+    for (const [slug, { name, next }] of Object.entries(imageNext)) {
+      const tool = getTool(slug)!;
+      expect({ name, next }, slug).toEqual({ name: tool.name, next: [...new Set([tool.nextStep?.slug, ...(tool.related ?? [])].filter(Boolean))] });
+    }
+    for (const { slug } of tools) {
+      const src = readFileSync(join(TOOLS, slug, "Tool.tsx"), "utf8");
+      if (/ContinueWithImage|handOffImages|ImageWorkbench/.test(src)) expect(imageNext[slug], slug).toBeDefined();
+    }
+    const shared = join(TOOLS, "..", "shared");
+    for (const file of readdirSync(shared)) expect(readFileSync(join(shared, file), "utf8"), file).not.toMatch(/from "\.\.\/(?:index|registry\.generated)"/);
   });
 
   it("prioritizes nextStep and related tools and filters strictly by MIME type", () => {

@@ -2,9 +2,10 @@
  * Image & SVG hand-off registry and target resolution, built on `./file-handoff.ts`.
  *
  * Targets are filtered by MIME compatibility and prioritized from the source tool's `nextStep`
- * and `related` metadata in `meta.ts`.
+ * and `related` metadata in `meta.ts`. That order comes from a small generated file: the catalogue itself is about
+ * 150 KB and must not be part of an image tool's first load.
  */
-import { getTool } from "../index";
+import { imageNext } from "../image-next.generated";
 import { canHandOff, currentToolSlug, handOffFiles, takeFileHandoff, type HandoffFile } from "./file-handoff";
 
 export { canHandOff, currentToolSlug, takeFileHandoff, type HandoffFile };
@@ -97,14 +98,7 @@ export function resolveImageHandoffTargets(
   const pool = fileCount > 1 ? compatible.filter((t) => t.multiple) : compatible;
   const bySlug = new Map(pool.map((t) => [t.slug, t]));
 
-  const meta = fromSlug ? getTool(fromSlug) : undefined;
-  const preferredSlugs: string[] = [];
-  if (meta?.nextStep?.slug) preferredSlugs.push(meta.nextStep.slug);
-  if (meta?.related) {
-    for (const s of meta.related) {
-      if (!preferredSlugs.includes(s)) preferredSlugs.push(s);
-    }
-  }
+  const preferredSlugs = (fromSlug && imageNext[fromSlug]?.next) || [];
 
   const primary: ImageHandoffTarget[] = [];
   const used = new Set<string>();
@@ -131,6 +125,6 @@ export function resolveImageHandoffTargets(
 /** Hands off one or more image/SVG files in tab memory to `to`. */
 export function handOffImages(to: string, files: readonly HandoffFile[], fromSlug?: string | null): boolean {
   const sourceSlug = fromSlug ?? currentToolSlug();
-  const fromName = sourceSlug ? getTool(sourceSlug)?.name ?? null : null;
+  const fromName = sourceSlug ? imageNext[sourceSlug]?.name ?? null : null;
   return handOffFiles(to, files, { fromSlug: sourceSlug, fromName });
 }

@@ -58,10 +58,11 @@ Each tool is a folder under `src/tools/<slug>/`:
 
 `meta.ts` also holds the search fields (`primaryKeyword`, `seoTitle`, `seoDescription`, `answer`, `nextStep`). The research behind them (secondary queries, intent, estimates) is `src/seo/keyword-map.ts`, the category landing copy is `src/seo/category-content.ts`, and `docs/keyword-map.md` is generated from the first (`pnpm run docs:seo`).
 
-`scripts/gen-registry.mjs` scans the folders and writes two generated files (committed, and verified by a test), and gives a new tool its number:
+`scripts/gen-registry.mjs` scans the folders and writes three generated files (committed, and verified by a test), and gives a new tool its number:
 
 - `registry.generated.ts` — the list of every tool's `meta`.
 - `loaders.generated.ts` — `() => import("./tools/<slug>/Tool")` for each tool.
+- `image-next.generated.ts` — the name and the next tools of each image tool, for its "Continue with" buttons. A tool must not import the registry itself: the whole catalogue is about 150 KB compressed and grows with every tool.
 - `catalogue-numbers.json` — one catalogue number per slug. A new tool gets the next free number; existing numbers never change, and the line of a removed tool stays so its number is not reused. Do not edit or re-sort it by hand.
 
 Splitting them means search, the sitemap and cards never pull tool UI code into their bundles; a tool's code downloads only when its page is opened. `src/index.ts` exposes `tools`, `getTool`, `toolsByCategory`, `relatedTools`, `popularTools` and a ranked `searchTools`.

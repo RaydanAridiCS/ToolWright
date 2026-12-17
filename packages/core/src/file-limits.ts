@@ -119,16 +119,6 @@ export function checkOpenSize(kind: "pdf", sizes: readonly number[], device: Dev
   return { warn: `${what} Your device may slow down, or this tab may crash. Save your other work first.` };
 }
 
-const OUT_OF_MEMORY = /array buffer allocation failed|^out of memory$|allocation size overflow|invalid (?:typed )?array (?:buffer )?length|invalid string length|length out of range of buffer|could not allocate memory/i;
-
-/** True for the errors browsers report when a script asks for more memory than there is. A crash of the tab reports nothing. */
-export function isOutOfMemory(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-  return OUT_OF_MEMORY.test(message.trim());
-}
-
-export const OUT_OF_MEMORY_MESSAGE = "The browser ran out of memory. Close other tabs and try again, or use a smaller file.";
-
 export class FileLimitError extends Error {
   constructor(message: string) {
     super(message);

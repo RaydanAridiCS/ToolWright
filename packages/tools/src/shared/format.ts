@@ -1,5 +1,5 @@
 /** Small formatting helpers shared by tool UIs. */
-import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "@toolwright/core/file-limits";
+import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "@toolwright/core/out-of-memory";
 
 export const formatInt = (n: number) => n.toLocaleString("en-US");
 

@@ -4,11 +4,10 @@ import {
   checkOpenSize,
   FILE_LIMITS,
   formatMegabytes,
-  isOutOfMemory,
   isSmallDevice,
-  OUT_OF_MEMORY_MESSAGE,
   PDF_SIZES,
 } from "../src/file-limits";
+import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "../src/out-of-memory";
 import { COMPRESS_LIMITS } from "../src/pdf-compress";
 import { PAGE_IMAGE_LIMITS } from "../src/pdf-to-images";
 import { TEXT_LIMITS } from "../src/pdf-to-text";

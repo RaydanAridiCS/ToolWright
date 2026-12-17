@@ -27,14 +27,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const KB = 1024;
 
 /**
- * gzip bytes. Measured 2026-12-17 with 175 tools (shared 167.2 KB; the largest ordinary tool page 372.4 KB) and set a
- * little above. The catalogue (every tool's name, icon and page copy) is not in the shared part: search loads it when it
- * is opened. The image tools still load it with their own code, for the order of their "Continue with" buttons, so the
- * tool page budget is set by them.
+ * gzip bytes. Measured 2026-12-17 with 176 tools (shared 173.9 KB; the largest ordinary tool page 228.1 KB) and set a
+ * little above. The catalogue (every tool's name, icon and page copy, about 150 KB) is in neither part: search loads it
+ * when it is opened. A tool page that goes over by about that much has started to import it.
  */
 export const BUDGETS = {
   shared: 177 * KB,
-  toolPage: 378 * KB,
+  toolPage: 235 * KB,
 };
 
 /**
@@ -46,14 +45,14 @@ export const ALLOW_LIBRARIES = [
   {
     name: "pdf-lib",
     marker: "Trying to parse invalid object",
-    budget: 596 * KB,
-    reason: "pdf-lib (about 160 KB gzip) reads and writes the PDF the tool is given, so it is part of every PDF tool's first screen. Measured 534 to 579 KB for 49 tools.",
+    budget: 454 * KB,
+    reason: "pdf-lib (about 160 KB gzip) reads and writes the PDF the tool is given, so it is part of every PDF tool's first screen. Measured 395 to 441 KB for 45 tools.",
   },
 ];
 
 /** A single tool that needs more than the default, with the reason. Keep this list short. */
 export const ALLOW_TOOLS = {
-  "sql-formatter": { budget: 416 * KB, reason: "The sql-formatter library (about 75 KB gzip, all SQL dialects) formats the text on the first screen." },
+  "sql-formatter": { budget: 273 * KB, reason: "The sql-formatter library (about 75 KB gzip, all SQL dialects) formats the text on the first screen." },
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
