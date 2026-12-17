@@ -76,6 +76,37 @@ test.describe("home page", () => {
     expect(tracker.all.filter((r) => r.method() !== "GET" && !r.url().includes("/_next/"))).toEqual([]);
   });
 
+  test("typing into the drop box keeps the text, the focus and the box in place while the suggestions change", async ({ page }) => {
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 780 });
+      await page.goto("/");
+      const box = page.getByLabel(/Or paste text, JSON, code or a link/i);
+      const first = page.getByRole("list", { name: "Suggested tools" }).getByRole("listitem").first();
+      const announcement = page.getByTestId("intake-announcement");
+      await expect(announcement).toHaveText("");
+      await box.click();
+      const place = () => box.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+      const top = await place();
+      for (const [text, tool] of [
+        ["The quick brown fox jumps over the dog.", "Word Counter"],
+        ["#1b1a15", "Color Converter"],
+        ["https://example.com/page?utm_source=mail", "URL Parser"],
+      ] as const) {
+        await box.pressSequentially(text, { delay: 5 });
+        await expect(box).toHaveValue(text);
+        await expect(box).toBeFocused();
+        await expect(first).toContainText(tool);
+        await expect(announcement).toContainText(`starting with ${tool}`);
+        expect(await place()).toBe(top);
+        await page.getByRole("button", { name: "Clear detected input" }).click();
+        await expect(box).toHaveValue("");
+        await expect(box).toBeFocused();
+        await expect(first).toBeHidden();
+      }
+      expect(new URL(page.url()).hash).toBe("");
+    }
+  });
+
   test("the footer credits the maintainer, and the GitHub links point at the public repository", async ({ page }) => {
     await page.goto("/");
     const credit = page.getByRole("contentinfo").getByRole("link", { name: "raydan.dev" });

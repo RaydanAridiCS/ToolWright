@@ -138,6 +138,14 @@ for (const scheme of ["light", "dark"] as const) {
       });
     }
 
+    test("the home page box is accessible while it suggests tools", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.getByLabel(/Or paste text, JSON, code or a link/i).fill('{"a":1}');
+      await expect(page.getByRole("list", { name: "Suggested tools" })).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+    });
+
     test("the command palette is accessible", async ({ page }) => {
       // The backdrop fades in; without this, axe samples colours mid-fade and reports false contrast failures.
       await page.emulateMedia({ reducedMotion: "reduce" });

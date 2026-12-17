@@ -151,6 +151,22 @@ describe("HeroBench (universal drop anything intake)", () => {
     expect(screen.getByRole("button", { name: /Merge PDF/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Clear detected input" }));
     expect(screen.getByRole("button", { name: /Drop any file/ })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Or paste text, JSON, code or a link/i)).toHaveFocus();
+  });
+
+  it("keeps the box, its text and its focus while someone types, and waits for a pause before it suggests", async () => {
+    render(<HeroBench />);
+    const box = screen.getByLabelText(/Or paste text, JSON, code or a link/i);
+    await userEvent.type(box, "#1b1a15");
+    expect(box).toBeInTheDocument();
+    expect(box).toHaveValue("#1b1a15");
+    expect(box).toHaveFocus();
+    expect(screen.queryByRole("list", { name: "Suggested tools" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Color Converter/ })).toBeInTheDocument();
+    expect(screen.getByTestId("intake-announcement")).toHaveTextContent("Suggested tools: 3, starting with Color Converter.");
+    await userEvent.clear(box);
+    expect(screen.queryByRole("list", { name: "Suggested tools" })).not.toBeInTheDocument();
+    expect(box).toHaveFocus();
   });
 
   it("detects pasted JSON and links to JSON Formatter", async () => {

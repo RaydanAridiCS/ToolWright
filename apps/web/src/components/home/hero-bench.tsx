@@ -22,6 +22,8 @@ const QUICK_STARTS = [
   { slug: "json-formatter", label: "JSON Formatter" },
 ] as const;
 
+/** How long typing has to stop before the suggestions change, so the list does not move on every key. */
+const TYPING_PAUSE_MS = 250;
 const MAX_INTAKE_FILES = 25;
 const MAX_HANDOFF_BYTES = 150 * 1024 * 1024; // 150 MB safety cap for in-memory hand-off
 
@@ -89,6 +91,8 @@ export function HeroBench() {
   const pasteId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pasteRef = useRef<HTMLTextAreaElement>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const focusTextBox = useRef(false);
 
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -104,23 +108,39 @@ export function HeroBench() {
 
   const handleFiles = useCallback(async (incoming: File[]) => {
     if (incoming.length === 0) return;
+    clearTimeout(typingTimer.current);
     setError(null);
-    setPastedText("");
     const capped = incoming.slice(0, MAX_INTAKE_FILES);
     if (incoming.length > MAX_INTAKE_FILES) {
       setError(`Showing the first ${MAX_INTAKE_FILES} files.`);
     }
-    setFiles(capped);
     const probes = await Promise.all(capped.map(probeFile));
+    clearTimeout(typingTimer.current);
+    setPastedText("");
+    setFiles(capped);
     setDetected(detectDroppedFiles(probes));
   }, []);
 
-  const handleTextChange = useCallback((value: string) => {
+  const handleTextChange = useCallback((value: string, typed = false) => {
+    clearTimeout(typingTimer.current);
     setError(null);
     setFiles([]);
     setPastedText(value);
-    setDetected(detectPastedText(value));
+    if (typed && value.trim()) {
+      typingTimer.current = setTimeout(() => setDetected(detectPastedText(value)), TYPING_PAUSE_MS);
+    } else {
+      setDetected(detectPastedText(value));
+    }
   }, []);
+
+  useEffect(() => () => clearTimeout(typingTimer.current), []);
+
+  // After "Clear" the text box is the place to go on from. With files it is only back on the page after this render.
+  useEffect(() => {
+    if (!focusTextBox.current || !pasteRef.current) return;
+    focusTextBox.current = false;
+    pasteRef.current.focus();
+  });
 
   // Text typed or pasted before the page's scripts started is already in the box, but no change event will come for it.
   useEffect(() => {
@@ -129,6 +149,8 @@ export function HeroBench() {
   }, [handleTextChange]);
 
   const clear = useCallback(() => {
+    clearTimeout(typingTimer.current);
+    focusTextBox.current = true;
     setFiles([]);
     setPastedText("");
     setDetected(null);
@@ -176,6 +198,8 @@ export function HeroBench() {
   );
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
+  const hasFiles = files.length > 0;
+  const announcement = detected ? `Suggested tools: ${detected.suggestions.length}, starting with ${detected.suggestions[0]?.label ?? "none"}.` : "";
 
   return (
     <Plate
@@ -221,7 +245,12 @@ export function HeroBench() {
           }}
         />
 
-        {!detected ? (
+        {/* On the page from the start, so that screen readers announce what is put in it later. */}
+        <p aria-live="polite" aria-atomic="true" className="sr-only" data-testid="intake-announcement">
+          {announcement}
+        </p>
+
+        {!hasFiles ? (
           <>
             <div
               role="button"
@@ -267,32 +296,36 @@ export function HeroBench() {
                 ref={pasteRef}
                 rows={2}
                 value={pastedText}
-                onChange={(e) => handleTextChange(e.target.value)}
+                onChange={(e) => handleTextChange(e.target.value, true)}
                 placeholder='Paste {"json": true}, a JWT, cURL, CSV, SQL, Markdown, a URL or #color…'
                 className="min-h-[4.25rem] resize-none text-sm"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Quick start:</span>
-              {QUICK_STARTS.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={`/tools/${item.slug}`}
-                  className="border border-border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-marker hover:text-marker-foreground"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
+            {!detected ? (
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Quick start:</span>
+                {QUICK_STARTS.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={`/tools/${item.slug}`}
+                    className="border border-border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-marker hover:text-marker-foreground"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
           </>
-        ) : (
-          <div className="flex flex-col gap-4" aria-live="polite">
+        ) : null}
+
+        {detected ? (
+          <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-foreground pb-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge>{detected.badge}</Badge>
-                  {files.length > 0 ? (
+                  {hasFiles ? (
                     <span className="truncate font-mono text-xs text-muted-foreground">
                       {files.length === 1 ? files[0]!.name : `${files[0]!.name} + ${files.length - 1} more`} ·{" "}
                       {formatFileSize(totalSize)}
@@ -315,6 +348,8 @@ export function HeroBench() {
                 const isOpening = openingSlug === suggestion.slug;
                 const isPrimary = index === 0;
                 const rowNumber = String(index + 1).padStart(2, "0");
+                // The first row sits on a lime tint, where the muted colour is too faint in the dark theme.
+                const quiet = isPrimary ? "text-foreground" : "text-muted-foreground";
 
                 if (suggestion.handoff && files.length > 0) {
                   return (
@@ -328,12 +363,12 @@ export function HeroBench() {
                           isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",
                         )}
                       >
-                        <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground group-hover:text-marker-foreground">
+                        <span className={cn("font-mono text-xs font-semibold tabular-nums group-hover:text-marker-foreground", quiet)}>
                           {rowNumber}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-display text-base font-bold leading-tight">{suggestion.label}</span>
-                          <span className="mt-0.5 block text-xs text-muted-foreground group-hover:text-marker-foreground/80">
+                          <span className={cn("mt-0.5 block text-xs group-hover:text-marker-foreground/80", quiet)}>
                             {suggestion.note}
                           </span>
                         </span>
@@ -356,12 +391,12 @@ export function HeroBench() {
                         isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",
                       )}
                     >
-                      <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground group-hover:text-marker-foreground">
+                      <span className={cn("font-mono text-xs font-semibold tabular-nums group-hover:text-marker-foreground", quiet)}>
                         {rowNumber}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-base font-bold leading-tight">{suggestion.label}</span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground group-hover:text-marker-foreground/80">
+                        <span className={cn("mt-0.5 block text-xs group-hover:text-marker-foreground/80", quiet)}>
                           {suggestion.note}
                         </span>
                       </span>
@@ -373,9 +408,11 @@ export function HeroBench() {
             </ul>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                Try another file
-              </Button>
+              {hasFiles ? (
+                <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                  Try another file
+                </Button>
+              ) : null}
               <Link
                 href="/tools"
                 className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
@@ -384,7 +421,7 @@ export function HeroBench() {
               </Link>
             </div>
           </div>
-        )}
+        ) : null}
 
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>
