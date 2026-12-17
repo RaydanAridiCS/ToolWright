@@ -2,12 +2,13 @@
 
 import { useMemo } from "react";
 import { Eraser } from "lucide-react";
-import { Button, Panel, Stat, StatGrid, Textarea, useShareableState } from "@toolwright/ui";
+import { Button, Panel, Stat, StatGrid, Textarea } from "@toolwright/ui";
 import { countText } from "@toolwright/core/text";
 import { formatInt, formatMinutes } from "../../shared/format";
+import { useTextState } from "../../shared/use-text-handoff";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ text: "" });
+  const { state, setState } = useTextState("word-counter", { text: "" }, ({ text }) => ({ text }));
   const stats = useMemo(() => countText(state.text), [state.text]);
 
   return (

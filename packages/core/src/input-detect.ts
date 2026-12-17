@@ -39,7 +39,7 @@ export interface SuggestedTool {
   slug: string;
   label: string;
   note: string;
-  /** True when clicking opens the tool with the dropped file(s) already loaded in tab memory. */
+  /** True when clicking opens the tool with the dropped file(s) or the text already in it, carried in tab memory. */
   handoff: boolean;
 }
 
@@ -226,7 +226,8 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
         { slug: "hash-generator", label: "Hash Generator", note: "Compute SHA-256 or SHA-512 checksums", handoff: false },
       ];
     default:
-      return suggestionsForTextKind(kind);
+      // Text tools take text that is carried to them, not a dropped file, so a file is opened in the tool itself.
+      return suggestionsForTextKind(kind).map((s) => ({ ...s, handoff: false }));
   }
 }
 
@@ -234,98 +235,98 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
   switch (kind) {
     case "jwt":
       return [
-        { slug: "jwt-decoder", label: "JWT Decoder", note: "Inspect header, payload and expiry locally", handoff: false },
+        { slug: "jwt-decoder", label: "JWT Decoder", note: "Inspect header, payload and expiry locally", handoff: true },
         { slug: "base64-encoder", label: "Base64 Encoder & Decoder", note: "Decode raw Base64URL segments", handoff: false },
       ];
     case "curl":
       return [
-        { slug: "curl-to-fetch", label: "cURL to Fetch", note: "Turn cURL flags into clean JS fetch()", handoff: false },
-        { slug: "url-parser", label: "URL Parser", note: "Break down the request URL parameters", handoff: false },
+        { slug: "curl-to-fetch", label: "cURL to Fetch", note: "Turn cURL flags into clean JS fetch()", handoff: true },
+        { slug: "url-parser", label: "URL Parser", note: "Break down the request URL parameters", handoff: true },
       ];
     case "json":
       return [
-        { slug: "json-formatter", label: "JSON Formatter", note: "Pretty-print, validate or minify JSON", handoff: false },
-        { slug: "json-csv-converter", label: "JSON ↔ CSV Converter", note: "Convert JSON arrays to CSV spreadsheets", handoff: false },
-        { slug: "json-yaml-converter", label: "JSON ↔ YAML Converter", note: "Convert JSON into clean YAML", handoff: false },
-        { slug: "json-to-typescript", label: "JSON to TypeScript", note: "Generate TypeScript interfaces", handoff: false },
-        { slug: "toml-validator", label: "TOML Validator", note: "Convert JSON objects to TOML", handoff: false },
+        { slug: "json-formatter", label: "JSON Formatter", note: "Pretty-print, validate or minify JSON", handoff: true },
+        { slug: "json-csv-converter", label: "JSON ↔ CSV Converter", note: "Convert JSON arrays to CSV spreadsheets", handoff: true },
+        { slug: "json-yaml-converter", label: "JSON ↔ YAML Converter", note: "Convert JSON into clean YAML", handoff: true },
+        { slug: "json-to-typescript", label: "JSON to TypeScript", note: "Generate TypeScript interfaces", handoff: true },
+        { slug: "toml-validator", label: "TOML Validator", note: "Convert JSON objects to TOML", handoff: true },
       ];
     case "csv":
       return [
-        { slug: "json-csv-converter", label: "JSON ↔ CSV Converter", note: "Convert CSV rows into JSON objects", handoff: false },
-        { slug: "csv-to-markdown", label: "CSV to Markdown Table", note: "Turn CSV into a Markdown table", handoff: false },
-        { slug: "csv-delimiter-converter", label: "CSV Delimiter Converter", note: "Switch between comma, semicolon and tab", handoff: false },
+        { slug: "json-csv-converter", label: "JSON ↔ CSV Converter", note: "Convert CSV rows into JSON objects", handoff: true },
+        { slug: "csv-to-markdown", label: "CSV to Markdown Table", note: "Turn CSV into a Markdown table", handoff: true },
+        { slug: "csv-delimiter-converter", label: "CSV Delimiter Converter", note: "Switch between comma, semicolon and tab", handoff: true },
       ];
     case "image-svg":
       return [
-        { slug: "svg-optimizer", label: "SVG Optimizer", note: "Minify SVG markup cleanly", handoff: false },
-        { slug: "svg-sanitizer", label: "SVG Sanitizer", note: "Strip scripts and unsafe handlers", handoff: false },
-        { slug: "svg-to-png", label: "SVG to PNG", note: "Render SVG to crisp PNG", handoff: false },
-        { slug: "svg-to-react", label: "SVG to React", note: "Convert SVG into JSX/TSX", handoff: false },
+        { slug: "svg-optimizer", label: "SVG Optimizer", note: "Minify SVG markup cleanly", handoff: true },
+        { slug: "svg-sanitizer", label: "SVG Sanitizer", note: "Strip scripts and unsafe handlers", handoff: true },
+        { slug: "svg-to-png", label: "SVG to PNG", note: "Render SVG to crisp PNG", handoff: true },
+        { slug: "svg-to-react", label: "SVG to React", note: "Convert SVG into JSX/TSX", handoff: true },
       ];
     case "html":
       return [
-        { slug: "html-formatter", label: "HTML Formatter & Minifier", note: "Format or minify HTML safely", handoff: false },
-        { slug: "html-to-markdown", label: "HTML to Markdown", note: "Convert HTML markup into clean Markdown", handoff: false },
+        { slug: "html-formatter", label: "HTML Formatter & Minifier", note: "Format or minify HTML safely", handoff: true },
+        { slug: "html-to-markdown", label: "HTML to Markdown", note: "Convert HTML markup into clean Markdown", handoff: true },
       ];
     case "xml":
       return [
-        { slug: "xml-formatter", label: "XML Formatter", note: "Format, minify, validate or convert to JSON", handoff: false },
+        { slug: "xml-formatter", label: "XML Formatter", note: "Format, minify, validate or convert to JSON", handoff: true },
       ];
     case "css":
       return [
-        { slug: "css-formatter", label: "CSS Formatter & Minifier", note: "Beautify or minify stylesheets", handoff: false },
+        { slug: "css-formatter", label: "CSS Formatter & Minifier", note: "Beautify or minify stylesheets", handoff: true },
       ];
     case "javascript":
       return [
-        { slug: "javascript-formatter", label: "JavaScript Formatter & Minifier", note: "Format or minify JS with Terser", handoff: false },
+        { slug: "javascript-formatter", label: "JavaScript Formatter & Minifier", note: "Format or minify JS with Terser", handoff: true },
       ];
     case "sql":
       return [
-        { slug: "sql-formatter", label: "SQL Formatter", note: "Indent queries across SQL dialects", handoff: false },
+        { slug: "sql-formatter", label: "SQL Formatter", note: "Indent queries across SQL dialects", handoff: true },
       ];
     case "toml":
       return [
-        { slug: "toml-validator", label: "TOML Validator", note: "Validate TOML and convert to JSON", handoff: false },
+        { slug: "toml-validator", label: "TOML Validator", note: "Validate TOML and convert to JSON", handoff: true },
       ];
     case "yaml":
       return [
-        { slug: "yaml-validator", label: "YAML Validator", note: "Check syntax and flag YAML pitfalls", handoff: false },
-        { slug: "json-yaml-converter", label: "JSON ↔ YAML Converter", note: "Convert YAML to formatted JSON", handoff: false },
+        { slug: "yaml-validator", label: "YAML Validator", note: "Check syntax and flag YAML pitfalls", handoff: true },
+        { slug: "json-yaml-converter", label: "JSON ↔ YAML Converter", note: "Convert YAML to formatted JSON", handoff: true },
       ];
     case "markdown":
       return [
-        { slug: "markdown-to-pdf", label: "Markdown to PDF", note: "Turn Markdown into a selectable PDF", handoff: false },
-        { slug: "markdown-to-word", label: "Markdown to Word", note: "Export Markdown as an editable .docx", handoff: false },
-        { slug: "markdown-preview", label: "Markdown Preview", note: "Preview rendered Markdown side by side", handoff: false },
+        { slug: "markdown-to-pdf", label: "Markdown to PDF", note: "Turn Markdown into a selectable PDF", handoff: true },
+        { slug: "markdown-to-word", label: "Markdown to Word", note: "Export Markdown as an editable .docx", handoff: true },
+        { slug: "markdown-preview", label: "Markdown Preview", note: "Preview rendered Markdown side by side", handoff: true },
       ];
     case "url":
       return [
-        { slug: "url-parser", label: "URL Parser", note: "Inspect protocol, host and query params", handoff: false },
-        { slug: "url-cleaner", label: "URL Cleaner", note: "Strip tracking parameters (utm_, fbclid)", handoff: false },
-        { slug: "qr-code-generator", label: "QR Code Generator", note: "Turn this link into a scannable QR code", handoff: false },
+        { slug: "url-parser", label: "URL Parser", note: "Inspect protocol, host and query params", handoff: true },
+        { slug: "url-cleaner", label: "URL Cleaner", note: "Strip tracking parameters (utm_, fbclid)", handoff: true },
+        { slug: "qr-code-generator", label: "QR Code Generator", note: "Turn this link into a scannable QR code", handoff: true },
       ];
     case "color":
       return [
-        { slug: "color-converter", label: "Color Converter", note: "Convert between HEX, RGB, HSL and OKLCH", handoff: false },
-        { slug: "contrast-checker", label: "Contrast Checker", note: "Check WCAG AA/AAA text contrast", handoff: false },
-        { slug: "palette-generator", label: "Palette Generator", note: "Build matching shades and harmonies", handoff: false },
+        { slug: "color-converter", label: "Color Converter", note: "Convert between HEX, RGB, HSL and OKLCH", handoff: true },
+        { slug: "contrast-checker", label: "Contrast Checker", note: "Check WCAG AA/AAA text contrast", handoff: true },
+        { slug: "palette-generator", label: "Palette Generator", note: "Build matching shades and harmonies", handoff: true },
       ];
     case "cron":
       return [
-        { slug: "cron-explainer", label: "Cron Explainer", note: "Read the schedule in plain English", handoff: false },
+        { slug: "cron-explainer", label: "Cron Explainer", note: "Read the schedule in plain English", handoff: true },
       ];
     case "base64":
       return [
-        { slug: "base64-encoder", label: "Base64 Encoder & Decoder", note: "Decode or encode Base64 text", handoff: false },
-        { slug: "hash-generator", label: "Hash Generator", note: "Compute SHA-256 and other digests", handoff: false },
+        { slug: "base64-encoder", label: "Base64 Encoder & Decoder", note: "Decode or encode Base64 text", handoff: true },
+        { slug: "hash-generator", label: "Hash Generator", note: "Compute SHA-256 and other digests", handoff: true },
       ];
     default:
       return [
-        { slug: "word-counter", label: "Word Counter", note: "Count words, characters and reading time", handoff: false },
-        { slug: "clean-text-for-ai", label: "Clean Text for AI", note: "Strip formatting noise and count tokens", handoff: false },
-        { slug: "case-converter", label: "Case Converter", note: "Switch between camelCase, Title Case and more", handoff: false },
-        { slug: "text-diff", label: "Text Diff", note: "Compare two blocks of text line by line", handoff: false },
+        { slug: "word-counter", label: "Word Counter", note: "Count words, characters and reading time", handoff: true },
+        { slug: "clean-text-for-ai", label: "Clean Text for AI", note: "Strip formatting noise and count tokens", handoff: true },
+        { slug: "case-converter", label: "Case Converter", note: "Switch between camelCase, Title Case and more", handoff: true },
+        { slug: "text-diff", label: "Text Diff", note: "Compare two blocks of text line by line", handoff: true },
       ];
   }
 }
@@ -384,6 +385,12 @@ export function detectDroppedFiles(files: readonly DroppedFileProbe[]): Detected
     summary: `Detected ${files.length} files of different types. Bundle them into a ZIP archive or encrypt them locally.`,
     suggestions: suggestionsForFileKind("mixed-files", files.length),
   };
+}
+
+/** The part of the text a suggested tool works on. That is all of it, except that URL Parser takes the address out of a cURL command. */
+export function textForTool(kind: DetectedInputKind, slug: string, raw: string): string {
+  if (kind === "curl" && slug === "url-parser") return /https?:\/\/[^\s"'`\\]+/i.exec(raw)?.[0] ?? "";
+  return raw;
 }
 
 /** Detect what kind of text/code/token was pasted and recommend matching tools. */

@@ -2,14 +2,15 @@
 
 import { useMemo, useRef } from "react";
 import { Eraser, FolderOpen } from "lucide-react";
-import { Button, Panel, ResultSlab, Stat, StatGrid, Textarea, readFileText, useShareableState } from "@toolwright/ui";
+import { Button, Panel, ResultSlab, Stat, StatGrid, Textarea, readFileText } from "@toolwright/ui";
 import { CONTEXT_SIZES, contextShare, formatContextSize } from "@toolwright/core/ai-tokens";
 import { countText } from "@toolwright/core/text";
 import { formatInt } from "../../shared/format";
 import { TOKENIZER_NOTE, useTokenCounts } from "../../shared/token-savings";
+import { useTextState } from "../../shared/use-text-handoff";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ text: "" });
+  const { state, setState } = useTextState("ai-token-counter", { text: "" }, ({ text }) => ({ text }));
   const fileInput = useRef<HTMLInputElement>(null);
   const stats = useMemo(() => countText(state.text), [state.text]);
   const { counts, error } = useTokenCounts([state.text]);

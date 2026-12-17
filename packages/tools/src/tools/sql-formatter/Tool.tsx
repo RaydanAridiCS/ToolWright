@@ -2,10 +2,13 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { formatSql, minifySql, SQL_DIALECTS, type SqlLanguage } from "@toolwright/core/sql";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 export default function Tool() {
+  const carried = useTextHandoff("sql-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".sql,.txt"
       inputLabel="SQL"
       outputLabel="Formatted SQL"

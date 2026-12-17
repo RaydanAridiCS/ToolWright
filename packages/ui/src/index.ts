@@ -7,5 +7,5 @@ export { ResultSlab } from "./result-slab";
 export { CopyButton, DownloadButton, FileDropzone, FileListItem } from "./actions";
 export { baseName, copyRichText, copyText, downloadBlob, fileExtension, formatFileSize, matchesAccept, readFileBytes, readFileText } from "./files";
 export { useDebounced } from "./hooks/use-debounced";
-export { decodeShareState, encodeShareState, MAX_SHARE_LENGTH, useShareableState } from "./hooks/use-shareable-state";
+export { decodeShareState, encodeShareState, MAX_SHARE_LENGTH, useShareableState, type ShareableState } from "./hooks/use-shareable-state";
 export { defaultOptionValues, TransformTool, type OptionDef, type OptionValue, type OptionValues, type TransformContext, type TransformToolProps } from "./transform-tool";

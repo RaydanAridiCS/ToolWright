@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { getTool } from "@toolwright/tools";
+import { takeText } from "@toolwright/tools/text-handoff";
 import { detectDroppedFiles, detectPastedText } from "@toolwright/core/input-detect";
 import { HeroBench } from "../src/components/home/hero-bench";
 import { ProofLog } from "../src/components/home/proof-log";
@@ -177,6 +178,19 @@ describe("HeroBench (universal drop anything intake)", () => {
 
     expect(await screen.findByText("JSON")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /JSON Formatter/ })).toHaveAttribute("href", "/tools/json-formatter");
+  });
+
+  it("holds the text for the suggested tool on a plain click, and not for a click that opens a new tab", async () => {
+    render(<HeroBench />);
+    const box = screen.getByLabelText(/Or paste text, JSON, code or a link/i);
+    await userEvent.click(box);
+    await userEvent.paste("name,age\nAda,36");
+    const link = await screen.findByRole("link", { name: /JSON ↔ CSV/ });
+    link.addEventListener("click", (e) => e.preventDefault()); // jsdom cannot navigate
+    fireEvent.click(link, { ctrlKey: true });
+    expect(takeText("json-csv-converter")).toBeNull();
+    fireEvent.click(link);
+    expect(takeText("json-csv-converter")).toEqual({ to: "json-csv-converter", text: "name,age\nAda,36", kind: "csv" });
   });
 
   it("detects text that was typed before the page's scripts started", async () => {

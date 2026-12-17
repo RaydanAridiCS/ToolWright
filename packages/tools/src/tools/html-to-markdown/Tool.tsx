@@ -2,7 +2,9 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { htmlToMarkdown } from "@toolwright/core/html-to-markdown";
+import { ContinueWithText } from "../../shared/continue-with-text";
 import { TokenSavings } from "../../shared/token-savings";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `<h1>Release notes</h1>
 <p>Version <strong>2.0</strong> is out. Read the <a href="https://example.com/changelog">full changelog</a> or <em>skim</em> the list:</p>
@@ -19,8 +21,10 @@ const SAMPLE = `<h1>Release notes</h1>
 <pre><code class="language-bash">npm install toolwright</code></pre>`;
 
 export default function Tool() {
+  const carried = useTextHandoff("html-to-markdown");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".html,.htm,.txt"
       inputLabel="HTML"
       outputLabel="Markdown"
@@ -43,7 +47,12 @@ export default function Tool() {
         { type: "toggle", key: "links", label: "Keep links", default: true },
         { type: "toggle", key: "images", label: "Keep images", default: true },
       ]}
-      renderExtra={({ input, output }) => <TokenSavings before={input} after={output} beforeLabel="HTML" afterLabel="Markdown" />}
+      renderExtra={({ input, output }) => (
+        <>
+          <TokenSavings before={input} after={output} beforeLabel="HTML" afterLabel="Markdown" />
+          <ContinueWithText from="html-to-markdown" text={output} kind="markdown" />
+        </>
+      )}
       transform={(input, o) =>
         htmlToMarkdown(input, {
           bullet: o.bullet as "-" | "*" | "+",

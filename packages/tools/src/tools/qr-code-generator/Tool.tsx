@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { Alert, Button, Field, Input, Select, Textarea, Toggle, downloadBlob, useShareableState } from "@toolwright/ui";
+import { Alert, Button, Field, Input, Select, Textarea, Toggle, downloadBlob } from "@toolwright/ui";
 import { contrastRatio, parseColor } from "@toolwright/core/color";
 import { emailPayload, geoPayload, phonePayload, qrToSvg, smsPayload, vcardPayload, wifiPayload, type ErrorCorrection } from "@toolwright/core/qr";
 import { errorMessage } from "../../shared/format";
 import { SvgPreview } from "../../shared/svg-preview";
+import { useTextState } from "../../shared/use-text-handoff";
 
 type Kind = "text" | "wifi" | "vcard" | "email" | "sms" | "phone" | "geo";
 
@@ -48,7 +49,7 @@ const INITIAL = {
 
 export default function Tool() {
   // The Wi-Fi password is excluded from share links so it never lands in the address bar or browser history.
-  const { state, setState } = useShareableState(INITIAL, { exclude: ["wifiPassword"] });
+  const { state, setState } = useTextState("qr-code-generator", INITIAL, ({ text }) => ({ kind: "text" as Kind, text: text.trim() }), { exclude: ["wifiPassword"] });
   const set = (patch: Partial<typeof INITIAL>) => setState((s) => ({ ...s, ...patch }));
   const [downloadError, setDownloadError] = useState<string | null>(null);
 

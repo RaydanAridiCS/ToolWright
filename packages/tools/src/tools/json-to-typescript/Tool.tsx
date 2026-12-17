@@ -2,6 +2,7 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { jsonToTypeScript } from "@toolwright/core/json";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = JSON.stringify(
   {
@@ -21,8 +22,10 @@ const SAMPLE = JSON.stringify(
 );
 
 export default function Tool() {
+  const carried = useTextHandoff("json-to-typescript");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".json,.txt"
       inputLabel="JSON sample"
       outputLabel="TypeScript"

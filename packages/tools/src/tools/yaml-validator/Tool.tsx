@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, CopyButton, FileDropzone, Panel, ResultSlab, Textarea } from "@toolwright/ui";
 import { validateYaml, type YamlSeverity } from "@toolwright/core/yaml-validator";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `name: web
 replicas: 3
@@ -24,6 +25,10 @@ export default function Tool() {
   // Plain state, not the URL: YAML files are often configuration with secrets in them.
   const [text, setText] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
+  const carried = useTextHandoff("yaml-validator");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
   const report = useMemo(() => (text.trim() ? validateYaml(text) : null), [text]);
   const lines = text.split("\n");
 

@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Field, Input, Panel, Textarea, useDebounced } fro
 import { decodeJwt, verifyJwtHmac } from "@toolwright/core/jwt";
 import { CopyButton } from "@toolwright/ui";
 import { errorMessage } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 // Example token signed with the secret "your-256-bit-secret".
 const SAMPLE =
@@ -15,6 +16,10 @@ export default function Tool() {
   const [rawToken, setRawToken] = useState("");
   const [secret, setSecret] = useState("");
   const token = useDebounced(rawToken, 150);
+  const carried = useTextHandoff("jwt-decoder");
+  useEffect(() => {
+    if (carried) setRawToken(carried.text.trim());
+  }, [carried]);
   const [verified, setVerified] = useState<null | boolean | string>(null);
 
   const decoded = useMemo(() => {

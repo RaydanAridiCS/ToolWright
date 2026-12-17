@@ -2,10 +2,14 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { base64Decode, base64Encode } from "@toolwright/core/encoding";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 export default function Tool() {
+  const carried = useTextHandoff("base64-encoder");
   return (
     <TransformTool
+      initialInput={carried?.text}
+      initialOptions={carried?.kind === "base64" ? { direction: "decode" } : undefined}
       acceptFile=".txt"
       sample="Hello, Toolwright! héllo 世界 🚀"
       options={[

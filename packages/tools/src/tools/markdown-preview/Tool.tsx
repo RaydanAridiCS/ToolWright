@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, CopyButton, DownloadButton, Panel, SegmentedControl, Textarea, Toggle, useDebounced, useShareableState } from "@toolwright/ui";
+import { Button, CopyButton, DownloadButton, Panel, SegmentedControl, Textarea, Toggle, useDebounced } from "@toolwright/ui";
 import { markdownToHtml, tableOfContents } from "@toolwright/core/markdown";
 import { sanitizeMarkdownHtml } from "../../shared/markdown-sanitize";
+import { useTextState } from "../../shared/use-text-handoff";
 
 const SAMPLE = `# Hello, Markdown
 
@@ -27,7 +28,7 @@ const greet = (name: string) => \`Hi \${name}\`;
 `;
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ md: "", breaks: false, tab: "preview" as "preview" | "html" });
+  const { state, setState } = useTextState("markdown-preview", { md: "", breaks: false, tab: "preview" as "preview" | "html" }, ({ text }) => ({ md: text }));
   const md = useDebounced(state.md, 150);
   const [html, setHtml] = useState("");
 

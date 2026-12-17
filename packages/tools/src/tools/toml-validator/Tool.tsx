@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Alert, Button, CopyButton, Field, SegmentedControl, Textarea, useShareableState } from "@toolwright/ui";
+import { Alert, Button, CopyButton, Field, SegmentedControl, Textarea } from "@toolwright/ui";
 import { jsonToToml, tomlToJson, validateToml } from "@toolwright/core/toml-validator";
+import { useTextState } from "../../shared/use-text-handoff";
 
 type Direction = "toml-to-json" | "json-to-toml";
 
@@ -34,11 +35,11 @@ const SAMPLE_JSON = `{
 }`;
 
 export default function Tool() {
-  const { state, setState } = useShareableState<{ direction: Direction; toml: string; json: string }>({
-    direction: "toml-to-json",
-    toml: "",
-    json: "",
-  });
+  const { state, setState } = useTextState<{ direction: Direction; toml: string; json: string }>(
+    "toml-validator",
+    { direction: "toml-to-json", toml: "", json: "" },
+    ({ text, kind }) => (kind === "json" ? { direction: "json-to-toml", json: text } : { direction: "toml-to-json", toml: text }),
+  );
 
   const tomlResult = useMemo(() => {
     if (state.direction !== "toml-to-json" || !state.toml.trim()) return null;

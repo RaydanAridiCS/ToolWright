@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectDroppedFiles, detectPastedText } from "../src/input-detect";
+import { detectDroppedFiles, detectPastedText, textForTool } from "../src/input-detect";
 
 describe("detectDroppedFiles", () => {
   it("detects single and multiple PDFs by magic bytes and recommends Merge PDF first for batches", () => {
@@ -50,6 +50,24 @@ describe("detectDroppedFiles", () => {
     ]);
     expect(mixed?.kind).toBe("mixed-files");
     expect(mixed?.suggestions[0]?.slug).toBe("zip-files");
+  });
+});
+
+describe("what is carried to a suggested tool", () => {
+  it("carries text to every text suggestion except the Base64 tool for a JWT, which it could not read", () => {
+    expect(detectPastedText('{"a":1}')?.suggestions.every((s) => s.handoff)).toBe(true);
+    expect(detectPastedText("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.sig")?.suggestions.map((s) => [s.slug, s.handoff])).toEqual([["jwt-decoder", true], ["base64-encoder", false]]);
+  });
+  it("does not promise that a dropped text file opens in a tool that only takes text", () => {
+    const json = detectDroppedFiles([{ name: "data.json", type: "application/json", size: 10 }]);
+    expect(json?.suggestions[0]).toMatchObject({ slug: "json-formatter", handoff: false });
+    expect(json?.summary).not.toMatch(/already loaded/);
+  });
+  it("takes the address out of a cURL command for URL Parser and leaves everything else alone", () => {
+    expect(textForTool("curl", "url-parser", "curl -s 'https://api.example.com/a?b=1' -H 'X: y'")).toBe("https://api.example.com/a?b=1");
+    expect(textForTool("curl", "url-parser", "curl example.com")).toBe("");
+    expect(textForTool("curl", "curl-to-fetch", "curl example.com")).toBe("curl example.com");
+    expect(textForTool("json", "json-formatter", " {} ")).toBe(" {} ");
   });
 });
 

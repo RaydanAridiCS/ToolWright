@@ -11,6 +11,7 @@
     "./define": "./src/define.ts",
     "./categories": "./src/categories.ts",
     "./handoff": "./src/shared/pdf-handoff.ts",
+    "./text-handoff": "./src/shared/text-handoff.ts",
     "./image-converter": "./src/tools/image-converter/Tool.tsx"
   },
   "scripts": {

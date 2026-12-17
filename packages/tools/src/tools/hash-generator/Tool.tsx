@@ -6,6 +6,7 @@ import { hashAll, hmac, SHA_ALGORITHMS, toHex, type HashResult } from "@toolwrig
 import { utf8ToBytes } from "@toolwright/core/encoding";
 import { ResultRow } from "../../shared/result-row";
 import { errorMessage } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 type Mode = "text" | "file";
 
@@ -26,6 +27,10 @@ export default function Tool() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const dText = useDebounced(text, 150);
+  const carried = useTextHandoff("hash-generator");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
 
   useEffect(() => {
     let cancelled = false;

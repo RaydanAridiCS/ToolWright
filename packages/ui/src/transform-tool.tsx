@@ -59,8 +59,10 @@ export interface TransformToolProps {
   renderExtra?: (context: TransformContext) => ReactNode;
   /** Show a "Regenerate" button that re-runs the transform (for random generators). */
   regenerate?: boolean;
-  /** Optional initial input text (e.g. from an in-memory hand-off). */
+  /** Text handed over in memory from another page. It is never mirrored into the URL, even when the tool is shareable. */
   initialInput?: string;
+  /** Options to set together with `initialInput`, e.g. the direction of a converter. */
+  initialOptions?: OptionValues;
   className?: string;
 }
 
@@ -92,16 +94,19 @@ export function TransformTool({
   renderExtra,
   regenerate = false,
   initialInput,
+  initialOptions,
   className,
 }: TransformToolProps) {
   // `options` is usually an inline array, so key everything on its serialized defaults to keep identities stable.
   const defaultsKey = JSON.stringify(options.map((o) => [o.key, o.default]));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const defaults = useMemo(() => defaultOptionValues(options), [defaultsKey]);
-  const { state, setState, shareUrl } = useShareableState<ToolState>({ input: initialInput ?? "", options: defaults }, { enabled: shareable });
+  const { state, setState, shareUrl } = useShareableState<ToolState>({ input: initialInput ?? "", options: defaults }, { enabled: shareable && initialInput === undefined });
+  const initialOptionsRef = useRef(initialOptions);
+  initialOptionsRef.current = initialOptions;
   useEffect(() => {
     if (initialInput !== undefined) {
-      setState((s) => (s.input === initialInput ? s : { ...s, input: initialInput }));
+      setState((s) => ({ input: initialInput, options: { ...s.options, ...initialOptionsRef.current } }));
     }
   }, [initialInput, setState]);
   const debounced = useDebounced(state, 120);

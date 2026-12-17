@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, FileUp, Loader2, X } from "lucide-react";
@@ -8,11 +8,13 @@ import { Alert, Badge, Button, Plate, StatusLine, Textarea, cn, formatFileSize }
 import {
   detectDroppedFiles,
   detectPastedText,
+  textForTool,
   type DetectedInput,
   type DroppedFileProbe,
   type SuggestedTool,
 } from "@toolwright/core/input-detect";
 import { handOffFiles, registerToolNavigator, type HandoffFile } from "@toolwright/tools/handoff";
+import { holdText } from "@toolwright/tools/text-handoff";
 import { NetworkLedger } from "../network-ledger";
 
 const QUICK_STARTS = [
@@ -83,7 +85,7 @@ function inferredMime(file: File, kind: DetectedInput["kind"]): string {
 
 /**
  * Universal home-page intake box: drop any file or paste text/code/links, inspect it locally in tab memory,
- * guess the best matching tools and hand dropped files straight into the chosen tool without uploading anything.
+ * guess the best matching tools and hand the files or the text straight into the chosen tool without uploading anything.
  */
 export function HeroBench() {
   const router = useRouter();
@@ -196,6 +198,21 @@ export function HeroBench() {
     },
     [files, detected, router],
   );
+
+  /** Puts the text in tab memory for the tool behind a suggestion; the link itself does the navigating. */
+  const carryText = (event: MouseEvent, suggestion: SuggestedTool) => {
+    if (!suggestion.handoff || !detected || files.length > 0) return;
+    // A new tab or window has its own memory, so nothing is held for it and the tool opens empty there.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const text = textForTool(detected.kind, suggestion.slug, pastedText);
+    if (detected.kind === "image-svg") {
+      // The SVG tools take files, so the markup travels as one.
+      const file: HandoffFile = { name: "pasted.svg", mime: "image/svg+xml", bytes: new TextEncoder().encode(text) };
+      if (handOffFiles(suggestion.slug, [file], { fromSlug: null, fromName: "Home intake" })) event.preventDefault();
+      return;
+    }
+    holdText(suggestion.slug, text, detected.kind);
+  };
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
   const hasFiles = files.length > 0;
@@ -386,6 +403,7 @@ export function HeroBench() {
                   <li key={suggestion.slug} className="border-b border-border">
                     <Link
                       href={`/tools/${suggestion.slug}`}
+                      onClick={(e) => carryText(e, suggestion)}
                       className={cn(
                         "group flex w-full items-center gap-3 px-2 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                         isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",

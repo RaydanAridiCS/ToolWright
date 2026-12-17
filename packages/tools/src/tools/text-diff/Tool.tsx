@@ -2,8 +2,9 @@
 
 import { useMemo } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { Alert, Button, CopyButton, Panel, ScrollArea, SegmentedControl, Stat, StatGrid, Textarea, Toggle, cn, useShareableState } from "@toolwright/ui";
+import { Alert, Button, CopyButton, Panel, ScrollArea, SegmentedControl, Stat, StatGrid, Textarea, Toggle, cn } from "@toolwright/ui";
 import { diffStats, diffText, toSplitRows, unifiedPatch, type DiffMode } from "@toolwright/core/diff";
+import { useTextState } from "../../shared/use-text-handoff";
 
 type View = "split" | "inline";
 
@@ -11,7 +12,7 @@ const SAMPLE_A = "The quick brown fox\njumps over the lazy dog.\nThis line stays
 const SAMPLE_B = "The quick red fox\njumps over the lazy dog.\nThis line stays the same.\nA brand new line.";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ a: "", b: "", mode: "lines" as DiffMode, view: "split" as View, ignoreCase: false, ignoreWhitespace: false });
+  const { state, setState } = useTextState("text-diff", { a: "", b: "", mode: "lines" as DiffMode, view: "split" as View, ignoreCase: false, ignoreWhitespace: false }, ({ text }) => ({ a: text }));
   const { a, b, mode, view, ignoreCase, ignoreWhitespace } = state;
   const set = (patch: Partial<typeof state>) => setState((s) => ({ ...s, ...patch }));
 

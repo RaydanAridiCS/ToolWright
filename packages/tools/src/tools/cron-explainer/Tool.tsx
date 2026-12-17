@@ -1,14 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
-import { Alert, Button, Field, Input, Panel, SegmentedControl, useShareableState, ResultSlab } from "@toolwright/ui";
+import { Alert, Button, Field, Input, Panel, SegmentedControl, ResultSlab } from "@toolwright/ui";
 import { CRON_EXAMPLES, explainCron, nextRuns } from "@toolwright/core/cron";
 import { errorMessage } from "../../shared/format";
+import { useTextState } from "../../shared/use-text-handoff";
 
 const FIELD_LABELS = ["minute", "hour", "day of month", "month", "day of week"];
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ expression: "*/15 9-17 * * 1-5", zone: "utc" as "utc" | "local" });
+  const { state, setState } = useTextState("cron-explainer", { expression: "*/15 9-17 * * 1-5", zone: "utc" as "utc" | "local" }, ({ text }) => ({ expression: text.trim() }));
   const expression = state.expression.trim();
 
   const result = useMemo(() => {

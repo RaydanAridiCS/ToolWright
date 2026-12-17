@@ -10,12 +10,15 @@ import {
 } from "@toolwright/core/code-format";
 import { runCodeFormat } from "../../shared/code-format-client";
 import { formatInt } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `// Calculate order total with tax\nexport function calculateTotal(items,taxRate=0.08){const subtotal=items.reduce((sum,item)=>sum+item.price*item.qty,0);return Number((subtotal*(1+taxRate)).toFixed(2));}`;
 
 export default function Tool() {
+  const carried = useTextHandoff("javascript-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".js,.mjs,.cjs,.jsx,.txt,text/javascript"
       inputLabel="JavaScript"
       outputLabel="Result"

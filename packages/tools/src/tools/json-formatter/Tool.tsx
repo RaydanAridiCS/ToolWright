@@ -2,13 +2,17 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { formatJson, minifyJson, repairJson } from "@toolwright/core/json";
+import { ContinueWithText } from "../../shared/continue-with-text";
 import { formatInt } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = '{"name":"Toolwright","tags":["json","tools"],"nested":{"b":2,"a":1},"private":true}';
 
 export default function Tool() {
+  const carried = useTextHandoff("json-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".json,.txt,application/json"
       inputLabel="JSON"
       outputLabel="Result"
@@ -50,9 +54,12 @@ export default function Tool() {
       }}
       renderExtra={({ input, output }) =>
         input && output ? (
-          <p className="text-sm text-muted-foreground">
-            Valid JSON. {formatInt(new TextEncoder().encode(input).length)} bytes in, {formatInt(new TextEncoder().encode(output).length)} bytes out.
-          </p>
+          <>
+            <p className="text-sm text-muted-foreground">
+              Valid JSON. {formatInt(new TextEncoder().encode(input).length)} bytes in, {formatInt(new TextEncoder().encode(output).length)} bytes out.
+            </p>
+            <ContinueWithText from="json-formatter" text={output} kind="json" />
+          </>
         ) : null
       }
     />

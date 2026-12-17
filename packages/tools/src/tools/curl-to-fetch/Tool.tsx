@@ -2,6 +2,7 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { curlToFetch } from "@toolwright/core/curl-to-fetch";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `curl -X POST 'https://api.example.com/v1/users' \\
   -H 'Authorization: Bearer YOUR_TOKEN' \\
@@ -9,8 +10,10 @@ const SAMPLE = `curl -X POST 'https://api.example.com/v1/users' \\
   -d '{"name":"Ada Lovelace","email":"ada@example.com"}'`;
 
 export default function Tool() {
+  const carried = useTextHandoff("curl-to-fetch");
   return (
     <TransformTool
+      initialInput={carried?.text}
       // Commands often contain tokens and passwords, so keep them out of shareable URLs.
       shareable={false}
       inputLabel="cURL command"

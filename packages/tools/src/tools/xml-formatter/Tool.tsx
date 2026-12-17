@@ -2,6 +2,7 @@
 
 import { Stat, StatGrid, TransformTool, formatFileSize } from "@toolwright/ui";
 import { describeValidation, formatXml, jsonToXml, minifyXml, validateXml, xmlToJson, type IndentChoice } from "@toolwright/core/xml-formatter";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- A small catalogue -->
@@ -15,8 +16,10 @@ function indentOf(value: unknown): IndentChoice {
 }
 
 export default function Tool() {
+  const carried = useTextHandoff("xml-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       transform={(input, o) => {
         const mode = o.mode as Mode;
         const indent = indentOf(o.indent);

@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
-import { Alert, Button, Field, Input, Panel, ScrollArea, useShareableState } from "@toolwright/ui";
+import { Alert, Button, Field, Input, Panel, ScrollArea } from "@toolwright/ui";
 import { parseUrl } from "@toolwright/core/url";
+import { ContinueWithText } from "../../shared/continue-with-text";
 import { ResultRow } from "../../shared/result-row";
+import { useTextState } from "../../shared/use-text-handoff";
 
 const SAMPLE = "https://user:secret@example.com:8080/path/to/page.html?utm_source=news&q=hello%20world&q=again#section-2";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ url: "" });
+  const { state, setState } = useTextState("url-parser", { url: "" }, ({ text }) => ({ url: text.trim() }));
   const parsed = useMemo(() => parseUrl(state.url), [state.url]);
 
   return (
@@ -62,6 +64,7 @@ export default function Tool() {
               </ScrollArea>
             )}
           </Panel>
+          <ContinueWithText from="url-parser" text={state.url.trim()} kind="url" label="Continue with this URL:" />
         </>
       ) : null}
     </div>

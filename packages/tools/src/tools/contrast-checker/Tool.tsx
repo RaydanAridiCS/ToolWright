@@ -2,8 +2,9 @@
 
 import { useMemo } from "react";
 import { ArrowLeftRight, Check, X } from "lucide-react";
-import { Alert, Badge, Button, Field, Input, cn, useShareableState } from "@toolwright/ui";
+import { Alert, Badge, Button, Field, Input, cn } from "@toolwright/ui";
 import { parseColor, rgbToHex, wcagContrast } from "@toolwright/core/color";
+import { useTextState } from "../../shared/use-text-handoff";
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const parsed = parseColor(value);
@@ -38,7 +39,7 @@ function Check_({ pass, label }: { pass: boolean; label: string }) {
 }
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ fg: "#1b1a15", bg: "#ffffff" });
+  const { state, setState } = useTextState("contrast-checker", { fg: "#1b1a15", bg: "#ffffff" }, ({ text }) => ({ fg: text.trim() }));
   const fg = useMemo(() => parseColor(state.fg), [state.fg]);
   const bg = useMemo(() => parseColor(state.bg), [state.bg]);
   const result = fg && bg ? wcagContrast(fg, bg) : null;

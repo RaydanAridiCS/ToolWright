@@ -9,6 +9,7 @@ import { loadPdfFont } from "./pdf-fonts";
 import { usePagePreview } from "./pdf-page-preview";
 import { buildWordFromMarkdown } from "./word-client";
 import { pluralize } from "./format";
+import { useTextHandoff } from "./use-text-handoff";
 
 export const MARKDOWN_SAMPLE = `# Project update
 
@@ -68,6 +69,10 @@ function PagePreview({ data, name }: { data: Uint8Array; name: string }) {
 /** Editor, options and result shared by Markdown to PDF and Markdown to Word. */
 export function MarkdownExport({ format }: { format: "pdf" | "word" }) {
   const [markdown, setMarkdown] = useState("");
+  const carried = useTextHandoff(format === "pdf" ? "markdown-to-pdf" : "markdown-to-word");
+  useEffect(() => {
+    if (carried) setMarkdown(carried.text);
+  }, [carried]);
   const [title, setTitle] = useState("");
   const [pageSize, setPageSize] = useState<PageSize>("a4");
   const [textSize, setTextSize] = useState<"10" | "11" | "13">("11");

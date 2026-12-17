@@ -10,12 +10,15 @@ import {
 } from "@toolwright/core/code-format";
 import { runCodeFormat } from "../../shared/code-format-client";
 import { formatInt } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `/* Primary button */ .btn{display:inline-flex;align-items:center;padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;color:#ffffff;background-color:#1b1a15;border:1px solid #1b1a15;} .btn:hover{background-color:#2e2c24;}`;
 
 export default function Tool() {
+  const carried = useTextHandoff("css-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".css,.txt,text/css"
       inputLabel="CSS"
       outputLabel="Result"

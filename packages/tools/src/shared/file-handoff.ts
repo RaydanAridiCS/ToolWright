@@ -37,6 +37,13 @@ export function canHandOff(): boolean {
   return navigate !== null;
 }
 
+/** Opens a tool page without a full reload, so what is held in tab memory survives. False when there is no navigator. */
+export function openTool(slug: string): boolean {
+  if (!navigate) return false;
+  navigate(`/tools/${slug}`);
+  return true;
+}
+
 /** The slug of the tool page the visitor is on, or null outside /tools/<slug> (e.g. the home bench). */
 export function currentToolSlug(): string | null {
   if (typeof window === "undefined") return null;

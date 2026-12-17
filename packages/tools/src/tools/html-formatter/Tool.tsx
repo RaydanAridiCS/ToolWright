@@ -10,12 +10,15 @@ import {
 } from "@toolwright/core/code-format";
 import { runCodeFormat } from "../../shared/code-format-client";
 import { formatInt } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Toolwright</title></head><body><!-- Navigation --><header class="site-header"><nav><a href="/">Home</a><a href="/tools">Tools</a></nav></header><main><h1>Local web tools</h1><p>Everything runs in your browser.</p><pre>  keep   spacing  </pre></main></body></html>`;
 
 export default function Tool() {
+  const carried = useTextHandoff("html-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".html,.htm,.txt,text/html"
       inputLabel="HTML"
       outputLabel="Result"

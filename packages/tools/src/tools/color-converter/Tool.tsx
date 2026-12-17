@@ -2,16 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { Pipette } from "lucide-react";
-import { Alert, Button, Field, Input, useShareableState } from "@toolwright/ui";
+import { Alert, Button, Field, Input } from "@toolwright/ui";
 import { formatColor, parseColor, readableTextColor, rgbToHex } from "@toolwright/core/color";
 import { ResultRow } from "../../shared/result-row";
+import { useTextState } from "../../shared/use-text-handoff";
 
 interface EyeDropperLike {
   open: () => Promise<{ sRGBHex: string }>;
 }
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ color: "#0b6b55" });
+  const { state, setState } = useTextState("color-converter", { color: "#0b6b55" }, ({ text }) => ({ color: text.trim() }));
   const [pickError, setPickError] = useState<string | null>(null);
   const parsed = useMemo(() => parseColor(state.color), [state.color]);
   const formats = parsed ? formatColor(parsed) : null;

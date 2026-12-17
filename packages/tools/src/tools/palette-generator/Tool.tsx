@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Alert, CopyButton, Field, Input, Panel, SegmentedControl, Select, Textarea, useShareableState } from "@toolwright/ui";
+import { Alert, CopyButton, Field, Input, Panel, SegmentedControl, Select, Textarea } from "@toolwright/ui";
 import { colorHarmony, generateScale, parseColor, readableTextColor, rgbToHex, type Harmony } from "@toolwright/core/color";
+import { useTextState } from "../../shared/use-text-handoff";
 
 const HARMONIES: { value: Harmony; label: string }[] = [
   { value: "complementary", label: "Complementary" },
@@ -30,7 +31,7 @@ function Swatch({ hex, label }: { hex: string; label?: string }) {
 }
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ base: "#0b6b55", harmony: "analogous" as Harmony, name: "brand", format: "css" as "css" | "tailwind" });
+  const { state, setState } = useTextState("palette-generator", { base: "#0b6b55", harmony: "analogous" as Harmony, name: "brand", format: "css" as "css" | "tailwind" }, ({ text }) => ({ base: text.trim() }));
   const set = (patch: Partial<typeof state>) => setState((s) => ({ ...s, ...patch }));
   const base = useMemo(() => parseColor(state.base), [state.base]);
   const scale = useMemo(() => (base ? generateScale(base) : []), [base]);

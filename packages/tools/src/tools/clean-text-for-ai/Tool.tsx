@@ -2,8 +2,10 @@
 
 import { TransformTool, type OptionValues } from "@toolwright/ui";
 import { CLEAN_TEXT_DEFAULTS, cleanTextForAi, type CleanTextOptions } from "@toolwright/core/clean-text";
+import { ContinueWithText } from "../../shared/continue-with-text";
 import { TokenSavings } from "../../shared/token-savings";
 import { pluralize } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = [
   "Northwind Quarterly Review",
@@ -49,8 +51,10 @@ function Removed({ input, options }: { input: string; options: CleanTextOptions 
 }
 
 export default function Tool() {
+  const carried = useTextHandoff("clean-text-for-ai");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".txt,.md,.text"
       inputLabel="Copied text"
       outputLabel="Cleaned text"
@@ -74,6 +78,7 @@ export default function Tool() {
           <div className="flex flex-col gap-3">
             <Removed input={input} options={toOptions(options)} />
             <TokenSavings before={input} after={output} beforeLabel="Original" afterLabel="Cleaned" />
+            <ContinueWithText from="clean-text-for-ai" text={output} />
           </div>
         ) : null
       }

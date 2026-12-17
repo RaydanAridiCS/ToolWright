@@ -103,6 +103,8 @@ Passwords for Protect PDF, Unlock PDF, Encrypt & Decrypt File or Text, and the "
 
 "Continue with…" on PDF, image and SVG results passes the finished file(s) to the next tool in memory only (a module variable in `packages/tools/src/shared/file-handoff.ts`, kept for one client-side navigation). It is never written to storage, the URL or the network, and a page reload drops it.
 
+Text travels the same way (`packages/tools/src/shared/text-handoff.ts`), from the box on the home page to a suggested tool and from one text tool to the next. The target takes it once and it is then cleared. A tool that was given text does not write its state to the page address, even when it normally offers share links, and a tool opened in a new tab starts empty because a new tab has its own memory. `e2e/text-handoff.spec.ts` checks the address, the title, the storage and every request for the carried text.
+
 ## What reaches the server
 
 | Data | When | Notes |

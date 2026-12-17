@@ -2,10 +2,14 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { jsonToYaml, yamlToJson } from "@toolwright/core/convert";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 export default function Tool() {
+  const carried = useTextHandoff("json-yaml-converter");
   return (
     <TransformTool
+      initialInput={carried?.text}
+      initialOptions={carried?.kind === "yaml" ? { direction: "yaml-json" } : undefined}
       acceptFile=".json,.yaml,.yml,.txt"
       inputLabel="Input"
       outputLabel="Output"

@@ -2,6 +2,7 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { convertCase, type CaseStyle } from "@toolwright/core/text";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const STYLES: { value: CaseStyle; label: string }[] = [
   { value: "camel", label: "camelCase" },
@@ -19,8 +20,10 @@ const STYLES: { value: CaseStyle; label: string }[] = [
 ];
 
 export default function Tool() {
+  const carried = useTextHandoff("case-converter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       inputLabel="Text"
       outputLabel="Converted"
       sample={"hello big world\nuser profile settings"}

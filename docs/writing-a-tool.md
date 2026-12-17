@@ -129,6 +129,7 @@
 `- Read files with `file.arrayBuffer()` and pass bytes to `core`.
 `- Wrap async work in `useJob()` (from `shared/pdf-ui`) so you get busy and error state for free.
 - PDF tools: load files with `usePdfSource()` and render `<PdfLoadStatus pdf={pdf} />` under the drop zone, so hand-offs and password-protected files work, and add the slug to `HANDOFF_TARGETS` in `shared/pdf-handoff.ts` if the tool takes one PDF. If the same settings make sense for many files, use `PdfBatchDrop` + `PdfSourceList` + `runOnAll` so people get one ZIP.
+- Text tools that can open with text from the home page box or another tool: pass `initialInput={useTextHandoff(slug)?.text}` to `TransformTool`, or use `useTextState` in place of `useShareableState` (`shared/use-text-handoff.ts`). Both keep the carried text out of the URL. Add next steps for a result to `TEXT_TARGETS` in `shared/text-handoff.ts`.
 `- Show sizes before and after, and give clear errors for corrupt or unsupported files.
 `- Never keep object URLs around: revoke them (`URL.revokeObjectURL`) when you replace or unmount.
 `- Mention in the copy that files never leave the device.

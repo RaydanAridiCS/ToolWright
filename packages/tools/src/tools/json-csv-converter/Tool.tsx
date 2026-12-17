@@ -2,6 +2,7 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { csvToJson, jsonToCsv, type Delimiter } from "@toolwright/core/convert";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const DELIMITERS = [
   { value: ",", label: "Comma ( , )" },
@@ -11,8 +12,11 @@ const DELIMITERS = [
 ];
 
 export default function Tool() {
+  const carried = useTextHandoff("json-csv-converter");
   return (
     <TransformTool
+      initialInput={carried?.text}
+      initialOptions={carried?.kind === "csv" ? { direction: "csv-json" } : undefined}
       acceptFile=".json,.csv,.tsv,.txt"
       inputLabel="Input"
       outputLabel="Output"
