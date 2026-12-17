@@ -212,7 +212,7 @@ export default function Tool() {
           ) : null}
           <div
             className="min-h-64 overflow-auto border border-border p-3"
-            style={{ backgroundColor: BACKGROUND[bg] ?? "transparent" }}
+            style={{ backgroundColor: (url && file && BACKGROUND[bg]) || "transparent" }}
             aria-busy={busy}
           >
             {url && file ? (

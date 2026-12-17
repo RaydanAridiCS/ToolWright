@@ -64,7 +64,7 @@ export default function Tool() {
                   <tr key={p} className={p === state.period ? "bg-marker text-marker-foreground" : undefined}>
                     <th scope="row" className="px-4 py-2 text-left font-normal">
                       {PERIOD_LABELS[p]}
-                      {p === state.period ? <Badge className="ml-2 align-middle">You entered</Badge> : null}
+                      {p === state.period ? <Badge className="ml-2 border-marker-foreground align-middle text-marker-foreground">You entered</Badge> : null}
                     </th>
                     <td className="px-4 py-2 text-right font-mono tabular-nums" data-testid={`pay-${p}`}>
                       {formatMoney(table[p])}

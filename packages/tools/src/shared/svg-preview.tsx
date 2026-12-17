@@ -28,7 +28,7 @@ export function useObjectUrl(blob: Blob | null): string | null {
 
 /**
  * Shows an SVG as a picture. It goes through an <img>, which cannot run script, so even an untrusted file is safe to look at.
- * A missing xmlns is added so the browser draws it.
+ * A missing xmlns is added so the browser draws it. The backdrop is only for a picture: the message uses theme colours.
  */
 export function SvgPreview({ svg, backdrop = "white", label, className, maxHeight = 320 }: { svg: string; backdrop?: Backdrop; label: string; className?: string; maxHeight?: number }) {
   const prepared = useMemo(() => {
@@ -41,7 +41,7 @@ export function SvgPreview({ svg, backdrop = "white", label, className, maxHeigh
   const blob = useMemo(() => (prepared ? new Blob([prepared], { type: "image/svg+xml" }) : null), [prepared]);
   const url = useObjectUrl(blob);
   return (
-    <div className={cn("grid min-h-32 place-items-center overflow-auto border border-border p-3", className)} style={{ backgroundColor: BACKDROP_COLOR[backdrop] ?? "transparent" }}>
+    <div className={cn("grid min-h-32 place-items-center overflow-auto border border-border p-3", className)} style={{ backgroundColor: (url && BACKDROP_COLOR[backdrop]) || "transparent" }}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- a blob URL made in this tab
         <img src={url} alt={label} className="block max-w-full object-contain" style={{ maxHeight, minWidth: 48 }} />

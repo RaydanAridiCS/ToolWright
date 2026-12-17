@@ -124,25 +124,30 @@ const PAGES = [
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`accessibility (${scheme})`, () => {
     test.use({ colorScheme: scheme });
+    // The site follows its own saved choice and starts light whatever the OS says, so colorScheme alone never shows dark.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((theme) => localStorage.setItem("tw-theme", theme), scheme);
+    });
     for (const path of PAGES) {
       test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         await page.locator("main").first().waitFor();
+        expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
         expect(await scan(page)).toEqual([]);
       });
     }
+
+    test("the command palette is accessible", async ({ page }) => {
+      // The backdrop fades in; without this, axe samples colours mid-fade and reports false contrast failures.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.getByRole("button", { name: /^Search/ }).first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+    });
   });
 }
-
-test("the command palette is accessible", async ({ page }) => {
-  // The backdrop fades in; without this, axe samples colours mid-fade and reports false contrast failures.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.getByRole("button", { name: /^Search/ }).first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(await scan(page)).toEqual([]);
-});
 
 test("focus is visible and moves logically through the header", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, "keyboard only");
