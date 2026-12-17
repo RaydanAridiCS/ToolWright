@@ -25,11 +25,17 @@ work. Where it and a task disagree, this file wins; where it and the owner disag
   `docs/architecture.md`, `CONTRIBUTING.md`.
 
 Git-ignored folders (`owner-notes/`, `motion-videos/`, `social-shots/`) are private and have their own runbooks. Never
-stage them, never copy their content into tracked files, and do not change them unless the task says so.
+stage them, never copy their content into tracked files, and do not change them unless the task says so. `docs/tasks/`
+is private too, with its own rules below.
 
 ## How to do a task
 
 Tasks live in `docs/tasks/`. The index and the recommended order are in `docs/tasks/README.md`.
+
+The folder is private and git-ignored: it exists on the owner's machine, not in the public repository. Update the task
+file and its README row as described below, but never stage or force-add them, and do not link to them or quote them in
+tracked files, commit messages or the site. The owner backs the folder up in a private repository; leave commits and
+pushes there to the owner. If the folder is missing, you have the public copy: see `docs/roadmap.md` for open ideas.
 
 1. Do **one task per run**, the one the owner named, or the next `todo` in the recommended order whose dependencies
    are done.
@@ -41,8 +47,8 @@ Tasks live in `docs/tasks/`. The index and the recommended order are in `docs/ta
 5. If a step belongs to the owner (a decision, a dashboard setting, publishing text that names other companies, a
    licence question), do everything else, set `Status: waiting on owner: <what>`, and stop.
 6. Run the checks below. When the task's "Done when" list is met and the checks pass, set `Status: done (YYYY-MM-DD)`
-   in the file and the README row, and commit. If something fails and you cannot fix it inside the task, do not
-   commit; report what failed with the output.
+   in the file and the README row, and commit the code (not the task files). If something fails and you cannot fix it
+   inside the task, do not commit; report what failed with the output.
 7. Stop after the task and report (see "Your report"). Do not start the next one.
 
 ## Checks

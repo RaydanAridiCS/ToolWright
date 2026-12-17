@@ -27,6 +27,9 @@ apps/web/public/fonts/
 # Private notes from the assistant to the owner (decisions, concerns, things to look at)
 owner-notes/
 
+# Task files (private; the owner backs them up in a separate private repository)
+docs/tasks/
+
 # Promotional video project (standalone Remotion workspace)
 motion-videos/
 
