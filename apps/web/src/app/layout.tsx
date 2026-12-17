@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { tools } from "@toolwright/tools";
 import { CommandPalette } from "../components/command-palette";
 import { ServiceWorkerRegister } from "../components/service-worker";
 import { SiteFooter } from "../components/site-footer";
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
-        <CommandPalette />
+        <CommandPalette toolCount={tools.length} />
         <ServiceWorkerRegister />
       </body>
     </html>

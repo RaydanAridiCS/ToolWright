@@ -158,8 +158,8 @@ The floor was set on 2026-12-13, just under what the suite measured: statements 
 
 `scripts/check-bundle-size.mjs` reads the production build and checks two numbers, both as gzip bytes:
 
-- **Shared:** the JavaScript every page loads (the chunks in the first load of every route). Budget 322 KB; measured 312.6 KB on 2026-12-17 with 170 tools. It grows with every new tool, because the search box loads the whole catalogue, page copy included (142 KB of it).
-- **Tool page:** the chunks of the `/tools/[slug]` route plus the chunks of that tool's own code, which is what loads before the tool is usable. Default budget 378 KB; the largest ordinary tool measured 366.7 KB and a typical one 332 KB. A library a tool loads later, on demand or in a worker, is not counted.
+- **Shared:** the JavaScript every page loads (the chunks in the first load of every route). Budget 177 KB; measured 167.2 KB on 2026-12-17 with 175 tools. The search box loads the catalogue only when it is opened; before that change the shared part was 319.9 KB. Importing `@toolwright/tools` in a component that every page loads brings it back.
+- **Tool page:** the chunks of the `/tools/[slug]` route plus the chunks of that tool's own code, which is what loads before the tool is usable. Default budget 378 KB; the largest ordinary tool measured 372.4 KB. The image tools are the large ones, because their "Continue with" buttons still load the catalogue; the route itself is 177.3 KB. A library a tool loads later, on demand or in a worker, is not counted.
 
 Tools that load a heavy library as part of their first screen have their own budget in `ALLOW_LIBRARIES` and `ALLOW_TOOLS` at the top of the script, each with a reason. Today that is pdf-lib (49 PDF tools, 534 to 579 KB measured, budget 596 KB) and the SQL Formatter (404 KB measured, budget 416 KB). An entry that no tool matches fails the check, so the lists cannot go stale. Every budget is about 3% above the measured value, so the check passes on a clean build and fails on real growth.
 

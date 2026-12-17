@@ -11,7 +11,7 @@ export default defineTool({
   seoDescription: "Extract English and Arabic text from pictures, screenshots and scanned PDFs. Correct, copy or download the text privately in your browser.",
   answer: "Image to Text uses OCR to read printed English and Arabic text from images and scanned PDFs in your browser. Copy, edit or download the result without uploading your document. Recognition can make mistakes, especially with handwriting or complex layouts.",
   category: "image",
-  keywords: ["image to text", "ocr", "arabic ocr", "scan to text", "screenshot to text", "scanned pdf to text", "picture to text"],
+  keywords: ["image to text", "extract text from image", "ocr", "arabic ocr", "scan to text", "screenshot to text", "scanned pdf to text", "picture to text"],
   icon: ScanText,
   howTo: [
     "Drop a PNG, JPG, WebP or PDF, up to 30 MB and 30 PDF pages.",

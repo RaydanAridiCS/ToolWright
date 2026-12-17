@@ -27,12 +27,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const KB = 1024;
 
 /**
- * gzip bytes. Measured 2026-12-17 with 170 tools (shared 312.6 KB; the largest ordinary tool page 366.7 KB) and set about
- * 3% above. The shared part grows with every tool, because the search box loads the whole catalogue, page copy included:
- * that chunk alone is 142 KB.
+ * gzip bytes. Measured 2026-12-17 with 175 tools (shared 167.2 KB; the largest ordinary tool page 372.4 KB) and set a
+ * little above. The catalogue (every tool's name, icon and page copy) is not in the shared part: search loads it when it
+ * is opened. The image tools still load it with their own code, for the order of their "Continue with" buttons, so the
+ * tool page budget is set by them.
  */
 export const BUDGETS = {
-  shared: 322 * KB,
+  shared: 177 * KB,
   toolPage: 378 * KB,
 };
 

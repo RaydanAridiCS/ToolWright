@@ -38,7 +38,7 @@ describe("CommandPalette", () => {
     render(
       <>
         <SearchButton label="Open search">x</SearchButton>
-        <CommandPalette />
+        <CommandPalette toolCount={tools.length} />
       </>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Open search" }));
@@ -59,7 +59,7 @@ describe("CommandPalette", () => {
     render(
       <>
         <input aria-label="field" />
-        <CommandPalette />
+        <CommandPalette toolCount={tools.length} />
       </>,
     );
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
