@@ -59,7 +59,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Online Image Tools: Compress, Resize, Crop",
     seoDescription: "Free image tools that run in your browser: compress, resize, crop, convert, strip EXIF data and edit GIFs. No upload and no sign-up.",
     intro: [
-      "This drawer covers the common picture jobs: compress JPG, PNG and WebP files, resize photos, crop and straighten them, convert between formats, read or remove the hidden EXIF data, cover names and faces before sharing, read the labels that say whether AI made a picture, turn a picture into Base64 or SVG, convert SVG to PNG, and make or edit animated GIFs.",
+      "This drawer covers the common picture jobs: compress JPG, PNG and WebP files, resize photos, crop and straighten them, join several into one picture, convert between formats, read or remove the hidden EXIF data, cover names and faces before sharing, read the labels that say whether AI made a picture, turn a picture into Base64 or SVG, convert SVG to PNG, and make or edit animated GIFs.",
       "Your pictures are opened by your own browser and processed in the page, so they are never uploaded. There is no account, and nothing is added to the result. You can check this in your browser's Network tab while you work.",
       "A few things are worth knowing. JPG and WebP are lossy, so each save at a lower quality loses some detail. PNG is lossless, so it only gets smaller if you resize or switch format. And limits such as the largest picture a browser can draw depend on your device, so very large images can be refused.",
     ],

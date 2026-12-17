@@ -172,6 +172,7 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
             { slug: "image-converter", label: "Image Converter", note: "Convert batch to JPG, PNG or WebP", handoff: true },
             { slug: "image-resizer", label: "Image Resizer", note: "Resize all images to exact dimensions", handoff: true },
             { slug: "watermark-image", label: "Watermark & Add Text", note: "Stamp text or a logo onto the batch", handoff: true },
+            { slug: "combine-images", label: "Combine Images", note: "Side by side, in a grid or as one long picture", handoff: true },
             { slug: "images-to-pdf", label: "Images to PDF", note: "Combine images into one PDF document", handoff: false },
           ]
         : [

@@ -174,5 +174,6 @@
   "email-header-analyzer": 173,
   "file-type-checker": 174,
   "excel-to-csv": 175,
-  "hide-part-of-image": 176
+  "hide-part-of-image": 176,
+  "combine-images": 177
 }

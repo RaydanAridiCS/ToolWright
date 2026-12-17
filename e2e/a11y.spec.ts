@@ -92,6 +92,7 @@ const PAGES = [
   "/tools/video-to-gif",
   "/tools/image-crop",
   "/tools/hide-part-of-image",
+  "/tools/combine-images",
   "/tools/pdf-to-images",
   "/tools/pdf-to-text",
   "/tools/extract-pdf-images",

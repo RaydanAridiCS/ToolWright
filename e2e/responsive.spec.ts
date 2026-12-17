@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Runs in the "mobile" project (Pixel 7, 412px wide) and the desktop project.
-const PAGES = ["/", "/tools", "/requests", "/privacy", "/contact", "/your-data", "/tools/json-formatter", "/tools/text-diff", "/tools/qr-code-generator", "/tools/merge-pdf", "/tools/loan-calculator", "/tools/regex-tester", "/tools/image-compressor", "/tools/hide-part-of-image", "/tools/palette-generator", "/tools/hidden-character-finder", "/tools/ai-text-to-word", "/tools/hide-private-data", "/tools/ai-image-checker", "/tools/ai-writing-signs", "/tools/suspicious-link-checker", "/tools/scam-message-checker", "/tools/email-header-analyzer", "/tools/file-type-checker", "/tools/excel-to-csv"];
+const PAGES = ["/", "/tools", "/requests", "/privacy", "/contact", "/your-data", "/tools/json-formatter", "/tools/text-diff", "/tools/qr-code-generator", "/tools/merge-pdf", "/tools/loan-calculator", "/tools/regex-tester", "/tools/image-compressor", "/tools/hide-part-of-image", "/tools/combine-images", "/tools/palette-generator", "/tools/hidden-character-finder", "/tools/ai-text-to-word", "/tools/hide-private-data", "/tools/ai-image-checker", "/tools/ai-writing-signs", "/tools/suspicious-link-checker", "/tools/scam-message-checker", "/tools/email-header-analyzer", "/tools/file-type-checker", "/tools/excel-to-csv"];
 
 test.describe("responsive layout", () => {
   for (const path of PAGES) {

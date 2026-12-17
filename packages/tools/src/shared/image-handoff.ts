@@ -34,6 +34,7 @@ export const IMAGE_HANDOFF_TARGETS: readonly ImageHandoffTarget[] = [
   { slug: "image-target-size", label: "Compress to target size", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF, BMP or AVIF", multiple: true },
   { slug: "watermark-image", label: "Add text or watermark", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: true },
   { slug: "hide-part-of-image", label: "Hide parts", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: true },
+  { slug: "combine-images", label: "Combine pictures", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF, BMP or AVIF", multiple: true },
   { slug: "exif-remover", label: "Remove EXIF", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: true },
   { slug: "exif-viewer", label: "Inspect EXIF", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: false },
   { slug: "image-to-base64", label: "To Base64", acceptedMimes: RASTER_AND_SVG, acceptedLabel: "raster images or SVG", multiple: false },

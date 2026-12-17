@@ -36,5 +36,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "image-crop", text: "Spot an area that changed? Crop it out next." },
-  related: ["image-crop", "image-compressor", "image-target-size", "image-resizer", "gif-editor"],
+  related: ["image-crop", "image-compressor", "image-target-size", "image-resizer", "combine-images"],
 });

@@ -18,6 +18,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "chmod-calculator": () => import("./tools/chmod-calculator/Tool"),
   "clean-text-for-ai": () => import("./tools/clean-text-for-ai/Tool"),
   "color-converter": () => import("./tools/color-converter/Tool"),
+  "combine-images": () => import("./tools/combine-images/Tool"),
   "compare-pdf": () => import("./tools/compare-pdf/Tool"),
   "compound-interest-calculator": () => import("./tools/compound-interest-calculator/Tool"),
   "compress-pdf": () => import("./tools/compress-pdf/Tool"),
