@@ -214,19 +214,22 @@ describe("JsonLd", () => {
 });
 
 describe("SiteFooter", () => {
-  it("links the brand's own social profiles, opening in a new tab", async () => {
+  it("links GitHub and the brand's own social profiles as labelled icons under the name, opening in a new tab", async () => {
     const { SiteFooter } = await import("../src/components/site-footer");
     render(<SiteFooter />);
-    const project = screen.getByRole("navigation", { name: "Project" });
+    const profiles = screen.getByRole("list", { name: "GitHub and social profiles" });
     for (const [name, href] of [
+      ["GitHub", "https://github.com/RaydanAridiCS/toolwright"],
       ["YouTube", "https://www.youtube.com/@tool_wright"],
       ["Instagram", "https://www.instagram.com/tool_wright/"],
       ["TikTok", "https://www.tiktok.com/@tool_wright"],
     ]) {
-      const a = within(project).getByRole("link", { name: new RegExp(`^${name}`) });
+      const a = within(profiles).getByRole("link", { name });
       expect(a).toHaveAttribute("href", href);
       expect(a).toHaveAttribute("target", "_blank");
       expect(a.getAttribute("rel")).toContain("noopener");
+      expect(a.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     }
+    expect(within(screen.getByRole("navigation", { name: "Project" })).queryByRole("link", { name: /GitHub|YouTube|Instagram|TikTok/ })).toBeNull();
   });
 });

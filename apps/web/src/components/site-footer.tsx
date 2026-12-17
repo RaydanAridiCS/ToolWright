@@ -1,4 +1,6 @@
+import type { SVGProps } from "react";
 import Link from "next/link";
+import { Github, Instagram, Youtube } from "lucide-react";
 import { categoriesWithCounts, tools } from "@toolwright/tools";
 import { SITE } from "../lib/site";
 import { Logo } from "./logo";
@@ -15,10 +17,21 @@ const PROJECT_LINKS = [
   { href: "/contribute", label: "Contribute" },
 ] as const;
 
-const SOCIAL_LINKS = [
-  { href: SITE.social.youtube, label: "YouTube" },
-  { href: SITE.social.instagram, label: "Instagram" },
-  { href: SITE.social.tiktok, label: "TikTok" },
+/** lucide has no TikTok mark, so this one is drawn on the same 24px grid with the same 2px stroke. */
+function TikTok(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M13 2v14a5 5 0 1 1-5-5" />
+      <path d="M13 2a7 7 0 0 0 7 7" />
+    </svg>
+  );
+}
+
+const PROFILE_LINKS = [
+  { href: SITE.repo, label: "GitHub", rel: "noopener noreferrer", Icon: Github },
+  { href: SITE.social.youtube, label: "YouTube", rel: "me noopener noreferrer", Icon: Youtube },
+  { href: SITE.social.instagram, label: "Instagram", rel: "me noopener noreferrer", Icon: Instagram },
+  { href: SITE.social.tiktok, label: "TikTok", rel: "me noopener noreferrer", Icon: TikTok },
 ] as const;
 
 const link = "hover:bg-marker hover:text-marker-foreground";
@@ -31,6 +44,15 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="max-w-md">
           <Logo />
+          <ul aria-label="GitHub and social profiles" className="-ml-2.5 mt-3 flex">
+            {PROFILE_LINKS.map(({ href, label, rel, Icon }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel={rel} aria-label={label} title={label} className={`inline-flex size-10 items-center justify-center ${link}`}>
+                  <Icon aria-hidden className="size-5" />
+                </a>
+              </li>
+            ))}
+          </ul>
           <p className="mt-5 font-display text-2xl font-bold leading-tight">Tools for ordinary jobs, kept honest.</p>
           <p className="mt-3 text-sm text-muted-foreground">Everything runs on your device. No accounts, no uploads, no tracking scripts. Open source under the {SITE.license} license.</p>
           <p className="mt-6">
@@ -60,18 +82,6 @@ export function SiteFooter() {
                 <Link href={l.href} className={`block py-2 ${link}`}>
                   {l.label}
                 </Link>
-              </li>
-            ))}
-            <li className="border-b border-border">
-              <a href={SITE.repo} target="_blank" rel="noopener noreferrer" className={`block py-2 ${link}`}>
-                Source on GitHub <span aria-hidden>↗</span>
-              </a>
-            </li>
-            {SOCIAL_LINKS.map((s) => (
-              <li key={s.href} className="border-b border-border">
-                <a href={s.href} target="_blank" rel="me noopener noreferrer" className={`block py-2 ${link}`}>
-                  {s.label} <span aria-hidden>↗</span>
-                </a>
               </li>
             ))}
           </ul>
