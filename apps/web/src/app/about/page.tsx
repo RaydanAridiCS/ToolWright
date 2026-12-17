@@ -65,6 +65,9 @@ export default function AboutPage() {
           <Link href="/contribute">Contribute a tool</Link> or fix a bug.
         </li>
         <li>
+          <Link href="/contact">Contact</Link>: report a problem or ask about work.
+        </li>
+        <li>
           Star or fork the project on{" "}
           <a href={SITE.repo} target="_blank" rel="noopener noreferrer">
             GitHub

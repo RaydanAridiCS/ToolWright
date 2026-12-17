@@ -203,11 +203,12 @@ test.describe("category, catalogue and guide pages without JavaScript", () => {
     expect(tracker.external(baseURL!)).toEqual([]);
   });
 
-  test("the six static pages carry AboutPage or WebPage JSON-LD and a BreadcrumbList", async ({ request }) => {
+  test("the seven static pages carry AboutPage or WebPage JSON-LD and a BreadcrumbList", async ({ request }) => {
     const pages: { path: string; type: "AboutPage" | "WebPage" }[] = [
       { path: "/about", type: "AboutPage" },
       { path: "/privacy", type: "WebPage" },
       { path: "/contribute", type: "WebPage" },
+      { path: "/contact", type: "WebPage" },
       { path: "/requests", type: "WebPage" },
       { path: "/changelog", type: "WebPage" },
       { path: "/compare", type: "WebPage" },
@@ -379,9 +380,9 @@ test.describe("link previews (WhatsApp, Facebook, LinkedIn, X, Telegram, Slack, 
 
   test("the cards differ by page and say the right thing", async ({ request }) => {
     const sizes = new Set<number>();
-    for (const path of ["/opengraph-image", "/tools/opengraph-image", "/guides/opengraph-image", "/category/pdf/opengraph-image", "/requests/opengraph-image", "/about/opengraph-image", "/privacy/opengraph-image", "/contribute/opengraph-image", "/compare/opengraph-image"]) {
+    for (const path of ["/opengraph-image", "/tools/opengraph-image", "/guides/opengraph-image", "/category/pdf/opengraph-image", "/requests/opengraph-image", "/about/opengraph-image", "/privacy/opengraph-image", "/contribute/opengraph-image", "/contact/opengraph-image", "/compare/opengraph-image"]) {
       sizes.add((await (await request.get(path)).body()).length);
     }
-    expect(sizes.size).toBe(9);
+    expect(sizes.size).toBe(10);
   });
 });

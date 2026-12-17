@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef } from "react";
 import { Command } from "cmdk";
-import { ArrowLeftRight, BookOpen, FolderOpen, Home, Lightbulb, Star, History, ShieldCheck, LayoutGrid, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, FolderOpen, Home, Lightbulb, Star, History, ShieldCheck, LayoutGrid, Mail, X, type LucideIcon } from "lucide-react";
 import { CATEGORIES, getTool, popularTools, searchPages, searchTools, type SearchPage, type ToolMeta } from "@toolwright/tools";
 import { FAVORITES_KEY, RECENTS_KEY, clearList, useLocalList } from "../lib/local-list";
 import { CONVERSION_PAGES, GUIDE_PAGES } from "../lib/search-pages";
@@ -23,6 +23,7 @@ const PAGES: Page[] = [
   { label: "All tools", href: "/tools", icon: LayoutGrid, keywords: "browse list catalogue" },
   { label: "Request a tool", href: "/requests", icon: Lightbulb, keywords: "suggest idea vote feature" },
   { label: "How privacy works", href: "/privacy", icon: ShieldCheck, keywords: "security data trust verify" },
+  { label: "Contact", href: "/contact", icon: Mail, keywords: "report a problem bug broken help support email" },
   { label: "Contribute", href: "/contribute", icon: FolderOpen, keywords: "open source github add tool" },
 ];
 

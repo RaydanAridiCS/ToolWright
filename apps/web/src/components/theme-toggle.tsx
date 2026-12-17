@@ -34,6 +34,18 @@ export function applyTheme(theme: Theme): void {
   paint(dark);
 }
 
+/** Applies the saved choice. Only for a page that THEME_INIT_SCRIPT could not run on. */
+export function applySavedTheme(): void {
+  let theme: Theme = DEFAULT_THEME;
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark" || saved === "system") theme = saved;
+  } catch {
+    /* storage unavailable */
+  }
+  applyTheme(theme);
+}
+
 const ORDER: Theme[] = ["light", "dark", "system"];
 const LABELS: Record<Theme, string> = { light: "Light theme", dark: "Dark theme", system: "Match system theme" };
 const ICONS = { light: Sun, dark: Moon, system: Monitor } as const;

@@ -15,6 +15,7 @@ const PROJECT_LINKS = [
   { href: "/privacy", label: "How privacy works" },
   { href: "/requests", label: "Request a tool" },
   { href: "/contribute", label: "Contribute" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 /** lucide has no TikTok mark, so this one is drawn on the same 24px grid with the same 2px stroke. */

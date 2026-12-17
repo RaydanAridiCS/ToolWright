@@ -27,6 +27,12 @@ export default function NotFound() {
           Request a tool
         </Link>
       </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Followed a link on this site?{" "}
+        <Link href="/contact" className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+          Tell us it is broken
+        </Link>
+      </p>
     </div>
   );
 }

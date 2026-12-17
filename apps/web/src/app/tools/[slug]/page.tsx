@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plate, StatusLine } from "@toolwright/ui";
+import { Plate, ReportLink, StatusLine } from "@toolwright/ui";
 import { CATEGORY_BY_ID, IMAGE_PAIRS, STATUS_NOTES, getTool, offlineSupport, relatedTools, tools } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
 import { ComparisonBlock } from "../../../components/comparison-block";
@@ -79,7 +79,9 @@ export default async function ToolPage({ params }: Props) {
 
       <header className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div className="min-w-0 max-w-4xl">
-          <h1 className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.028em]">{tool.name}</h1>
+          <h1 data-tool-name={tool.name} className="font-display text-[clamp(2.4rem,5.6vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.028em]">
+            {tool.name}
+          </h1>
           <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">{tool.answer ?? tool.description}</p>
           {updated ? (
             <p className="label-plate mt-4 normal-case tracking-normal">
@@ -107,6 +109,9 @@ export default async function ToolPage({ params }: Props) {
           <p className="p-4 text-sm">This tool needs JavaScript to run in your browser. Nothing is sent to a server.</p>
         </noscript>
       </Plate>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Something wrong with this tool? <ReportLink>Report it</ReportLink>
+      </p>
 
       <div className="mt-20">
         <div className="flex max-w-3xl flex-col gap-16">

@@ -27,6 +27,7 @@ const PAGES = [
   "/requests",
   "/privacy",
   "/about",
+  "/contact",
   "/contribute",
   "/changelog",
   "/compare",

@@ -24,6 +24,7 @@ const PAGES = {
   "/about": "apps/web/src/app/about/page.tsx",
   "/privacy": "apps/web/src/app/privacy/page.tsx",
   "/contribute": "apps/web/src/app/contribute/page.tsx",
+  "/contact": "apps/web/src/app/contact/page.tsx",
   "/requests": "apps/web/src/app/requests/page.tsx",
   "/convert": "packages/tools/src/seo/image-pairs.ts",
   "/changelog": "CHANGELOG.md",

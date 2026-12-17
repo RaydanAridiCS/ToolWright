@@ -4,7 +4,7 @@ import { Component, lazy, Suspense, useEffect, useState, type ComponentType, typ
 import { useRouter } from "next/navigation";
 import { registerToolNavigator } from "@toolwright/tools/handoff";
 import { toolLoaders } from "@toolwright/tools/loaders";
-import { Alert, Button } from "@toolwright/ui";
+import { Alert, Button, ReportLink } from "@toolwright/ui";
 import { pushRecent } from "../lib/local-list";
 
 function ToolSkeleton() {
@@ -38,9 +38,12 @@ class ToolErrorBoundary extends Component<{ children: ReactNode; slug: string },
           {navigator.onLine === false ? "You appear to be offline and this tool has not been saved for offline use yet. " : "Something went wrong while starting it. "}
           Reloading the page usually fixes it.
         </p>
-        <Button className="mt-3" size="sm" variant="outline" onClick={() => window.location.reload()}>
-          Reload
-        </Button>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
+          {navigator.onLine === false ? null : <ReportLink error={this.state.error.message}>Report this problem</ReportLink>}
+        </div>
       </Alert>
     );
   }

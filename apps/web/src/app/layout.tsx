@@ -1,37 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { tools } from "@toolwright/tools";
 import { CommandPalette } from "../components/command-palette";
+import { ReportDialog } from "../components/report-dialog";
 import { ServiceWorkerRegister } from "../components/service-worker";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import { THEME_INIT_SCRIPT } from "../components/theme-toggle";
+import { fontClasses } from "../lib/fonts";
 import { SITE } from "../lib/site";
 import "./globals.css";
-
-// All three typefaces are served from our own origin (the CSP forbids third-party fonts).
-// Paths point at the files shipped by the @fontsource-variable packages and geist.
-const display = localFont({
-  src: "../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2",
-  weight: "200 800",
-  variable: "--font-display",
-  display: "swap",
-  adjustFontFallback: "Arial", // size-adjusted fallback so the swap to the real font does not reflow headings
-});
-const body = localFont({
-  src: "../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
-  weight: "400 700",
-  variable: "--font-body",
-  display: "swap",
-  adjustFontFallback: "Arial", // size-adjusted fallback so the swap to the real font does not reflow headings
-});
-const mono = localFont({
-  src: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
-  weight: "100 900",
-  variable: "--font-mono",
-  display: "swap",
-  // Preloaded: the breadcrumb and label plates above the fold use it, and a late swap re-wrapped them (layout shift).
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -50,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={fontClasses} suppressHydrationWarning>
       <head>
         <link rel="alternate" type="application/atom+xml" title={SITE.name} href="/feed.xml" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -65,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <CommandPalette toolCount={tools.length} />
+        <ReportDialog />
         <ServiceWorkerRegister />
       </body>
     </html>

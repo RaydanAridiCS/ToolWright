@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
-import { Alert, Button, DownloadButton, FileDropzone, FileListItem, Select, baseName, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, FileDropzone, FileListItem, ReportLink, Select, baseName, formatFileSize } from "@toolwright/ui";
 import { getPdfInfo, isPdf, type PdfInfo } from "@toolwright/core/pdf";
 import { errorMessage } from "./format";
 import { createZip, type ZipEntry } from "./zip";
@@ -340,7 +340,15 @@ export function RunProgress({ label, done, total }: { label: string; done: numbe
 }
 
 export function JobError({ error }: { error: string | null }) {
-  return error ? <Alert tone="error">{error}</Alert> : null;
+  if (!error) return null;
+  return (
+    <Alert tone="error">
+      <span>{error}</span>{" "}
+      <ReportLink error={error} className="whitespace-nowrap">
+        Report this
+      </ReportLink>
+    </Alert>
+  );
 }
 
 /** `continueWith={false}` hides the hand-off row, for results other tools could not open (a password-protected PDF). */

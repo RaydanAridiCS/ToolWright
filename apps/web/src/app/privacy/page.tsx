@@ -94,6 +94,9 @@ export default function PrivacyPage() {
           <strong>The tool request board.</strong> If you suggest or vote for an idea, we store the idea text you wrote and a one-way SHA-256 hash of your anonymous browser code to count votes and limit spam. We do not store your email, name or IP address in that data. Cloudflare may keep short-lived rate-limit counters by network address at the edge to protect the request board API from automated bursts.
         </li>
         <li>
+          <strong>Problem reports you send.</strong> &ldquo;Report it&rdquo; under a tool opens a text that you can read and change. The page does not send it. It goes from your own GitHub account, only when you send it there, and holds only what you can see in it: the page, your browser and window size, and what you write. Nothing is taken from the tool or from the part of the address after <code>#</code>. An error message is added only if you tick the box for it, because it can contain a file name.
+        </li>
+        <li>
           <strong>Links you click.</strong> A few tools offer optional links to outside sites (for example, showing a photo&rsquo;s coordinates on OpenStreetMap). Nothing is sent unless you click them.
         </li>
         <li>
@@ -116,11 +119,7 @@ export default function PrivacyPage() {
 
       <h2>Questions or concerns?</h2>
       <p>
-        If you find something that doesn&rsquo;t match this page, please{" "}
-        <a href={`${SITE.repo}/issues`} target="_blank" rel="noopener noreferrer">
-          open an issue
-        </a>
-        . Privacy bugs are treated as top priority.
+        If you find something that doesn&rsquo;t match this page, please <Link href="/contact">tell us</Link>. Privacy bugs are treated as top priority, and there is a private way to report them.
       </p>
     </ProsePage>
     </>
