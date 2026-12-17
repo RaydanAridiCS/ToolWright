@@ -4,23 +4,29 @@
  * A long job and its result: busy state, run button, progress, error and the finished file. No PDF code in here, so a
  * tool that does not read or write PDFs does not load pdf-lib. PDF tools get the same parts from `pdf-ui.tsx`.
  */
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Alert, Button, DownloadButton, ReportLink, formatFileSize } from "@toolwright/ui";
 import { errorMessage } from "./format";
 
-/** Runs an async job with busy and error state. */
+/**
+ * Runs an async job with busy and error state. Tools call `reset` when a file or a setting changes. A job that is still
+ * running then belongs to the old settings, so its result is dropped instead of being offered as the new one.
+ */
 export function useJob<T>() {
   const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const version = useRef(0);
 
   const run = useCallback(async (job: () => Promise<T>) => {
+    const started = version.current;
     setBusy(true);
     setError(null);
     setResult(null);
     try {
-      setResult(await job());
+      const made = await job();
+      if (version.current === started) setResult(made);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -29,6 +35,7 @@ export function useJob<T>() {
   }, []);
 
   const reset = useCallback(() => {
+    version.current++;
     setResult(null);
     setError(null);
   }, []);
