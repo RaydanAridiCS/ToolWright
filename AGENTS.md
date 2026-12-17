@@ -34,8 +34,8 @@ Tasks live in `docs/tasks/`. The index and the recommended order are in `docs/ta
 
 The folder is private and git-ignored: it exists on the owner's machine, not in the public repository. Update the task
 file and its README row as described below, but never stage or force-add them, and do not link to them or quote them in
-tracked files, commit messages or the site. The owner backs the folder up in a private repository; leave commits and
-pushes there to the owner. If the folder is missing, you have the public copy: see `docs/roadmap.md` for open ideas.
+tracked files, commit messages or the site. If the folder is missing, you have the public copy: see `docs/roadmap.md`
+for open ideas.
 
 1. Do **one task per run**, the one the owner named, or the next `todo` in the recommended order whose dependencies
    are done.
