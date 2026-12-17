@@ -134,6 +134,6 @@ test.describe("privacy guarantees", () => {
   test("the privacy page documents what is stored", async ({ page }) => {
     await page.goto("/privacy");
     await expect(page.getByRole("heading", { name: "Verify it yourself in 60 seconds" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What does reach our server" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What does leave your device" })).toBeVisible();
   });
 });

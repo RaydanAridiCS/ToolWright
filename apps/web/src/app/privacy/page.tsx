@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         <li>Cached copies of the site&rsquo;s own files, so tools work offline.</li>
       </ul>
 
-      <h2>What does reach our server</h2>
+      <h2>What does leave your device</h2>
       <p>Being honest about the exceptions matters more than a perfect-sounding slogan:</p>
       <ul>
         <li>
@@ -95,6 +95,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Links you click.</strong> A few tools offer optional links to outside sites (for example, showing a photo&rsquo;s coordinates on OpenStreetMap). Nothing is sent unless you click them.
+        </li>
+        <li>
+          <strong>Network voices in Text-to-Speech.</strong> <Link href="/tools/text-to-speech">Text-to-Speech</Link> asks your browser to speak. Some browsers offer voices that are not on your device, which the tool marks &ldquo;network&rdquo;, and your browser may send the text to the online service behind that voice. Our policy cannot stop that, because the browser does it and not the page. Toolwright never receives the text.
         </li>
       </ul>
 

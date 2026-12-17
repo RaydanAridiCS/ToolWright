@@ -77,6 +77,7 @@ What it does **not** prove:
 - It cannot see request *bodies*, so it is not a replacement for the DevTools check below.
 - Requests blocked by the Content Security Policy never leave your device, so they are not counted (that is the point of the policy). The home page's "Try to make it leak" button shows this: it attempts a cross-origin POST and reports the browser's refusal.
 - It measures this page only, not browser extensions or the network layer.
+- It cannot see what the browser does for Text-to-Speech. With a voice the browser marks as not local (`localService: false`, shown as "network"), the browser may send the text to the online service behind that voice. The content security policy does not cover this, so the tool page and the privacy page say it.
 
 It complements the automated tests in `e2e/privacy.spec.ts`; it does not replace them.
 
