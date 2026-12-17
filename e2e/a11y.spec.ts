@@ -117,6 +117,7 @@ const PAGES = [
   "/tools/ai-writing-signs",
   "/tools/suspicious-link-checker",
   "/tools/scam-message-checker",
+  "/tools/email-header-analyzer",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

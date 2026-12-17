@@ -12,6 +12,8 @@ export interface TextSourceProps {
   sample?: string;
   /** File types for "Open file", e.g. ".txt,.md". No button without it. */
   accept?: string;
+  /** Reads a file in another way than as plain text, e.g. only its start. */
+  readFile?: (file: File) => Promise<{ text: string } | { problem: string }>;
   /** Largest file it opens, in megabytes. */
   maxFileMB?: number;
   rows?: number;
@@ -28,7 +30,7 @@ export interface TextSourceProps {
  * The text box of a tool that does more than "text in, text out": with Sample, Paste, Open file and Clear.
  * It never touches the page address, so it suits private text.
  */
-export function TextSource({ label, value, onChange, sample, accept, maxFileMB = 5, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef, fromClipboard }: TextSourceProps) {
+export function TextSource({ label, value, onChange, sample, accept, readFile, maxFileMB = 5, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef, fromClipboard }: TextSourceProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -61,7 +63,9 @@ export function TextSource({ label, value, onChange, sample, accept, maxFileMB =
       return;
     }
     try {
-      set(await readFileText(file));
+      const read = readFile ? await readFile(file) : { text: await readFileText(file) };
+      if ("problem" in read) setProblem(read.problem);
+      else set(read.text);
     } catch {
       setProblem("That file could not be read.");
     }

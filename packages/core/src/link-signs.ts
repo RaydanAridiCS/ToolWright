@@ -100,7 +100,8 @@ function domainLabels(labels: string[]): number {
 }
 
 const isIp = (host: string) => host.startsWith("[") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host);
-const registered = (host: string) => (isIp(host) ? host : host.split(".").slice(-domainLabels(host.split("."))).join("."));
+/** The part of a host name that somebody registered: "example.com" for "mail.example.com". */
+export const registered = (host: string) => (isIp(host) ? host : host.split(".").slice(-domainLabels(host.split("."))).join("."));
 
 // ---------------------------------------------------------------------------------------------------------------
 // Names that are nearly the same

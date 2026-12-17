@@ -29,6 +29,7 @@ import meta_date_calculator from "./tools/date-calculator/meta";
 import meta_delete_pdf_pages from "./tools/delete-pdf-pages/meta";
 import meta_dockerfile_linter from "./tools/dockerfile-linter/meta";
 import meta_edit_pdf from "./tools/edit-pdf/meta";
+import meta_email_header_analyzer from "./tools/email-header-analyzer/meta";
 import meta_encrypt_file from "./tools/encrypt-file/meta";
 import meta_exif_remover from "./tools/exif-remover/meta";
 import meta_exif_viewer from "./tools/exif-viewer/meta";
@@ -203,6 +204,7 @@ export const tools: readonly ToolMeta[] = [
   meta_delete_pdf_pages,
   meta_dockerfile_linter,
   meta_edit_pdf,
+  meta_email_header_analyzer,
   meta_encrypt_file,
   meta_exif_remover,
   meta_exif_viewer,

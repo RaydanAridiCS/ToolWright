@@ -29,6 +29,7 @@
     "delete-pdf-pages": "2026-12-11",
     "dockerfile-linter": "2026-12-11",
     "edit-pdf": "2026-12-14",
+    "email-header-analyzer": "2026-12-17",
     "encrypt-file": "2026-12-17",
     "exif-remover": "2026-12-17",
     "exif-viewer": "2026-12-12",
