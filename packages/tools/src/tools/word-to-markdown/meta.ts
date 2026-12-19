@@ -10,9 +10,9 @@ export default defineTool({
   primaryKeyword: "word to markdown",
   seoTitle: "Word to Markdown Converter (DOCX to MD)",
   seoDescription:
-    "Convert Word .docx files to clean Markdown with headings, lists, tables and links, and see the token saving. Free, and the file never leaves your device.",
+    "Convert DOCX to MD: headings, lists, tables and links from a Word file become clean Markdown to copy or download. Free, and the file is never uploaded.",
   answer:
-    "Word to Markdown converts a .docx file into clean Markdown in your browser, keeping headings, lists, tables, links, bold and italic and leaving pictures out. It shows the AI token count of the document as HTML and as Markdown, so you see the saving on your own file.",
+    "Word to Markdown converts a .docx file into clean Markdown (.md) in your browser, keeping headings, lists, tables, links, bold and italic and leaving pictures out. It shows the AI token count of the document as HTML and as Markdown, so you see the saving on your own file.",
   category: "markdown",
   keywords: ["word to markdown", "docx to markdown", "docx to md", "convert word to markdown", "google docs to markdown", "word to md for chatgpt", "mammoth alternative"],
   icon: FileInput,
@@ -22,6 +22,10 @@ export default defineTool({
     "Check the Markdown and the token count, then copy it or download the .md file.",
   ],
   faq: [
+    {
+      question: "How do I convert DOCX to MD?",
+      answer: "Drop the .docx file here. The Markdown appears at once; press Download .md for the file, or Copy Markdown to paste the text. A line becomes a heading only if it uses a heading style in Word, so set those first if the document has none.",
+    },
     {
       question: "Why is Markdown better than a Word file for AI chats?",
       answer: "A .docx is a zip of XML full of styling. Markdown keeps only what carries meaning, such as headings, lists, tables and emphasis, as plain text the model reads directly. The token count before and after is measured on your own document, so you see the difference.",

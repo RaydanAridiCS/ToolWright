@@ -8,11 +8,11 @@ export default defineTool({
   description:
     "Cut frames, change the speed, reverse or boomerang an animated GIF, rotate, flip, resize, reduce colours and save a smaller file, or export every frame as PNG. Everything runs in your browser; your GIF is never uploaded.",
   primaryKeyword: "gif editor",
-  seoTitle: "GIF Editor: Trim, Resize and Compress GIFs",
+  seoTitle: "GIF Editor: Shorten, Trim and Compress GIFs",
   seoDescription:
-    "Trim, speed up, reverse, resize and shrink animated GIFs, or export frames as PNG. Free, no sign-up, and nothing is uploaded.",
+    "Shorten a GIF by cutting its start or end, change its speed, resize or compress it, or save the frames as PNG. Free, no sign-up, and nothing is uploaded.",
   answer:
-    "GIF Editor trims, speeds up, slows down, reverses, rotates, flips, resizes and shrinks animated GIFs, and can export every frame as PNG. It runs in your browser, so your GIF is never uploaded.",
+    "GIF Editor cuts the start or end off an animated GIF, speeds it up, slows it down, reverses, rotates, flips, resizes and shrinks it, and can export every frame as PNG. It runs in your browser, so your GIF is never uploaded.",
   category: "image",
   keywords: ["gif editor", "gif compressor", "reduce gif size", "reverse gif", "speed up gif", "resize gif", "trim gif", "gif to png frames"],
   icon: Clapperboard,
@@ -39,6 +39,14 @@ export default defineTool({
     {
       question: "Is my GIF uploaded?",
       answer: "No. The GIF is read, edited and saved in your browser, in a background worker. Nothing is sent anywhere.",
+    },
+    {
+      question: "How do I trim a GIF?",
+      answer: "Set First frame and Last frame to the part you want, then press Apply. Everything outside is cut. To find the numbers, save the frames as PNG first: the files are numbered in order.",
+    },
+    {
+      question: "How do I change the length of a GIF without cutting it?",
+      answer: "Set Timing to Change the speed. At 2× every delay is halved, so the GIF lasts half as long with the same frames. No delay can go below 20 ms, so a GIF that is already fast cannot be halved fully.",
     },
     {
       question: "How do I make a GIF smaller?",

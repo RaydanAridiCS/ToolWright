@@ -10,7 +10,7 @@ export default defineTool({
   primaryKeyword: "convert pdf to grayscale",
   seoTitle: "Convert PDF to Grayscale or Black and White",
   seoDescription:
-    "Turn a colour PDF into grayscale or pure black and white with text kept sharp and selectable. Photos and colour blends too. Free, and nothing is uploaded.",
+    "PDF grayscale converter: make a colour PDF gray, or pure black and white, with text kept sharp and selectable. Free, and nothing is uploaded.",
   answer:
     "Grayscale PDF lets you convert a PDF to grayscale or to pure black and white in your browser. Text and drawings stay sharp because their colours are rewritten, and photos and colour blends turn gray too. Nothing is uploaded.",
   category: "pdf",
@@ -22,6 +22,8 @@ export default defineTool({
     "Click Convert, compare the page before and after, and download.",
   ],
   faq: [
+    { question: "How do I make a PDF black and white?", answer: "Drop the PDF, choose Black and white and press Convert. Compare the page before and after: if pale text or lines vanish, move the threshold and convert again. For photos, pick shades of gray instead, because pure black and white turns them into hard patches." },
+    { question: "Will a grayscale PDF save colour ink?", answer: "Not always by itself. Many inkjet printers mix gray from their colour inks. Convert the PDF, then also choose the black ink only or grayscale setting in the print window, so the printer leaves the colour cartridges alone." },
     { question: "Does the text stay sharp and selectable?", answer: "Yes. Toolwright changes the colour settings inside the PDF instead of turning pages into pictures, so text stays text, drawings stay crisp, and the file usually stays about the same size." },
     { question: "How are colours turned into gray?", answer: "Each colour becomes the gray of the same lightness, using the weights the PDF standard gives for red, green and blue. Spot colours such as Pantone inks are converted through their own colour formulas, so they keep the right shade." },
     { question: "What is the difference between grayscale and black and white?", answer: "Grayscale keeps every shade from black to white. Black and white keeps only the two, which suits faxes and makes scans very small. Choose where light turns to white with the threshold; pale colours such as yellow highlights may disappear." },

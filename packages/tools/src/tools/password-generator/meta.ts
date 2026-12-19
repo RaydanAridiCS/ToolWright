@@ -33,6 +33,8 @@ export default defineTool({
   howTo: ["Choose a password or a passphrase.", "Set the length and the character types.", "Copy the result with one click."],
   faq: [
     { question: "Are these passwords stored or transmitted?", answer: "No. They are generated on your device with crypto.getRandomValues and exist only on this page until you close or refresh it." },
+    { question: "Can I make a password from my own words?", answer: "Not here, on purpose. In Passphrase mode the tool picks the words at random from a list of 2,048. Words you choose yourself, such as names, places or a line from a song, are easier to guess, because people pick from a small set and guessing programs try those first." },
+    { question: "Is a password of four random words strong enough?", answer: "Four words from this list give 44 bits, which the tool rates as Fair. Use it only where guessing is slowed down, such as a screen lock. For an account, take six words, the setting it starts with, which gives 66 bits." },
     { question: "How long should a password be?", answer: "For random passwords, 16 or more characters is a good default. For passphrases, use at least 5 words from the 2,048-word list (about 55 bits) and 6 or more for important accounts." },
     { question: "What is the difference between a password and a passphrase?", answer: "A random password combines letters, digits and symbols (4 to 128 characters). A passphrase joins 3 to 12 random words with a separator, which is easier to type and remember when long enough." },
     { question: "Can I exclude ambiguous characters like O and 0?", answer: "Yes. Turn on Avoid look-alike characters in Random password mode to omit O, 0, o, I, l and 1 when you need to read or type a password by hand." },
