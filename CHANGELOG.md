@@ -8,6 +8,15 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 - **Five pages for changing the paper size of a PDF:** `/convert/pdf-to-a4`, `/convert/a3-to-a4-pdf`, `/convert/a4-to-a5-pdf`, `/convert/letter-to-a4-pdf` and `/convert/a4-to-letter-pdf`. Each opens Resize PDF Pages with the paper already chosen, and shows the scale, the strip left empty and what each setting cuts off in millimetres.
 
+### Added: two guides, and clearer pages
+
+- **New guide: `/guides/how-to-resize-a-pdf`.** Tells apart a new paper size and a smaller file, with the short way to do each.
+- **New guide: `/guides/how-to-make-a-gif-shorter`.** Cutting frames or playing faster, and what each does to the length and the file size, measured on a test GIF.
+- The guide to merging PDFs without uploading them has a section for Android phones and iPhones.
+- Resize PDF Pages and Compress PDF say at the top which kind of resizing they do, and link to each other.
+- Tool pages show up to six related tools instead of four.
+- The Data Matrix page said that 3,116 letters fit. That is the limit for digits; for letters it is 2,335.
+
 ### Added: four tools for photos and paper
 
 - **New tool: `/tools/hide-part-of-image`.** Covers parts of a screenshot or photo with solid color or large pixels, with several pictures at once. It can find lines of text on your device and offer to cover them. The covered pixels are replaced in the saved file, and a test reads the file to check it.

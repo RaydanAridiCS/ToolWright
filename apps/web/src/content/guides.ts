@@ -148,9 +148,9 @@ export const GUIDES: Guide[] = [
     seoTitle: "How to Merge PDF Files Without Uploading",
     h1: "How to merge PDF files without uploading them",
     seoDescription: "Combine PDFs into one file on your own device. Step by step, with tips on ordering pages, mixing in pictures and keeping the result small.",
-    answer: "To merge PDFs without uploading them, open a browser-based merge tool, add your files, put them in order and download the combined document. In Toolwright's Merge PDF the files are combined on your device, so nothing is uploaded, and there is no sign-up and no watermark.",
+    answer: "To merge PDFs without uploading them, open a browser-based merge tool on your computer or phone, add your files, put them in order and download the combined document. In Toolwright's Merge PDF the files are combined on your device, so nothing is uploaded, and there is no sign-up and no watermark.",
     published: "2026-10-31",
-    updated: "2026-10-31",
+    updated: "2026-12-19",
     tools: ["merge-pdf", "images-to-pdf", "extract-pdf-pages", "pdf-organizer", "compress-pdf", "pdf-page-numbers"],
     sections: [
       {
@@ -158,6 +158,14 @@ export const GUIDES: Guide[] = [
         blocks: [
           { type: "ol", items: ["Open Merge PDF and add two or more PDF files, by dropping them in or choosing them from your disk.", "Use the arrows to put the files in the order you want them to appear.", "Click Merge and download the combined PDF."] },
           { type: "tool", slug: "merge-pdf", text: "Merge your PDFs now. They never leave your device." },
+        ],
+      },
+      {
+        heading: "Merge PDFs on an Android phone or an iPhone",
+        blocks: [
+          { type: "p", text: "The same page works in a phone's browser, with nothing to install. The steps differ a little, because a phone has no window to drag files from." },
+          { type: "ol", items: ["Open Merge PDF in your phone's browser and tap the box at the top. The phone's own file picker opens.", "Choose your PDFs. If the picker takes only one at a time, tap Add more PDFs and choose the next one: each file joins the list under the others.", "Put the files in order with the up and down arrows next to each name. The arrows are easier than dragging on a small screen.", "Tap Merge and then the download button. Your browser saves the file where it saves other downloads."] },
+          { type: "p", text: "The files must be on the phone or in a place its file picker can reach. If a PDF is in an email or a chat, save it to the phone first. Keep the page open until the download is done, and merge very large scans on a computer, because a phone has less memory to work with." },
         ],
       },
       {
@@ -865,6 +873,102 @@ export const GUIDES: Guide[] = [
       { question: "Does removing GPS location data reduce photo quality?", answer: "No. EXIF & Metadata Remover copies the image pixel data byte for byte and removes only the metadata markers or chunks, so sharpness and compression are unchanged." },
       { question: "Can I clean a whole folder of photos at once?", answer: "Yes. Drop multiple JPEG, PNG or WebP files into EXIF & Metadata Remover and click Download all (ZIP) to save every cleaned copy together." },
       { question: "What if my phone photo is in HEIC format?", answer: "EXIF Viewer can read metadata from HEIC/HEIF files directly, while lossless stripping in EXIF & Metadata Remover supports JPEG, PNG and WebP. Export or save HEIC photos as JPEG or PNG first if you need to strip them here." },
+    ],
+  },
+  {
+    slug: "how-to-resize-a-pdf",
+    seoTitle: "How to Resize a PDF for Free",
+    h1: "How to resize a PDF for free",
+    seoDescription: "Resizing a PDF can mean new paper, such as A3 to A4, or a file with fewer megabytes. How to tell which one you need, and the short free way to do each.",
+    answer: "To resize a PDF for free, first decide what has to change. For another paper size, such as A4 or Letter, open the file in Resize PDF Pages, choose the size and download. For a smaller file that fits an email or an upload form, use Compress PDF instead. Neither needs an account, and neither uploads the file.",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    tools: ["resize-pdf", "compress-pdf", "crop-pdf", "split-pdf"],
+    sections: [
+      {
+        heading: "Which kind of resizing do you need?",
+        blocks: [
+          { type: "p", text: "The word covers two jobs that have nothing to do with each other. A page has a size in millimetres or inches, and a file has a size in kilobytes or megabytes. Changing one leaves the other almost as it was: a two-page A3 test file of 40 KB was still 40 KB after we made its pages A4, because the pictures inside kept every pixel." },
+          { type: "table", caption: "Paper size or file size", head: ["What you see", "What to change"], rows: [["The printer cuts off the edges or asks for other paper", "The page size"], ["Pages in one PDF have different sizes", "The page size"], ["An email or a form says the file is too large", "The file size"], ["The PDF is slow to send or open", "The file size"], ["There is too much white space round the text", "Neither: crop the margins"]] },
+        ],
+      },
+      {
+        heading: "Change the page size",
+        blocks: [
+          { type: "ol", items: ["Open Resize PDF Pages and drop the PDF in. The line above the preview says what size the page is now.", "Choose the new size. It has A4, A3, A5, US Letter, US Legal, Tabloid and a size of your own.", "Leave Content on Fit unless you have a reason to change it. Fit scales the page so nothing is cut off.", "Look at the preview, press Resize PDF and download the new file."] },
+          { type: "tool", slug: "resize-pdf", text: "Put the pages on another paper size." },
+          { type: "p", text: "Text stays text, so it can still be selected and searched. Going to smaller paper makes the letters smaller too, so check that the smallest print is still readable before you print a stack." },
+          { type: "link", href: "/convert/pdf-to-a4", label: "Make a PDF A4", text: "If A4 is all you need, there is a page with it already chosen." },
+        ],
+      },
+      {
+        heading: "Make the file smaller",
+        blocks: [
+          { type: "ol", items: ["Open Compress PDF and drop the PDF in.", "Keep the mode on Keep text, so the words stay selectable.", "If you have a limit to meet, switch Goal to Target size and enter it. Otherwise choose a strength.", "Compare the new size with the old one, then download."] },
+          { type: "tool", slug: "compress-pdf", text: "Bring the megabytes down." },
+          { type: "p", text: "Most of the weight of a large PDF is in photos and scans. A PDF of plain text is small already, and no tool can take much off it. If the file is still too large, split it and send it in parts." },
+          { type: "link", href: "/guides/reduce-pdf-size-under-1-mb", label: "Get a PDF under 1 MB", text: "For a strict limit, follow the longer guide, step by step." },
+        ],
+      },
+      {
+        heading: "When you need both",
+        blocks: [
+          { type: "p", text: "Change the paper first and compress last. Compressing is the step that gives up detail, so do it once, on the finished document. If you also want to trim wide margins, crop before you resize: the content then fills more of the new page." },
+          { type: "tool", slug: "crop-pdf", text: "Trim the white border before you resize." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Can I resize a PDF without installing a program?", answer: "Yes. Both tools here run in an ordinary browser on a computer or a phone, and neither asks for an account." },
+      { question: "Does resizing a PDF lower its quality?", answer: "Changing the page size does not: text and drawings are scaled as shapes and pictures keep their pixels. Making the file smaller usually does lower the quality of photos, and the tool lets you choose how far to go." },
+      { question: "Can I resize only one page of a PDF?", answer: "Yes. In Resize PDF Pages, set Pages to Selected pages and type the page numbers. The other pages keep their size." },
+    ],
+  },
+  {
+    slug: "how-to-make-a-gif-shorter",
+    seoTitle: "How to Make a GIF Shorter: Cut or Speed Up",
+    h1: "How to make a GIF shorter",
+    seoDescription: "Two ways to shorten a GIF: cut frames off the start or end, or play it faster. What each does to the length and the file size, with measured numbers.",
+    answer: "To make a GIF shorter, open it in GIF Editor and either cut it or speed it up. To cut it, set First frame and Last frame to the part you want. To keep every frame but finish sooner, set Timing to Change the speed and enter 2 for half the length. Press Apply, check the result and download it.",
+    published: "2026-12-19",
+    updated: "2026-12-19",
+    tools: ["gif-editor", "video-to-gif", "gif-maker"],
+    sections: [
+      {
+        heading: "Cut the start or the end",
+        blocks: [
+          { type: "p", text: "Cutting is the right choice when the GIF has a slow beginning, a long pause at the end or a part nobody needs. A GIF is a row of pictures called frames, and the editor cuts by frame number, not by seconds." },
+          { type: "ol", items: ["Open GIF Editor and drop your GIF in. Under the picture it shows the number of frames and the length in seconds.", "Set First frame and Last frame to the part you want to keep.", "Press Apply and watch the result next to the original.", "Move the numbers and press Apply again until it starts and stops in the right place, then download."] },
+          { type: "tool", slug: "gif-editor", text: "Cut or speed up a GIF. It is not uploaded." },
+          { type: "p", text: "To turn seconds into a frame number, divide the number of frames by the length. A GIF with 40 frames that lasts 4 seconds has 10 frames a second, so the first second ends at frame 10. This works when every frame is shown for the same time, which is usual but not certain." },
+        ],
+      },
+      {
+        heading: "Play it faster instead",
+        blocks: [
+          { type: "p", text: "If everything in the GIF matters and it only feels slow, set Timing to Change the speed. A speed of 2 halves the length, and 1.5 takes off a third. Every frame is still there, so the file does not get smaller." },
+          { type: "p", text: "There is a floor. The editor keeps every frame on screen for at least 20 milliseconds, because browsers show shorter delays as a much longer one. A GIF that already runs at 25 frames a second can only be made twice as fast." },
+        ],
+      },
+      {
+        heading: "What each change does",
+        blocks: [
+          { type: "table", caption: "One test GIF, 160 × 120 pixels, measured 19 December 2026", head: ["Change", "Frames", "Length", "File size"], rows: [["None", "40", "4 s", "294 KB"], ["Keep frames 11 to 30", "20", "2 s", "147 KB"], ["Speed 2×", "40", "2 s", "294 KB"], ["Keep one frame in every 2", "20", "4 s", "143 KB"], ["One frame in every 2, and speed 2×", "20", "2 s", "143 KB"]] },
+          { type: "p", text: "Note the fourth row. Keep one frame in every 2 makes the file smaller but not the GIF shorter: each frame that stays is shown for twice as long, so the movement keeps its pace and looks a little less smooth. Your own file will give other sizes, but the pattern is the same." },
+        ],
+      },
+      {
+        heading: "If you still have the video",
+        blocks: [
+          { type: "p", text: "When the GIF came from a video, go back to the video. Picking the right few seconds before making the GIF gives a better picture than cutting a finished GIF, because the colours are reduced only once, for the frames you keep." },
+          { type: "tool", slug: "video-to-gif", text: "Make a new GIF from the right part of the video." },
+        ],
+      },
+    ],
+    faq: [
+      { question: "Can I cut a piece out of the middle of a GIF?", answer: "Not in one step. GIF Editor keeps one run of frames. You can save every frame as PNG, remove the ones you do not want and build the GIF again with GIF Maker." },
+      { question: "Does trimming a GIF lower its quality?", answer: "Slightly, at most. The editor chooses up to 256 colours again when it saves, which can change soft colour fades a little. The size in pixels stays the same unless you set a new width." },
+      { question: "Why does my GIF still loop?", answer: "Length and looping are separate. Turn off Play forever and enter how many times it should play." },
     ],
   },
 ];

@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: Props) {
       </header>
 
       <div className="mt-12 grid gap-14 lg:grid-cols-[1fr_18rem]">
-        <div className="flex max-w-3xl flex-col gap-12">
+        <div className="flex min-w-0 max-w-3xl flex-col gap-12">
           {guide.sections.map((section) => (
             <section key={section.heading} aria-labelledby={anchor(section.heading)}>
               <h2 id={anchor(section.heading)} className="font-display text-3xl font-extrabold tracking-tight">

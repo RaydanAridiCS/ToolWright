@@ -10,6 +10,8 @@ const guide = (slug: string, title: string, keywords: string[] = []): SearchPage
 export const GUIDE_PAGES: readonly SearchPage[] = [
   guide("compress-pdf-without-uploading", "How to compress a PDF without uploading it", ["shrink pdf", "smaller pdf"]),
   guide("reduce-pdf-size-under-1-mb", "How to reduce a PDF's size to under 1 MB", ["compress pdf", "shrink pdf", "pdf too big", "1mb"]),
+  guide("how-to-resize-a-pdf", "How to resize a PDF for free", ["resize pdf", "page size", "a4", "pdf too big"]),
+  guide("how-to-make-a-gif-shorter", "How to make a GIF shorter", ["trim gif", "shorten gif", "cut gif"]),
   guide("merge-pdf-without-uploading", "How to merge PDF files without uploading them", ["combine pdf", "join pdf"]),
   guide("what-is-exif-data", "What EXIF data is, and how to remove it from your photos", ["metadata", "photo metadata"]),
   guide("jpg-vs-png-vs-webp", "JPG vs PNG vs WebP: which image format should you use?", ["image formats", "jpeg"]),
