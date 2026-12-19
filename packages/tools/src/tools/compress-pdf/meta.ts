@@ -10,9 +10,10 @@ export default defineTool({
   primaryKeyword: "compress pdf",
   seoTitle: "Compress PDF Online Free, No Upload",
   seoDescription:
-    "Compress a PDF by strength or to a target size in your browser. No upload, no sign-up, no watermark. Never returns a file bigger than the original.",
+    "A PDF compressor that runs in your browser: compress by strength or to a target size. No upload, no sign-up, and never a file bigger than the original.",
   answer:
     "Compress PDF reduces a PDF's size in your browser with no upload. Choose Light, Balanced, Strong or Target size (such as 200 KB or 1 MB). Keep text recompresses photos while keeping selectable text; Smallest file turns pages into pictures. If a target cannot be met, it says so and never returns a larger file.",
+  otherMeaning: { slug: "resize-pdf", text: "This page makes the file smaller, not the paper. Need another page size, such as A4?" },
   category: "pdf",
   keywords: ["compress pdf", "reduce pdf size", "shrink pdf", "pdf compressor", "make pdf smaller", "compress pdf no upload", "pdf too large", "compress pdf to target size", "compress pdf to 1mb", "compress pdf to 200kb"],
   icon: Shrink,
@@ -39,6 +40,14 @@ export default defineTool({
     {
       question: "Can I compress a PDF to a target size like 200 KB or 1 MB?",
       answer: "Yes. Switch Goal to Target size, choose a preset (200 KB, 500 KB, 1 MB or 2 MB) or enter your own KB or MB limit, and the tool searches image quality and resolution to land at or under your limit. It never promises an exact byte size; if text, fonts or structure alone exceed the target, it tells you plainly, gives the smallest result found and suggests Split PDF.",
+    },
+    {
+      question: "How do I compress a PDF for email?",
+      answer: "Switch Goal to Target size and enter about 70% of the limit your mail service gives, for example 7 MB for a limit of 10 MB. Mail turns attachments into text on the way, which makes them about a third bigger than the file on your disk. If the PDF cannot get that small, split it and send two messages.",
+    },
+    {
+      question: "Is this PDF compressor really free?",
+      answer: "Yes. There is no account, no daily limit and no watermark. The work is done by your own device, so a file costs us nothing to process.",
     },
     {
       question: "Is my PDF uploaded to a server?",

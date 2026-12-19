@@ -328,6 +328,17 @@ describe("resize", () => {
     expect(numbers.map((n) => Math.round(n * 10) / 10)).toEqual([100 * s, oy + 100 * s, 200 * s, oy + 120 * s].map((n) => Math.round(n * 10) / 10));
   });
 
+  it("makes every page of a mixed PDF the same size, and the same way round when asked", async () => {
+    const doc = await PDFDocument.create();
+    for (const [w, h] of [[612, 792], [841.89, 1190.55], [1190.55, 841.89], [300, 500]] as const) doc.addPage([w, h]);
+    const bytes = await doc.save();
+    const sizes = async (data: Uint8Array) => (await PDFDocument.load(data)).getPages().map((p) => p.getSize());
+    const upright = { width: A4.width, height: A4.height };
+    const sideways = { width: A4.height, height: A4.width };
+    expect(await sizes((await resizePdf(bytes, { size: "a4" })).data)).toEqual([upright, upright, sideways, upright]);
+    expect(await sizes((await resizePdf(bytes, { size: "a4", orientation: "portrait" })).data)).toEqual([upright, upright, upright, upright]);
+  });
+
   it("refuses sizes that make no sense", async () => {
     const bytes = await labelled(1);
     await expect(resizePdf(bytes, { size: { width: 5, height: 5 } })).rejects.toThrow(/page size/);

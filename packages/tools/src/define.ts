@@ -50,6 +50,8 @@ export interface ToolMeta {
   seoDescription?: string;
   /** Answer-first summary shown under the H1, 80-320 characters, written so it can be quoted on its own. Contains `primaryKeyword`. */
   answer?: string;
+  /** For a name with two meanings: one sentence under the answer saying which job this page does, ending in a link to the tool for the other. */
+  otherMeaning?: { slug: string; text: string };
   /** Optional "what to do next" link on the tool page; `text` is the descriptive anchor sentence. */
   nextStep?: { slug: string; text: string };
 }

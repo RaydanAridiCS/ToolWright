@@ -46,6 +46,7 @@ export default async function ToolPage({ params }: Props) {
   const category = CATEGORY_BY_ID[tool.category];
   const related = relatedTools(tool.slug, 4);
   const next = tool.nextStep ? getTool(tool.nextStep.slug) : undefined;
+  const other = tool.otherMeaning ? getTool(tool.otherMeaning.slug) : undefined;
   const guides = GUIDES.filter((g) => g.tools.includes(tool.slug));
   const updated = toolLastModified(tool.slug);
 
@@ -84,6 +85,15 @@ export default async function ToolPage({ params }: Props) {
             {tool.name}
           </h1>
           <p className="mt-5 max-w-[62ch] text-lg leading-relaxed">{tool.answer ?? tool.description}</p>
+          {other && tool.otherMeaning ? (
+            <p className="mt-3 max-w-[62ch]">
+              {tool.otherMeaning.text}{" "}
+              <Link href={`/tools/${other.slug}`} className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                Open {other.name}
+              </Link>
+              .
+            </p>
+          ) : null}
           {updated ? (
             <p className="label-plate mt-4 normal-case tracking-normal">
               Updated <time dateTime={updated} data-visual-mask>{formatLongDate(updated)}</time>

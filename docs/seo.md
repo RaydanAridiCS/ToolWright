@@ -45,6 +45,7 @@ The angle that is true and that big sites cannot claim is *your files never leav
 | `answer` | 80 to 320 characters, contains every word of the primary keyword | the first paragraph under the H1; written so it can be quoted on its own |
 | `howTo` | at least 3 steps | the visible steps and the HowTo markup |
 | `faq` | at least 1 question; questions end with `?`; answers up to 600 characters | the visible FAQ and the FAQPage markup |
+| `otherMeaning` | a sentence of 40 to 140 characters and the other tool, which must point back | only where a name has two meanings: Resize PDF (paper) and Compress PDF (file size) |
 | `nextStep` | a real, different tool; a sentence of 15 to 120 characters; required on popular tools | the "Next step" link |
 | `goodToKnow` | 2 to 5 facts, each a label (3 to 20 characters, unique) and 30 to 320 characters ending in a full stop; required on popular tools; every fact is read from the tool's code | "Good to know" between the steps and the FAQ, and `llms-full.txt` |
 | `uses` | 3 to 5 sentences of 20 to 140 characters; required on popular tools | "Common uses" after "Good to know", and `llms-full.txt` |

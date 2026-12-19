@@ -132,6 +132,16 @@ describe("SEO fields", () => {
     }
   });
 
+  it("a page whose name has two meanings points at the tool for the other one, and that tool points back", () => {
+    const pairs = tools.filter((t) => t.otherMeaning);
+    expect(pairs.map((t) => t.slug).sort()).toEqual(["compress-pdf", "resize-pdf"]);
+    for (const t of pairs) {
+      expect(getTool(t.otherMeaning!.slug)?.otherMeaning?.slug, t.slug).toBe(t.slug);
+      expect(t.otherMeaning!.text.length, t.slug).toBeGreaterThanOrEqual(40);
+      expect(t.otherMeaning!.text.length, t.slug).toBeLessThanOrEqual(140);
+    }
+  });
+
   it("uses no banned design words, no self-hosting copy and no invented ratings in any SEO copy", () => {
     for (const t of tools) {
       const text = JSON.stringify({ ...t, icon: undefined });

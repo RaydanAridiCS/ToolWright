@@ -570,7 +570,7 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
   "resize-pdf": { primary: "resize pdf pages", intent: "do", volume: "high", difficulty: "medium", serp: "pdf",
     secondary: ["change pdf page size", "change pdf paper size", "resize pdf without uploading", "make pdf pages the same size", "pdf page size", "add margins to pdf"],
     modifiers: ["free", "online", "no upload", "no sign-up", "no watermark"],
-    edge: "Scales the content in place, so text stays sharp and links, forms and comments keep working; fit, fill or centre with a preview, and nothing is uploaded." },
+    edge: "Says at once that it changes paper and not file size, scales the content in place, so text stays sharp and links, forms and comments keep working; fit, fill or centre with a preview, and nothing is uploaded." },
   "remove-blank-pages": { primary: "remove blank pages from pdf", intent: "do", volume: "high", difficulty: "high", serp: "pdf",
     secondary: ["delete blank pages pdf", "blank page remover", "remove empty pages pdf", "remove blank pages from scanned pdf", "skip blank pages in scan", "delete empty pages from pdf", "pdf blank page detector"],
     modifiers: ["no upload", "no sign-up", "no watermark", "free", "online"],
