@@ -1,4 +1,4 @@
-import { CATEGORIES, IMAGE_PAIRS, popularTools, toolsByCategory, tools, type ToolMeta } from "@toolwright/tools";
+import { CATEGORIES, IMAGE_PAIRS, PDF_SIZE_PAIRS, popularTools, toolsByCategory, tools, type ToolMeta } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
 import { COMPARISON_DATA } from "../content/comparisons";
 import { SITE, absoluteUrl } from "./site";
@@ -29,6 +29,9 @@ export function buildLlmsTxt(): string {
 
   lines.push("", "## Image conversions", "");
   for (const p of IMAGE_PAIRS) lines.push(link(p.name, `/convert/${p.slug}`, p.tagline));
+
+  lines.push("", "## PDF paper sizes", "");
+  for (const p of PDF_SIZE_PAIRS) lines.push(link(p.name, `/convert/${p.slug}`, p.tagline));
 
   lines.push("", "## Guides", "");
   for (const g of GUIDES) lines.push(link(g.h1, `/guides/${g.slug}`));
@@ -64,6 +67,14 @@ export function buildLlmsFullTxt(): string {
   for (const p of IMAGE_PAIRS) {
     lines.push(`### ${p.name}`, "", `URL: ${absoluteUrl(`/convert/${p.slug}`)}`, "", p.answer, "");
     lines.push("How to use it:", "", ...p.howTo.map((s, i) => `${i + 1}. ${s}`), "");
+    for (const f of p.faq) lines.push(`Q: ${f.question}`, `A: ${f.answer}`, "");
+  }
+  lines.push("## PDF paper sizes", "");
+  for (const p of PDF_SIZE_PAIRS) {
+    lines.push(`### ${p.name}`, "", `URL: ${absoluteUrl(`/convert/${p.slug}`)}`, "", p.answer, "");
+    lines.push("How to use it:", "", ...p.howTo.map((s, i) => `${i + 1}. ${s}`), "");
+    lines.push(`${p.details.heading}`, "", ...p.details.paragraphs, "");
+    lines.push("Which setting to pick:", "", `- Fit: ${p.choose.fit}`, `- Fill: ${p.choose.fill}`, `- Keep size: ${p.choose.none}`, "");
     for (const f of p.faq) lines.push(`Q: ${f.question}`, `A: ${f.answer}`, "");
   }
   lines.push("## Guides", "");

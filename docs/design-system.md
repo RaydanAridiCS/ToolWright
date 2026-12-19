@@ -134,6 +134,8 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `Ledger` / `catalogueNumber()` | Numbered ruled rows; one stretched link per row, the favorite star above it; marker sweeps on hover/focus. Options: `glyphs`, `sequential`, `showCategory`, `compact`. |
 | `ToolGlyph` | Drawn specimen for 12 featured tools; lucide fallback in the same frame. Decorative (`aria-hidden`). |
 | `Ruler` | Decorative tick-mark divider with an optional scale label. |
+| `ConvertPage` | The layout of every `/convert` page: breadcrumb, answer, the working tool in a `Plate`, steps, optional sections, questions and sibling pages. |
+| `ConversionList` | Numbered ledger rows that link to conversion pages, each with one line about it. On `/convert`, Image Converter, Resize PDF and the Image and PDF drawers. |
 | `NetworkLedger` + `useOutsideRequests()` | Live count of outside requests from Resource Timing; "…" until measured; red if non-zero. |
 | `home/HeroBench` | The real Merge PDF, Compress PDF, PDF Page Organizer, Images to PDF and Image Compressor tools, lazy-loaded into tabs on the home page (through `ToolLoader` with `track={false}`). |
 | `home/ProofLog` | The page's real request log plus the "Try to make it leak" demo. |

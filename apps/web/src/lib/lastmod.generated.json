@@ -129,7 +129,7 @@
     "redact-pdf": "2026-12-17",
     "regex-tester": "2026-12-13",
     "remove-blank-pages": "2026-11-15",
-    "resize-pdf": "2026-11-16",
+    "resize-pdf": "2026-12-19",
     "roman-numerals": "2026-10-31",
     "rotate-pdf": "2026-11-15",
     "salary-converter": "2026-12-17",
@@ -189,7 +189,8 @@
     "/contact": "2026-12-17",
     "/requests": "2026-12-11",
     "/convert": "2026-12-11",
-    "/changelog": "2026-12-17",
+    "/convert#pdf-sizes": "2026-12-19",
+    "/changelog": "2026-12-19",
     "/compare": "2026-12-17"
   }
 }

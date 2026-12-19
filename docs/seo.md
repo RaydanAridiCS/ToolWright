@@ -24,6 +24,7 @@ The angle that is true and that big sites cannot claim is *your files never leav
 | Rules for those fields | `packages/tools/tests/seo.test.ts` |
 | Research behind them (queries, intent, estimates) | `packages/tools/src/seo/keyword-map.ts`, shown in [keyword-map.md](keyword-map.md) |
 | Category pages (H1, title, description, intro) | `packages/tools/src/seo/category-content.ts` |
+| Conversion pages at `/convert/<slug>` | image formats: `packages/tools/src/seo/image-pairs.ts`; PDF paper sizes: `packages/tools/src/seo/pdf-size-pairs.ts`. Both are laid out by `apps/web/src/components/convert-page.tsx` |
 | Guides | `apps/web/src/content/guides.ts` |
 | Comparison data | `apps/web/src/content/comparisons.ts`, validated by `apps/web/tests/comparisons.test.ts` |
 | Page metadata (title, canonical, social cards) | `apps/web/src/lib/seo.ts` (`pageMetadata`) |
@@ -67,6 +68,12 @@ The older fields keep their own rules (`name` up to 48 characters, `tagline` 20 
 - **Next step.** Where the person goes after this job (Compress PDF, then Merge PDF), with descriptive anchor text, never "click here".
 - **Never** disparage a competitor by name, promise a ranking, or write a claim the tool cannot honour. "Compress to exactly 100 KB" is not a feature, so the guide says there is no such setting.
 
+### Conversion pages
+
+A `/convert` page is a real tool with one setting already chosen, for a search that names one exact job. Add one only when the page can say something of its own that a reader needs; a page that repeats another one with a word changed is left out.
+
+On the PDF paper-size pages the tables are worked out from the page sizes and the placement code that Resize PDF uses (`apps/web/src/lib/pdf-size-tables.ts`), and `apps/web/tests/pdf-size-pages.test.ts` checks every number written in the text against the same code. A tool is opened with a setting through `toolProps` on `ToolLoader`.
+
 ## Structured data
 
 Built by `lib/structured-data.ts` and tested by parsing the output (`apps/web/tests/seo.test.ts`) and by reading it from raw HTML in the production build (`e2e/seo.spec.ts`).
@@ -75,6 +82,7 @@ Built by `lib/structured-data.ts` and tested by parsing the output (`apps/web/te
 | --- | --- |
 | Home | Organization (with the GitHub repository in `sameAs`), WebSite with a SearchAction (the URL `/tools?q=` really filters the catalogue), FAQPage |
 | Tool | WebApplication (name, url, description, `applicationCategory`, `operatingSystem: Any`, `browserRequirements`, `isAccessibleForFree`, a price-0 Offer, `featureList`, publisher), BreadcrumbList, FAQPage, HowTo |
+| Conversion page (`/convert/<slug>`) | WebApplication, BreadcrumbList, FAQPage, HowTo |
 | Category and `/tools` | CollectionPage with an ItemList of every tool, BreadcrumbList |
 | Guide | Article (true published and modified dates, Organization author), BreadcrumbList, FAQPage |
 | Static pages (`/about`, `/privacy`, `/contribute`, `/requests`, `/changelog`, `/compare`) | `AboutPage` on `/about`, `WebPage` on the others, BreadcrumbList (plus `FAQPage` on `/compare`) |
@@ -98,6 +106,7 @@ There is no `aggregateRating`, no review markup and no invented numbers. Google 
 
 - tools: the last commit that touched `packages/tools/src/tools/<slug>/` (or today, if it has uncommitted changes). The same date is the visible "Updated" line under the answer on the tool page and the `dateModified` of its WebApplication markup (`lib/lastmod.ts`), so the three always agree;
 - categories, `/tools` and `/`: the newest of their tools;
+- conversion pages: the newer of their data file and the tool they show;
 - guides: the `updated` date in `guides.ts`, which must change only when the guide really does.
 
 `scripts/gen-lastmod.mjs` writes `lastmod.generated.json`. It runs in `prebuild` when a git checkout is present, and does nothing in a Docker build without `.git` (the committed file is used). Run it by hand and commit the result before a release.

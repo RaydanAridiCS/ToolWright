@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, isCategoryId, toolsByCategory, type ToolMeta } from "@toolwright/tools";
+import { CATEGORIES, CATEGORY_BY_ID, CATEGORY_CONTENT, IMAGE_PAIRS, PDF_SIZE_PAIRS, getTool, isCategoryId, toolsByCategory, type ToolMeta } from "@toolwright/tools";
 import { GUIDES } from "../../../content/guides";
 import { competitorsByKind } from "../../../content/comparisons";
+import { ConversionList, conversionLink } from "../../../components/conversion-list";
 import { FaqList } from "../../../components/faq-list";
 import { JsonLd } from "../../../components/json-ld";
 import { Ledger } from "../../../components/ledger";
@@ -103,21 +104,16 @@ export default async function CategoryPage({ params }: Props) {
           <h2 id="common-conversions" className="font-display text-3xl font-extrabold tracking-tight">
             Common format conversions
           </h2>
-          <ol className="mt-6 border-t border-foreground">
-            {IMAGE_PAIRS.map((p, i) => (
-              <li key={p.slug} className="flex items-baseline gap-5 border-b border-border py-3.5">
-                <span aria-hidden className="font-mono text-sm tabular-nums text-muted-foreground">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Link href={`/convert/${p.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
-                    {p.name}
-                  </Link>
-                  <p className="mt-1 text-sm text-muted-foreground">{p.tagline}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ConversionList items={IMAGE_PAIRS.map(conversionLink)} />
+        </section>
+      ) : null}
+
+      {category === "pdf" ? (
+        <section aria-labelledby="paper-sizes" className="mt-16 max-w-3xl">
+          <h2 id="paper-sizes" className="font-display text-3xl font-extrabold tracking-tight">
+            Change the paper size
+          </h2>
+          <ConversionList items={PDF_SIZE_PAIRS.map(conversionLink)} />
         </section>
       ) : null}
 

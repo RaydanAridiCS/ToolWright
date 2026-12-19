@@ -1,4 +1,4 @@
-import { CATEGORY_BY_ID, type Category, type CategoryId, type ImagePair, type ToolMeta } from "@toolwright/tools";
+import { CATEGORY_BY_ID, type Category, type CategoryId, type ToolMeta } from "@toolwright/tools";
 import { toolLastModified } from "./lastmod";
 import { SITE, absoluteUrl } from "./site";
 
@@ -101,7 +101,8 @@ export function toolLd(tool: ToolMeta): Ld {
   };
 }
 
-export function imagePairLd(pair: ImagePair): Ld {
+/** A /convert page: a tool with its setting already chosen. */
+export function convertPageLd(pair: { slug: string; name: string; seoDescription: string }, category: "image" | "pdf"): Ld {
   const url = absoluteUrl(`/convert/${pair.slug}`);
   const sentences = pair.seoDescription
     .split(/(?<=[.!?])\s+/)
@@ -114,7 +115,7 @@ export function imagePairLd(pair: ImagePair): Ld {
     name: pair.name,
     url,
     description: pair.seoDescription,
-    applicationCategory: APPLICATION_CATEGORY.image,
+    applicationCategory: APPLICATION_CATEGORY[category],
     operatingSystem: "Any",
     browserRequirements: "Requires a modern web browser with JavaScript enabled",
     isAccessibleForFree: true,

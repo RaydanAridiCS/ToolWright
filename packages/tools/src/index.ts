@@ -58,3 +58,4 @@ export function categoriesWithCounts() {
 
 export { CATEGORY_CONTENT, type CategoryContent } from "./seo/category-content";
 export { IMAGE_PAIRS, getImagePair, type ImagePair } from "./seo/image-pairs";
+export { PDF_SIZE_PAIRS, getPdfSizePair, type PdfSizePair } from "./seo/pdf-size-pairs";

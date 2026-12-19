@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { IMAGE_PAIRS } from "@toolwright/tools";
+import { IMAGE_PAIRS, PDF_SIZE_PAIRS } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
 import { CONVERSION_PAGES, GUIDE_PAGES } from "../src/lib/search-pages";
 
@@ -11,7 +11,7 @@ describe("pages in the search palette", () => {
   });
 
   it("lists every conversion page", () => {
-    expect(CONVERSION_PAGES.map((p) => p.href)).toEqual(IMAGE_PAIRS.map((p) => `/convert/${p.slug}`));
+    expect(CONVERSION_PAGES.map((p) => p.href)).toEqual([...IMAGE_PAIRS, ...PDF_SIZE_PAIRS].map((p) => `/convert/${p.slug}`));
   });
 
   it("keeps the catalogue and the guides out of the code every page loads", () => {

@@ -49,23 +49,29 @@ class ToolErrorBoundary extends Component<{ children: ReactNode; slug: string },
   }
 }
 
+/** Settings a page passes to the tool it shows. The tool's own props type says which it takes. */
+type ToolProps = Readonly<Record<string, string>>;
+
 // One lazy component per tool, created once. Tools read the URL hash, localStorage and other browser-only APIs,
 // so they render after mount. The page around them (title, description, FAQ) is still server-rendered for SEO.
-const components = new Map<string, LazyExoticComponent<ComponentType>>();
+const components = new Map<string, LazyExoticComponent<ComponentType<ToolProps>>>();
 
-function componentFor(slug: string): LazyExoticComponent<ComponentType> | null {
+function componentFor(slug: string): LazyExoticComponent<ComponentType<ToolProps>> | null {
   const loader = toolLoaders[slug];
   if (!loader) return null;
   let component = components.get(slug);
   if (!component) {
-    component = lazy(loader);
+    component = lazy(loader as () => Promise<{ default: ComponentType<ToolProps> }>);
     components.set(slug, component);
   }
   return component;
 }
 
-/** `track={false}` keeps the tool out of the visitor's "recently used" list (used by the home page bench). */
-export function ToolLoader({ slug, track = true }: { slug: string; track?: boolean }) {
+/**
+ * `track={false}` keeps the tool out of the visitor's "recently used" list (used by the home page bench).
+ * `toolProps` opens the tool with a setting already chosen (used by the /convert paper-size pages).
+ */
+export function ToolLoader({ slug, track = true, toolProps }: { slug: string; track?: boolean; toolProps?: ToolProps }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -86,7 +92,7 @@ export function ToolLoader({ slug, track = true }: { slug: string; track?: boole
       <Suspense fallback={<ToolSkeleton />}>
         {/* Cached per slug at module level, so the component identity is stable across renders. */}
         {/* eslint-disable-next-line react-hooks/static-components */}
-        <Tool />
+        <Tool {...toolProps} />
       </Suspense>
     </ToolErrorBoundary>
   );

@@ -4,6 +4,10 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: pages for one paper size
+
+- **Five pages for changing the paper size of a PDF:** `/convert/pdf-to-a4`, `/convert/a3-to-a4-pdf`, `/convert/a4-to-a5-pdf`, `/convert/letter-to-a4-pdf` and `/convert/a4-to-letter-pdf`. Each opens Resize PDF Pages with the paper already chosen, and shows the scale, the strip left empty and what each setting cuts off in millimetres.
+
 ### Added: four tools for photos and paper
 
 - **New tool: `/tools/hide-part-of-image`.** Covers parts of a screenshot or photo with solid color or large pixels, with several pictures at once. It can find lines of text on your device and offer to cover them. The covered pixels are replaced in the saved file, and a test reads the file to check it.

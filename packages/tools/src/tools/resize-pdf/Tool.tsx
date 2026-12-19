@@ -29,22 +29,27 @@ function sizeName(s: Size): string | null {
   return null;
 }
 
-export default function Tool() {
+export interface ResizePdfProps {
+  /** Opens with this paper chosen and keeps it whatever the PDF's own size is (used by the /convert paper-size pages). */
+  initialPaper?: SheetSizeId;
+}
+
+export default function Tool({ initialPaper }: ResizePdfProps = {}) {
   const pdf = usePdfSource();
   const source = pdf.source;
   return (
     <div className="flex flex-col gap-5">
       {source ? <PdfSourceCard source={source} onRemove={pdf.clear} /> : <PdfDrop onFile={pdf.load} onReject={pdf.setError} loading={pdf.loading} />}
       <PdfLoadStatus pdf={pdf} />
-      {source ? <Resizer key={`${source.file.name}:${source.file.size}:${source.file.lastModified}`} source={source} /> : null}
+      {source ? <Resizer key={`${source.file.name}:${source.file.size}:${source.file.lastModified}`} source={source} initialPaper={initialPaper} /> : null}
     </div>
   );
 }
 
-function Resizer({ source }: { source: PdfSource }) {
+function Resizer({ source, initialPaper }: { source: PdfSource; initialPaper?: SheetSizeId }) {
   const [sizes, setSizes] = useState<Size[] | null>(null);
   const [sizeError, setSizeError] = useState<string | null>(null);
-  const [paper, setPaper] = useState<Paper>("a4");
+  const [paper, setPaper] = useState<Paper>(initialPaper ?? "a4");
   const [unit, setUnit] = useState<"mm" | "in">("mm");
   const [customW, setCustomW] = useState("210");
   const [customH, setCustomH] = useState("297");
@@ -64,15 +69,15 @@ function Resizer({ source }: { source: PdfSource }) {
       (s) => {
         if (!live) return;
         setSizes(s);
-        // Start from the other common size: Letter files usually need A4, and A4 files Letter.
-        if (s[0] && sizeName(s[0]) === "A4") setPaper("letter");
+        // Start from the other common size: Letter files usually need A4, and A4 files Letter. A preset size stays.
+        if (!initialPaper && s[0] && sizeName(s[0]) === "A4") setPaper("letter");
       },
       (err) => live && setSizeError(errorMessage(err)),
     );
     return () => {
       live = false;
     };
-  }, [source]);
+  }, [source, initialPaper]);
 
   const perUnit = unit === "mm" ? MM : 72;
   const size: SheetSizeId | Size = paper === "custom" ? { width: num(customW) * perUnit, height: num(customH) * perUnit } : paper;

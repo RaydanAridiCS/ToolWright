@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CATEGORIES, IMAGE_PAIRS, tools, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, IMAGE_PAIRS, PDF_SIZE_PAIRS, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../content/guides";
 import { COMPARISON_DATA } from "../content/comparisons";
 import lastmod from "../lib/lastmod.generated.json";
@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CATEGORIES.map((c) => entry(`/category/${c.id}`, latest(toolsByCategory(c.id).map((t) => toolLastModified(t.slug))))),
     ...tools.map((t) => entry(`/tools/${t.slug}`, toolLastModified(t.slug))),
     ...IMAGE_PAIRS.map((p) => entry(`/convert/${p.slug}`, latest([pageDates["/convert"], toolLastModified("image-converter")]))),
+    ...PDF_SIZE_PAIRS.map((p) => entry(`/convert/${p.slug}`, latest([pageDates["/convert#pdf-sizes"], toolLastModified("resize-pdf")]))),
     entry("/guides", latest(GUIDES.map((g) => g.updated))),
     ...GUIDES.map((g) => entry(`/guides/${g.slug}`, g.updated)),
     entry("/privacy", pageDates["/privacy"]),

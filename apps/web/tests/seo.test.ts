@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, CATEGORY_CONTENT, IMAGE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
+import { CATEGORIES, CATEGORY_CONTENT, IMAGE_PAIRS, PDF_SIZE_PAIRS, getTool, tools, toolsByCategory } from "@toolwright/tools";
 import { GUIDES } from "../src/content/guides";
 import { COMPARISON_DATA } from "../src/content/comparisons";
 import { DISALLOWED_PATHS, SEARCH_AND_ANSWER_CRAWLERS, TRAINING_CRAWLERS, allowTrainingCrawlers } from "../src/lib/crawler-policy";
@@ -13,7 +13,7 @@ import { formatLongDate, toolLastModified } from "../src/lib/lastmod";
 import { cardPath, pageMetadata } from "../src/lib/seo";
 import { shortLine } from "../src/lib/og-card";
 import { SITE, absoluteUrl } from "../src/lib/site";
-import { aboutPageLd, articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, imagePairLd, organizationLd, toolLd, webPageLd, websiteLd } from "../src/lib/structured-data";
+import { aboutPageLd, articleLd, breadcrumbLd, categoryLd, faqLd, howToLd, convertPageLd, organizationLd, toolLd, webPageLd, websiteLd } from "../src/lib/structured-data";
 
 const BANNED = /gradient|blur|glow|backdrop-/i;
 const INVENTED = /aggregaterating|ratingvalue|reviewcount|trusted by|millions of (users|people)|#1\b|guaranteed? (to )?rank/i;
@@ -174,14 +174,15 @@ describe("structured data", () => {
     expect(JSON.stringify([about, page])).not.toMatch(INVENTED);
   });
 
-  it("image format pair pages emit valid WebApplication JSON-LD", () => {
-    for (const pair of IMAGE_PAIRS) {
-      const ld = roundTrip(imagePairLd(pair));
+  it("conversion pages emit valid WebApplication JSON-LD", () => {
+    for (const pair of [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS]) {
+      const pdf = PDF_SIZE_PAIRS.some((p) => p.slug === pair.slug);
+      const ld = roundTrip(convertPageLd(pair, pdf ? "pdf" : "image"));
       expect(ld["@type"]).toBe("WebApplication");
       expect(ld.name).toBe(pair.name);
       expect(ld.url).toBe(absoluteUrl(`/convert/${pair.slug}`));
       expect(ld.description).toBe(pair.seoDescription);
-      expect(ld.applicationCategory).toBe("MultimediaApplication");
+      expect(ld.applicationCategory).toBe(pdf ? "BusinessApplication" : "MultimediaApplication");
       expect(ld.isAccessibleForFree).toBe(true);
       expect(ld.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "USD" });
       expect(JSON.stringify(ld)).not.toMatch(INVENTED);
@@ -195,7 +196,7 @@ describe("structured data", () => {
       expect(entry.lastModified, entry.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(entries.find((e) => e.url === absoluteUrl("/requests"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    for (const pair of IMAGE_PAIRS) {
+    for (const pair of [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS]) {
       expect(entries.find((e) => e.url === absoluteUrl(`/convert/${pair.slug}`))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(entries.find((e) => e.url === absoluteUrl("/changelog"))?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -296,7 +297,7 @@ describe("llms.txt", () => {
     for (const c of CATEGORIES) expect(short).toContain(absoluteUrl(`/category/${c.id}`));
     expect(short).toContain(absoluteUrl("/llms-full.txt"));
     for (const g of GUIDES) expect(short).toContain(absoluteUrl(`/guides/${g.slug}`));
-    for (const p of IMAGE_PAIRS) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
+    for (const p of [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS]) expect(short).toContain(absoluteUrl(`/convert/${p.slug}`));
     expect(short).toContain(absoluteUrl("/changelog"));
     expect(short).toContain(absoluteUrl("/compare"));
     for (const comp of COMPARISON_DATA.competitors) {
@@ -311,7 +312,7 @@ describe("llms.txt", () => {
       expect(full, t.slug).toContain(absoluteUrl(`/tools/${t.slug}`));
       expect(full, t.slug).toContain(t.answer ?? t.description);
     }
-    for (const p of IMAGE_PAIRS) {
+    for (const p of [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS]) {
       expect(full, p.slug).toContain(absoluteUrl(`/convert/${p.slug}`));
       expect(full, p.slug).toContain(p.answer);
     }
@@ -365,7 +366,7 @@ describe("internal links in page source", () => {
     const valid = {
       guides: new Set(GUIDES.map((g) => g.slug)),
       tools: new Set(tools.map((t) => t.slug)),
-      convert: new Set(IMAGE_PAIRS.map((p) => p.slug)),
+      convert: new Set([...IMAGE_PAIRS, ...PDF_SIZE_PAIRS].map((p) => p.slug)),
       category: new Set(CATEGORIES.map((c) => c.id)),
       compare: new Set(COMPARISON_DATA.competitors.map((c) => c.id)),
     };

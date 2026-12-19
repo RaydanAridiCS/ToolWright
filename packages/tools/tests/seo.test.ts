@@ -186,27 +186,34 @@ describe("category landing copy", () => {
   });
 });
 
-describe("image format pair pages", () => {
-  it("each pair has unique titles, descriptions, keywords and pair-specific FAQs", async () => {
-    const { IMAGE_PAIRS, getImagePair } = await import("../src");
+describe("conversion pages (image formats and PDF paper sizes)", () => {
+  it("each page has unique titles, descriptions, keywords and its own FAQs", async () => {
+    const { IMAGE_PAIRS, PDF_SIZE_PAIRS, getImagePair, getPdfSizePair } = await import("../src");
     expect(IMAGE_PAIRS.length).toBe(6);
+    expect(PDF_SIZE_PAIRS.map((p) => p.slug)).toEqual(["pdf-to-a4", "a3-to-a4-pdf", "a4-to-a5-pdf", "letter-to-a4-pdf", "a4-to-letter-pdf"]);
+    const pages = [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS];
+    expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
+    const find = (slug: string) => getImagePair(slug) ?? getPdfSizePair(slug);
 
-    const allPrimaries = [...tools.map((t) => t.primaryKeyword), ...IMAGE_PAIRS.map((p) => p.primaryKeyword)];
+    const allPrimaries = [...tools.map((t) => t.primaryKeyword), ...pages.map((p) => p.primaryKeyword)];
     expect(new Set(allPrimaries).size).toBe(allPrimaries.length);
 
-    const allTitles = [...tools.map((t) => t.seoTitle), ...IMAGE_PAIRS.map((p) => p.seoTitle)];
+    const allTitles = [...tools.map((t) => t.seoTitle), ...pages.map((p) => p.seoTitle)];
     expect(new Set(allTitles).size).toBe(allTitles.length);
 
-    const allDescriptions = [...tools.map((t) => t.seoDescription), ...IMAGE_PAIRS.map((p) => p.seoDescription)];
+    const allDescriptions = [...tools.map((t) => t.seoDescription), ...pages.map((p) => p.seoDescription)];
     expect(new Set(allDescriptions).size).toBe(allDescriptions.length);
 
-    const allStarts = [...tools.map((t) => t.seoTitle ?? ""), ...IMAGE_PAIRS.map((p) => p.seoTitle)].map((s) => s.toLowerCase().split(/[:,]/)[0]!.trim());
+    const allStarts = [...tools.map((t) => t.seoTitle ?? ""), ...pages.map((p) => p.seoTitle)].map((s) => s.toLowerCase().split(/[:,]/)[0]!.trim());
     expect(allStarts.filter((s, i) => allStarts.indexOf(s) !== i)).toEqual([]);
 
-    for (const p of IMAGE_PAIRS) {
+    for (const p of pages) {
       expect(p.seoTitle.length, p.slug).toBeGreaterThanOrEqual(25);
       expect(p.seoTitle.length, p.slug).toBeLessThanOrEqual(47);
       expect(p.seoTitle, p.slug).not.toMatch(BRAND);
+      expect(p.seoTitle.toLowerCase(), p.slug).toContain(p.primaryKeyword);
+      const answerWords = new Set(words(`${p.name} ${p.answer}`));
+      for (const w of words(p.primaryKeyword)) expect(answerWords.has(w), `${p.slug} answer lacks "${w}"`).toBe(true);
       expect(p.seoDescription.length, p.slug).toBeGreaterThanOrEqual(110);
       expect(p.seoDescription.length, p.slug).toBeLessThanOrEqual(160);
       expect(/upload|browser|device|private|local/i.test(p.seoDescription), p.slug).toBe(true);
@@ -221,7 +228,7 @@ describe("image format pair pages", () => {
         expect(f.answer.length, `${p.slug}: ${f.question}`).toBeLessThanOrEqual(600);
       }
       for (const rel of p.relatedPairs) {
-        expect(getImagePair(rel), `${p.slug} -> ${rel}`).toBeDefined();
+        expect(find(rel), `${p.slug} -> ${rel}`).toBeDefined();
         expect(rel).not.toBe(p.slug);
       }
       const text = JSON.stringify(p);
@@ -229,5 +236,12 @@ describe("image format pair pages", () => {
       expect(text, p.slug).not.toMatch(INVENTED);
       expect(text, p.slug).not.toMatch(/self[- ]?host/i);
     }
+  });
+
+  it("no PDF paper-size page repeats a question or a paragraph of another", async () => {
+    const { PDF_SIZE_PAIRS, getTool: find } = await import("../src");
+    const texts = PDF_SIZE_PAIRS.flatMap((p) => [p.answer, ...p.details.paragraphs, ...Object.values(p.choose), ...p.faq.map((f) => f.question), ...p.faq.map((f) => f.answer)]);
+    expect(texts.filter((t, i) => texts.indexOf(t) !== i)).toEqual([]);
+    for (const p of PDF_SIZE_PAIRS) if (p.instead) expect(find(p.instead.slug), p.slug).toBeDefined();
   });
 });

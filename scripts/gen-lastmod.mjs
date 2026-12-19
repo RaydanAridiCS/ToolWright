@@ -27,6 +27,7 @@ const PAGES = {
   "/contact": "apps/web/src/app/contact/page.tsx",
   "/requests": "apps/web/src/app/requests/page.tsx",
   "/convert": "packages/tools/src/seo/image-pairs.ts",
+  "/convert#pdf-sizes": "packages/tools/src/seo/pdf-size-pairs.ts",
   "/changelog": "CHANGELOG.md",
   "/compare": "apps/web/src/content/comparisons.ts",
 };

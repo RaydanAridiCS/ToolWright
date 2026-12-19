@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { getImagePair, getTool, IMAGE_PAIRS, tools } from "../src";
-import { KEYWORD_MAP, PAIR_KEYWORD_MAP, SERP_CLUSTERS } from "../src/seo/keyword-map";
+import { getImagePair, getPdfSizePair, getTool, IMAGE_PAIRS, PDF_SIZE_PAIRS, tools } from "../src";
+import { KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP, SERP_CLUSTERS } from "../src/seo/keyword-map";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const TIERS = ["low", "medium", "high", "very-high"];
@@ -13,8 +13,9 @@ describe("keyword map", () => {
     expect(Object.keys(KEYWORD_MAP).sort()).toEqual(tools.map((t) => t.slug).sort());
   });
 
-  it("covers every image format pair and nothing else", () => {
+  it("covers every conversion page and nothing else", () => {
     expect(Object.keys(PAIR_KEYWORD_MAP).sort()).toEqual(IMAGE_PAIRS.map((p) => p.slug).sort());
+    expect(Object.keys(PDF_SIZE_KEYWORD_MAP).sort()).toEqual(PDF_SIZE_PAIRS.map((p) => p.slug).sort());
   });
 
   it.each(tools.map((t) => [t.slug] as const))("%s: primary matches the tool, and the entry is complete", (slug) => {
@@ -32,9 +33,9 @@ describe("keyword map", () => {
     expect(e.edge.length).toBeGreaterThan(20);
   });
 
-  it.each(IMAGE_PAIRS.map((p) => [p.slug] as const))("pair %s: primary matches the pair, and the entry is complete", (slug) => {
-    const e = PAIR_KEYWORD_MAP[slug]!;
-    expect(e.primary).toBe(getImagePair(slug)!.primaryKeyword);
+  it.each([...IMAGE_PAIRS, ...PDF_SIZE_PAIRS].map((p) => [p.slug] as const))("page %s: primary matches the page, and the entry is complete", (slug) => {
+    const e = (PAIR_KEYWORD_MAP[slug] ?? PDF_SIZE_KEYWORD_MAP[slug])!;
+    expect(e.primary).toBe((getImagePair(slug) ?? getPdfSizePair(slug))!.primaryKeyword);
     expect(["do", "learn", "look-up"]).toContain(e.intent);
     expect(TIERS).toContain(e.volume);
     expect(TIERS).toContain(e.difficulty);
@@ -51,6 +52,7 @@ describe("keyword map", () => {
     const allEntries: [string, (typeof KEYWORD_MAP)[string]][] = [
       ...Object.entries(KEYWORD_MAP).map(([slug, e]): [string, (typeof KEYWORD_MAP)[string]] => [`tool:${slug}`, e]),
       ...Object.entries(PAIR_KEYWORD_MAP).map(([slug, e]): [string, (typeof KEYWORD_MAP)[string]] => [`pair:${slug}`, e]),
+      ...Object.entries(PDF_SIZE_KEYWORD_MAP).map(([slug, e]): [string, (typeof KEYWORD_MAP)[string]] => [`size:${slug}`, e]),
     ];
     const owner = new Map<string, string>();
     for (const [id, e] of allEntries) {
@@ -70,7 +72,7 @@ describe("keyword map", () => {
   });
 
   it("makes no claim a page could not honour", () => {
-    const text = JSON.stringify({ KEYWORD_MAP, PAIR_KEYWORD_MAP });
+    const text = JSON.stringify({ KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP });
     expect(text).not.toMatch(/gradient|blur|glow|backdrop-|self[- ]?host|rank #?1\b|guaranteed/i);
   });
 });

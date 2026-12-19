@@ -3,7 +3,7 @@
  * it holds titles and search words only and must not import `content/guides.ts`, which has the full text of every guide.
  * `apps/web/tests/search-pages.test.ts` fails when a guide is missing here or its title differs.
  */
-import { IMAGE_PAIRS, type SearchPage } from "@toolwright/tools";
+import { IMAGE_PAIRS, PDF_SIZE_PAIRS, type SearchPage } from "@toolwright/tools";
 
 const guide = (slug: string, title: string, keywords: string[] = []): SearchPage => ({ href: `/guides/${slug}`, title, keywords });
 
@@ -26,4 +26,4 @@ export const GUIDE_PAGES: readonly SearchPage[] = [
   guide("remove-location-data-from-photos", "Remove location data from a photo before sharing it", ["gps", "exif", "metadata"]),
 ];
 
-export const CONVERSION_PAGES: readonly SearchPage[] = IMAGE_PAIRS.map((p) => ({ href: `/convert/${p.slug}`, title: p.name, keywords: [p.primaryKeyword] }));
+export const CONVERSION_PAGES: readonly SearchPage[] = [...IMAGE_PAIRS, ...PDF_SIZE_PAIRS].map((p) => ({ href: `/convert/${p.slug}`, title: p.name, keywords: [p.primaryKeyword] }));

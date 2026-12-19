@@ -568,7 +568,7 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
     modifiers: ["online", "free", "no upload"],
     edge: "Live highlighting, named groups and presets; honest that it is the JavaScript engine." },
   "resize-pdf": { primary: "resize pdf pages", intent: "do", volume: "high", difficulty: "medium", serp: "pdf",
-    secondary: ["change pdf page size", "letter to a4 pdf", "a4 to letter pdf", "scale pdf to a4", "convert pdf to a4", "resize pdf to letter", "pdf page size", "add margins to pdf"],
+    secondary: ["change pdf page size", "change pdf paper size", "resize pdf without uploading", "make pdf pages the same size", "pdf page size", "add margins to pdf"],
     modifiers: ["free", "online", "no upload", "no sign-up", "no watermark"],
     edge: "Scales the content in place, so text stays sharp and links, forms and comments keep working; fit, fill or centre with a preview, and nothing is uploaded." },
   "remove-blank-pages": { primary: "remove blank pages from pdf", intent: "do", volume: "high", difficulty: "high", serp: "pdf",
@@ -791,4 +791,28 @@ export const PAIR_KEYWORD_MAP: Record<string, KeywordEntry> = {
     secondary: ["convert png to webp", "png to webp converter", "change png to webp", "transparent png to webp", "compress png to webp"],
     modifiers: ["free", "online", "no upload"],
     edge: "Preselected WebP output keeping transparent backgrounds intact, with quality control and batch ZIP download." },
+};
+
+/** One primary query per PDF paper-size page at /convert/<slug>. Estimates only, not measured. */
+export const PDF_SIZE_KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "pdf-to-a4": { primary: "pdf to a4", intent: "do", volume: "medium", difficulty: "medium", serp: "pdf",
+    secondary: ["resize pdf to a4", "convert pdf to a4", "convert pdf to a4 size", "pdf to a4 converter", "change pdf size to a4", "scale pdf to a4", "make pdf a4 for printing"],
+    modifiers: ["free", "online", "no upload", "no sign-up"],
+    edge: "A4 already chosen in the working tool, with the current size of each page shown and a table of what A3, Letter, Legal, Tabloid and A5 become." },
+  "a3-to-a4-pdf": { primary: "a3 to a4 pdf", intent: "do", volume: "medium", difficulty: "medium", serp: "pdf",
+    secondary: ["a3 to a4 pdf converter", "a3 to a4", "shrink a3 pdf to a4", "print a3 pdf on a4 paper", "convert a3 pdf to a4"],
+    modifiers: ["free", "online", "no upload", "no sign-up"],
+    edge: "Says what 70.7% does to text size and to the scale of a drawing, and how to get two full-size A4 halves instead." },
+  "a4-to-a5-pdf": { primary: "a4 to a5 pdf", intent: "do", volume: "medium", difficulty: "low", serp: "pdf",
+    secondary: ["pdf a4 to a5", "a4 to a5 converter", "resize pdf to a5", "convert a4 pdf to a5", "shrink a4 pdf to a5"],
+    modifiers: ["free", "online", "no upload", "no sign-up"],
+    edge: "Text sizes after shrinking, a margin for planner holes, and when a booklet or two pages on one sheet is the better job." },
+  "letter-to-a4-pdf": { primary: "letter to a4 pdf", intent: "do", volume: "medium", difficulty: "low", serp: "pdf",
+    secondary: ["us letter to a4", "convert letter size pdf to a4", "8.5x11 pdf to a4", "change pdf from letter to a4", "letter size to a4"],
+    modifiers: ["free", "online", "no upload", "no sign-up"],
+    edge: "Exact strips left at the top and bottom, and when Keep size is better because the text stays at its real size." },
+  "a4-to-letter-pdf": { primary: "a4 to letter pdf", intent: "do", volume: "medium", difficulty: "low", serp: "pdf",
+    secondary: ["pdf to letter size", "a4 to letter converter", "convert a4 to 8.5x11", "resize pdf to letter", "a4 to us letter"],
+    modifiers: ["free", "online", "no upload", "no sign-up"],
+    edge: "Explains that the header and footer are the part at risk, with the exact millimetres each setting cuts or leaves." },
 };

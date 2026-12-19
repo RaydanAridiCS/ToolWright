@@ -11,8 +11,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const toolsDir = join(root, "packages/tools/src/tools");
 const out = join(root, "docs/keyword-map.md");
-const { KEYWORD_MAP, PAIR_KEYWORD_MAP, SERP_CLUSTERS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/keyword-map.ts")).href);
+const { KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP, SERP_CLUSTERS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/keyword-map.ts")).href);
 const { IMAGE_PAIRS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/image-pairs.ts")).href);
+const { PDF_SIZE_PAIRS } = await import(pathToFileURL(join(root, "packages/tools/src/seo/pdf-size-pairs.ts")).href);
 
 const field = (source, key) => {
   const m = new RegExp(`${key}:\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(source) ?? new RegExp(`${key}:\\s*\\n\\s*"((?:[^"\\\\]|\\\\.)*)"`).exec(source);
@@ -57,11 +58,14 @@ for (const c of categories) {
   }
   lines.push("");
 }
-if (IMAGE_PAIRS.length) {
-  lines.push(`## Image format pairs (${IMAGE_PAIRS.length})`, "");
-  lines.push("| Pair | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
-  for (const p of IMAGE_PAIRS) {
-    const e = PAIR_KEYWORD_MAP[p.slug];
+for (const [title, pairs, map] of [
+  ["Image format pairs", IMAGE_PAIRS, PAIR_KEYWORD_MAP],
+  ["PDF paper sizes", PDF_SIZE_PAIRS, PDF_SIZE_KEYWORD_MAP],
+]) {
+  lines.push(`## ${title} (${pairs.length})`, "");
+  lines.push("| Page | Primary query | Intent | Volume (est.) | Difficulty (est.) | Secondary queries | Modifiers | What we say better |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
+  for (const p of pairs) {
+    const e = map[p.slug];
     lines.push(`| ${cell(p.name)} (\`/convert/${p.slug}\`) | **${cell(e.primary)}** | ${e.intent} | ${e.volume} | ${e.difficulty} | ${cell(e.secondary.join(", "))} | ${cell(e.modifiers.join(", "))} | ${cell(e.edge)} |`);
   }
   lines.push("");
