@@ -22,5 +22,5 @@ export default defineTool({
     { question: "What is the default PostgreSQL port?", answer: "Port 5432. Redis uses 6379 by default." },
   ],
   nextStep: { slug: "subnet-calculator", text: "Planning a network? Work out subnets and CIDR ranges." },
-  related: ["http-status-codes", "mime-types", "url-parser", "subnet-calculator"],
+  related: ["http-status-codes", "mime-types", "url-parser", "subnet-calculator", "dockerfile-linter"],
 });

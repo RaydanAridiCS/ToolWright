@@ -37,5 +37,5 @@ export default defineTool({
     { question: "Which input formats can it read?", answer: "Any image format your browser can decode, including JPG, PNG, WebP, GIF, BMP and AVIF, and outputs JPEG, PNG, WebP or AVIF where supported. Animated images are exported as a single frame." },
   ],
   nextStep: { slug: "image-compressor", text: "Converted and still too large? Compress the image further." },
-  related: ["heic-to-jpg", "image-compressor", "image-resizer", "svg-to-png", "image-to-svg", "gif-maker", "image-crop"],
+  related: ["heic-to-jpg", "image-compressor", "image-resizer", "svg-to-png", "image-to-svg", "image-compare", "gif-maker", "image-crop"],
 });

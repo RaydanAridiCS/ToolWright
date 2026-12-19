@@ -24,5 +24,5 @@ export default defineTool({
     { question: "Can I remove the metadata from many PDFs at once?", answer: "Yes. Drop several PDFs and choose Remove all metadata. Each file is cleaned and you download them together as one ZIP." },
   ],
   nextStep: { slug: "compress-pdf", text: "Sharing the file? Compress it before you send it." },
-  related: ["exif-remover", "merge-pdf", "pdf-watermark"],
+  related: ["sanitize-pdf", "exif-remover", "merge-pdf", "pdf-watermark", "redact-pdf"],
 });

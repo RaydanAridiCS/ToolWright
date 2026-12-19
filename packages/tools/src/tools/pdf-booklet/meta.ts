@@ -30,5 +30,5 @@ export default defineTool({
     { question: "Is my PDF uploaded?", answer: "No. The booklet is made in your browser. The file never leaves your device." },
   ],
   nextStep: { slug: "pdf-n-up", text: "Want several pages on one sheet without folding? Use N-up PDF." },
-  related: ["pdf-n-up", "resize-pdf", "pdf-organizer", "merge-pdf", "pdf-page-numbers"],
+  related: ["pdf-n-up", "resize-pdf", "pdf-organizer", "merge-pdf", "pdf-page-numbers", "crop-pdf"],
 });

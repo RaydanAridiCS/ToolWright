@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "images-to-pdf", text: "Going the other way? Combine pictures into a PDF." },
-  related: ["images-to-pdf", "compress-pdf", "extract-pdf-pages", "pdf-organizer", "image-converter", "pdf-to-text"],
+  related: ["images-to-pdf", "extract-pdf-images", "compress-pdf", "extract-pdf-pages", "pdf-organizer", "image-converter", "pdf-to-text"],
 });

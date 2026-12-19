@@ -53,5 +53,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "svg-optimizer", text: "Smaller components start with a smaller SVG. Optimize it first." },
-  related: ["svg-optimizer", "svg-data-uri", "svg-editor", "html-to-markdown"],
+  related: ["svg-optimizer", "svg-data-uri", "svg-editor", "svg-sanitizer", "html-to-markdown"],
 });

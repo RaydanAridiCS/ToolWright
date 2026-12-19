@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "word-counter", text: "Next, count the words in the text you extracted." },
-  related: ["pdf-to-word", "image-to-text", "pdf-to-images", "compress-pdf", "word-counter", "readability-score", "extract-pdf-pages", "html-to-markdown"],
+  related: ["pdf-to-word", "image-to-text", "pdf-to-images", "extract-pdf-images", "word-counter", "ocr-pdf", "compress-pdf", "readability-score", "extract-pdf-pages", "html-to-markdown"],
 });

@@ -18,6 +18,12 @@ export default defineTool({
     "graphql query validation",
   ],
   icon: Braces,
+  goodToKnow: [
+    { label: "Without a schema", text: "Only the syntax is checked, and the check stops at the first mistake, because nothing after it can be read reliably." },
+    { label: "With a schema", text: "Every mismatch is listed at once: unknown fields, missing required arguments and wrong variable types, with a suggestion when a name is close to a real one." },
+    { label: "Schema format", text: "Paste the schema as SDL, the form with type Query { … }. An introspection result in JSON is not accepted." },
+    { label: "Custom directives", text: "A directive the schema uses but does not define, such as @key in a federated schema, is reported as a schema error. Add its directive line to the schema first." },
+  ],
   howTo: [
     "Paste the GraphQL query or mutation you want to check.",
     "Optionally paste the GraphQL schema in SDL format.",

@@ -102,7 +102,7 @@ test.describe("PDF tools in a real browser", () => {
 
     await page.goto("/tools/pdf-watermark");
     await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await samplePdf(1, "W") });
-    await page.getByRole("button", { name: "Add watermark" }).click();
+    await page.getByRole("button", { name: "Add watermark", exact: true }).click();
     await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
   });
 

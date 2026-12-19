@@ -58,5 +58,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "svg-optimizer", text: "Done editing? Shrink the file with the SVG Optimizer." },
-  related: ["svg-optimizer", "svg-path-tools", "svg-recolor", "svg-to-png", "svg-sanitizer", "xml-formatter"],
+  related: ["svg-optimizer", "svg-path-tools", "svg-recolor", "svg-to-png", "svg-shape-generator", "svg-sanitizer", "image-to-svg", "xml-formatter"],
 });

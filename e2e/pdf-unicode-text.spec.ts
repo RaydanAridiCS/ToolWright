@@ -43,7 +43,7 @@ test.describe("Text in other alphabets on PDF pages, in a real browser", () => {
     await page.goto("/tools/pdf-watermark");
     await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await onePage() });
     await page.getByLabel("Watermark text").fill("КОНФИДЕНЦИАЛЬНО");
-    await page.getByRole("button", { name: "Add watermark" }).click();
+    await page.getByRole("button", { name: "Add watermark", exact: true }).click();
     await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
 
     const path = await download(page);
@@ -60,7 +60,7 @@ test.describe("Text in other alphabets on PDF pages, in a real browser", () => {
     await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await onePage() });
     await page.getByLabel("Watermark text").fill("سري للغاية");
     await expect(page.getByLabel("Watermark text")).toHaveAttribute("dir", "auto");
-    await page.getByRole("button", { name: "Add watermark" }).click();
+    await page.getByRole("button", { name: "Add watermark", exact: true }).click();
     await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
 
     const path = await download(page);
@@ -74,7 +74,7 @@ test.describe("Text in other alphabets on PDF pages, in a real browser", () => {
     const tracker = trackRequests(page);
     await page.goto("/tools/pdf-watermark");
     await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await onePage() });
-    await page.getByRole("button", { name: "Add watermark" }).click();
+    await page.getByRole("button", { name: "Add watermark", exact: true }).click();
     await expect(page.getByText("Done! Your file is ready.")).toBeVisible();
     expect(await embeddedFonts(await download(page))).toEqual([]);
     expect(tracker.all.filter((r) => r.url().includes("/fonts/"))).toEqual([]);
@@ -84,7 +84,7 @@ test.describe("Text in other alphabets on PDF pages, in a real browser", () => {
     await page.goto("/tools/pdf-watermark");
     await page.locator('input[type="file"]').setInputFiles({ name: "w.pdf", mimeType: "application/pdf", buffer: await onePage() });
     await page.getByLabel("Watermark text").fill("机密");
-    await page.getByRole("button", { name: "Add watermark" }).click();
+    await page.getByRole("button", { name: "Add watermark", exact: true }).click();
     await expect(appAlert(page)).toContainText("cannot be printed: 机 密");
   });
 

@@ -37,5 +37,5 @@ export default defineTool({
     { question: "Can it generate readonly properties or type aliases?", answer: "Yes. Switch Declaration style between interface and type alias, toggle export keywords on or off, and turn on Readonly properties if you want immutable types." },
   ],
   nextStep: { slug: "json-schema-generator", text: "Need a schema instead of types? Generate a JSON Schema." },
-  related: ["json-formatter", "json-yaml-converter", "text-diff", "json-schema-generator"],
+  related: ["json-formatter", "json-yaml-converter", "json-schema-generator", "json-schema-validator", "text-diff"],
 });

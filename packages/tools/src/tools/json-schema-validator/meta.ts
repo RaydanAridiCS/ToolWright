@@ -38,5 +38,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "json-schema-generator", text: "No schema yet? Generate one from a sample of your data." },
-  related: ["json-schema-generator", "json-formatter", "json-diff", "jsonpath-tester", "yaml-validator"],
+  related: ["json-schema-generator", "json-formatter", "json-diff", "jsonpath-tester", "yaml-validator", "graphql-validator"],
 });

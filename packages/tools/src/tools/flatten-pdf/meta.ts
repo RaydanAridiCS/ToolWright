@@ -30,5 +30,5 @@ export default defineTool({
     { question: "Is my PDF uploaded?", answer: "No. The PDF is flattened in your browser and never leaves your device. The old field values are removed from the file, not just hidden." },
   ],
   nextStep: { slug: "compress-pdf", text: "Want a smaller file to send? Compress the PDF." },
-  related: ["fill-pdf-form", "redact-pdf", "edit-pdf", "sign-pdf", "protect-pdf", "compress-pdf"],
+  related: ["fill-pdf-form", "redact-pdf", "edit-pdf", "sign-pdf", "protect-pdf", "sanitize-pdf", "compress-pdf"],
 });

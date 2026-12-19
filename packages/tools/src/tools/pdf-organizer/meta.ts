@@ -42,5 +42,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "merge-pdf", text: "Need to add pages from other files? Merge the PDFs." },
-  related: ["extract-pdf-pages", "rotate-pdf", "delete-pdf-pages", "merge-pdf", "split-pdf", "pdf-to-images"],
+  related: ["extract-pdf-pages", "rotate-pdf", "delete-pdf-pages", "merge-pdf", "insert-pdf-pages", "split-pdf", "pdf-to-images"],
 });

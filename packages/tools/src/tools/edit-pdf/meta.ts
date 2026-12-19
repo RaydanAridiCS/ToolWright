@@ -90,5 +90,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "compress-pdf", text: "Added large pictures? Make the edited PDF smaller." },
-  related: ["sign-pdf", "redact-pdf", "fill-pdf-form", "pdf-watermark", "pdf-organizer"],
+  related: ["sign-pdf", "redact-pdf", "fill-pdf-form", "pdf-watermark", "compare-pdf", "pdf-organizer"],
 });

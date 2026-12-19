@@ -23,5 +23,5 @@ export default defineTool({
     { question: "What is the difference between Extract and Split?", answer: "Extract makes one new PDF from the pages you pick. Split cuts a PDF into several files." },
   ],
   nextStep: { slug: "split-pdf", text: "Need several files instead of one? Split the PDF into parts." },
-  related: ["delete-pdf-pages", "split-pdf", "merge-pdf", "pdf-organizer", "pdf-to-images", "pdf-to-text"],
+  related: ["delete-pdf-pages", "split-pdf", "merge-pdf", "pdf-organizer", "pdf-to-images", "extract-pdf-images", "pdf-to-text"],
 });

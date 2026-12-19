@@ -37,5 +37,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "json-formatter", text: "Need the JSON tidied first? Format and validate it." },
-  related: ["json-formatter", "json-diff", "json-schema-generator", "regex-tester"],
+  related: ["json-formatter", "json-diff", "json-schema-generator", "json-merge", "regex-tester"],
 });

@@ -40,5 +40,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "word-counter", text: "Want the plain counts too? Count words, characters and sentences." },
-  related: ["word-counter", "word-frequency", "case-converter", "text-diff", "lorem-ipsum"],
+  related: ["word-counter", "word-frequency", "text-to-speech", "case-converter", "text-diff", "lorem-ipsum"],
 });

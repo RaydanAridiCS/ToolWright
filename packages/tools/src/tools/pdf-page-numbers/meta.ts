@@ -23,5 +23,5 @@ export default defineTool({
     { question: "Can I number several PDFs at once?", answer: "Yes. Drop several PDFs and each one is numbered with the same settings, starting again from your start number. You download them as one ZIP." },
   ],
   nextStep: { slug: "pdf-watermark", text: "Marking the document as a draft too? Add a watermark." },
-  related: ["pdf-header-footer", "pdf-watermark", "merge-pdf", "pdf-metadata-editor"],
+  related: ["pdf-header-footer", "pdf-watermark", "merge-pdf", "pdf-metadata-editor", "edit-pdf"],
 });

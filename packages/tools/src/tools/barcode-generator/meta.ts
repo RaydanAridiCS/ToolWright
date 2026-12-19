@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "qr-code-generator", text: "Need a code that a phone camera scans from any angle? Make a QR code instead." },
-  related: ["qr-code-generator", "unique-id-generator", "image-to-base64", "svg-to-png", "hash-generator"],
+  related: ["qr-code-generator", "data-matrix-generator", "pdf417-generator", "unique-id-generator", "svg-to-png", "image-to-base64"],
 });

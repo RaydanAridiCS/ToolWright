@@ -58,5 +58,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "svg-to-png", text: "Need a picture instead of a vector? Convert the SVG to PNG." },
-  related: ["svg-editor", "svg-sanitizer", "svg-to-react", "svg-data-uri", "image-compressor"],
+  related: ["svg-editor", "svg-sanitizer", "svg-to-react", "svg-data-uri", "svg-path-tools", "image-to-svg", "image-compressor"],
 });

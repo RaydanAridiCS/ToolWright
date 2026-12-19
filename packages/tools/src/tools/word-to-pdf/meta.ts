@@ -56,5 +56,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "merge-pdf", text: "Converted several documents? Combine them with Merge PDF." },
-  related: ["pdf-to-word", "markdown-to-pdf", "merge-pdf", "compress-pdf", "word-to-markdown"],
+  related: ["pdf-to-word", "markdown-to-pdf", "merge-pdf", "compress-pdf", "compare-pdf", "word-to-markdown"],
 });

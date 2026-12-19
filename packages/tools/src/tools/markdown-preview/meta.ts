@@ -23,5 +23,5 @@ export default defineTool({
     { question: "Is the output safe?", answer: "The rendered HTML is sanitized before it is shown, so scripts in your text do not run." },
   ],
   nextStep: { slug: "html-to-markdown", text: "Starting from HTML? Convert it to Markdown." },
-  related: ["mermaid-editor", "text-diff", "word-counter", "html-entities", "html-to-markdown"],
+  related: ["mermaid-editor", "markdown-to-pdf", "text-diff", "word-counter", "html-entities", "html-to-markdown"],
 });

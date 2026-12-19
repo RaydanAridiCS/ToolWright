@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Can I compress images to a specific size like 100 KB?", answer: "This tool lets you set a quality percentage and optional dimensions. To aim under an exact kilobyte cap, use Compress to Target Size." },
   ],
   nextStep: { slug: "image-resizer", text: "Still too big? Resize the image to smaller dimensions as well." },
-  related: ["heic-to-jpg", "image-converter", "image-resizer", "exif-remover", "gif-editor", "svg-optimizer", "image-crop"],
+  related: ["heic-to-jpg", "image-converter", "image-resizer", "image-target-size", "image-compare", "exif-remover", "gif-editor", "svg-optimizer", "image-crop"],
 });

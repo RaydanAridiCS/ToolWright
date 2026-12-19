@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Does it work on password-protected PDFs?", answer: "Yes. Drop the file and the tool asks for the password to open it in this tab. The new PDF is saved without a password." },
   ],
   nextStep: { slug: "pdf-organizer", text: "Need to reorder or rotate pages as well? Use the PDF Page Organizer." },
-  related: ["remove-blank-pages", "extract-pdf-pages", "split-pdf", "merge-pdf"],
+  related: ["remove-blank-pages", "extract-pdf-pages", "split-pdf", "merge-pdf", "insert-pdf-pages"],
 });

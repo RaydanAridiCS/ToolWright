@@ -29,5 +29,5 @@ export default defineTool({
     { question: "Will this keep a digital signature valid?", answer: "No. Any change to a signed PDF breaks its signature, and the tool warns you when it finds one. To add your own signature picture, use Sign PDF." },
   ],
   nextStep: { slug: "sign-pdf", text: "Form filled? Add your signature to the PDF next." },
-  related: ["sign-pdf", "pdf-watermark", "compress-pdf", "pdf-metadata-editor", "pdf-page-numbers"],
+  related: ["sign-pdf", "edit-pdf", "flatten-pdf", "pdf-watermark", "compress-pdf", "pdf-metadata-editor", "pdf-page-numbers"],
 });

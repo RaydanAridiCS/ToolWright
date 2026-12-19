@@ -38,5 +38,5 @@ export default defineTool({
     { question: "How many IDs can I generate at once?", answer: "Up to 1,000 IDs in one batch, with options for uppercase and removing hyphens from UUIDs. Nothing is sent to a server or stored in the URL." },
   ],
   nextStep: { slug: "hash-generator", text: "Need a hash rather than an ID? Generate SHA-256, MD5 and more." },
-  related: ["password-generator", "hash-generator", "lorem-ipsum", "barcode-generator"],
+  related: ["password-generator", "hash-generator", "lorem-ipsum", "barcode-generator", "data-matrix-generator"],
 });

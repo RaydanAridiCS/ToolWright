@@ -63,5 +63,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "pdf-watermark", text: "Need to mark the document as a draft or confidential? Add a watermark." },
-  related: ["merge-pdf", "pdf-watermark", "compress-pdf", "images-to-pdf", "pdf-metadata-editor", "invoice-generator"],
+  related: ["fill-pdf-form", "edit-pdf", "flatten-pdf", "pdf-watermark", "compress-pdf", "protect-pdf", "merge-pdf", "images-to-pdf", "pdf-metadata-editor", "invoice-generator"],
 });

@@ -36,5 +36,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "graphql-validator", text: "Want to check the query against a schema too? Use the GraphQL Validator." },
-  related: ["json-formatter", "sql-formatter", "curl-to-fetch", "fetch-to-curl", "http-header-explainer"],
+  related: ["graphql-validator", "json-formatter", "sql-formatter", "curl-to-fetch", "fetch-to-curl", "http-header-explainer"],
 });

@@ -23,5 +23,5 @@ export default defineTool({
     { question: "How big can the PNG be?", answer: "You can choose 1x to 8x or an exact width. Very large sizes may be refused by your browser's canvas limit." },
   ],
   nextStep: { slug: "image-compressor", text: "PNG too heavy? Compress it." },
-  related: ["mermaid-editor", "image-converter", "image-resizer", "svg-editor", "svg-optimizer"],
+  related: ["mermaid-editor", "image-converter", "image-resizer", "svg-editor", "favicon-generator", "image-to-svg", "svg-optimizer"],
 });

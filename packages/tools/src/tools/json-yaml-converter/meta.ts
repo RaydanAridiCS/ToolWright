@@ -36,5 +36,5 @@ export default defineTool({
     { question: "Are YAML comments preserved when converting?", answer: "No. JSON has no comments, so converting YAML to JSON drops comments, and converting back to YAML produces clean uncommented YAML." },
   ],
   nextStep: { slug: "yaml-validator", text: "Want to lint the YAML for traps? Run it through the YAML Validator." },
-  related: ["json-formatter", "json-csv-converter", "json-to-typescript", "xml-formatter"],
+  related: ["json-formatter", "json-csv-converter", "json-to-typescript", "xml-formatter", "toml-validator", "yaml-validator"],
 });

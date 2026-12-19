@@ -44,5 +44,5 @@ export default defineTool({
     { question: "Is my PDF uploaded?", answer: "No. The PDF is split in your browser." },
   ],
   nextStep: { slug: "merge-pdf", text: "Need to put pieces back together? Merge the PDFs." },
-  related: ["extract-pdf-pages", "merge-pdf", "delete-pdf-pages", "rotate-pdf", "compress-pdf"],
+  related: ["extract-pdf-pages", "merge-pdf", "delete-pdf-pages", "rotate-pdf", "compress-pdf", "insert-pdf-pages"],
 });

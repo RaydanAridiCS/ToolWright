@@ -54,5 +54,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "ocr-pdf", text: "Make the words in your scan searchable and ready to copy." },
-  related: ["ocr-pdf", "images-to-pdf", "heic-to-jpg", "compress-pdf", "image-crop", "merge-pdf"],
+  related: ["ocr-pdf", "images-to-pdf", "heic-to-jpg", "compress-pdf", "image-crop", "alternate-mix-pdf", "merge-pdf"],
 });

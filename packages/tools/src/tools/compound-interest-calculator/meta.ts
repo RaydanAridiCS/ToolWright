@@ -23,5 +23,5 @@ export default defineTool({
     { question: "Is my data stored?", answer: "No. The numbers are calculated in your browser and are not sent or saved." },
   ],
   nextStep: { slug: "loan-calculator", text: "Borrowing instead of saving? Work out a loan's monthly payment." },
-  related: ["loan-calculator", "percentage-calculator", "tip-calculator"],
+  related: ["loan-calculator", "percentage-calculator", "mortgage-affordability-calculator", "tip-calculator"],
 });

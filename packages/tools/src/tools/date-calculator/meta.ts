@@ -36,5 +36,5 @@ export default defineTool({
     { question: "Does the difference include the end date?", answer: "Both the date difference and business-days modes count from the start date up to, but not including, the end date." },
   ],
   nextStep: { slug: "time-zone-converter", text: "Working across countries? Convert a date and time between time zones." },
-  related: ["timestamp-converter", "time-zone-converter", "cron-explainer"],
+  related: ["timestamp-converter", "time-zone-converter", "cron-explainer", "meeting-planner"],
 });

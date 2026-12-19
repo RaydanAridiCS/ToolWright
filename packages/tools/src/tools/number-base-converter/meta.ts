@@ -23,5 +23,5 @@ export default defineTool({
     { question: "Does it handle very large numbers?", answer: "Yes. It works with arbitrary-size integers, so there is no rounding." },
   ],
   nextStep: { slug: "hex-binary-converter", text: "Converting text rather than numbers? Use the Text to Hex & Binary Converter." },
-  related: ["hex-binary-converter", "chmod-calculator", "roman-numerals"],
+  related: ["hex-binary-converter", "chmod-calculator", "roman-numerals", "subnet-calculator"],
 });

@@ -23,5 +23,5 @@ export default defineTool({
     { question: "Can I rotate several PDFs at once?", answer: "Yes. Drop several PDFs, choose the angle and the pages, and download all the rotated files as one ZIP." },
   ],
   nextStep: { slug: "pdf-organizer", text: "Need to reorder or delete pages as well? Use the PDF Page Organizer." },
-  related: ["merge-pdf", "split-pdf", "extract-pdf-pages", "pdf-organizer"],
+  related: ["merge-pdf", "split-pdf", "extract-pdf-pages", "pdf-organizer", "crop-pdf"],
 });

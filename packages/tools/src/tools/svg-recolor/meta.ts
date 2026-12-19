@@ -54,5 +54,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "svg-optimizer", text: "Next, shrink the recolored file with the SVG Optimizer." },
-  related: ["svg-editor", "svg-optimizer", "color-converter", "svg-to-react"],
+  related: ["svg-editor", "svg-optimizer", "color-converter", "svg-to-react", "svg-shape-generator"],
 });

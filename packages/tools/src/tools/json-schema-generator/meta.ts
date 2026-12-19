@@ -37,5 +37,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "json-to-typescript", text: "Prefer types in code? Generate TypeScript interfaces from the same JSON." },
-  related: ["json-to-typescript", "json-formatter", "json-yaml-converter", "json-diff", "jsonpath-tester"],
+  related: ["json-to-typescript", "json-schema-validator", "json-formatter", "json-yaml-converter", "json-diff", "jsonpath-tester"],
 });

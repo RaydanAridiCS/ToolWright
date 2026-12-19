@@ -37,5 +37,5 @@ export default defineTool({
     { question: "Does it show conversions for other units at the same time?", answer: "Yes. Below the main result, a conversion table lists your input value in every other unit within the chosen category so you can compare and copy them without re-entering the number." },
   ],
   nextStep: { slug: "number-base-converter", text: "Converting numbers between bases? Use the Number Base Converter." },
-  related: ["percentage-calculator", "number-base-converter", "date-calculator"],
+  related: ["percentage-calculator", "number-base-converter", "date-calculator", "unit-price-comparison"],
 });

@@ -21,6 +21,12 @@ export default defineTool({
     "convert json to toml",
   ],
   icon: FileText,
+  goodToKnow: [
+    { label: "Dates", text: "JSON has no date type, so TOML dates and times become text, such as \"2026-12-19\"." },
+    { label: "Large numbers", text: "A whole number too large for JavaScript to hold exactly is written as text in the JSON, so no digit is lost." },
+    { label: "Comments", text: "JSON has no comments, so they are dropped. Keep the TOML file if they matter." },
+    { label: "Errors", text: "The check stops at the first mistake and gives its line and column. Defining the same key twice is an error in TOML." },
+  ],
   howTo: [
     "Choose TOML → JSON or JSON → TOML.",
     "Paste your document into the left editor and check any validation or conversion errors.",

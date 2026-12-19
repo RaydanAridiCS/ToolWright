@@ -23,5 +23,5 @@ export default defineTool({
     { question: "What if a scanned page already has a selectable header?", answer: "Automatic mode treats any existing text as the page's text. If a scan has only a selectable header or an incorrect old OCR layer, choose Recognize every page to read the entire page image." },
   ],
   nextStep: { slug: "word-to-pdf", text: "Finished editing in Word? Turn the .docx back with Word to PDF." },
-  related: ["word-to-pdf", "ocr-pdf", "image-to-text", "pdf-to-text", "extract-pdf-images", "split-pdf"],
+  related: ["word-to-pdf", "ocr-pdf", "edit-pdf", "pdf-to-text", "extract-pdf-images", "compare-pdf", "image-to-text", "split-pdf"],
 });

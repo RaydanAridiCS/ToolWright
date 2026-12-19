@@ -773,6 +773,7 @@ export const GUIDES: Guide[] = [
           { type: "ul", items: ["Choose JPG or WebP at 150 DPI and quality 80 to 90 when you need readable pages under an email attachment limit.", "Choose PNG at 150 or 200 DPI for diagrams, CAD drawings or crisp small text where JPEG artifacts would stand out.", "PDF to Images caps each page at 16 million pixels so huge architectural posters do not exhaust browser memory (for example, an A1 poster at 300 DPI is scaled down automatically with a note). Runs also cap at 300 MB input, 500 pages per run and 400 MB total output."] },
           { type: "p", text: "If you exported high-resolution images and later need smaller copies for an upload form, run the finished pictures through Image Compressor without re-rendering the PDF." },
           { type: "tool", slug: "image-compressor", text: "Shrink exported JPG, PNG or WebP images further in batch." },
+          { type: "link", href: "/guides/jpg-vs-png-vs-webp", label: "JPG vs PNG vs WebP", text: "Not sure about the format? Another guide compares the three." },
         ],
       },
     ],
@@ -840,6 +841,7 @@ export const GUIDES: Guide[] = [
           { type: "p", text: "Modern phone cameras write an EXIF header — and often XMP or IPTC blocks — directly into every picture file. If location tagging was enabled on your phone, that header can hold exact latitude and longitude coordinates down to a few metres, along with the camera make and model, lens, timestamp (DateTimeOriginal) and editing software." },
           { type: "p", text: "You can inspect any photo in seconds without uploading it by dropping it into EXIF Viewer. It reads EXIF, GPS, XMP, IPTC and JFIF fields locally (including JPEG, PNG, WebP and HEIC/HEIF files), flags whether GPS coordinates are present, and lists every field so you know what the file reveals." },
           { type: "tool", slug: "exif-viewer", text: "Check whether a photo contains GPS coordinates, timestamps or camera details." },
+          { type: "link", href: "/guides/what-is-exif-data", label: "What EXIF data is", text: "For what the other fields mean, read the longer explanation." },
         ],
       },
       {

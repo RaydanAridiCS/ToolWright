@@ -49,5 +49,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "password-generator", text: "Need a strong secret to start from? Generate a password." },
-  related: ["jwt-decoder", "base64-encoder", "password-generator", "encrypt-file"],
+  related: ["jwt-decoder", "base64-encoder", "password-generator", "encrypt-file", "jwt-generator"],
 });

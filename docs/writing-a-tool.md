@@ -159,7 +159,7 @@ A tool that stores something in the browser (`localStorage`, IndexedDB or a cach
 `
 `- `name` ≤ 48 chars; `tagline` 20–110; `description` 60–420.
 `- At least 3 unique `keywords` — include the phrases people actually search for.
-`- Every `related` slug must exist and not be itself.
+`- Every `related` slug must exist and not be itself. The page shows the first six, so put the most useful ones first.
 `- FAQ questions end with `?`.
 `- File tools (image / PDF) must mention that processing is local.
 - The search fields in [Search fields](#search-fields-required-by-tests): title 25-47, description 110-160, answer 80-320, one unique primary keyword, a FAQ and 3 steps, valid `nextStep` (`packages/tools/tests/seo.test.ts`).

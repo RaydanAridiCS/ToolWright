@@ -213,10 +213,10 @@ Unique IDs, barcodes, invoices and placeholder text.
 | Tool | What it does |
 | --- | --- |
 | [Barcode Generator](../packages/tools/src/tools/barcode-generator) | Make Code 128, EAN-13, UPC-A, Code 39 and other barcodes as SVG or PNG. |
-| [Data Matrix Generator](../packages/tools/src/tools/data-matrix-generator) | Make a Data Matrix 2D barcode as an SVG, without uploading anything. |
+| [Data Matrix Generator](../packages/tools/src/tools/data-matrix-generator) | Make a small square barcode for parts, labels and serial numbers, as an SVG. |
 | [Invoice Generator](../packages/tools/src/tools/invoice-generator) | Create A4 or Letter PDF invoices locally with exact totals and JSON backup. |
 | [Lorem Ipsum Generator](../packages/tools/src/tools/lorem-ipsum) ⭐ | Placeholder text by paragraph, sentence or word. |
-| [PDF417 Generator](../packages/tools/src/tools/pdf417-generator) | Make a PDF417 2D barcode as an SVG, without uploading anything. |
+| [PDF417 Generator](../packages/tools/src/tools/pdf417-generator) | Make the wide stacked barcode seen on ID cards and boarding passes, as an SVG. |
 | [UUID, ULID & NanoID Generator](../packages/tools/src/tools/unique-id-generator) ⭐ | Generate UUID v4, UUID v7, ULID and NanoID values in bulk. |
 
 ## Calculators (16)

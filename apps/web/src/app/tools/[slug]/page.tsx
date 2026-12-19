@@ -44,7 +44,8 @@ export default async function ToolPage({ params }: Props) {
   const tool = getTool(slug);
   if (!tool) notFound();
   const category = CATEGORY_BY_ID[tool.category];
-  const related = relatedTools(tool.slug, 4);
+  // Every tool a list names, up to six; four when the list is shorter and the category fills the rest.
+  const related = relatedTools(tool.slug, Math.min(6, Math.max(4, tool.related?.length ?? 0)));
   const next = tool.nextStep ? getTool(tool.nextStep.slug) : undefined;
   const other = tool.otherMeaning ? getTool(tool.otherMeaning.slug) : undefined;
   const guides = GUIDES.filter((g) => g.tools.includes(tool.slug));

@@ -40,5 +40,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "svg-optimizer", text: "Smaller input gives a smaller URI. Optimize the SVG first." },
-  related: ["svg-optimizer", "svg-to-react", "image-to-base64", "base64-encoder"],
+  related: ["svg-optimizer", "svg-to-react", "image-to-base64", "base64-encoder", "svg-sanitizer"],
 });

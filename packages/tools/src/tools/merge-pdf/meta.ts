@@ -45,5 +45,5 @@ export default defineTool({
     { question: "How do I make every document start on a new sheet when printing double-sided?", answer: "Turn on “Start each file on a right-hand page”. A blank page is added after any file that ends on a left-hand page." },
   ],
   nextStep: { slug: "compress-pdf", text: "Merged file too large to email? Compress the PDF." },
-  related: ["split-pdf", "extract-pdf-pages", "images-to-pdf", "rotate-pdf", "compress-pdf", "sign-pdf", "word-to-pdf"],
+  related: ["split-pdf", "extract-pdf-pages", "images-to-pdf", "rotate-pdf", "compress-pdf", "alternate-mix-pdf", "sign-pdf", "word-to-pdf"],
 });

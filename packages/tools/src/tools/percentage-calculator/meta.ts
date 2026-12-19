@@ -35,5 +35,5 @@ export default defineTool({
     { question: "How do I calculate a discount?", answer: "Use the decrease block at the bottom: enter the original price as the value and the discount percentage in the decrease field to see the final price." },
   ],
   nextStep: { slug: "tip-calculator", text: "Splitting a bill? Work out the tip and each share." },
-  related: ["tip-calculator", "unit-converter", "loan-calculator", "salary-converter"],
+  related: ["tip-calculator", "unit-converter", "loan-calculator", "salary-converter", "unit-price-comparison"],
 });

@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Which delimiters are supported?", answer: "Comma, tab, semicolon and pipe for JSON to CSV, and automatic delimiter detection when converting CSV or TSV back to JSON." },
   ],
   nextStep: { slug: "json-formatter", text: "Want to check the JSON first? Validate and format it." },
-  related: ["json-yaml-converter", "csv-to-markdown", "csv-delimiter-converter"],
+  related: ["json-yaml-converter", "csv-to-markdown", "csv-delimiter-converter", "excel-to-csv", "json-merge"],
 });
