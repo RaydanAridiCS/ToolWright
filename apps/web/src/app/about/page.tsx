@@ -31,6 +31,9 @@ export default function AboutPage() {
       <p>
         Modern browsers are powerful enough to do all of this work locally. Toolwright is a collection of {tools.length} tools built on that idea: <strong>do the work on your device, and make that verifiable</strong>.
       </p>
+      <p>
+        Some people write the name as two words, Tool Wright. Either way it is this website, a toolbox of online tools, and not a maker of hand tools.
+      </p>
 
       <h2>Principles</h2>
       <ul>
