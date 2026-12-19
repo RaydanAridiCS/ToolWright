@@ -55,7 +55,7 @@ The older fields keep their own rules (`name` up to 48 characters, `tagline` 20 
 ## Choosing the primary keyword
 
 1. Write down what a person would type to get this job done ("compress pdf", not "PDF size optimization utility").
-2. Check [keyword-map.md](keyword-map.md) so you do not pick a query another tool already owns. A test fails if two tools share a primary keyword, or if one tool lists another's primary as a secondary query.
+2. Check [keyword-map.md](keyword-map.md) so you do not pick a query another tool already owns. A ✓ there marks a phrase people really searched; every other phrase is an idea. To mark one, add it to `REAL_SEARCHES` in the data file, without any figures. A test fails if two tools share a primary keyword, or if one tool lists another's primary as a secondary query.
 3. When two tools overlap, one owns the query and the other links to it. Today: Compress PDF owns "compress pdf" and links to Split PDF and Merge PDF; PDF to Images owns "pdf to jpg", Images to PDF owns "jpg to pdf"; Subnet Calculator owns "subnet calculator"; Time Zone Converter owns "time zone converter" and Meeting Planner owns "meeting planner".
 4. Prefer improving titles and copy to renaming a slug (see below).
 

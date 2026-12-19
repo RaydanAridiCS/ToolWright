@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { getImagePair, getPdfSizePair, getTool, IMAGE_PAIRS, PDF_SIZE_PAIRS, tools } from "../src";
-import { KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP, SERP_CLUSTERS } from "../src/seo/keyword-map";
+import { isRealSearch, KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP, REAL_SEARCHES, SERP_CLUSTERS } from "../src/seo/keyword-map";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const TIERS = ["low", "medium", "high", "very-high"];
@@ -64,6 +64,14 @@ describe("keyword map", () => {
         expect(owner.has(s) ? `${s} is the primary query of ${owner.get(s)}` : "ok", id).toBe("ok");
       }
     }
+  });
+
+  it("marks real searches once each, and only phrases the map uses", () => {
+    expect(new Set(REAL_SEARCHES).size).toBe(REAL_SEARCHES.length);
+    const used = new Set([KEYWORD_MAP, PAIR_KEYWORD_MAP, PDF_SIZE_KEYWORD_MAP].flatMap((m) => Object.values(m)).flatMap((e) => [e.primary, ...e.secondary]));
+    for (const phrase of REAL_SEARCHES) expect(used.has(phrase), `${phrase} is not in the map`).toBe(true);
+    expect(isRealSearch("gif maker")).toBe(true);
+    expect(isRealSearch("a phrase nobody typed")).toBe(false);
   });
 
   it("states that the numbers are estimates", () => {
