@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertCase, countText, decorateLines, findReplace, processLines, reverseText, slugify, splitWords, wordFrequency, cleanWhitespace } from "../src/text";
+import { compareToLimit, convertCase, countText, decorateLines, findReplace, processLines, reverseText, slugify, splitWords, wordFrequency, cleanWhitespace } from "../src/text";
 
 describe("splitWords", () => {
   it("splits camelCase, snake_case, kebab-case and spaces", () => {
@@ -64,6 +64,18 @@ describe("countText", () => {
     const stats = countText("héllo 👋");
     expect(stats.characters).toBe(7);
     expect(stats.bytes).toBe(11);
+  });
+});
+
+describe("compareToLimit", () => {
+  it("says how many are left, or over as a negative number", () => {
+    expect(compareToLimit(3, "5")).toEqual({ limit: 5, left: 2 });
+    expect(compareToLimit(5, " 5 ")).toEqual({ limit: 5, left: 0 });
+    expect(compareToLimit(8, "5")).toEqual({ limit: 5, left: -3 });
+  });
+  it("needs a whole number of 1 or more", () => {
+    expect(compareToLimit(3, " ")).toBeNull();
+    for (const typed of ["0", "-5", "2.5", "five", "1e999"]) expect(compareToLimit(3, typed)).toBe("invalid");
   });
 });
 

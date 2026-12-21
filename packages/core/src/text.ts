@@ -129,6 +129,18 @@ export function countText(input: string): TextStats {
   };
 }
 
+export type LimitUnit = "words" | "characters";
+
+/**
+ * How far a count is from a limit somebody typed. `left` is negative when the text is over it.
+ * Null when nothing was typed, "invalid" for anything that is not a whole number of 1 or more.
+ */
+export function compareToLimit(count: number, typed: string): { limit: number; left: number } | "invalid" | null {
+  if (typed.trim() === "") return null;
+  const limit = Number(typed);
+  return Number.isSafeInteger(limit) && limit >= 1 ? { limit, left: limit - count } : "invalid";
+}
+
 export interface LineOptions {
   sort?: "none" | "asc" | "desc" | "length" | "natural" | "random";
   dedupe?: boolean;

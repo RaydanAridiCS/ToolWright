@@ -21,7 +21,7 @@ export default defineTool({
     { label: "Counts", text: "Words, characters, characters without spaces, sentences, paragraphs, lines and size in UTF-8 bytes. Counts update on every keystroke." },
     { label: "Rules", text: "Words split on whitespace, so Chinese or Japanese text with no spaces counts as one word per run. Characters count code points, so a simple emoji is one, but a flag or a skin-tone emoji is two and a family emoji is seven. A sentence ends at . ! or ?, so Dr. Smith counts as two." },
     { label: "Times", text: "Reading time uses 230 words a minute and speaking time 130." },
-    { label: "Share link", text: "Your text goes into the page address when short enough, so a shared link carries it." },
+    { label: "Share link", text: "Your text goes into the page address when short enough, so a shared link carries it. The limit does not." },
   ],
   uses: [
     "Check an essay against a word limit.",
@@ -29,7 +29,7 @@ export default defineTool({
     "Estimate the reading time of an article.",
     "Count the words in a transcript.",
   ],
-  howTo: ["Paste or type your text into the box.", "Read the live statistics underneath.", "Use the word frequency tool to see which words you repeat most."],
+  howTo: ["Paste or type your text into the box, or open a .txt or .md file.", "Read the live statistics underneath. Copy counts copies them as plain lines.", "Working to a limit? Type it under Limit to see how many words or characters are left or over.", "Use the word frequency tool to see which words you repeat most."],
   faq: [
     { question: "How is reading time calculated?", answer: "Reading time assumes an average adult pace of 230 words per minute; speaking time assumes 130 words per minute." },
     { question: "Does it count emoji and accented letters correctly?", answer: "Mostly. Characters are counted as Unicode code points, not as what you see on screen. A simple emoji and a letter such as é count as one, but a flag or a skin-tone emoji counts as two, a family emoji as seven, and an accent typed as a separate combining mark adds one. The byte count shows the UTF-8 size." },

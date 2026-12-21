@@ -68,6 +68,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 - **Search** forgives typing mistakes and filler words, and also finds guides and unit conversion pages. The list of tools loads when search is opened, not on every page: the JavaScript that every page loads went from 319.9 to 173.9 KB compressed, the new problem report included.
 - **Catalogue numbers.** Every tool has a fixed number that does not change when tools are added. Audio and video, and Security, are new drawers.
 
+### Improved: Word & Character Counter
+
+- Paste, a sample text and Open file for .txt and .md files.
+- **Copy counts** copies the nine numbers as plain lines, the same as on the page.
+- **Limit.** Type a number of words or characters and see how many are left or over.
+
 ### Improved: working offline
 
 - Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.
