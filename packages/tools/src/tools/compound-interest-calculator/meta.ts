@@ -20,7 +20,7 @@ export default defineTool({
   faq: [
     { question: "What is compound interest?", answer: "Interest earned on the original amount and on the interest already added. Growth speeds up over time because each period's interest is earned on a bigger balance." },
     { question: "Does the calculator include taxes, fees or inflation?", answer: "No. It uses the rate you enter and nothing else, so real returns will be lower after fees, taxes and inflation. Treat the result as an illustration, not advice." },
-    { question: "Is my data stored?", answer: "No. The numbers are calculated in your browser and are not sent or saved." },
+    { question: "Is my data stored?", answer: "No. The numbers are calculated in your browser and are not sent or saved. Only the currency you choose is remembered, in this browser." },
   ],
   nextStep: { slug: "loan-calculator", text: "Borrowing instead of saving? Work out a loan's monthly payment." },
   related: ["loan-calculator", "percentage-calculator", "mortgage-affordability-calculator", "tip-calculator"],

@@ -4,10 +4,12 @@ import { useMemo } from "react";
 import { Alert, Field, Panel, ScrollArea, Select, Stat, StatGrid, useShareableState, ResultSlab } from "@toolwright/ui";
 import { compoundInterest } from "@toolwright/core/calc";
 import { NumberField, num } from "../../shared/number-field";
+import { CurrencyField, Money, useCurrency } from "../../shared/currency";
 import { formatMoney } from "../../shared/format";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ principal: "10000", rate: "7", years: "20", contribution: "250", compounds: "12" });
+  const { state, setState } = useShareableState({ principal: "10000", rate: "7", years: "20", contribution: "250", compounds: "12", currency: "USD" });
+  const { currency, symbol, choose } = useCurrency(state.currency, (code) => setState((s) => ({ ...s, currency: code })));
   const set = (key: keyof typeof state) => (value: string) => setState((s) => ({ ...s, [key]: value }));
 
   const result = useMemo(() => {
@@ -23,9 +25,9 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <NumberField label="Initial deposit" suffix="$" value={state.principal} onChange={set("principal")} min={0} />
-        <NumberField label="Contribution per period" suffix="$" value={state.contribution} onChange={set("contribution")} min={0} />
+      <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField label="Initial deposit" suffix={symbol} value={state.principal} onChange={set("principal")} min={0} />
+        <NumberField label="Contribution per period" suffix={symbol} value={state.contribution} onChange={set("contribution")} min={0} />
         <NumberField label="Annual rate" suffix="%" value={state.rate} onChange={set("rate")} min={0} />
         <NumberField label="Years" value={state.years} onChange={set("years")} min={1} max={100} />
         <Field label="Compounding (and contributions)">
@@ -39,16 +41,17 @@ export default function Tool() {
             </Select>
           )}
         </Field>
+        <CurrencyField currency={currency} choose={choose} />
       </div>
 
       {!result ? <Alert tone="warning">Enter valid numbers (term between 1 and 100 years).</Alert> : null}
 
       {result ? (
         <>
-          <ResultSlab label="Future value" value={formatMoney(result.finalBalance)} valueTestId="future-value" />
-          <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
-            <Stat label="Total contributed" value={formatMoney(result.totalContributions)} />
-            <Stat label="Interest earned" value={formatMoney(result.totalInterest)} />
+          <ResultSlab label="Future value" value={<Money value={result.finalBalance} currency={currency} />} valueTestId="future-value" />
+          <StatGrid className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3">
+            <Stat label="Total contributed" value={<Money value={result.totalContributions} currency={currency} />} />
+            <Stat label="Interest earned" value={<Money value={result.totalInterest} currency={currency} />} />
             <Stat label="Growth" value={`${result.totalContributions > 0 ? ((result.totalInterest / result.totalContributions) * 100).toFixed(0) : 0}%`} />
           </StatGrid>
           <Panel title="Year by year">
@@ -66,12 +69,12 @@ export default function Tool() {
                   {result.byYear.map((y) => (
                     <tr key={y.year}>
                       <td className="px-4 py-1.5 text-left">{y.year}</td>
-                      <td className="px-4 py-1.5">{formatMoney(y.contributions)}</td>
-                      <td className="px-4 py-1.5">{formatMoney(y.interest)}</td>
+                      <td className="px-4 py-1.5">{formatMoney(y.contributions, currency)}</td>
+                      <td className="px-4 py-1.5">{formatMoney(y.interest, currency)}</td>
                       <td className="px-4 py-1.5 text-left">
                         <div className="flex items-center gap-2">
                           <span className="h-2 bg-primary" style={{ width: `${Math.max(2, (y.balance / max) * 60)}%` }} />
-                          {formatMoney(y.balance)}
+                          {formatMoney(y.balance, currency)}
                         </div>
                       </td>
                     </tr>

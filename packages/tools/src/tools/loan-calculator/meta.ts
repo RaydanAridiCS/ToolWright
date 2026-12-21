@@ -21,7 +21,7 @@ export default defineTool({
     { label: "Inputs", text: "Loan amount, annual rate, term in years and payments per year (12, 26, 52, 4 or 1). A fractional term is rounded to a whole number of payments, and a 0% rate is supported." },
     { label: "Model", text: "Equal payments at a fixed rate, with the annual rate divided by the payments per year. Extra payments, fees, taxes and insurance are not modelled." },
     { label: "Results", text: "Payment per period, total interest, total paid and number of payments, with a yearly or every-payment schedule that can be saved as CSV." },
-    { label: "Currency", text: "Amounts are shown in US dollars only." },
+    { label: "Currency", text: "Shown in the currency you choose. That changes the symbol and the decimals, and converts nothing. This browser remembers the choice for all the money calculators." },
   ],
   uses: [
     "Estimate the monthly payment on a car or personal loan.",

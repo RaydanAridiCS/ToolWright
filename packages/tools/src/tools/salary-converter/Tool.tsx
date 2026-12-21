@@ -4,10 +4,12 @@ import { useMemo } from "react";
 import { Alert, Badge, Field, ResultSlab, Select, useShareableState } from "@toolwright/ui";
 import { PAY_PERIODS, PERIOD_LABELS, convertPay, type PayPeriod } from "@toolwright/core/salary-converter";
 import { NumberField, num } from "../../shared/number-field";
+import { CurrencyField, Money, useCurrency } from "../../shared/currency";
 import { formatMoney } from "../../shared/format";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ amount: "25", period: "hourly" as PayPeriod, hours: "40", days: "5", weeks: "52" });
+  const { state, setState } = useShareableState({ amount: "25", period: "hourly" as PayPeriod, hours: "40", days: "5", weeks: "52", currency: "USD" });
+  const { currency, symbol, choose } = useCurrency(state.currency, (code) => setState((s) => ({ ...s, currency: code })));
   const set = (key: keyof typeof state) => (value: string) => setState((s) => ({ ...s, [key]: value }));
 
   const outcome = useMemo(() => {
@@ -23,8 +25,8 @@ export default function Tool() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <NumberField label="Pay before tax" suffix="$" value={state.amount} onChange={set("amount")} min={0} className="lg:col-span-1" />
+      <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NumberField label="Pay before tax" suffix={symbol} value={state.amount} onChange={set("amount")} min={0} />
         <Field label="Paid">
           {(id) => (
             <Select id={id} value={state.period} onChange={(e) => set("period")(e.target.value)}>
@@ -39,13 +41,14 @@ export default function Tool() {
         <NumberField label="Hours per week" value={state.hours} onChange={set("hours")} min={1} max={168} />
         <NumberField label="Days per week" value={state.days} onChange={set("days")} min={1} max={7} />
         <NumberField label="Paid weeks per year" value={state.weeks} onChange={set("weeks")} min={1} max={52} hint="Use 50 for two unpaid weeks." />
+        <CurrencyField currency={currency} choose={choose} />
       </div>
 
       {"error" in outcome ? <Alert tone="warning">{outcome.error}</Alert> : null}
 
       {table ? (
         <>
-          <ResultSlab label={`${PERIOD_LABELS[headline]} pay`} value={formatMoney(table[headline])} valueTestId="headline-pay" />
+          <ResultSlab label={`${PERIOD_LABELS[headline]} pay`} value={<Money value={table[headline]} currency={currency} />} valueTestId="headline-pay" />
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-sm">
               <caption className="sr-only">The same pay in every period</caption>
@@ -67,7 +70,7 @@ export default function Tool() {
                       {p === state.period ? <Badge className="ml-2 border-marker-foreground align-middle text-marker-foreground">You entered</Badge> : null}
                     </th>
                     <td className="px-4 py-2 text-right font-mono tabular-nums" data-testid={`pay-${p}`}>
-                      {formatMoney(table[p])}
+                      {formatMoney(table[p], currency)}
                     </td>
                   </tr>
                 ))}

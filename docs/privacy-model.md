@@ -95,6 +95,7 @@ The list is in code (`apps/web/src/lib/stored-data.ts`). `/your-data`, `/privacy
 | --- | --- |
 | localStorage `tw-theme` | Light / dark / system |
 | localStorage `tw-favorites`, `tw-recents` | Starred and recently used tools |
+| localStorage `tw-currency` | Currency chosen in a money calculator, a three-letter code shared by the five of them |
 | localStorage `tw-token` | Random anonymous code for the request board (created on first use) |
 | localStorage `tw-invoice-draft` | Opt-in invoice draft in Invoice Generator (off by default, removable with "Delete saved data") |
 | Cache Storage, names starting with `toolwright-` | Opened tool pages and site files for offline use, written by the service worker |

@@ -3,11 +3,14 @@
 import { useMemo, useState } from "react";
 import { Alert, Button, DownloadButton, Field, Panel, ScrollArea, Select, Stat, StatGrid, useShareableState, ResultSlab } from "@toolwright/ui";
 import { loanPayment } from "@toolwright/core/calc";
+import { currencyDecimals } from "@toolwright/core/currency";
 import { NumberField, num } from "../../shared/number-field";
+import { CurrencyField, Money, useCurrency } from "../../shared/currency";
 import { formatMoney } from "../../shared/format";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ amount: "250000", rate: "6.5", years: "30", frequency: "12" });
+  const { state, setState } = useShareableState({ amount: "250000", rate: "6.5", years: "30", frequency: "12", currency: "USD" });
+  const { currency, symbol, choose } = useCurrency(state.currency, (code) => setState((s) => ({ ...s, currency: code })));
   const set = (key: keyof typeof state) => (value: string) => setState((s) => ({ ...s, [key]: value }));
   const [showAll, setShowAll] = useState(false);
 
@@ -37,13 +40,14 @@ export default function Tool() {
     return rows;
   }, [result, perYear]);
 
-  const csv = result ? ["Period,Payment,Principal,Interest,Balance", ...result.schedule.map((p) => [p.period, p.payment.toFixed(2), p.principal.toFixed(2), p.interest.toFixed(2), p.balance.toFixed(2)].join(","))].join("\n") : "";
+  const decimals = currencyDecimals(currency);
+  const csv = result ? ["Period,Payment,Principal,Interest,Balance", ...result.schedule.map((p) => [p.period, ...[p.payment, p.principal, p.interest, p.balance].map((n) => n.toFixed(decimals))].join(","))].join("\n") : "";
   const interestShare = result ? (result.totalInterest / result.totalPaid) * 100 : 0;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <NumberField label="Loan amount" suffix="$" value={state.amount} onChange={set("amount")} min={0} />
+        <NumberField label="Loan amount" suffix={symbol} value={state.amount} onChange={set("amount")} min={0} />
         <NumberField label="Annual interest rate" suffix="%" value={state.rate} onChange={set("rate")} min={0} />
         <NumberField label="Term" suffix="years" value={state.years} onChange={set("years")} min={0} />
         <Field label="Payments per year">
@@ -57,16 +61,17 @@ export default function Tool() {
             </Select>
           )}
         </Field>
+        <CurrencyField currency={currency} choose={choose} className="sm:col-span-2" />
       </div>
 
       {!result ? <Alert tone="warning">Enter a positive loan amount, interest rate and term.</Alert> : null}
 
       {result ? (
         <>
-          <ResultSlab label="Payment per period" value={formatMoney(result.payment)} valueTestId="payment" />
-          <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
-            <Stat label="Total interest" value={formatMoney(result.totalInterest)} />
-            <Stat label="Total paid" value={formatMoney(result.totalPaid)} />
+          <ResultSlab label="Payment per period" value={<Money value={result.payment} currency={currency} />} valueTestId="payment" />
+          <StatGrid className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3">
+            <Stat label="Total interest" value={<Money value={result.totalInterest} currency={currency} />} />
+            <Stat label="Total paid" value={<Money value={result.totalPaid} currency={currency} />} />
             <Stat label="Number of payments" value={result.schedule.length} />
           </StatGrid>
           <div role="img" aria-label={`Interest is ${interestShare.toFixed(0)} percent of everything you pay`} className="flex h-3 border border-foreground bg-card">
@@ -103,9 +108,9 @@ export default function Tool() {
                   {(showAll ? result.schedule.map((p) => ({ label: p.period, principal: p.principal, interest: p.interest, balance: p.balance })) : yearly.map((y) => ({ label: y.year, principal: y.principal, interest: y.interest, balance: y.balance }))).map((r) => (
                     <tr key={r.label}>
                       <td className="px-4 py-1.5 text-left">{r.label}</td>
-                      <td className="px-4 py-1.5">{formatMoney(r.principal)}</td>
-                      <td className="px-4 py-1.5">{formatMoney(r.interest)}</td>
-                      <td className="px-4 py-1.5">{formatMoney(r.balance)}</td>
+                      <td className="px-4 py-1.5">{formatMoney(r.principal, currency)}</td>
+                      <td className="px-4 py-1.5">{formatMoney(r.interest, currency)}</td>
+                      <td className="px-4 py-1.5">{formatMoney(r.balance, currency)}</td>
                     </tr>
                   ))}
                 </tbody>

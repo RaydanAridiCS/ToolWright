@@ -10,7 +10,7 @@ const ROOT = join(import.meta.dirname, "../../..");
 const KNOWN = new Set(["json-formatter", "merge-pdf", "word-counter"]);
 const CODE = "made-up-code_0123456789";
 const invoice = JSON.parse(serializeInvoiceJson({ ...createDefaultInvoice("2026-01-31"), notes: "Invented customer" })) as NonNullable<Values["invoiceDraft"]>;
-const ALL: Required<Values> = { theme: "dark", favorites: ["merge-pdf", "json-formatter"], recents: ["word-counter"], boardCode: CODE, invoiceDraft: invoice };
+const ALL: Required<Values> = { theme: "dark", favorites: ["merge-pdf", "json-formatter"], recents: ["word-counter"], currency: "KWD", boardCode: CODE, invoiceDraft: invoice };
 
 const items = (file: DataFile) => {
   if (!file.ok) throw new Error(file.message);
@@ -47,6 +47,7 @@ describe("the list of stored items is complete", () => {
     "apps/web/src/components/theme-toggle.tsx": ["theme"],
     "apps/web/src/lib/local-list.ts": ["favorites", "recents"],
     "apps/web/src/lib/request-client.ts": ["boardCode"],
+    "packages/tools/src/shared/currency.tsx": ["currency"],
     "packages/tools/src/tools/invoice-generator/Tool.tsx": ["invoiceDraft"],
     "apps/web/public/sw.js": ["offline"],
     "packages/tools/src/shared/ocr-client.ts": ["languages"],
@@ -68,7 +69,7 @@ describe("the list of stored items is complete", () => {
       for (const [, key] of code.matchAll(/_KEY\s*=\s*"([^"]+)"/g)) expect(keys, rel).toContain(key);
       for (const [, key] of code.matchAll(/etItem\(\s*["'`]([^"'`$]+)["'`]/g)) expect(keys, rel).toContain(key);
     }
-    expect(keys).toEqual([THEME_KEY, FAVORITES_KEY, RECENTS_KEY, "tw-token", "tw-invoice-draft"]);
+    expect(keys).toEqual([THEME_KEY, FAVORITES_KEY, RECENTS_KEY, "tw-currency", "tw-token", "tw-invoice-draft"]);
     const worker = sources.find(({ rel }) => rel.endsWith("sw.js"))!.code;
     for (const [, name] of worker.matchAll(/_CACHE = `([^`]+)`/g)) expect(name!.startsWith(FILES_ITEMS[0]!.key)).toBe(true);
   });
@@ -88,6 +89,7 @@ describe("stored values", () => {
 
   it("says when something stored is not in the expected form", () => {
     expect(parseStored("theme", "sepia")).toBeNull();
+    expect(parseStored("currency", "XXX")).toBeNull();
     expect(parseStored("favorites", "{not json")).toBeNull();
     expect(parseStored("favorites", '[1,2]')).toBeNull();
     expect(parseStored("boardCode", "<script>")).toBeNull();
@@ -125,6 +127,7 @@ describe("the file", () => {
       ["favorites", "MARKER"],
       ["favorites", Array(1001).fill("merge-pdf")],
       ["recents", [{ MARKER: 1 }]],
+      ["currency", "MARKER"],
       ["boardCode", "MARKER; drop"],
       ["invoiceDraft", { schema: "toolwright-invoice-v1", data: { notes: "MARKER" } }],
       ["invoiceDraft", { ...invoice, data: { ...invoice.data, notes: "MARKER".repeat(1000) } }],
@@ -166,6 +169,7 @@ describe("combine", () => {
     expect(combine(here, { ...ALL, recents: ["x", "a", "y"] }, "add")).toEqual({
       favorites: ["word-counter", "merge-pdf", "json-formatter"],
       recents: ["a", "b", "c", "d", "e", "f", "g", "x"],
+      currency: "KWD",
       boardCode: CODE,
       invoiceDraft: invoice,
     });

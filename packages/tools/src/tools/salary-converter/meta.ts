@@ -21,7 +21,7 @@ export default defineTool({
     { label: "Periods", text: "Hourly, daily, weekly, every 2 weeks, twice a month, monthly, quarterly and yearly." },
     { label: "Assumptions", text: "Starts at 40 hours a week, 5 days a week and 52 paid weeks a year, and each can be changed." },
     { label: "Factors", text: "Twice a month counts as 24 pay periods a year, monthly as 12 and quarterly as 4. Every 2 weeks is the paid weeks divided by 2." },
-    { label: "Before tax", text: "Figures are before tax and shown in US dollars with two decimals. No tax or deductions are calculated." },
+    { label: "Before tax", text: "Figures are before tax, in the currency you choose. Choosing another one changes the symbol and the decimals, and converts nothing. No tax or deductions are calculated." },
   ],
   uses: [
     "Turn an hourly rate into a yearly salary.",

@@ -27,6 +27,7 @@ function amountOf(id: ValueId, values: Values): string {
   const value = values[id];
   if (value === undefined) return "Stored, but this page cannot read it";
   if (id === "theme") return THEMES[value as keyof typeof THEMES];
+  if (id === "currency") return String(value);
   if (id === "boardCode") return "1 code";
   if (id === "invoiceDraft") return "1 draft";
   return count((value as readonly string[]).length, "tool");

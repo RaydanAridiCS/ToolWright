@@ -74,6 +74,11 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 - **Copy counts** copies the nine numbers as plain lines, the same as on the page.
 - **Limit.** Type a number of words or characters and see how many are left or over.
 
+### Improved: choose the currency in the money calculators
+
+- Compound interest, loan, mortgage affordability, salary and tip show amounts in one of 35 currencies, with the right number of decimals: none for the Japanese yen, three for the Kuwaiti dinar. Nothing is converted.
+- The choice is kept for all five in your browser, is listed on the page Your data, and goes along in a shared link.
+
 ### Improved: working offline
 
 - Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.

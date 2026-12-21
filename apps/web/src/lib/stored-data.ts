@@ -1,3 +1,4 @@
+import { CURRENCY_CODES } from "@toolwright/core/currency";
 import { z } from "zod";
 
 /**
@@ -31,6 +32,7 @@ export const VALUE_SCHEMAS = {
   theme: z.enum(["light", "dark", "system"]),
   favorites: toolList,
   recents: toolList,
+  currency: z.enum(CURRENCY_CODES),
   boardCode: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
   invoiceDraft,
 } as const;
@@ -67,6 +69,7 @@ export const VALUE_ITEMS: readonly ValueItem[] = [
   { id: "theme", key: "tw-theme", format: "text", name: "Theme", purpose: "Your choice of light, dark or the same as your system." },
   { id: "favorites", key: "tw-favorites", format: "json", name: "Favorite tools", purpose: "The tools you marked as favorites." },
   { id: "recents", key: "tw-recents", format: "json", name: "Recently used tools", purpose: "The last tools you opened, 8 at most." },
+  { id: "currency", key: "tw-currency", format: "text", name: "Currency", purpose: "The currency you chose in a money calculator, so that the others start with it." },
   {
     id: "boardCode",
     key: "tw-token",
@@ -177,7 +180,7 @@ export function readDataFile(content: string, knownTools: ReadonlySet<string>): 
 export function combine(current: Values, incoming: Values, mode: "add" | "replace"): Values {
   if (mode === "replace") return { ...incoming };
   const result: Values = {};
-  for (const id of ["theme", "boardCode", "invoiceDraft"] as const) {
+  for (const id of ["theme", "currency", "boardCode", "invoiceDraft"] as const) {
     if (incoming[id] !== undefined && current[id] === undefined) Object.assign(result, { [id]: incoming[id] });
   }
   for (const id of ["favorites", "recents"] as const) {

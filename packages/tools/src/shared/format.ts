@@ -1,6 +1,8 @@
 /** Small formatting helpers shared by tool UIs. */
 import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "@toolwright/core/out-of-memory";
 
+export { formatMoney } from "@toolwright/core/currency";
+
 export const formatInt = (n: number) => n.toLocaleString("en-US");
 
 export function formatMinutes(minutes: number): string {
@@ -9,10 +11,6 @@ export function formatMinutes(minutes: number): string {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
   return m > 0 ? `${m} min${s ? ` ${s} sec` : ""}` : `${s} sec`;
-}
-
-export function formatMoney(value: number, currency = "USD"): string {
-  return value.toLocaleString("en-US", { style: "currency", currency });
 }
 
 export function formatPercent(value: number, digits = 2): string {

@@ -26,7 +26,7 @@ export interface StoredValues {
 }
 
 export function readValues(): StoredValues {
-  const raw: StoredValues["raw"] = { theme: null, favorites: null, recents: null, boardCode: null, invoiceDraft: null };
+  const raw: StoredValues["raw"] = { theme: null, favorites: null, recents: null, currency: null, boardCode: null, invoiceDraft: null };
   const values: Values = {};
   try {
     for (const { id, key } of VALUE_ITEMS) {

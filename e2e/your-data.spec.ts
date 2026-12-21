@@ -10,6 +10,7 @@ const VALUES: Record<string, string> = {
   "tw-theme": "dark",
   "tw-favorites": '["merge-pdf","json-formatter"]',
   "tw-recents": '["word-counter"]',
+  "tw-currency": "EUR",
   "tw-token": CODE,
   "tw-invoice-draft": DRAFT,
 };
@@ -17,7 +18,7 @@ const VALUES: Record<string, string> = {
 const row = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
 const localValues = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
 
-/** Everything the site can store: the five values, and a language file the way the text recognition engine keeps it. */
+/** Everything the site can store: the six values, and a language file the way the text recognition engine keeps it. */
 async function fill(page: Page) {
   await page.evaluate(async (values) => {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
@@ -127,14 +128,14 @@ test.describe("your data in this browser", () => {
 
     await expect(row(page, "Pages saved for offline use")).toContainText(/\d+ pages?, \d+ files/);
     await expect(row(page, "Text recognition languages")).toContainText("1 file, 1.9 MB");
-    for (const name of ["Theme", "Favorite tools", "Recently used tools", "Request board code", "Invoice draft", "Pages saved for offline use", "Text recognition languages"]) {
+    for (const name of ["Theme", "Favorite tools", "Recently used tools", "Currency", "Request board code", "Invoice draft", "Pages saved for offline use", "Text recognition languages"]) {
       await row(page, name).getByRole("button", { name: `Delete ${name}` }).click();
       await expect(row(page, name), name).toContainText("Deleted");
       await expect(row(page, name).getByRole("button", { name: /^Undo/ }), name).toBeFocused();
     }
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     expect(await everythingStored(page)).toEqual({ local: 0, session: 0, databases: [], languages: [], caches: [], files: [] });
-    for (const name of ["Text recognition languages", "Pages saved for offline use", "Invoice draft", "Request board code", "Recently used tools", "Favorite tools", "Theme"]) {
+    for (const name of ["Text recognition languages", "Pages saved for offline use", "Invoice draft", "Request board code", "Currency", "Recently used tools", "Favorite tools", "Theme"]) {
       await row(page, name).getByRole("button", { name: /^Undo/ }).press("Enter");
       await expect(row(page, name).getByRole("button", { name: `Delete ${name}` }), name).toBeFocused();
     }
@@ -158,7 +159,7 @@ test.describe("your data in this browser", () => {
     await expect(keep).toBeFocused();
     await keep.click();
     await expect(start).toBeFocused();
-    expect((await everythingStored(page)).local).toBe(5);
+    expect((await everythingStored(page)).local).toBe(Object.keys(VALUES).length);
     await start.click();
     await page.getByRole("button", { name: "Yes, delete it all" }).click();
     await expect(page.getByText(/^Everything on the list was deleted/)).toBeFocused();
@@ -272,7 +273,7 @@ test.describe("your data in this browser", () => {
   test("the page lists exactly what the privacy page lists", async ({ page }) => {
     await page.goto("/your-data");
     const names = page.getByRole("main").getByRole("list").first().getByRole("heading", { level: 3 });
-    await expect(names).toHaveCount(7);
+    await expect(names).toHaveCount(8);
     const here = await names.allTextContents();
     await page.goto("/privacy");
     expect(await page.getByTestId("stored-items").locator("strong").allTextContents()).toEqual(here.map((name) => `${name}.`));
