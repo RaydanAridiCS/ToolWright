@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, DownloadButton, FileDropzone, FileListItem, Panel, SegmentedControl, Textarea, formatFileSize } from "@toolwright/ui";
 import { base64ToBytes } from "@toolwright/core/encoding";
 import { detectImageKind } from "@toolwright/core/image-meta";
@@ -8,6 +8,7 @@ import { blobToDataUrl } from "../../shared/image";
 import { ResultRow } from "../../shared/result-row";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 type Mode = "encode" | "decode";
 
@@ -17,6 +18,12 @@ export default function Tool() {
   const [dataUrl, setDataUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const carried = useTextHandoff("image-to-base64");
+  useEffect(() => {
+    if (!carried) return;
+    setMode("decode");
+    setInput(carried.text);
+  }, [carried]);
   const handoff = useImageHandoff(([incoming]) => {
     if (!incoming) return;
     setMode("encode");

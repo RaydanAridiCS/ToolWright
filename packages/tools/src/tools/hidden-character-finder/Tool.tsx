@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, CopyButton, DownloadButton, Panel, ResultSlab, Textarea, Toggle, useDebounced } from "@toolwright/ui";
 import { HIDDEN_GROUPS, cleanHiddenCharacters, scanHiddenCharacters, type HiddenGroup } from "@toolwright/core/hidden-character-finder";
 import { formatInt, pluralize } from "../../shared/format";
 import { hiddenMark } from "../../shared/hidden-mark";
 import { MarkedText } from "../../shared/marked-text";
 import { TextSource } from "../../shared/text-source";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const tags = (message: string) => Array.from(message, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("");
 
@@ -18,6 +19,10 @@ const SAMPLE = [
 
 export default function Tool() {
   const [text, setText] = useState("");
+  const carried = useTextHandoff("hidden-character-finder");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
   const [skipped, setSkipped] = useState<ReadonlySet<HiddenGroup>>(new Set());
   const [alsoLeftAlone, setAlsoLeftAlone] = useState(false);
   const input = useDebounced(text, 150);

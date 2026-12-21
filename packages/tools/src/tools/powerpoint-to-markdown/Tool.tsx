@@ -6,6 +6,7 @@ import { PPTX_MAX_MB, slidesToMarkdown, type PptxMarkdownOptions } from "@toolwr
 import { readPptx, type PptxReadResult } from "../../shared/pptx-reader";
 import { TOKENIZER_NOTE, useTokenCounts } from "../../shared/token-savings";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 
 const TOGGLES: { key: keyof PptxMarkdownOptions; label: string; hint: string }[] = [
   { key: "slideNumbers", label: "Slide numbers in headings", hint: "Writes \"## Slide 3: Title\" so you can refer to slides by number." },
@@ -37,6 +38,8 @@ export default function Tool() {
       if (opened.current === id) setBusy(false);
     }
   }
+
+  useIncomingFileHandoff(([first]) => { if (first) void open(first); });
 
   function clear() { opened.current++; setFile(null); setDeck(null); setError(null); setBusy(false); }
 

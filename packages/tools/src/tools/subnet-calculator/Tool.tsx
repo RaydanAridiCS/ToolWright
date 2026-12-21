@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, CopyButton, Field, Input, Panel, ResultSlab, ScrollArea, SegmentedControl, Select, Stat, StatGrid, Textarea } from "@toolwright/ui";
 import {
   SUBNET_LIMITS,
@@ -20,8 +20,10 @@ import {
   type Ip,
   type Network,
 } from "@toolwright/core/subnet-calculator";
+import { readIpRange } from "@toolwright/core/text-kinds";
 import { ResultRow } from "../../shared/result-row";
 import { errorMessage, formatInt } from "../../shared/format";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 type Mode = "network" | "split" | "range" | "contains" | "merge";
 type SplitBy = "prefix" | "count" | "hosts";
@@ -51,8 +53,8 @@ function addressPart(text: string): Ip {
   return parseIp(slash === -1 ? text : text.slice(0, slash));
 }
 
-function NetworkMode() {
-  const [text, setText] = useState("192.168.1.77/24");
+function NetworkMode({ initial = "192.168.1.77/24" }: { initial?: string }) {
+  const [text, setText] = useState(initial);
   const result = useMemo(() => attempt(() => ({ net: parseNetwork(text), details: describeIp(addressPart(text)) })), [text]);
   const info = result.value ? analyzeNetwork(result.value.net) : null;
   const details = result.value?.details;
@@ -174,9 +176,9 @@ function SplitMode() {
   );
 }
 
-function RangeMode() {
-  const [start, setStart] = useState("10.0.0.1");
-  const [end, setEnd] = useState("10.0.0.6");
+function RangeMode({ initial = { start: "10.0.0.1", end: "10.0.0.6" } }: { initial?: { start: string; end: string } }) {
+  const [start, setStart] = useState(initial.start);
+  const [end, setEnd] = useState(initial.end);
   const result = useMemo(() => attempt(() => rangeToNetworks(parseIp(start), parseIp(end))), [start, end]);
   const list = result.value ? result.value.map(formatCidr) : [];
   return (
@@ -325,12 +327,17 @@ function PrefixTable() {
 
 export default function Tool() {
   const [mode, setMode] = useState<Mode>("network");
+  const carried = useTextHandoff("subnet-calculator")?.text;
+  const range = carried ? readIpRange(carried) : null;
+  useEffect(() => {
+    if (carried && readIpRange(carried)) setMode("range");
+  }, [carried]);
   return (
     <div className="flex flex-col gap-6">
       <SegmentedControl<Mode> label="What do you want to do" value={mode} onValueChange={setMode} options={MODES} />
-      {mode === "network" ? <NetworkMode /> : null}
+      {mode === "network" ? <NetworkMode key={carried} initial={range ? undefined : carried?.trim()} /> : null}
       {mode === "split" ? <SplitMode /> : null}
-      {mode === "range" ? <RangeMode /> : null}
+      {mode === "range" ? <RangeMode initial={range ?? undefined} /> : null}
       {mode === "contains" ? <ContainsMode /> : null}
       {mode === "merge" ? <MergeMode /> : null}
       <Panel title="IPv4 prefix lengths">

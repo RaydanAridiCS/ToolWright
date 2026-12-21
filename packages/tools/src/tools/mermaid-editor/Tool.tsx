@@ -2,17 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Minus, Plus } from "lucide-react";
-import { Alert, Button, CopyButton, Field, Panel, Select, Textarea, downloadBlob, useDebounced, useShareableState } from "@toolwright/ui";
+import { Alert, Button, CopyButton, Field, Panel, Select, Textarea, downloadBlob, useDebounced } from "@toolwright/ui";
 import { checkDiagramText, DIAGRAM_SAMPLES, detectDiagram, diagramFileName, pngSize, standaloneSvg, svgSize } from "@toolwright/core/mermaid-tools";
 import { renderMermaid, type MermaidTheme } from "../../shared/mermaid-render";
 import { errorMessage } from "../../shared/format";
+import { useTextState } from "../../shared/use-text-handoff";
 
 type Background = "white" | "dark" | "transparent";
 const BACKGROUND: Record<Background, string | undefined> = { white: "#ffffff", dark: "#1b1a15", transparent: undefined };
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3] as const;
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ code: DIAGRAM_SAMPLES[0]!.code, theme: "default" as MermaidTheme, bg: "white" as Background });
+  const { state, setState } = useTextState("mermaid-editor", { code: DIAGRAM_SAMPLES[0]!.code, theme: "default" as MermaidTheme, bg: "white" as Background }, (handoff) => ({ code: handoff.text }));
   const { code, theme, bg } = state;
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

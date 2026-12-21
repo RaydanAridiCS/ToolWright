@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { checkLinks } from "@toolwright/core/link-signs";
 import { Alert, CopyButton, Panel, ResultSlab, useDebounced } from "@toolwright/ui";
 import { formatInt, pluralize } from "../../shared/format";
 import { LinkFindings } from "../../shared/link-findings";
 import { TextSource } from "../../shared/text-source";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `Your parcel is waiting. Pay the fee here: https://paypal.com.parcel-fee.example/login
 Or use http://www.example.com@203.0.113.7/invoice.pdf.exe
@@ -14,6 +15,10 @@ Copied from a chat: https://p\u0430ypal.example/ and https://example.org/out?url
 
 export default function Tool() {
   const [text, setText] = useState("");
+  const carried = useTextHandoff("suspicious-link-checker");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
   const input = useDebounced(text, 200);
   const { links, html, other, more } = useMemo(() => checkLinks(input), [input]);
   const marked = links.filter((l) => l.signs.length).length;

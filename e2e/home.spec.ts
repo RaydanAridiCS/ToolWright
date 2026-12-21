@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
+import { encodeWav } from "../packages/core/src/audio-trimmer";
+import { samplePptx } from "../packages/tools/tests/fixtures/pptx";
 import { trackRequests } from "./helpers";
 
 async function pdfWithPages(pages: number): Promise<Buffer> {
@@ -74,6 +76,31 @@ test.describe("home page", () => {
     expect(new URL(page.url()).hash).toBe("");
     expect(tracker.external(baseURL!)).toEqual([]);
     expect(tracker.all.filter((r) => r.method() !== "GET" && !r.url().includes("/_next/"))).toEqual([]);
+  });
+
+  test("a recording and a presentation are known by their content, without an ending, and open already loaded", async ({ page, baseURL }) => {
+    const tracker = trackRequests(page);
+    const intake = page.getByLabel("Drop or choose any file");
+    const first = page.getByRole("list", { name: "Suggested tools" }).getByRole("button").first();
+
+    await page.goto("/");
+    const tone = Float32Array.from({ length: 16_000 }, (_, i) => Math.sin(i / 6) * 0.4);
+    await intake.setInputFiles({ name: "recording", mimeType: "", buffer: Buffer.from(encodeWav([tone], 16_000, 16)) });
+    await expect(page.getByText("WAV AUDIO", { exact: true })).toBeVisible();
+    await expect(first).toContainText("Audio Trimmer");
+    await first.click();
+    await expect(page).toHaveURL(/\/tools\/audio-trimmer$/);
+    await expect(page.getByText("0:01.00 · 16,000 Hz · Mono")).toBeVisible({ timeout: 15_000 });
+
+    await page.goto("/");
+    await intake.setInputFiles({ name: "talk", mimeType: "", buffer: Buffer.from(samplePptx()) });
+    await expect(page.getByText("POWERPOINT PRESENTATION", { exact: true })).toBeVisible();
+    await expect(first).toContainText("PowerPoint to Markdown");
+    await first.click();
+    await expect(page).toHaveURL(/\/tools\/powerpoint-to-markdown$/);
+    await expect(page.getByRole("textbox", { name: "Markdown", exact: true })).toHaveValue(/## Slide 1/, { timeout: 15_000 });
+
+    expect(tracker.external(baseURL!)).toEqual([]);
   });
 
   test("typing into the drop box keeps the text, the focus and the box in place while the suggestions change", async ({ page }) => {

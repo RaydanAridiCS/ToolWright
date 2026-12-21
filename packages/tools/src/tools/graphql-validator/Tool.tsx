@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Alert, Badge, Field, Textarea, useShareableState } from "@toolwright/ui";
+import { Alert, Badge, Field, Textarea } from "@toolwright/ui";
 import { validateGraphqlQuery } from "@toolwright/core/graphql-validator";
+import { useTextState } from "../../shared/use-text-handoff";
 
 const SAMPLE_QUERY = `query GetUser($id: ID!) {
   user(id: $id) {
@@ -22,7 +23,7 @@ type User {
 }`;
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ query: "", schema: "" });
+  const { state, setState } = useTextState("graphql-validator", { query: "", schema: "" }, (handoff) => ({ query: handoff.text }));
 
   const result = useMemo(() => {
     if (!state.query.trim()) return null;

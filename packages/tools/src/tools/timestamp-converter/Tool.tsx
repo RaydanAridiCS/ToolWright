@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Field, Input, Panel, Select, useShareableState } from "@toolwright/ui";
+import { Alert, Badge, Button, Field, Input, Panel, Select } from "@toolwright/ui";
 import { describeDate, formatInZone, formatOffset, listTimeZones, parseTimestamp, parseWallClock, tzOffsetMinutes } from "@toolwright/core/time";
 import { ResultRow } from "../../shared/result-row";
+import { useTextState } from "../../shared/use-text-handoff";
 
 export default function Tool() {
-  const { state, setState } = useShareableState({ input: "", zone: "UTC", wall: "" });
+  const { state, setState } = useTextState("timestamp-converter", { input: "", zone: "UTC", wall: "" }, (handoff) => ({ input: handoff.text.trim() }));
   const set = (patch: Partial<typeof state>) => setState((s) => ({ ...s, ...patch }));
   const [now, setNow] = useState<number | null>(null);
   const zones = useMemo(() => listTimeZones(), []);

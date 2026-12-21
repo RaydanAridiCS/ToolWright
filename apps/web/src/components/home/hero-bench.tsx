@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, FileUp, Loader2, X } from "lucide-react";
 import { Alert, Badge, Button, Plate, StatusLine, Textarea, cn, formatFileSize } from "@toolwright/ui";
+import { sniffFileKind } from "@toolwright/core/file-signatures";
+import { readZipNames } from "@toolwright/core/file-type";
 import {
+  MAX_HANDOFF_BYTES,
   detectDroppedFiles,
   detectPastedText,
   textForTool,
@@ -27,11 +30,13 @@ const QUICK_STARTS = [
 /** How long typing has to stop before the suggestions change, so the list does not move on every key. */
 const TYPING_PAUSE_MS = 250;
 const MAX_INTAKE_FILES = 25;
-const MAX_HANDOFF_BYTES = 150 * 1024 * 1024; // 150 MB safety cap for in-memory hand-off
+/** Enough of a file to tell every type apart: an MP3 without a tag is known by its second frame. */
+const HEAD_BYTES = 4096;
 
 const TEXT_LIKE_EXT = new Set([
   "txt", "json", "csv", "tsv", "xml", "yaml", "yml", "toml", "html", "htm", "css",
   "js", "mjs", "cjs", "jsx", "ts", "tsx", "sql", "md", "markdown", "mdown", "svg", "log",
+  "graphql", "gql", "mmd", "eml", "dockerfile",
 ]);
 
 function extOf(name: string): string {
@@ -41,13 +46,18 @@ function extOf(name: string): string {
 
 async function probeFile(file: File): Promise<DroppedFileProbe> {
   let head: Uint8Array | undefined;
+  let zipEntries: string[] | undefined;
   try {
-    const slice = typeof file.slice === "function" ? file.slice(0, 64) : file;
+    const slice = typeof file.slice === "function" ? file.slice(0, HEAD_BYTES) : file;
     if (typeof slice.arrayBuffer === "function") {
       head = new Uint8Array(await slice.arrayBuffer());
+      if (sniffFileKind(head)?.id === "zip") {
+        // Reads the list of contents at the end of the file. Nothing is unpacked, so the size does not matter.
+        zipEntries = (await readZipNames(file.size, async (start, length) => new Uint8Array(await file.slice(start, start + length).arrayBuffer()))) ?? undefined;
+      }
     }
   } catch {
-    head = undefined;
+    // Without them the name and the type decide.
   }
 
   let textSample: string | undefined;
@@ -63,7 +73,7 @@ async function probeFile(file: File): Promise<DroppedFileProbe> {
     }
   }
 
-  return { name: file.name, type: file.type, size: file.size, head, textSample };
+  return { name: file.name, type: file.type, size: file.size, head, zipEntries, textSample };
 }
 
 function inferredMime(file: File, kind: DetectedInput["kind"]): string {
@@ -79,6 +89,8 @@ function inferredMime(file: File, kind: DetectedInput["kind"]): string {
   if (ext === "avif") return "image/avif";
   if (ext === "bmp") return "image/bmp";
   if (kind === "word-docx" || ext === "docx") return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if (kind === "excel") return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  if (kind === "powerpoint") return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
   if (kind === "zip" || ext === "zip") return "application/zip";
   return "application/octet-stream";
 }
@@ -216,7 +228,7 @@ export function HeroBench() {
 
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
   const hasFiles = files.length > 0;
-  const announcement = detected ? `Suggested tools: ${detected.suggestions.length}, starting with ${detected.suggestions[0]?.label ?? "none"}.` : "";
+  const announcement = !detected ? "" : detected.suggestions[0] ? `Suggested tools: ${detected.suggestions.length}, starting with ${detected.suggestions[0].label}.` : detected.summary;
 
   return (
     <Plate
@@ -360,7 +372,7 @@ export function HeroBench() {
               </Button>
             </div>
 
-            <ul aria-label="Suggested tools" className="flex flex-col border-t border-foreground">
+            <ul aria-label="Suggested tools" hidden={detected.suggestions.length === 0} className="flex flex-col border-t border-foreground">
               {detected.suggestions.map((suggestion, index) => {
                 const isOpening = openingSlug === suggestion.slug;
                 const isPrimary = index === 0;

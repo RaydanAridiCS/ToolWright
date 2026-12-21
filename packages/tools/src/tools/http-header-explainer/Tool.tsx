@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Panel, Stat, StatGrid, Textarea, useDebounced, type BadgeTone } from "@toolwright/ui";
 import { explainHeaders, type CheckStatus, type FlagLevel, type HeaderGroup } from "@toolwright/core/http-header-explainer";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE_RESPONSE = `HTTP/2 200
 content-type: text/html
@@ -50,6 +51,10 @@ const GROUP: Record<HeaderGroup, string> = {
 export default function Tool() {
   // Headers often carry cookies and tokens, so this lives in component state and never in the shareable URL.
   const [value, setValue] = useState("");
+  const carried = useTextHandoff("http-header-explainer");
+  useEffect(() => {
+    if (carried) setValue(carried.text);
+  }, [carried]);
   const text = useDebounced(value, 150);
   const report = useMemo(() => (text.trim() ? explainHeaders(text) : null), [text]);
 

@@ -1,5 +1,7 @@
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { detectDroppedFiles, detectPastedText, textForTool } from "../src/input-detect";
+import { readZipNames } from "../src/file-type";
+import { MAX_HANDOFF_BYTES, detectDroppedFiles, detectPastedText, textForTool, type DroppedFileProbe } from "../src/input-detect";
 
 describe("detectDroppedFiles", () => {
   it("detects single and multiple PDFs by magic bytes and recommends Merge PDF first for batches", () => {
@@ -50,6 +52,125 @@ describe("detectDroppedFiles", () => {
     ]);
     expect(mixed?.kind).toBe("mixed-files");
     expect(mixed?.suggestions[0]?.slug).toBe("zip-files");
+  });
+});
+
+/** What the box reads of a file: the first 4 KB, and the names inside when it is a ZIP. */
+async function probe(name: string, bytes: Uint8Array, type = ""): Promise<DroppedFileProbe> {
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  const names = isZip ? await readZipNames(bytes.length, async (start, length) => bytes.subarray(start, start + length)) : null;
+  return { name, type, size: bytes.length, head: bytes.slice(0, 4096), zipEntries: names ?? undefined };
+}
+const zip = (...names: string[]) => zipSync(Object.fromEntries(names.map((n) => [n, strToU8("x")])));
+const typed = (mime: string, ...names: string[]) => zipSync({ mimetype: [strToU8(mime), { level: 0 }], ...Object.fromEntries(names.map((n) => [n, strToU8("x")])) });
+const bytes = (...parts: (string | number)[]) => Uint8Array.from(parts.flatMap((p) => (typeof p === "string" ? Array.from(p, (c) => c.charCodeAt(0)) : [p])));
+const fill = Array.from({ length: 60 }, () => 0);
+
+const OFFICE = {
+  docx: zip("[Content_Types].xml", "word/document.xml"),
+  xlsx: zip("[Content_Types].xml", "xl/workbook.xml", "xl/worksheets/sheet1.xml"),
+  xlsm: zip("[Content_Types].xml", "xl/workbook.xml", "xl/vbaProject.bin"),
+  pptx: zip("[Content_Types].xml", "ppt/presentation.xml"),
+  docm: zip("[Content_Types].xml", "word/document.xml", "word/vbaProject.bin"),
+  odt: typed("application/vnd.oasis.opendocument.text", "content.xml"),
+  ods: typed("application/vnd.oasis.opendocument.spreadsheet", "content.xml"),
+  epub: typed("application/epub+zip", "META-INF/container.xml"),
+  // A backup of an Office folder, and an archive that holds a workbook
+  plain: zip("backup/word/document.xml", "readme.txt"),
+  holder: zip("report.xlsx", "slides.pptx"),
+};
+const mp3Frame = [0xff, 0xfb, 0x90, 0, ...Array.from({ length: 413 }, () => 0)];
+const MEDIA = {
+  wav: bytes("RIFF", 36, 0, 0, 0, "WAVEfmt ", ...fill),
+  mp3: bytes("ID3", 3, 0, 0, ...fill),
+  mp3NoTag: bytes(...mp3Frame, ...mp3Frame),
+  flac: bytes("fLaC", 0, 0, 0, 34, ...fill),
+  ogg: bytes("OggS", ...fill.slice(0, 23), 30, 1, "vorbis", ...fill),
+  m4a: bytes(0, 0, 0, 24, "ftypM4A ", 0, 0, 0, 0, "isommp42", ...fill),
+  mp4: bytes(0, 0, 0, 24, "ftypisom", 0, 0, 0, 0, "isomavc1", ...fill),
+  mov: bytes(0, 0, 0, 20, "ftypqt  ", 0, 0, 0, 0, "qt  ", ...fill),
+  webm: bytes(0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 1, 0x42, 0x82, 0x84, "webm", ...fill),
+};
+
+describe("files built as a ZIP", () => {
+  it.each([
+    ["docx", "word-docx", "word-to-pdf"],
+    ["xlsx", "excel", "excel-to-csv"],
+    ["xlsm", "excel", "excel-to-csv"],
+    ["pptx", "powerpoint", "powerpoint-to-markdown"],
+    ["plain", "zip", "unzip-files"],
+    ["holder", "zip", "unzip-files"],
+  ] as const)("tells %s by what is inside, whatever the name says", async (id, kind, tool) => {
+    for (const name of ["file", "file.zip", "file.bin", "file.docx", "file.xlsx"]) {
+      const found = detectDroppedFiles([await probe(name, OFFICE[id])])!;
+      expect([name, found.kind, found.suggestions[0]?.slug, found.suggestions[0]?.handoff]).toEqual([name, kind, tool, true]);
+    }
+  });
+  it.each([
+    ["docm", "a Word document with macros", ".docx"],
+    ["odt", "an OpenDocument text", ".docx"],
+    ["ods", "an OpenDocument spreadsheet", ".xlsx"],
+    ["epub", "an EPUB book", ""],
+  ] as const)("says plainly that no tool opens %s", async (id, what, saveAs) => {
+    const found = detectDroppedFiles([await probe("file.zip", OFFICE[id])])!;
+    expect(found.kind).toBe("no-tool-file");
+    expect(found.summary).toContain(`This is ${what}. No tool here opens one.`);
+    expect(found.summary).toContain(saveAs);
+    expect(found.suggestions.map((s) => s.slug)).toEqual(["zip-files", "encrypt-file", "hash-generator"]);
+  });
+  it("goes by the name only when the list of contents could not be read", () => {
+    const head = OFFICE.xlsx.slice(0, 64);
+    expect(detectDroppedFiles([{ name: "a.xlsx", type: "", size: 9, head }])?.kind).toBe("excel");
+    expect(detectDroppedFiles([{ name: "a.epub", type: "", size: 9, head }])?.kind).toBe("no-tool-file");
+    expect(detectDroppedFiles([{ name: "a.zip", type: "", size: 9, head }])?.kind).toBe("zip");
+  });
+});
+
+describe("sound and video", () => {
+  it.each([
+    ["wav", "WAV AUDIO"], ["mp3", "MP3 AUDIO"], ["mp3NoTag", "MP3 AUDIO"], ["flac", "FLAC AUDIO"], ["ogg", "OGG AUDIO"], ["m4a", "M4A AUDIO"],
+  ] as const)("knows %s by its first bytes", async (id, badge) => {
+    const found = detectDroppedFiles([await probe("recording", MEDIA[id])])!;
+    expect([found.kind, found.badge, found.suggestions[0]?.slug, found.suggestions[0]?.handoff]).toEqual(["audio", badge, "audio-trimmer", true]);
+  });
+  it.each([["mp4", "MP4 VIDEO"], ["mov", "QUICKTIME VIDEO"], ["webm", "WEBM VIDEO"]] as const)("knows %s by its first bytes", async (id, badge) => {
+    const found = detectDroppedFiles([await probe("clip", MEDIA[id])])!;
+    expect([found.kind, found.badge, found.suggestions[0]?.slug, found.suggestions[0]?.handoff]).toEqual(["video", badge, "video-to-gif", true]);
+  });
+  it("treats an MP4 or WebM that says it is sound as sound", async () => {
+    expect(detectDroppedFiles([await probe("voice.m4a", MEDIA.mp4)])?.kind).toBe("audio");
+    expect(detectDroppedFiles([await probe("voice.webm", MEDIA.webm, "audio/webm")])?.kind).toBe("audio");
+  });
+  it("is not taken in by a text that starts with the same letters, or by a name", async () => {
+    const text = (s: string) => ({ ...detectDroppedFiles([{ name: "notes.txt", type: "text/plain", size: s.length, head: strToU8(s), textSample: s }])! }).kind;
+    expect(text("ID3 tags hold the title of a song.")).toBe("plain-text");
+    expect(text("OggS is how every page of an Ogg file starts, codec vorbis or not.")).toBe("plain-text");
+    expect(detectDroppedFiles([await probe("song.mp3", bytes("%PDF-1.7\n"))])?.kind).toBe("pdf");
+    expect(detectDroppedFiles([await probe("song.mp3", bytes("MZ", 0x90, 0, ...fill))])?.kind).toBe("unknown-file");
+  });
+  it("packs several together, because the tools take one at a time", async () => {
+    const found = detectDroppedFiles([await probe("a.wav", MEDIA.wav), await probe("b.mp3", MEDIA.mp3)])!;
+    expect(found.badge).toBe("AUDIO · 2 FILES");
+    expect(found.suggestions.map((s) => [s.slug, s.handoff])).toEqual([["zip-files", true], ["audio-trimmer", false]]);
+  });
+  it("does not carry a video that is too big for tab memory", async () => {
+    const found = detectDroppedFiles([{ ...(await probe("a.mp4", MEDIA.mp4)), size: MAX_HANDOFF_BYTES + 1 }])!;
+    expect(found.suggestions[0]).toMatchObject({ slug: "video-to-gif", handoff: false });
+    expect(found.summary).not.toMatch(/already loaded/);
+  });
+});
+
+describe("text files by name or content", () => {
+  it("knows Dockerfiles, GraphQL, Mermaid and saved emails", () => {
+    const kind = (name: string, textSample?: string) => detectDroppedFiles([{ name, type: "", size: 100, textSample }])!.kind;
+    expect([kind("Dockerfile"), kind("api.dockerfile"), kind("Dockerfile.dev"), kind("schema.graphql"), kind("a.mmd"), kind("mail.eml")]).toEqual(["dockerfile", "dockerfile", "dockerfile", "graphql", "mermaid", "email-headers"]);
+    expect(kind("notes", "FROM node:22\nRUN npm ci")).toBe("dockerfile");
+    expect(kind("id.txt", "3f2504e0-4f89-41d3-9a0c-0305e82c3301")).toBe("uuid");
+  });
+  it("does not call a file without a known type text", () => {
+    expect(detectDroppedFiles([{ name: "blob", type: "", size: 100, textSample: "a\0b\u0001" }])?.kind).toBe("unknown-file");
+    expect(detectDroppedFiles([{ name: "blob", type: "", size: 100, textSample: "caf\uFFFD and more" }])?.kind).toBe("unknown-file");
+    expect(detectDroppedFiles([{ name: "note", type: "", size: 9000, textSample: "A long note that was cut\uFFFD" }])?.kind).toBe("plain-text");
   });
 });
 

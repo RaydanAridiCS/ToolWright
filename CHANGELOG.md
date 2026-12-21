@@ -62,6 +62,7 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 ### Improved: the home page and search
 
 - **Paste or drop first.** The home page starts with one box. Paste a text or drop a file, and it suggests the tools that fit. A file opens in the tool you choose, and now a pasted text does too. The text goes there in memory, never in the address or in storage.
+- **The box knows more.** It tells Excel and PowerPoint files, OpenDocument files and e-books apart from other ZIP files by what is inside, and knows sound and video by their first bytes. In text it recognizes Unix timestamps, checksums, IP addresses and ranges, UUIDs, HTTP and email headers, Mermaid, GraphQL, Dockerfiles, `data:` links and hidden characters. When no tool opens something, it says so.
 - **Typing in the box** no longer swaps it for the suggestions after the first key. They update after a pause.
 - **From one text tool to the next.** A result can go on to another text tool without copying it.
 - **Search** forgives typing mistakes and filler words, and also finds guides and unit conversion pages. The list of tools loads when search is opened, not on every page: the JavaScript that every page loads went from 319.9 to 173.9 KB compressed, the new problem report included.

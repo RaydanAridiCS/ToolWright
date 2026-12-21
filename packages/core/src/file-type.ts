@@ -2,7 +2,7 @@
  * Names the real type of a file, compares it with the ending of its name and marks the tricks. It asks for small pieces
  * of the file only, so the size does not matter. Nothing is unpacked, run or shown.
  */
-import { fileKind, kindsOfExtension, sniffFileKind, type FileKind } from "./file-signatures";
+import { fileKind, kindOfZipEntries, kindsOfExtension, sniffFileKind, type FileKind } from "./file-signatures";
 import { detectDroppedFiles } from "./input-detect";
 
 /** Gives `length` bytes from `start`, or fewer at the end of the file. */
@@ -129,25 +129,8 @@ export async function readZipNames(size: number, read: ReadPart): Promise<string
 }
 
 function kindOfZip(names: string[], head: Uint8Array): { id: string; detail?: string; macros?: boolean } {
-  const list = new Set(names);
-  const some = (pattern: RegExp) => names.some((n) => pattern.test(n));
-  if (list.has("[Content_Types].xml")) {
-    const macros = some(/(?:^|\/)vbaProject\.bin$/i);
-    if (list.has("xl/workbook.bin")) return { id: "xlsb", macros };
-    for (const [folder, id] of [["word", "doc"], ["xl", "xls"], ["ppt", "ppt"]] as const) if (some(new RegExp(`^${folder}/(?:document|workbook|presentation)\\d*\\.xml$`, "i"))) return { id: `${id}${macros ? "m" : "x"}`, macros };
-    if (some(/^Appx(?:Manifest|MetadataP?\/AppxBundleManifest)\.xml$/i) || some(/^AppxMetadata\//i)) return { id: "msix" };
-  }
-  // OpenDocument and EPUB files start with an entry that holds their type in plain text.
-  if (u16(head, 26) === 8 && latin(head, 30, 38) === "mimetype") {
-    const type = latin(head, 38 + u16(head, 28), 110 + u16(head, 28));
-    if (type.startsWith("application/epub+zip")) return { id: "epub" };
-    const open = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)/.exec(type)?.[1];
-    if (open) return { id: { text: "odt", spreadsheet: "ods", presentation: "odp" }[open]!, macros: some(/^(?:Basic|Scripts)\/(?!.*script-l[bc]\.xml$).*\.(?:xml|py|js|bsh)$/i) };
-  }
-  if (list.has("AndroidManifest.xml")) return { id: "apk" };
-  if (some(/^Payload\/[^/]+\.app\//)) return { id: "ipa" };
-  if (some(/^Index\/(?:Document|Presentation|Tables\/.*)\.iwa$/) || list.has("Index.zip")) return { id: "iwork" };
-  if (list.has("META-INF/MANIFEST.MF") && some(/\.class$/)) return { id: "jar" };
+  const found = kindOfZipEntries(names, head);
+  if (found.id !== "zip") return found;
   return { id: "zip", detail: names.length === 0 ? "It is empty." : `It holds ${names.length.toLocaleString("en-US")} ${names.length === 1 ? "entry" : "entries"}.` };
 }
 const latin = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.subarray(from, Math.min(to, b.length)));

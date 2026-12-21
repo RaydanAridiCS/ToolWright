@@ -29,7 +29,12 @@ export default function Tool() {
   const dText = useDebounced(text, 150);
   const carried = useTextHandoff("hash-generator");
   useEffect(() => {
-    if (carried) setText(carried.text);
+    if (!carried) return;
+    if (carried.kind === "hash") {
+      // Somebody who has a checksum wants to know whether a file fits it, so it goes into the box to compare with.
+      setMode("file");
+      setCompare(carried.text);
+    } else setText(carried.text);
   }, [carried]);
 
   useEffect(() => {
@@ -63,6 +68,11 @@ export default function Tool() {
 
   const needle = compare.trim().toLowerCase().replace(/\s+/g, "");
   const match = needle ? [...results, ...macs].find((r) => r.hex.toLowerCase() === needle) : undefined;
+  const compareField = (
+    <Field label="Compare with a known hash" hint="Paste an expected checksum to see whether it matches.">
+      {(id) => <Input id={id} mono value={compare} onChange={(e) => setCompare(e.target.value)} placeholder="e.g. e3b0c44298fc1c14…" />}
+    </Field>
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -114,11 +124,11 @@ export default function Tool() {
               <ResultRow key={m.algorithm} label={m.algorithm} value={m.hex} />
             ))}
           </div>
-          <Field label="Compare with a known hash" hint="Paste an expected checksum to see whether it matches.">
-            {(id) => <Input id={id} mono value={compare} onChange={(e) => setCompare(e.target.value)} placeholder="e.g. e3b0c44298fc1c14…" />}
-          </Field>
+          {compareField}
           {needle ? match ? <Alert tone="success" title={`Match: ${match.algorithm}`} /> : <Alert tone="warning" title="No hash matches the value you entered." /> : null}
         </Panel>
+      ) : carried?.kind === "hash" ? (
+        compareField
       ) : null}
     </div>
   );

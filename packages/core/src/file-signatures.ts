@@ -272,3 +272,32 @@ function sniffId(b: Uint8Array): string | null {
   if (b[0] === 0x47 && b[188] === 0x47 && b[376] === 0x47) return "ts";
   return null;
 }
+
+const u16 = (b: Uint8Array, i: number) => (b[i] ?? 0) | ((b[i + 1] ?? 0) << 8);
+
+/**
+ * What a file built as a ZIP really is, from the names of its entries and its first bytes: an Office or OpenDocument
+ * file, an e-book, an app or a plain archive ("zip"). `macros` is true for a document that contains macros.
+ */
+export function kindOfZipEntries(names: readonly string[], head: Uint8Array): { id: string; macros?: boolean } {
+  const list = new Set(names);
+  const some = (pattern: RegExp) => names.some((n) => pattern.test(n));
+  if (list.has("[Content_Types].xml")) {
+    const macros = some(/(?:^|\/)vbaProject\.bin$/i);
+    if (list.has("xl/workbook.bin")) return { id: "xlsb", macros };
+    for (const [folder, id] of [["word", "doc"], ["xl", "xls"], ["ppt", "ppt"]] as const) if (some(new RegExp(`^${folder}/(?:document|workbook|presentation)\\d*\\.xml$`, "i"))) return { id: `${id}${macros ? "m" : "x"}`, macros };
+    if (some(/^Appx(?:Manifest|MetadataP?\/AppxBundleManifest)\.xml$/i) || some(/^AppxMetadata\//i)) return { id: "msix" };
+  }
+  // OpenDocument and EPUB files start with an entry that holds their type in plain text.
+  if (u16(head, 26) === 8 && latin(head, 30, 38) === "mimetype") {
+    const type = latin(head, 38 + u16(head, 28), 110 + u16(head, 28));
+    if (type.startsWith("application/epub+zip")) return { id: "epub" };
+    const open = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)/.exec(type)?.[1];
+    if (open) return { id: { text: "odt", spreadsheet: "ods", presentation: "odp" }[open]!, macros: some(/^(?:Basic|Scripts)\/(?!.*script-l[bc]\.xml$).*\.(?:xml|py|js|bsh)$/i) };
+  }
+  if (list.has("AndroidManifest.xml")) return { id: "apk" };
+  if (some(/^Payload\/[^/]+\.app\//)) return { id: "ipa" };
+  if (some(/^Index\/(?:Document|Presentation|Tables\/.*)\.iwa$/) || list.has("Index.zip")) return { id: "iwork" };
+  if (list.has("META-INF/MANIFEST.MF") && some(/\.class$/)) return { id: "jar" };
+  return { id: "zip" };
+}

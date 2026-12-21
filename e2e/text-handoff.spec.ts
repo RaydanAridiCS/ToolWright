@@ -48,6 +48,33 @@ test("a JWT from the home page reaches the decoder only, and the text is handed 
   await expect(page.getByRole("textbox", { name: "Encoded token", exact: true })).toHaveValue("");
 });
 
+test("a timestamp, a checksum and email headers open in their own tools, and a UUID is named without a wrong tool", async ({ page }) => {
+  await page.goto("/");
+  await box(page).fill("1760875200");
+  await suggestion(page, /Unix Timestamp Converter/).click();
+  await expect(page).toHaveURL(/\/tools\/timestamp-converter$/);
+  await expect(page.getByText("2025-10-19T12:00:00.000Z").first()).toBeVisible();
+  await expectNoTrace(page, "/tools/timestamp-converter");
+
+  await page.goto("/");
+  await box(page).fill("9e107d9d372bb6826bd81d3542a419d6  fox.txt");
+  await suggestion(page, /Hash Generator/).click();
+  await expect(page.getByLabel("Compare with a known hash")).toHaveValue("9e107d9d372bb6826bd81d3542a419d6");
+  await page.locator('input[type="file"]').setInputFiles({ name: "fox.txt", mimeType: "text/plain", buffer: Buffer.from("The quick brown fox jumps over the lazy dog") });
+  await expect(page.getByText("Match: MD5")).toBeVisible();
+
+  await page.goto("/");
+  await box(page).fill(`From: Ann <ann@example.com>\nTo: bob@example.com\nSubject: ${CANARY}\nDate: Tue, 1 Dec 2026 10:00:07 +0000`);
+  await suggestion(page, /Email Header Analyzer/).click();
+  await expect(page.getByRole("textbox", { name: "Email headers" })).toHaveValue(new RegExp(CANARY));
+  await expectNoTrace(page, "/tools/email-header-analyzer");
+
+  await page.goto("/");
+  await box(page).fill("3f2504e0-4f89-41d3-9a0c-0305e82c3301");
+  await expect(page.getByText(/Looks like a UUID, version 4\. No tool here/).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Suggested tools" })).toBeHidden();
+});
+
 test("CSV opens in the CSV direction, and SVG markup opens in the SVG tools", async ({ page }) => {
   await page.goto("/");
   await box(page).fill("name,age\nAda,36");

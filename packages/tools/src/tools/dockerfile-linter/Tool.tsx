@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, CopyButton, FileDropzone, Panel, ResultSlab, Stat, StatGrid, Textarea } from "@toolwright/ui";
 import { lintDockerfile, type Finding, type Severity } from "@toolwright/core/dockerfile-linter";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `FROM node:latest
 WORKDIR app
@@ -24,6 +25,10 @@ function report(findings: Finding[]): string {
 export default function Tool() {
   // Plain state, not the URL: a Dockerfile can mention private registries and internal hosts.
   const [text, setText] = useState("");
+  const carried = useTextHandoff("dockerfile-linter");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
   const [fileError, setFileError] = useState<string | null>(null);
   const result = useMemo(() => (text.trim() ? lintDockerfile(text) : null), [text]);
   const lines = text.split("\n").length;

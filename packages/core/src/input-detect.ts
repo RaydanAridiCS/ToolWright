@@ -4,7 +4,12 @@
  * and suggests the best matching Toolwright tools.
  */
 
-import { sniffFileKind } from "./file-signatures";
+import { fileKind, kindOfZipEntries, sniffFileKind } from "./file-signatures";
+import { scanHiddenCharacters } from "./hidden-character-finder";
+import { isDockerfile, isEmailHeaders, isHttpHeaders, readChecksum, readDataUrl, readGraphqlKind, readIpText, readMermaidKind, readUnixTimestamp, readUuid, type DataUrl } from "./text-kinds";
+
+/** The most that is carried to a tool in tab memory. A bigger file is opened in the tool itself. */
+export const MAX_HANDOFF_BYTES = 150 * 1024 * 1024;
 
 export type DetectedInputKind =
   | "pdf"
@@ -14,6 +19,11 @@ export type DetectedInputKind =
   | "image-svg"
   | "word-docx"
   | "word-legacy-doc"
+  | "excel"
+  | "powerpoint"
+  | "audio"
+  | "video"
+  | "no-tool-file"
   | "zip"
   | "jwt"
   | "curl"
@@ -31,6 +41,17 @@ export type DetectedInputKind =
   | "color"
   | "cron"
   | "base64"
+  | "data-url"
+  | "timestamp"
+  | "hash"
+  | "ip"
+  | "uuid"
+  | "http-headers"
+  | "email-headers"
+  | "mermaid"
+  | "graphql"
+  | "dockerfile"
+  | "hidden-characters"
   | "plain-text"
   | "mixed-files"
   | "unknown-file";
@@ -49,7 +70,7 @@ export interface DetectedInput {
   badge: string;
   /** Plain-English summary of what was detected. */
   summary: string;
-  /** Ordered tool recommendations (best match first). */
+  /** Ordered tool recommendations (best match first). Empty when no tool opens this, and then the summary says so. */
   suggestions: SuggestedTool[];
 }
 
@@ -57,8 +78,10 @@ export interface DroppedFileProbe {
   name: string;
   type: string;
   size: number;
-  /** First 32–64 bytes of the file for magic-byte sniffing. */
+  /** The start of the file for magic-byte sniffing. 4 KB is enough for every type. */
   head?: Uint8Array;
+  /** The names in a ZIP file's list of contents. Office files and e-books are ZIP files, and the names tell them apart. */
+  zipEntries?: readonly string[];
   /** Optional UTF-8 text prefix (e.g. first 4 KB) for text/code files. */
   textSample?: string;
 }
@@ -75,17 +98,78 @@ const KIND_OF: Readonly<Record<string, DetectedInputKind>> = {
   gif: "image-gif",
   heic: "image-heic",
   ole: "word-legacy-doc",
-  zip: "zip", // also .docx; the ending tells them apart
+  zip: "zip", // also Office files and e-books; the entries inside tell them apart
 };
 
-function sniffMagic(head?: Uint8Array): DetectedInputKind | null {
-  return (head && KIND_OF[sniffFileKind(head)?.id ?? ""]) ?? null;
+/** Document types built as a ZIP file: what this box calls them, and what to do when no tool opens them. */
+const DOCUMENTS: Readonly<Record<string, { kind: DetectedInputKind; label?: string; advice?: string }>> = {
+  docx: { kind: "word-docx", label: "Word .docx" },
+  xlsx: { kind: "excel" },
+  xlsm: { kind: "excel" },
+  pptx: { kind: "powerpoint" },
+  docm: { kind: "no-tool-file", advice: "Save it as .docx, without the macros, for the Word tools." },
+  xlsb: { kind: "no-tool-file", advice: "Save it as .xlsx for Excel to CSV." },
+  pptm: { kind: "no-tool-file", advice: "Save it as .pptx, without the macros, for PowerPoint to Markdown." },
+  odt: { kind: "no-tool-file", advice: "Save it as .docx in LibreOffice or Word for the Word tools." },
+  ods: { kind: "no-tool-file", advice: "Save it as .xlsx in LibreOffice or Excel for Excel to CSV." },
+  odp: { kind: "no-tool-file", advice: "Save it as .pptx in LibreOffice or PowerPoint for PowerPoint to Markdown." },
+  epub: { kind: "no-tool-file" },
+};
+const DOCUMENT_MIME: Readonly<Record<string, string>> = {
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+  "application/vnd.oasis.opendocument.text": "odt",
+  "application/vnd.oasis.opendocument.spreadsheet": "ods",
+  "application/vnd.oasis.opendocument.presentation": "odp",
+  "application/epub+zip": "epub",
+};
+
+/** Sound and video that Audio Trimmer and Video to GIF take, by the id of the type and by the ending. */
+const AUDIO_IDS = new Set(["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"]);
+const VIDEO_IDS = new Set(["mp4", "mov", "webm", "ogv"]);
+const MEDIA_EXT: Readonly<Record<string, string>> = {
+  mp3: "mp3", wav: "wav", wave: "wav", flac: "flac", ogg: "ogg", oga: "ogg", opus: "opus", m4a: "m4a", m4b: "m4a", aac: "aac", weba: "webm",
+  mp4: "mp4", m4v: "mp4", mov: "mov", webm: "webm", ogv: "ogv",
+};
+const AUDIO_EXT = new Set(["mp3", "wav", "wave", "flac", "ogg", "oga", "opus", "m4a", "m4b", "aac", "weba"]);
+
+interface FileGuess {
+  kind: DetectedInputKind;
+  label: string;
+  /** Said in place of the usual sentence. */
+  summary?: string;
+  suggestions?: SuggestedTool[];
 }
 
-function classifySingleFile(file: DroppedFileProbe): { kind: DetectedInputKind; label: string } {
+/** What a file built as a ZIP really is, by its entries. Without them the name decides, as for a file nobody could read. */
+function documentKind(file: DroppedFileProbe, ext: string, mime: string, id: string | undefined): FileGuess | null {
+  if (id && id !== "zip") return null;
+  const named = Object.hasOwn(DOCUMENTS, ext) ? ext : DOCUMENT_MIME[mime];
+  const inside = file.head && file.zipEntries ? kindOfZipEntries(file.zipEntries, file.head).id : undefined;
+  const found = inside && Object.hasOwn(DOCUMENTS, inside) ? inside : inside === undefined || file.zipEntries?.includes("[Content_Types].xml") ? named : undefined;
+  if (!found) return null;
+  const { kind, label = fileKind(found).name, advice } = DOCUMENTS[found]!;
+  return { kind, label, ...(kind === "no-tool-file" ? { summary: `This is ${/^[AEIOU]/.test(label) ? "an" : "a"} ${label}. No tool here opens one.${advice ? ` ${advice}` : ""}` } : {}) };
+}
+
+function mediaKind(head: Uint8Array | undefined, ext: string, mime: string, id: string | undefined): FileGuess | null {
+  // A text can start with "ID3" or "OggS" as well. The real files have bytes there that no text has.
+  const real = head && (head[0]! >= 0x80 || head.subarray(0, 64).some((b) => b < 9));
+  const found = id ? (real ? id : undefined) : (Object.hasOwn(MEDIA_EXT, ext) ? MEDIA_EXT[ext] : undefined);
+  if (found && AUDIO_IDS.has(found)) return { kind: "audio", label: fileKind(found).name };
+  if (found && VIDEO_IDS.has(found)) {
+    // MP4 and WebM can hold sound alone, and then the ending or the browser says so.
+    return AUDIO_EXT.has(ext) || mime.startsWith("audio/") ? { kind: "audio", label: found === "webm" ? "WebM audio" : found === "ogv" ? "Ogg audio" : "M4A audio" } : { kind: "video", label: fileKind(found).name };
+  }
+  return null;
+}
+
+function classifySingleFile(file: DroppedFileProbe): FileGuess {
   const ext = extOf(file.name);
   const mime = (file.type || "").toLowerCase().split(";")[0]?.trim() ?? "";
-  const magic = sniffMagic(file.head);
+  const id = file.head && sniffFileKind(file.head)?.id;
+  const magic = (id && KIND_OF[id]) ?? null;
 
   if (magic === "pdf" || mime === "application/pdf" || ext === "pdf") {
     return { kind: "pdf", label: "PDF" };
@@ -111,10 +195,11 @@ function classifySingleFile(file: DroppedFileProbe): { kind: DetectedInputKind; 
       : "Image";
     return { kind: "image-raster", label: fmt };
   }
-  if (
-    ext === "docx" ||
-    mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-  ) {
+  const media = mediaKind(file.head, ext, mime, id);
+  if (media) return media;
+  const document = documentKind(file, ext, mime, id);
+  if (document) return document;
+  if (ext === "docx" && magic !== "zip") {
     return { kind: "word-docx", label: "Word .docx" };
   }
   if (ext === "doc" && (magic === "word-legacy-doc" || mime === "application/msword" || magic !== "zip")) {
@@ -135,15 +220,33 @@ function classifySingleFile(file: DroppedFileProbe): { kind: DetectedInputKind; 
   if (["js", "mjs", "cjs", "jsx", "ts", "tsx"].includes(ext)) return { kind: "javascript", label: "JavaScript" };
   if (ext === "sql") return { kind: "sql", label: "SQL" };
   if (ext === "md" || ext === "markdown" || ext === "mdown") return { kind: "markdown", label: "Markdown" };
+  if (ext === "graphql" || ext === "gql") return { kind: "graphql", label: "GraphQL" };
+  if (ext === "mmd" || ext === "mermaid") return { kind: "mermaid", label: "Mermaid diagram" };
+  if (ext === "eml" || mime === "message/rfc822") return { kind: "email-headers", label: "Email" };
+  if (ext === "dockerfile" || /^dockerfile(?:\.|$)/i.test(file.name)) return { kind: "dockerfile", label: "Dockerfile" };
 
   // Fallback to sniffing UTF-8 text content if provided
-  if (file.textSample && file.textSample.trim().length > 0) {
-    const textGuess = detectPastedText(file.textSample);
-    if (textGuess) return { kind: textGuess.kind, label: textGuess.badge };
+  // A letter can be cut in two at the end of the sample. Damage anywhere else means that this is no text.
+  const sample = file.textSample?.replace(/\uFFFD{1,3}$/, "");
+  if (sample && !sample.includes("\0") && !sample.includes("\uFFFD")) {
+    const textGuess = detectPastedText(sample);
+    if (textGuess) {
+      const suggestions = textGuess.suggestions.map((s) => ({ ...s, handoff: false }));
+      return { kind: textGuess.kind, label: textGuess.badge, suggestions, ...(suggestions.length === 0 ? { summary: textGuess.summary } : {}) };
+    }
   }
 
   if (ext === "txt" || mime.startsWith("text/")) return { kind: "plain-text", label: "Text file" };
   return { kind: "unknown-file", label: ext ? `.${ext.toUpperCase()} file` : "File" };
+}
+
+/** Tools that take one file of their kind at a time. Several files can only be packed together. */
+function oneAtATime(tool: SuggestedTool, count: number, what: string): SuggestedTool[] {
+  if (count === 1) return [tool, { slug: "zip-files", label: "Zip Files", note: "Pack into a ZIP archive", handoff: true }];
+  return [
+    { slug: "zip-files", label: "Zip Files", note: `Bundle all ${count} files into one ZIP`, handoff: true },
+    { ...tool, note: `Takes one ${what} at a time`, handoff: false },
+  ];
 }
 
 function suggestionsForFileKind(kind: DetectedInputKind, count: number): SuggestedTool[] {
@@ -216,12 +319,21 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
         { slug: "zip-files", label: "Zip Files", note: "Compress into a ZIP archive", handoff: true },
         { slug: "encrypt-file", label: "Encrypt & Decrypt File", note: "Lock the file with AES-256-GCM", handoff: false },
       ];
+    case "excel":
+      return oneAtATime({ slug: "excel-to-csv", label: "Excel to CSV, TSV & JSON", note: "Save its sheets as CSV, TSV or JSON", handoff: true }, count, "workbook");
+    case "powerpoint":
+      return oneAtATime({ slug: "powerpoint-to-markdown", label: "PowerPoint to Markdown", note: "Turn slides and speaker notes into Markdown", handoff: true }, count, "presentation");
+    case "audio":
+      return oneAtATime({ slug: "audio-trimmer", label: "Audio Trimmer & WAV Converter", note: "Cut it, change the volume and save it as WAV", handoff: true }, count, "recording");
+    case "video":
+      return oneAtATime({ slug: "video-to-gif", label: "Video to GIF", note: "Make a GIF from a part of it, if your browser can play it", handoff: true }, count, "video");
     case "zip":
       return [
         { slug: "unzip-files", label: "Unzip Files", note: "Inspect contents and extract safely", handoff: true },
         { slug: "encrypt-file", label: "Encrypt & Decrypt File", note: "Password-encrypt the archive locally", handoff: false },
       ];
     case "mixed-files":
+    case "no-tool-file":
     case "unknown-file":
       return [
         { slug: "zip-files", label: "Zip Files", note: multi ? `Bundle all ${count} files into one ZIP` : "Compress into a ZIP archive", handoff: true },
@@ -307,6 +419,7 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
       return [
         { slug: "url-parser", label: "URL Parser", note: "Inspect protocol, host and query params", handoff: true },
         { slug: "url-cleaner", label: "URL Cleaner", note: "Strip tracking parameters (utm_, fbclid)", handoff: true },
+        { slug: "suspicious-link-checker", label: "Suspicious Link Checker", note: "See where it goes and the tricks in it, without opening it", handoff: true },
         { slug: "qr-code-generator", label: "QR Code Generator", note: "Turn this link into a scannable QR code", handoff: true },
       ];
     case "color":
@@ -324,8 +437,48 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
         { slug: "base64-encoder", label: "Base64 Encoder & Decoder", note: "Decode or encode Base64 text", handoff: true },
         { slug: "hash-generator", label: "Hash Generator", note: "Compute SHA-256 and other digests", handoff: true },
       ];
+    case "timestamp":
+      return [
+        { slug: "timestamp-converter", label: "Unix Timestamp Converter", note: "Read it as a date in any time zone", handoff: true },
+      ];
+    case "hash":
+      return [
+        { slug: "hash-generator", label: "Hash Generator", note: "Check whether a file or text has this checksum", handoff: true },
+      ];
+    case "ip":
+      return [
+        { slug: "subnet-calculator", label: "IP & Subnet Calculator", note: "Show the network, its mask and its addresses", handoff: true },
+      ];
+    case "http-headers":
+      return [
+        { slug: "http-header-explainer", label: "HTTP Header Explainer", note: "Say what each header does and what is missing", handoff: true },
+      ];
+    case "email-headers":
+      return [
+        { slug: "email-header-analyzer", label: "Email Header Analyzer", note: "Show the route and the SPF, DKIM and DMARC results", handoff: true },
+      ];
+    case "mermaid":
+      return [
+        { slug: "mermaid-editor", label: "Mermaid Diagram Editor", note: "Draw it and save it as SVG or PNG", handoff: true },
+      ];
+    case "graphql":
+      return [
+        { slug: "graphql-formatter", label: "GraphQL Formatter", note: "Format or minify it", handoff: true },
+        { slug: "graphql-validator", label: "GraphQL Query Validator", note: "Check a query, alone or against a schema", handoff: true },
+      ];
+    case "dockerfile":
+      return [
+        { slug: "dockerfile-linter", label: "Dockerfile Linter", note: "Find mistakes and what makes the image big or unsafe", handoff: true },
+      ];
+    case "data-url":
+      return [
+        { slug: "image-to-base64", label: "Image to Base64 & Data URI", note: "Turn it back into a picture to save", handoff: true },
+      ];
+    case "uuid":
+      return [];
     default:
       return [
+        ...(kind === "hidden-characters" ? [HIDDEN_FINDER] : []),
         { slug: "word-counter", label: "Word Counter", note: "Count words, characters and reading time", handoff: true },
         { slug: "clean-text-for-ai", label: "Clean Text for AI", note: "Strip formatting noise and count tokens", handoff: true },
         { slug: "case-converter", label: "Case Converter", note: "Switch between camelCase, Title Case and more", handoff: true },
@@ -334,39 +487,51 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
   }
 }
 
+const HIDDEN_FINDER: SuggestedTool = { slug: "hidden-character-finder", label: "Hidden Character Finder", note: "Show the characters in it that nobody sees, and remove them", handoff: true };
+
+/** What several files of one kind are called when their types differ. */
+const SHARED_LABEL: Partial<Record<DetectedInputKind, string>> = { audio: "Audio", video: "Video" };
+
 /** Detect the type of one or more dropped files and return ordered tool recommendations. */
 export function detectDroppedFiles(files: readonly DroppedFileProbe[]): DetectedInput | null {
   if (files.length === 0) return null;
 
   const classified = files.map((f) => classifySingleFile(f));
   const first = classified[0]!;
-  const allSameKind = classified.every((c) => c.kind === first.kind);
+  const sameLabel = classified.every((c) => c.label === first.label);
+  // Files that no tool opens have nothing in common but that.
+  const allSameKind = classified.every((c) => c.kind === first.kind) && (first.kind !== "no-tool-file" || sameLabel);
+  const label = sameLabel ? first.label : (SHARED_LABEL[first.kind] ?? first.label);
+  const tooBig = (first.kind === "audio" || first.kind === "video") && files.reduce((sum, f) => sum + f.size, 0) > MAX_HANDOFF_BYTES;
+  const suggest = (kind: DetectedInputKind) => suggestionsForFileKind(kind, files.length).map((s) => (tooBig ? { ...s, handoff: false } : s));
 
   if (files.length === 1) {
-    const suggestions = suggestionsForFileKind(first.kind, 1);
+    const suggestions = first.suggestions ?? suggest(first.kind);
     const hasHandoff = suggestions.some((s) => s.handoff);
     return {
       kind: first.kind,
       badge: first.label.toUpperCase(),
-      summary:
-        first.kind === "word-legacy-doc"
+      summary: first.summary ??
+        (first.kind === "word-legacy-doc"
           ? "Pre-2007 .doc files cannot be converted directly. Save as .docx in Word or LibreOffice first."
           : hasHandoff
             ? `Detected ${first.label}. Pick a tool — your file opens already loaded.`
-            : `Detected ${first.label}. Pick a matching tool to open.`,
+            : `Detected ${first.label}. Pick a matching tool to open.`),
       suggestions,
     };
   }
 
   if (allSameKind) {
-    const suggestions = suggestionsForFileKind(first.kind, files.length);
+    const suggestions = suggest(first.kind);
     const hasHandoff = suggestions.some((s) => s.handoff);
     return {
       kind: first.kind,
-      badge: `${first.label.toUpperCase()} · ${files.length} FILES`,
-      summary: hasHandoff
-        ? `Detected ${files.length} ${first.label} files. Pick a tool — they open already loaded.`
-        : `Detected ${files.length} ${first.label} files. Pick a matching tool.`,
+      badge: `${label.toUpperCase()} · ${files.length} FILES`,
+      summary: first.kind === "no-tool-file"
+        ? `Detected ${files.length} files of the type ${label}. No tool here opens them, but they can be packed or encrypted.`
+        : hasHandoff
+          ? `Detected ${files.length} ${label} files. Pick a tool — they open already loaded.`
+          : `Detected ${files.length} ${label} files. Pick a matching tool.`,
       suggestions,
     };
   }
@@ -390,16 +555,47 @@ export function detectDroppedFiles(files: readonly DroppedFileProbe[]): Detected
   };
 }
 
-/** The part of the text a suggested tool works on. That is all of it, except that URL Parser takes the address out of a cURL command. */
+/**
+ * The part of the text a suggested tool works on. That is all of it, except for the address in a cURL command, the
+ * digest in a line of a checksum file, and what stands behind the comma of a "data:" address.
+ */
 export function textForTool(kind: DetectedInputKind, slug: string, raw: string): string {
   if (kind === "curl" && slug === "url-parser") return /https?:\/\/[^\s"'`\\]+/i.exec(raw)?.[0] ?? "";
+  if (kind === "hash") return readChecksum(raw)?.digest ?? raw;
+  if (kind === "data-url" && slug !== "image-to-base64") return readDataUrl(raw)?.payload ?? raw;
   return raw;
 }
+
+function describeDataUrl({ mime, base64 }: DataUrl): Pick<DetectedInput, "summary" | "suggestions"> {
+  const start = `Looks like a data: link that holds ${mime} itself`;
+  if (!base64) return { summary: `${start}, written with percent signs. Decode it to read the text.`, suggestions: [{ slug: "url-encoder", label: "URL Encoder & Decoder", note: "Decode what stands behind the comma", handoff: true }] };
+  if (mime.startsWith("image/")) return { summary: `${start}. Turn it back into a picture.`, suggestions: suggestionsForTextKind("data-url") };
+  if (/^text\/|[/+](?:json|xml|javascript|yaml)$/.test(mime)) return { summary: `${start}, as Base64. Decode it to read the text.`, suggestions: [{ slug: "base64-encoder", label: "Base64 Encode & Decode", note: "Decode what stands behind the comma", handoff: true }] };
+  return { summary: `${start}, as Base64. No tool here turns it back into a file.`, suggestions: [] };
+}
+
+/** Characters that take no room or change the order. Unusual spaces and mixed alphabets are common in normal texts. */
+const UNSEEN = new Set(["zero-width", "direction", "tag", "variation", "control"]);
+/** Only the start of a very long text is searched for hidden characters, so typing stays quick. */
+const HIDDEN_SEARCH_CHARS = 100_000;
 
 /** Detect what kind of text/code/token was pasted and recommend matching tools. */
 export function detectPastedText(raw: string): DetectedInput | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  const found = guessText(trimmed);
+  const hidden = scanHiddenCharacters(trimmed.slice(0, HIDDEN_SEARCH_CHARS)).findings.find((f) => UNSEEN.has(f.group));
+  if (!hidden) return found;
+  if (found.kind !== "plain-text") return { ...found, suggestions: [...found.suggestions, HIDDEN_FINDER] };
+  return {
+    kind: "hidden-characters",
+    badge: "HIDDEN CHARACTERS",
+    summary: `Text with characters that nobody sees, such as ${hidden.name}. Find and remove them, or go on with the text as it is.`,
+    suggestions: suggestionsForTextKind("hidden-characters"),
+  };
+}
+
+function guessText(trimmed: string): DetectedInput {
 
   // 1. JWT: three base64url segments starting with eyJ
   if (/^eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*$/.test(trimmed)) {
@@ -421,6 +617,9 @@ export function detectPastedText(raw: string): DetectedInput | null {
     };
   }
 
+  const dataUrl = readDataUrl(trimmed);
+  if (dataUrl) return { kind: "data-url", badge: "DATA LINK", ...describeDataUrl(dataUrl) };
+
   // 3. Single URL
   if (/^https?:\/\/\S+$/i.test(trimmed) && !/\s/.test(trimmed)) {
     return {
@@ -428,6 +627,45 @@ export function detectPastedText(raw: string): DetectedInput | null {
       badge: "URL",
       summary: "Looks like a web address. Inspect parameters, strip trackers or generate a QR code.",
       suggestions: suggestionsForTextKind("url"),
+    };
+  }
+
+  // One value: an ID, a checksum, a moment or an address
+  const uuid = readUuid(trimmed);
+  if (uuid) {
+    const what = typeof uuid.version === "number" ? `a UUID, version ${uuid.version}` : `the ${uuid.version === "nil" ? "nil UUID, which is all zeros" : "max UUID, which is all f"}`;
+    return {
+      kind: "uuid",
+      badge: "UUID",
+      summary: `Looks like ${what}${uuid.utc ? `, made on ${uuid.utc}` : ""}. No tool here reads more out of one. The UUID, ULID & NanoID Generator makes new ones.`,
+      suggestions: suggestionsForTextKind("uuid"),
+    };
+  }
+  const checksum = readChecksum(trimmed);
+  if (checksum) {
+    return {
+      kind: "hash",
+      badge: "CHECKSUM",
+      summary: `${checksum.digest.length} hex digits, the length of ${checksum.algorithm.startsWith("S") ? "a" : "an"} ${checksum.algorithm} checksum. Check whether a file or a text has it.`,
+      suggestions: suggestionsForTextKind("hash"),
+    };
+  }
+  const timestamp = readUnixTimestamp(trimmed);
+  if (timestamp) {
+    return {
+      kind: "timestamp",
+      badge: "UNIX TIMESTAMP",
+      summary: `Looks like a Unix timestamp in ${timestamp.unit}: ${timestamp.utc}.`,
+      suggestions: suggestionsForTextKind("timestamp"),
+    };
+  }
+  const ip = readIpText(trimmed);
+  if (ip) {
+    return {
+      kind: "ip",
+      badge: ip.shape === "address" ? "IP ADDRESS" : ip.shape === "network" ? "IP NETWORK" : "IP RANGE",
+      summary: `Looks like an IPv${ip.version} ${ip.shape === "range" ? "address range. Turn it into networks" : `${ip.shape}. See its network, mask and kind`}.`,
+      suggestions: suggestionsForTextKind("ip"),
     };
   }
 
@@ -469,6 +707,52 @@ export function detectPastedText(raw: string): DetectedInput | null {
     } catch {
       // Fall through to JS/CSS/other checks
     }
+  }
+
+  // Headers and code that can have markup, colons or braces in them, so they come before those
+  if (isEmailHeaders(trimmed)) {
+    return {
+      kind: "email-headers",
+      badge: "EMAIL HEADERS",
+      summary: "Looks like the headers of an email. See its route and what the receiving server recorded about the sender.",
+      suggestions: suggestionsForTextKind("email-headers"),
+    };
+  }
+  if (isHttpHeaders(trimmed)) {
+    return {
+      kind: "http-headers",
+      badge: "HTTP HEADERS",
+      summary: "Looks like HTTP headers. Read what each one does.",
+      suggestions: suggestionsForTextKind("http-headers"),
+    };
+  }
+  const diagram = readMermaidKind(trimmed);
+  if (diagram) {
+    return {
+      kind: "mermaid",
+      badge: "MERMAID",
+      summary: `Looks like a Mermaid diagram: ${diagram}. Draw it and save it as SVG or PNG.`,
+      suggestions: suggestionsForTextKind("mermaid"),
+    };
+  }
+  if (isDockerfile(trimmed)) {
+    return {
+      kind: "dockerfile",
+      badge: "DOCKERFILE",
+      summary: "Looks like a Dockerfile. Check it for common mistakes.",
+      suggestions: suggestionsForTextKind("dockerfile"),
+    };
+  }
+  const graphql = readGraphqlKind(trimmed);
+  if (graphql) {
+    const suggestions = suggestionsForTextKind("graphql");
+    return {
+      kind: "graphql",
+      badge: "GRAPHQL",
+      summary: graphql === "query" ? "Looks like GraphQL. Format it, or check it against a schema." : "Looks like a GraphQL schema. Format it.",
+      // The validator checks queries. A schema alone is only its second box.
+      suggestions: graphql === "query" ? suggestions : suggestions.filter((s) => s.slug !== "graphql-validator"),
+    };
   }
 
   // 7. SVG / HTML / XML markup

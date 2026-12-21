@@ -9,7 +9,7 @@ export default function Tool() {
   return (
     <TransformTool
       initialInput={carried?.text}
-      initialOptions={carried?.kind === "base64" ? { direction: "decode" } : undefined}
+      initialOptions={carried?.kind === "base64" || carried?.kind === "data-url" ? { direction: "decode" } : undefined}
       acceptFile=".txt"
       sample="Hello, Toolwright! héllo 世界 🚀"
       options={[

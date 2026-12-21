@@ -26,6 +26,16 @@ const SAMPLES = [
   "*/5 * * * *",
   "SGVsbG8gd29ybGQgZnJvbSBUb29sd3JpZ2h0",
   "CANARY plain text with a few words.",
+  "1760875200",
+  "9e107d9d372bb6826bd81d3542a419d6",
+  "10.0.0.0/8",
+  "HTTP/2 200\ncontent-type: text/html\nx-canary: CANARY",
+  "From: Ann <ann@example.com>\nTo: bob@example.com\nSubject: CANARY\nDate: Tue, 1 Dec 2026 10:00:07 +0000",
+  "flowchart TD\n  A[CANARY] --> B",
+  "query Canary { canary { id } }",
+  "FROM node:22-slim\nRUN echo CANARY",
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "CANARY with a hid\u200Bden character.",
 ];
 
 async function mount(slug: string) {
@@ -109,12 +119,33 @@ describe("converters open in the direction of the text", () => {
     ["json-yaml-converter", "yaml", "a: 1", '"a": 1'],
     ["base64-encoder", "base64", "SGVsbG8gd29ybGQgZnJvbSBUb29sd3JpZ2h0", "Hello world from Toolwright"],
     ["toml-validator", "json", '{"a":1}', "a = 1"],
+    ["base64-encoder", "data-url", "eyJhIjoxfQ==", '{"a":1}'],
+    ["url-encoder", "data-url", "%3Ch1%3EHi%3C%2Fh1%3E", "<h1>Hi</h1>"],
   ])("%s with %s", async (slug, kind, text, result) => {
     holdText(slug, text, kind);
     const { container } = await mount(slug);
     const normal = (v: string) => v.replace(/\r\n/g, "\n");
     await waitFor(() => expect(fieldValues(container).some((v) => normal(v).includes(normal(result)))).toBe(true));
   });
+});
+
+it("a range of addresses opens in the range tab, with both ends filled in", async () => {
+  holdText("subnet-calculator", "10.0.0.1 - 10.0.0.20", "ip");
+  const { container } = await mount("subnet-calculator");
+  await waitFor(() => expect(fieldValues(container).slice(-2)).toEqual(["10.0.0.1", "10.0.0.20"]));
+});
+
+it("a checksum is there to compare with, before and after a file is chosen", async () => {
+  const digest = "9e107d9d372bb6826bd81d3542a419d6"; // MD5 of the sentence below
+  holdText("hash-generator", digest, "hash");
+  const { container } = await mount("hash-generator");
+  await waitFor(() => expect(screen.getByLabelText("Compare with a known hash")).toHaveValue(digest));
+  const text = "The quick brown fox jumps over the lazy dog";
+  const file = new File([text], "fox.txt");
+  Object.defineProperty(file, "arrayBuffer", { value: async () => new TextEncoder().encode(text).buffer });
+  fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
+  expect(await screen.findByText("Match: MD5")).toBeInTheDocument();
+  expect(screen.getByLabelText("Compare with a known hash")).toHaveValue(digest);
 });
 
 it("a tool opened without a handoff still mirrors what is typed, so share links keep working", async () => {

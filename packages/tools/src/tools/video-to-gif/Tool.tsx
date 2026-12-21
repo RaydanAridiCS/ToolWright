@@ -19,6 +19,7 @@ import { GifAborted, GifSession, type GifInfo } from "../../shared/gif-client";
 import { RunProgress } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage } from "../../shared/image-handoff-ui";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { VideoAborted, openVideo, playableVideoFormats, readVideoFrames, releaseVideo, type VideoInfo } from "../../shared/video-frames";
 
 interface Made {
@@ -187,6 +188,7 @@ export default function Tool() {
     setEstimate(null);
     if (!problem) setFile(picked);
   };
+  useIncomingFileHandoff(choose);
 
   const moveStart = (value: number) => {
     if (!info) return;

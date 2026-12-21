@@ -2,13 +2,16 @@
 
 import { TransformTool } from "@toolwright/ui";
 import { formatGraphql, minifyGraphql } from "@toolwright/core/graphql-formatter";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `query GetUser($id: ID!, $first: Int = 10){user(id:$id){id name,email friends(first:$first){edges{node{id name}}} ...Profile}}
 fragment Profile on User{avatarUrl(size:64) bio}`;
 
 export default function Tool() {
+  const carried = useTextHandoff("graphql-formatter");
   return (
     <TransformTool
+      initialInput={carried?.text}
       acceptFile=".graphql,.gql,.txt"
       inputLabel="GraphQL"
       outputLabel="Formatted GraphQL"

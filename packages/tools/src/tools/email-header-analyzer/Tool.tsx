@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CLOCK_SLACK, MAX_EMAIL_HEADER_CHARS, formatDelay, headerPart, readEmailHeaders, type EmailReport, type RouteStep } from "@toolwright/core/email-headers";
 import { Alert, CopyButton, Panel, ResultSlab, ScrollArea, cn, useDebounced } from "@toolwright/ui";
 import { TextSource } from "../../shared/text-source";
+import { useTextHandoff } from "../../shared/use-text-handoff";
 
 const SAMPLE = `Received: from mx2.inbox.example (mx2.inbox.example [10.0.0.4])
         by store.inbox.example with LMTP id 71; Tue, 1 Dec 2026 10:00:09 +0000
@@ -122,6 +123,10 @@ const WHERE: [string, string][] = [
 
 export default function Tool() {
   const [text, setText] = useState("");
+  const carried = useTextHandoff("email-header-analyzer");
+  useEffect(() => {
+    if (carried) setText(carried.text);
+  }, [carried]);
   const input = useDebounced(text, 200);
   const report = useMemo(() => (input.trim() ? readEmailHeaders(input) : null), [input]);
   const handover = report?.handover === undefined ? undefined : report.steps[report.handover];

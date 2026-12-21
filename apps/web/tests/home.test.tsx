@@ -20,6 +20,7 @@ vi.mock("next/link", () => ({
 import { getTool } from "@toolwright/tools";
 import { takeText } from "@toolwright/tools/text-handoff";
 import { detectDroppedFiles, detectPastedText } from "@toolwright/core/input-detect";
+import { createZip } from "../../../packages/tools/src/shared/zip";
 import { HeroBench } from "../src/components/home/hero-bench";
 import { ProofLog } from "../src/components/home/proof-log";
 import { Ticket } from "../src/components/home/ticket";
@@ -29,6 +30,12 @@ import { __ingestForTests, __resetForTests, classify, useOutsideRequests } from 
 import { renderHook } from "@testing-library/react";
 
 const entry = (name: string, initiatorType = "script", transferSize = 2048) => ({ name, initiatorType, transferSize, encodedBodySize: transferSize, entryType: "resource", duration: 1, startTime: 0 }) as unknown as PerformanceEntry;
+
+/** jsdom has no Blob.arrayBuffer, so the file reads its own bytes. */
+function withBytes(name: string, bytes: Uint8Array): File {
+  const blob = (from: number, to: number) => ({ size: to - from, arrayBuffer: async () => bytes.slice(from, to).buffer, text: async () => new TextDecoder().decode(bytes.slice(from, to)) });
+  return Object.assign(new File([bytes as Uint8Array<ArrayBuffer>], name), { slice: (from = 0, to = bytes.length) => blob(from, Math.min(to, bytes.length)) as unknown as Blob });
+}
 
 beforeEach(() => {
   push.mockClear();
@@ -206,6 +213,24 @@ describe("HeroBench (universal drop anything intake)", () => {
     container.remove();
   });
 
+  it("looks inside a ZIP file, so a workbook without its ending still goes to Excel to CSV", async () => {
+    render(<HeroBench />);
+    const book = createZip(["[Content_Types].xml", "xl/workbook.xml"].map((name) => ({ name, data: new Uint8Array([120]) })));
+    await userEvent.upload(screen.getByLabelText("Drop or choose any file"), withBytes("report", book));
+    expect(await screen.findByText("EXCEL WORKBOOK")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Excel to CSV");
+  });
+
+  it("says so when no tool reads what was pasted, and shows no empty list", async () => {
+    render(<HeroBench />);
+    await userEvent.click(screen.getByLabelText(/Or paste text, JSON, code or a link/i));
+    await userEvent.paste("3f2504e0-4f89-41d3-9a0c-0305e82c3301");
+    expect(await screen.findByText("UUID")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Suggested tools" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("intake-announcement")).toHaveTextContent("No tool here reads more out of one.");
+    expect(screen.getByRole("link", { name: /Browse all tools/ })).toBeInTheDocument();
+  });
+
   it("every tool slug suggested by the detector exists in the live registry", () => {
     const fileCases = [
       [{ name: "a.pdf", type: "application/pdf", size: 100 }],
@@ -229,6 +254,7 @@ describe("HeroBench (universal drop anything intake)", () => {
         { name: "b.png", type: "image/png", size: 100 },
       ],
       [{ name: "data.bin", type: "application/octet-stream", size: 100 }],
+      ...["book.xlsx", "talk.pptx", "letter.odt", "novel.epub", "song.mp3", "clip.mp4"].map((name) => [{ name, type: "", size: 100 }]),
     ];
     for (const c of fileCases) {
       const res = detectDroppedFiles(c);
@@ -257,6 +283,18 @@ describe("HeroBench (universal drop anything intake)", () => {
       "*/5 * * * *",
       "SGVsbG8gd29ybGQgZnJvbSBUb29sd3JpZ2h0",
       "Hello plain text",
+      "1760875200",
+      "9e107d9d372bb6826bd81d3542a419d6",
+      "10.0.0.0/8",
+      "HTTP/2 200\nserver: x",
+      "From: a@example.com\nTo: b@example.com\nDate: Tue, 1 Dec 2026 10:00:07 +0000",
+      "graph TD\nA-->B",
+      "query { me { id } }",
+      "FROM node:22\nRUN npm ci",
+      "data:image/png;base64,iVBORw0KGgo=",
+      "data:text/plain,Hi%20there",
+      "data:text/plain;base64,SGk=",
+      "hid\u200Bden",
     ];
     for (const t of textCases) {
       const res = detectPastedText(t);

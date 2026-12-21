@@ -35,6 +35,7 @@ import {
 import { probeAudio } from "@toolwright/core/audio-probe";
 import { errorMessage } from "../../shared/format";
 import { NumberField, num } from "../../shared/number-field";
+import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { useObjectUrl } from "../../shared/svg-preview";
 
 interface DecodedAudio {
@@ -191,6 +192,10 @@ export default function Tool() {
     setSampleRateChoice("original");
     setBitDepth(16);
   }
+
+  useIncomingFileHandoff(([first]) => {
+    if (first) void openFile(first);
+  });
 
   const targetRate = useMemo(() => {
     if (!audio) return 44100;
