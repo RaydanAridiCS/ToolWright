@@ -86,6 +86,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 - Screen readers get a result or a note once, as a whole, from a place that was already on the page. The count of outside
   requests is no longer announced twice, and finished files are announced.
 
+### Improved: JSON Formatter repairs what AI chats produce
+
+- Repair now takes JSON out of a code fence or a sentence, adds missing commas, reads curly quotes and the Python words
+  True, False and None, and closes JSON that was cut off. For cut-off text the page says that the end is missing.
+- Every change is listed with its line. Where the text could mean two things, Repair stops and says where.
+
 ### Improved: working offline
 
 - Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.

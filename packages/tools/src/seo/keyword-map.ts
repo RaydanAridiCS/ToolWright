@@ -413,7 +413,7 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
     modifiers: ["online", "free", "no upload"],
     edge: "Diffs by path, ignoring key order and spacing, optional unordered arrays." },
   "json-formatter": { primary: "json formatter", intent: "do", volume: "very-high", difficulty: "very-high", serp: "dev",
-    secondary: ["json validator", "json beautifier", "json pretty print", "minify json", "fix json", "json lint", "format json online", "json parser online", "json viewer"],
+    secondary: ["json validator", "json beautifier", "json pretty print", "minify json", "fix json", "json repair", "json lint", "format json online", "json parser online", "json viewer"],
     modifiers: ["online", "free", "no upload"],
     edge: "Exact line and column errors and a repair mode; JSON with tokens never leaves the tab." },
   "json-merge": { primary: "json merge", intent: "do", volume: "low", difficulty: "low", serp: "dev",

@@ -166,58 +166,6 @@ export class JsonSyntaxError extends Error {
   }
 }
 
-/**
- * Best-effort repair of "JSON-ish" text: comments, trailing commas, single quotes and unquoted keys.
- * Returns strict JSON, or throws if the result still does not parse.
- */
-export function repairJson(text: string): string {
-  let out = "";
-  let i = 0;
-  const n = text.length;
-  while (i < n) {
-    const ch = text[i] as string;
-    if (ch === '"' || ch === "'") {
-      const quote = ch;
-      let str = "";
-      i++;
-      while (i < n && text[i] !== quote) {
-        if (text[i] === "\\" && i + 1 < n) {
-          const next = text[i + 1] as string;
-          str += next === "'" ? "'" : `\\${next}`;
-          i += 2;
-        } else {
-          str += text[i] === '"' ? '\\"' : text[i] === "\n" ? "\\n" : (text[i] as string);
-          i++;
-        }
-      }
-      i++;
-      out += `"${str}"`;
-    } else if (ch === "/" && text[i + 1] === "/") {
-      while (i < n && text[i] !== "\n") i++;
-    } else if (ch === "/" && text[i + 1] === "*") {
-      i += 2;
-      while (i < n && !(text[i] === "*" && text[i + 1] === "/")) i++;
-      i += 2;
-    } else if (/[A-Za-z_$]/.test(ch) && /[\d.]$/.test(out)) {
-      // Part of a number literal such as `1e5`.
-      out += ch;
-      i++;
-    } else if (/[A-Za-z_$]/.test(ch)) {
-      let word = "";
-      while (i < n && /[\w$]/.test(text[i] as string)) word += text[i++];
-      const rest = text.slice(i).match(/^\s*:/);
-      out += rest || !["true", "false", "null"].includes(word) ? `"${word}"` : word;
-    } else {
-      out += ch;
-      i++;
-    }
-  }
-  const cleaned = out.replace(/,(\s*[}\]])/g, "$1");
-  const result = parseJson(cleaned);
-  if (!result.ok) throw new JsonSyntaxError(result.error);
-  return JSON.stringify(result.value, null, 2);
-}
-
 /* ------------------------- TypeScript type inference ------------------------- */
 
 type Primitive = "string" | "number" | "boolean" | "null" | "unknown";

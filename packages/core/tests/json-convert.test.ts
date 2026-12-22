@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ConvertError, convertDelimiter, csvToJson, csvToMarkdownTable, flattenObject, jsonToCsv, jsonToYaml, unflattenObject, yamlToJson } from "../src/convert";
-import { formatJson, jsonStringEscape, jsonStringUnescape, jsonToTypeScript, JsonSyntaxError, minifyJson, parseJson, positionToLineColumn, queryPath, repairJson, sortKeysDeep } from "../src/json";
+import { formatJson, jsonStringEscape, jsonStringUnescape, jsonToTypeScript, JsonSyntaxError, minifyJson, parseJson, positionToLineColumn, queryPath, sortKeysDeep } from "../src/json";
+import { repairJsonText } from "../src/json-repair";
 
 describe("parseJson", () => {
   it("parses valid JSON", () => {
@@ -44,9 +45,9 @@ describe("formatJson / minifyJson", () => {
   });
 });
 
-describe("repairJson", () => {
+describe("repairJsonText", () => {
   it("fixes single quotes, unquoted keys, comments and trailing commas", () => {
-    const repaired = repairJson(`{
+    const { json: repaired } = repairJsonText(`{
       // a comment
       name: 'Ada',
       "tags": ['x', 'y',],
@@ -56,7 +57,7 @@ describe("repairJson", () => {
     expect(JSON.parse(repaired)).toEqual({ name: "Ada", tags: ["x", "y"], active: true, count: 100000 });
   });
   it("still throws on hopeless input", () => {
-    expect(() => repairJson("{{{")).toThrow(JsonSyntaxError);
+    expect(() => repairJsonText("{{{")).toThrow(JsonSyntaxError);
   });
 });
 
