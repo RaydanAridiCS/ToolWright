@@ -14,6 +14,7 @@ export const WORKER_TIMEOUTS = {
   svgOptimizeMs: 45_000,
   imageTraceMs: 45_000,
   zipMs: 45_000,
+  hashMs: 60_000,
   excelMs: 120_000,
   csvMs: 120_000,
   harMs: 120_000,

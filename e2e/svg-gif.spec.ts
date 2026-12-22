@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { appAlert, makePng, trackRequests } from "./helpers";
+import { inspectZip } from "../packages/core/src/zip-files";
+import { appAlert, makePng, trackRequests, workerHasOffscreenCanvas } from "./helpers";
 
 const FIXTURES = join(process.cwd(), "packages", "core", "tests", "fixtures", "gif");
 
@@ -193,13 +194,18 @@ test.describe("GIF tools", () => {
 
   test("GIF Editor saves every frame as PNG in a ZIP", async ({ page }) => {
     await page.goto("/tools/gif-editor");
+    test.skip(!(await workerHasOffscreenCanvas(page)), "This browser has no OffscreenCanvas in workers (Playwright's WebKit build).");
     await page.locator('input[type="file"]').setInputFiles(join(FIXTURES, "moving-square.gif"));
     await expect(page.getByText("Frames", { exact: true })).toBeVisible({ timeout: 30_000 });
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: /Save every frame as PNG/ }).click();
     const file = await download;
     expect(file.suggestedFilename()).toBe("moving-square-frames.zip");
-    expect((await readFile((await file.path())!)).subarray(0, 2).toString()).toBe("PK");
+    const zip = await readFile((await file.path())!);
+    const { entries } = inspectZip(zip);
+    expect(entries.length).toBeGreaterThan(1);
+    expect(entries[0]!.safePath).toMatch(/^frame-0*1\.png$/);
+    expect(zip.toString("latin1").split("\x89PNG").length - 1).toBe(entries.length); // stored, so every picture shows
   });
 
   test("GIF Editor refuses a file that is not a GIF, in words", async ({ page }) => {

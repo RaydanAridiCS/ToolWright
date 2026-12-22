@@ -92,7 +92,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `SegmentedControl` | Radio group as ledger tabs; the active choice is `bg-marker`. 2–4 mutually exclusive modes. |
 | `Badge` | Square mono outline stamp: `neutral`, `primary`, `success`, `danger`. Never a filled pill. |
 | `Alert` | Ruled note with a colored left bar. Errors use `role="alert"`. |
-| `BigFileWarning` | Asks before a big file is read into memory: an `Alert` with "Continue anyway" and "Choose another file". The text and the sizes come from `checkOpenSize` in `packages/core/src/file-limits.ts`. Render it through `BigFileQuestion` (`packages/tools/src/shared/big-file.tsx`) under the drop zone. |
+| `BigFileWarning` | Asks before a big file is read into memory: an `Alert` with "Continue anyway" and "Choose another file". The text and the sizes come from `checkOpenSize`, `checkOpenMemory` or `checkBatchCount` in `packages/core/src/file-limits.ts`. Render it through `BigFileQuestion` (`packages/tools/src/shared/big-file.tsx`) under the drop zone. |
 | `Panel` | Section with a display-font title and an actions row. |
 | `Stat` / `StatGrid` | Ledger cells that share borders; mono label above, display numerals below. |
 | `LiveRegion` | A sentence that a screen reader announces once, as a whole, when it appears and when it changes. After an action it is visible at once, and enters the live region 150 ms later, because a region that arrives together with its text is often missed. `ResultSlab` and `Alert` use it. |

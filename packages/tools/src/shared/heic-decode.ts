@@ -19,13 +19,13 @@ import {
   normalizeHeicOptions,
   type HeicConvertOptions,
 } from "@toolwright/core/heic-to-jpg";
+import { blobToBytes, checkBigCanvas } from "./image";
 import { WORKER_TIMEOUTS, createWatchdog, type WorkerWatchdog } from "./worker-watchdog";
 
 export type HeicDecoderEngine = "native" | "libheif";
 
 export interface HeicDecodedResult {
   blob: Blob;
-  bytes: Uint8Array;
   width: number;
   height: number;
   mime: "image/jpeg" | "image/png";
@@ -36,7 +36,7 @@ export interface HeicDecodedResult {
 
 interface PendingJob {
   id: number;
-  resolve: (value: { width: number; height: number; rgba: Uint8ClampedArray }) => void;
+  resolve: (value: { width: number; height: number; rgba: Uint8ClampedArray<ArrayBuffer> }) => void;
   reject: (err: Error) => void;
   watchdog: WorkerWatchdog;
   cleanupAbort?: () => void;
@@ -102,7 +102,7 @@ function ensureWorker(): Worker {
   return instance;
 }
 
-function decodeViaWorker(bytes: Uint8Array, signal?: AbortSignal): Promise<{ width: number; height: number; rgba: Uint8ClampedArray }> {
+function decodeViaWorker(bytes: Uint8Array, signal?: AbortSignal): Promise<{ width: number; height: number; rgba: Uint8ClampedArray<ArrayBuffer> }> {
   if (signal?.aborted) {
     return Promise.reject(new DOMException("Conversion cancelled.", "AbortError"));
   }
@@ -144,7 +144,7 @@ async function encodeCanvas(
   height: number,
   mime: "image/jpeg" | "image/png",
   quality: number,
-): Promise<Uint8Array> {
+): Promise<Blob> {
   checkImagePixels(width, height, HEIC_LIMITS.maxPixels, HEIC_LIMITS.maxDimension);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -154,6 +154,7 @@ async function encodeCanvas(
     canvas.width = canvas.height = 0;
     throw new Error("Your browser does not support canvas, which this tool needs.");
   }
+  checkBigCanvas(canvas, ctx);
   if (mime === "image/jpeg") {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
@@ -164,21 +165,21 @@ async function encodeCanvas(
   );
   canvas.width = canvas.height = 0;
   if (!blob) throw new Error("Could not encode the converted image. It may be too large for this browser.");
-  return new Uint8Array(await blob.arrayBuffer());
+  return blob;
 }
 
 async function tryNativeHeicDecode(
   file: Blob,
   mime: "image/jpeg" | "image/png",
   quality: number,
-): Promise<{ bytes: Uint8Array; width: number; height: number } | null> {
+): Promise<{ blob: Blob; width: number; height: number } | null> {
   if (typeof createImageBitmap !== "function") return null;
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     try {
       const { width, height } = bitmap;
       checkImagePixels(width, height, HEIC_LIMITS.maxPixels, HEIC_LIMITS.maxDimension);
-      const encoded = await encodeCanvas(
+      const blob = await encodeCanvas(
         (ctx, w, h) => {
           ctx.drawImage(bitmap, 0, 0, w, h);
         },
@@ -187,12 +188,12 @@ async function tryNativeHeicDecode(
         mime,
         quality,
       );
-      return { bytes: encoded, width, height };
+      return { blob, width, height };
     } finally {
       bitmap.close();
     }
   } catch (err) {
-    if (err instanceof Error && err.name === "FileLimitError") throw err;
+    if (err instanceof Error && (err.name === "FileLimitError" || err.name === "CanvasTooLargeError")) throw err;
     return null;
   }
 }
@@ -219,14 +220,14 @@ export async function convertHeicFile(
     throw new DOMException("Conversion cancelled.", "AbortError");
   }
 
-  let encodedBytes: Uint8Array;
+  let blob: Blob;
   let width: number;
   let height: number;
   let engine: HeicDecoderEngine;
 
   const nativeResult = await tryNativeHeicDecode(file, mime, options.quality);
   if (nativeResult) {
-    encodedBytes = nativeResult.bytes;
+    blob = nativeResult.blob;
     width = nativeResult.width;
     height = nativeResult.height;
     engine = "native";
@@ -234,9 +235,9 @@ export async function convertHeicFile(
     const decoded = await decodeViaWorker(inputBytes, signal);
     width = decoded.width;
     height = decoded.height;
-    encodedBytes = await encodeCanvas(
+    blob = await encodeCanvas(
       (ctx, w, h) => {
-        const imageData = new ImageData(new Uint8ClampedArray(decoded.rgba), w, h);
+        const imageData = new ImageData(decoded.rgba, w, h);
         ctx.putImageData(imageData, 0, 0);
       },
       width,
@@ -255,9 +256,10 @@ export async function convertHeicFile(
     if (!tiff) {
       metadataNote = "No EXIF metadata block was found in this HEIC file.";
     } else {
+      const encodedBytes = await blobToBytes(blob);
       const embedded =
         mime === "image/jpeg" ? embedExifIntoJpeg(encodedBytes, tiff) : embedExifIntoPng(encodedBytes, tiff);
-      encodedBytes = embedded.data;
+      blob = new Blob([embedded.data as Uint8Array<ArrayBuffer>], { type: mime });
       metadataKept = embedded.embedded;
       if (!embedded.embedded && embedded.reason) {
         metadataNote = embedded.reason;
@@ -265,10 +267,8 @@ export async function convertHeicFile(
     }
   }
 
-  const blob = new Blob([encodedBytes as Uint8Array<ArrayBuffer>], { type: mime });
   return {
     blob,
-    bytes: encodedBytes,
     width,
     height,
     mime,

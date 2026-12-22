@@ -1,4 +1,5 @@
 import { DURATION_MISMATCH_SECONDS, checkVideoPicture, describePlayableFormats, isDurationUnderstated, realVideoLength } from "@toolwright/core/video-to-gif";
+import type { RawPicture } from "./gif.worker";
 import { createWatchdog, WORKER_TIMEOUTS } from "./worker-watchdog";
 
 /**
@@ -15,10 +16,6 @@ export interface VideoInfo {
 
 /** The longest the play-through that finds a video's real length may take: one hour of video at 16 times speed, plus slack. */
 const PLAY_THROUGH_MAX_MS = 5 * 60_000;
-
-export interface VideoFrame {
-  pixels: ArrayBuffer;
-}
 
 export class VideoAborted extends Error {
   constructor() {
@@ -171,17 +168,17 @@ export async function openVideo(url: string, name: string): Promise<{ video: HTM
 }
 
 /**
- * Copies the frames at `times` (seconds) onto a canvas of the given size and returns their pixels. Stops with an error if the
+ * Copies the frames at `times` (seconds) onto a canvas of the given size and gives their pixels one after the other. Stops with an error if the
  * browser takes longer than `WORKER_TIMEOUTS.videoSeekMs` to produce the next frame. When `signal` is aborted it stops at once,
  * even in the middle of a seek, and throws {@link VideoAborted}; this is what happens when the video is released under it.
  */
-export async function readVideoFrames(
+export async function* readVideoFrames(
   video: HTMLVideoElement,
   times: readonly number[],
   width: number,
   height: number,
   options: { signal?: AbortSignal; onProgress?: (done: number, total: number) => void } = {},
-): Promise<VideoFrame[]> {
+): AsyncGenerator<RawPicture> {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -202,19 +199,23 @@ export async function readVideoFrames(
   });
   aborted.catch(() => {});
   try {
-    const frames: VideoFrame[] = [];
     for (let i = 0; i < times.length; i++) {
       if (signal?.aborted) throw new VideoAborted();
       await Promise.race([seekTo(video, times[i]!), stall, aborted]);
       ctx.drawImage(video, 0, 0, width, height);
-      frames.push({ pixels: ctx.getImageData(0, 0, width, height).data.buffer.slice(0) as ArrayBuffer });
+      yield { width, height, pixels: ctx.getImageData(0, 0, width, height).data.buffer };
       watchdog.bump();
       options.onProgress?.(i + 1, times.length);
     }
-    return frames;
   } finally {
     watchdog.clear();
     if (onAbort) signal?.removeEventListener("abort", onAbort);
     stall.catch(() => {});
   }
+}
+
+/** One frame on its own. */
+export async function readVideoFrame(video: HTMLVideoElement, time: number, width: number, height: number, signal?: AbortSignal): Promise<RawPicture> {
+  for await (const picture of readVideoFrames(video, [time], width, height, { signal })) return picture;
+  throw new VideoAborted();
 }

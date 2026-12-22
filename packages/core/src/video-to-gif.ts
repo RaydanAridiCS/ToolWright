@@ -4,16 +4,18 @@
  * GIF in `gif-tools.ts`. Keep this file free of React, the DOM and the network.
  */
 
-/** Limits that keep a tab from running out of memory. Each frame is width x height x 4 bytes while it waits to be encoded. */
+/** Limits that keep a tab from running out of memory. Each frame is width x height x 4 bytes, once, while it waits to be encoded. */
 export const VIDEO_GIF_LIMITS = {
-  /** The most frames one GIF may have. Lower than the encoder's own limit (500). */
-  maxFrames: 300,
+  /** The most frames one GIF may have. Lower than the encoder's own limit (1,000). */
+  maxFrames: 600,
   /** The widest GIF. Wider pictures make very large files anyway. */
   maxWidth: 1280,
-  /** Total pixels over all frames (width x height x frames). 30 million is about 120 MB of pixel data. Lower than the encoder's 60 million. */
-  maxTotalPixels: 30_000_000,
+  /** Total pixels over all frames (width x height x frames). 60 million is about 240 MB of pixel data. Lower than the encoder's 120 million. */
+  maxTotalPixels: 60_000_000,
+  /** Above this many pixels the page says how much memory the GIF takes while it is made. */
+  warnTotalPixels: 30_000_000,
   /** The biggest video file the tool opens. The file is streamed by the browser, not read into memory. */
-  maxFileBytes: 500 * 1024 * 1024,
+  maxFileBytes: 2 * 1024 * 1024 * 1024,
   /** Frame rate choices. */
   minFps: 1,
   maxFps: 30,
@@ -50,7 +52,7 @@ export function clampClipRange(start: number, end: number, duration: number, min
 /** A readable reason a video file cannot be opened, or null. */
 export function checkVideoFile(bytes: number, label = "This video"): string | null {
   if (!(bytes > 0)) return `${label} is empty.`;
-  if (bytes > VIDEO_GIF_LIMITS.maxFileBytes) return `${label} is ${Math.round(bytes / 1048576)} MB. The limit is ${VIDEO_GIF_LIMITS.maxFileBytes / 1048576} MB.`;
+  if (bytes > VIDEO_GIF_LIMITS.maxFileBytes) return `${label} is ${Math.round(bytes / 1048576)} MB. The limit is ${VIDEO_GIF_LIMITS.maxFileBytes / 1024 ** 3} GB.`;
   return null;
 }
 

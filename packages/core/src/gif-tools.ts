@@ -1,6 +1,6 @@
 /**
- * Read, change and write animated GIFs. Frames are kept as full-size RGBA pictures, so every edit (reverse, speed,
- * resize, rotate, skip frames) is simple and exact, and writing a GIF is one step. Reading handles frames that only
+ * Read, change and write animated GIFs. Frames are kept as full-size RGBA pictures, once, so every edit (reverse, speed,
+ * resize, rotate, skip frames) is simple and exact. Changed pictures are made one by one when the GIF is written. Reading handles frames that only
  * cover part of the picture and the "restore" modes between frames. Keep this file free of React, the DOM and the network.
  *
  * Heavy: import this module only from the tools that need it.
@@ -8,6 +8,9 @@
 // @ts-expect-error TS7016: gifenc ships no type declarations
 import { applyPalette, GIFEncoder, quantize } from "gifenc";
 import { GifReader } from "omggif";
+import { GIF_LIMITS } from "./gif-limits";
+
+export { GIF_LIMITS };
 
 export interface GifFrame {
   /** Full-size RGBA pixels, width x height x 4. Transparent pixels have alpha 0. */
@@ -24,16 +27,23 @@ export interface GifImage {
   loop: number;
 }
 
-/** Limits that keep a tab from running out of memory. Pixel data is 4 bytes per pixel per frame. */
-export const GIF_LIMITS = {
-  maxFrames: 500,
-  maxSide: 4000,
-  /** Total pixels over all frames (width x height x frames). 60 million is about 240 MB of pixel data. */
-  maxTotalPixels: 60_000_000,
-  maxFileBytes: 100 * 1024 * 1024,
-  /** Browsers show a delay of 10 ms or less as 100 ms, so shorter delays are not worth having. */
-  minDelayMs: 20,
-} as const;
+/** One picture of a GIF that is about to be written. */
+export interface GifPicture {
+  delayMs: number;
+  /** Full-size RGBA pixels. May make them anew at every call, so ask once and do not change them. */
+  pixels: () => Uint8ClampedArray;
+  /** Called when the picture is written, so that its memory can go. */
+  done?: () => void;
+}
+
+/** What `writeGif` writes: like `GifImage`, but its pictures need not be in memory. */
+export interface GifSource {
+  width: number;
+  height: number;
+  pictures: readonly GifPicture[];
+  /** 0 plays forever; any other number is how many times it repeats. */
+  loop: number;
+}
 
 /** The delay a browser really uses for a stored delay. */
 export const effectiveDelay = (ms: number) => (ms <= 10 ? 100 : ms);
@@ -49,8 +59,13 @@ export function checkGifBudget(width: number, height: number, frames: number): s
 
 export const isGif = (bytes: Uint8Array) => bytes.length > 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38;
 
-/** Read a GIF. Throws a readable error for files that are not GIFs, are damaged, or are too large to edit. */
-export function decodeGif(bytes: Uint8Array): GifImage {
+/** The size and number of frames of a GIF, without its pictures. Throws like `decodeGif`. */
+export function measureGif(bytes: Uint8Array): { width: number; height: number; frames: number } {
+  const reader = openGif(bytes);
+  return { width: reader.width, height: reader.height, frames: reader.numFrames() };
+}
+
+function openGif(bytes: Uint8Array): GifReader {
   if (!isGif(bytes)) throw new Error("This is not a GIF file.");
   if (bytes.length > GIF_LIMITS.maxFileBytes) throw new Error(`This GIF is ${Math.round(bytes.length / 1048576)} MB. The limit is ${GIF_LIMITS.maxFileBytes / 1048576} MB.`);
   let reader: GifReader;
@@ -59,10 +74,16 @@ export function decodeGif(bytes: Uint8Array): GifImage {
   } catch {
     throw new Error("This GIF is damaged or cut short, so it cannot be read.");
   }
+  const problem = checkGifBudget(reader.width, reader.height, reader.numFrames());
+  if (problem) throw new Error(problem);
+  return reader;
+}
+
+/** Read a GIF. Throws a readable error for files that are not GIFs, are damaged, or are too large to edit. */
+export function decodeGif(bytes: Uint8Array): GifImage {
+  const reader = openGif(bytes);
   const { width, height } = reader;
   const count = reader.numFrames();
-  const problem = checkGifBudget(width, height, count);
-  if (problem) throw new Error(problem);
 
   const canvas = new Uint8ClampedArray(width * height * 4);
   const frames: GifFrame[] = [];
@@ -103,7 +124,7 @@ export interface EncodeOptions {
    * Uses a shared palette, and is skipped for GIFs that already have transparency. Default false.
    */
   optimize?: boolean;
-  /** Called after each frame with the number done. */
+  /** Called after each frame with the number done, and with 0 while the colours are chosen. */
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -113,30 +134,51 @@ const hasTransparency = (rgba: Uint8ClampedArray) => {
   return false;
 };
 
-/** A sample of every frame's pixels, small enough to build one palette from quickly. */
-function samplePixels(frames: GifFrame[], maxPixels = 600_000): Uint8ClampedArray {
-  const total = frames.reduce((n, f) => n + f.rgba.length / 4, 0);
+/**
+ * Looks at every picture once: does one of them have transparency, and a sample of the pixels of all of them, small enough
+ * to build one palette from quickly.
+ */
+function lookOver({ width, height, pictures }: GifSource, onPicture: () => void, maxPixels = 600_000): { alpha: boolean; sample: Uint8ClampedArray } {
+  const each = width * height;
+  const total = each * pictures.length;
   const stride = Math.max(1, Math.floor(total / maxPixels));
-  const out: number[] = [];
-  let k = 0;
-  for (const f of frames) {
-    for (let p = 0; p < f.rgba.length; p += 4) {
-      if (k++ % stride !== 0) continue;
-      out.push(f.rgba[p] as number, f.rgba[p + 1] as number, f.rgba[p + 2] as number, f.rgba[p + 3] as number);
-    }
-  }
-  return Uint8ClampedArray.from(out);
+  const sample = new Uint32Array(Math.ceil(total / stride));
+  let alpha = false;
+  let taken = 0;
+  pictures.forEach((picture, i) => {
+    const rgba = picture.pixels();
+    alpha ||= hasTransparency(rgba);
+    const colors = new Uint32Array(rgba.buffer, rgba.byteOffset, each);
+    for (let p = taken * stride - i * each; p < each; p += stride) sample[taken++] = colors[p]!;
+    onPicture();
+  });
+  return { alpha, sample: new Uint8ClampedArray(sample.buffer) };
 }
 
-/** Write a GIF. */
+/** Write a GIF that is in memory. */
 export function encodeGif(image: GifImage, options: EncodeOptions = {}): Uint8Array {
-  const { width, height, frames } = image;
-  if (frames.length === 0) throw new Error("There are no frames to save.");
+  const chunks: Uint8Array[] = [];
+  writeGif(sourceOf(image), options, (chunk) => chunks.push(chunk.slice()));
+  const out = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.length;
+  }
+  return out;
+}
+
+export const sourceOf = ({ width, height, frames, loop }: GifImage): GifSource => ({ width, height, loop, pictures: frames.map(({ rgba, delayMs }) => ({ delayMs, pixels: () => rgba })) });
+
+/** Write a GIF, one picture after the other. `write` gets its bytes in chunks, which it has to copy or use at once. */
+export function writeGif(source: GifSource, options: EncodeOptions, write: (chunk: Uint8Array) => void): void {
+  const { width, height, pictures } = source;
+  if (pictures.length === 0) throw new Error("There are no frames to save.");
   if (!(width > 0 && height > 0)) throw new Error("The picture has no size.");
-  const problem = checkGifBudget(width, height, frames.length);
+  const problem = checkGifBudget(width, height, pictures.length);
   if (problem) throw new Error(problem);
   const maxColors = Math.min(256, Math.max(2, Math.round(options.maxColors ?? 256)));
-  const alpha = frames.some((f) => hasTransparency(f.rgba));
+  const { alpha, sample } = lookOver(source, () => options.onProgress?.(0, pictures.length));
   const optimize = !!options.optimize && !alpha;
   const shared = optimize || (options.palette ?? "shared") === "shared";
   const format = alpha ? "rgba4444" : "rgb565";
@@ -147,7 +189,7 @@ export function encodeGif(image: GifImage, options: EncodeOptions = {}): Uint8Ar
   let transparentSlot = -1;
   if (shared) {
     // With "optimize" one palette entry is kept free to stand for "unchanged".
-    sharedPalette = quantize(samplePixels(frames), optimize ? maxColors - 1 : maxColors, quantOptions) as number[][];
+    sharedPalette = quantize(sample, optimize ? maxColors - 1 : maxColors, quantOptions) as number[][];
     if (optimize) {
       transparentSlot = sharedPalette.length;
       sharedPalette = [...sharedPalette, [0, 0, 0]];
@@ -155,9 +197,10 @@ export function encodeGif(image: GifImage, options: EncodeOptions = {}): Uint8Ar
   }
   let previous: Uint8Array | null = null;
 
-  frames.forEach((frame, i) => {
-    const palette = sharedPalette ?? (quantize(frame.rgba, maxColors, quantOptions) as number[][]);
-    let index: Uint8Array = applyPalette(frame.rgba, palette, format);
+  pictures.forEach((picture, i) => {
+    const rgba = picture.pixels();
+    const palette = sharedPalette ?? (quantize(rgba, maxColors, quantOptions) as number[][]);
+    let index: Uint8Array = applyPalette(rgba, palette, format);
     let transparent = false;
     let transparentIndex = 0;
     if (alpha) {
@@ -179,27 +222,30 @@ export function encodeGif(image: GifImage, options: EncodeOptions = {}): Uint8Ar
     encoder.writeFrame(index, width, height, {
       // The first frame's palette is the global one; frames after it use it unless they bring their own.
       palette: shared ? (i === 0 ? sharedPalette : null) : palette,
-      delay: Math.max(GIF_LIMITS.minDelayMs, Math.round(frame.delayMs)),
+      delay: Math.max(GIF_LIMITS.minDelayMs, Math.round(picture.delayMs)),
       transparent,
       transparentIndex,
-      repeat: image.loop === 0 ? 0 : Math.max(1, image.loop),
+      repeat: source.loop === 0 ? 0 : Math.max(1, source.loop),
       // Transparent GIFs must clear each frame; others are redrawn in full or only where they changed.
       dispose: alpha ? 2 : 1,
     });
-    options.onProgress?.(i + 1, frames.length);
+    write(encoder.bytesView());
+    encoder.stream.reset();
+    picture.done?.();
+    options.onProgress?.(i + 1, pictures.length);
   });
   encoder.finish();
-  return encoder.bytes();
+  write(encoder.bytesView());
 }
 
 /* ----------------------------------------------------------------------------------------------- */
 /* Editing                                                                                           */
 /* ----------------------------------------------------------------------------------------------- */
 
-export const reverseFrames = (frames: GifFrame[]): GifFrame[] => [...frames].reverse();
+export const reverseFrames = <T>(frames: readonly T[]): T[] => [...frames].reverse();
 
 /** Forward, then back again, without showing the first and last frames twice. */
-export function boomerangFrames(frames: GifFrame[]): GifFrame[] {
+export function boomerangFrames<T>(frames: readonly T[]): T[] {
   if (frames.length < 3) return frames.slice();
   return [...frames, ...frames.slice(1, -1).reverse()];
 }
@@ -234,14 +280,87 @@ export function trimFrames(frames: GifFrame[], from: number, to: number): GifFra
 }
 
 /** Total playing time of one loop. */
-export const totalDuration = (frames: GifFrame[]) => frames.reduce((t, f) => t + f.delayMs, 0);
+export const totalDuration = (frames: readonly { delayMs: number }[]) => frames.reduce((t, f) => t + f.delayMs, 0);
+
+/** Turning, mirroring and resizing, in this order. */
+export interface PictureChange {
+  rotate: 0 | 90 | 180 | 270;
+  flip: "none" | "horizontal" | "vertical";
+  /** The new width in pixels. The height follows the shape. Null keeps the size. */
+  width: number | null;
+}
+
+/**
+ * Changes every picture of a GIF. Changed pictures are needed twice, for the colours and for writing. Up to
+ * `GIF_LIMITS.warnTotalPixels` they are kept in between, and above it they are made again, which takes longer but no memory.
+ */
+export function changePictures(image: GifImage, { rotate, flip, width }: PictureChange): GifSource {
+  const turned = rotate === 90 || rotate === 270 ? { width: image.height, height: image.width } : { width: image.width, height: image.height };
+  const size = width === null || width === turned.width ? turned : { width, height: heightForWidth(turned.width, turned.height, width) };
+  if (!Number.isInteger(size.width) || size.width < 1) throw new Error("The new size must be whole numbers of 1 pixel or more.");
+  const source = sourceOf(image);
+  if (rotate === 0 && flip === "none" && size === turned) return source;
+  const keep = size.width * size.height * source.pictures.length <= GIF_LIMITS.warnTotalPixels;
+  const change = (rgba: Uint8ClampedArray) => resizeRgba(flipRgba(rotateRgba(rgba, image.width, image.height, rotate), turned.width, turned.height, flip), turned.width, turned.height, size.width, size.height);
+  return {
+    ...size,
+    loop: image.loop,
+    pictures: source.pictures.map(({ delayMs, pixels }) => {
+      let kept: Uint8ClampedArray | null = null;
+      return {
+        delayMs,
+        pixels: () => {
+          const changed = kept ?? change(pixels());
+          if (keep) kept = changed;
+          return changed;
+        },
+      };
+    }),
+  };
+}
+
+/** Whole pixels, for moving them around without touching their colours. */
+const pixelsOf = (rgba: Uint8ClampedArray) => new Uint32Array(rgba.buffer, rgba.byteOffset, rgba.length / 4);
+
+/** Turn one picture by 90, 180 or 270 degrees clockwise. */
+export function rotateRgba(rgba: Uint8ClampedArray, width: number, height: number, degrees: PictureChange["rotate"]): Uint8ClampedArray {
+  if (degrees === 0) return rgba;
+  const out = new Uint8ClampedArray(rgba.length);
+  const from = pixelsOf(rgba);
+  const to = pixelsOf(out);
+  if (degrees === 180) {
+    for (let i = 0, last = from.length - 1; i <= last; i++) to[last - i] = from[i]!;
+    return out;
+  }
+  // The place of the first pixel of a row, how far its next pixel is, and how far the first one of the next row is.
+  const [first, right, down] = degrees === 90 ? [height - 1, height, -1] : [(width - 1) * height, -height, 1];
+  for (let y = 0, i = 0; y < height; y++) {
+    for (let x = 0, o = first + y * down; x < width; x++, o += right) to[o] = from[i++]!;
+  }
+  return out;
+}
+
+/** Mirror one picture left to right ("horizontal") or top to bottom ("vertical"). */
+export function flipRgba(rgba: Uint8ClampedArray, width: number, height: number, direction: PictureChange["flip"]): Uint8ClampedArray {
+  if (direction === "none") return rgba;
+  const out = new Uint8ClampedArray(rgba.length);
+  const from = pixelsOf(rgba);
+  const to = pixelsOf(out);
+  for (let y = 0; y < height; y++) {
+    const row = from.subarray(y * width, (y + 1) * width);
+    if (direction === "vertical") to.set(row, (height - 1 - y) * width);
+    else for (let x = 0; x < width; x++) to[y * width + (width - 1 - x)] = row[x]!;
+  }
+  return out;
+}
 
 /**
  * Resize one RGBA picture. Shrinking averages the pixels each new pixel covers (so thin lines do not vanish); enlarging
- * is smooth (bilinear). Colour is weighted by transparency so see-through edges do not pick up a dark fringe.
+ * is smooth (bilinear). Colour is weighted by transparency so see-through edges do not pick up a dark fringe. If the size
+ * stays the same, this is the same picture and not a copy.
  */
 export function resizeRgba(src: Uint8ClampedArray, width: number, height: number, newWidth: number, newHeight: number): Uint8ClampedArray {
-  if (newWidth === width && newHeight === height) return src.slice();
+  if (newWidth === width && newHeight === height) return src;
   const out = new Uint8ClampedArray(newWidth * newHeight * 4);
   const sx = width / newWidth;
   const sy = height / newHeight;
@@ -307,52 +426,8 @@ export function resizeRgba(src: Uint8ClampedArray, width: number, height: number
   return out;
 }
 
-/** Resize every frame. */
-export function resizeGif(image: GifImage, newWidth: number, newHeight: number): GifImage {
-  if (!Number.isInteger(newWidth) || !Number.isInteger(newHeight) || newWidth < 1 || newHeight < 1) throw new Error("The new size must be whole numbers of 1 pixel or more.");
-  const problem = checkGifBudget(newWidth, newHeight, image.frames.length);
-  if (problem) throw new Error(problem);
-  return { ...image, width: newWidth, height: newHeight, frames: image.frames.map((f) => ({ ...f, rgba: resizeRgba(f.rgba, image.width, image.height, newWidth, newHeight) })) };
-}
-
 /** The new height when the width changes, keeping the shape. */
 export const heightForWidth = (width: number, height: number, newWidth: number) => Math.max(1, Math.round((height * newWidth) / width));
-
-/** Turn every frame by 90, 180 or 270 degrees clockwise. */
-export function rotateGif(image: GifImage, degrees: 90 | 180 | 270): GifImage {
-  const { width, height } = image;
-  const swap = degrees !== 180;
-  const nw = swap ? height : width;
-  const nh = swap ? width : height;
-  const frames = image.frames.map((f) => {
-    const out = new Uint8ClampedArray(f.rgba.length);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const [nx, ny] = degrees === 90 ? [height - 1 - y, x] : degrees === 180 ? [width - 1 - x, height - 1 - y] : [y, width - 1 - x];
-        out.set(f.rgba.subarray((y * width + x) * 4, (y * width + x) * 4 + 4), (ny * nw + nx) * 4);
-      }
-    }
-    return { ...f, rgba: out };
-  });
-  return { ...image, width: nw, height: nh, frames };
-}
-
-/** Mirror every frame left to right ("horizontal") or top to bottom ("vertical"). */
-export function flipGif(image: GifImage, direction: "horizontal" | "vertical"): GifImage {
-  const { width, height } = image;
-  const frames = image.frames.map((f) => {
-    const out = new Uint8ClampedArray(f.rgba.length);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const nx = direction === "horizontal" ? width - 1 - x : x;
-        const ny = direction === "vertical" ? height - 1 - y : y;
-        out.set(f.rgba.subarray((y * width + x) * 4, (y * width + x) * 4 + 4), (ny * width + nx) * 4);
-      }
-    }
-    return { ...f, rgba: out };
-  });
-  return { ...image, frames };
-}
 
 /** Put a picture of any size on a canvas of the given size, scaled to fit (or fill) and centred, over a background. */
 export function fitRgba(src: Uint8ClampedArray, width: number, height: number, newWidth: number, newHeight: number, mode: "contain" | "cover" | "stretch", background: [number, number, number, number]): Uint8ClampedArray {

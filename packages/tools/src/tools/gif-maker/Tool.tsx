@@ -3,20 +3,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Play, Trash2 } from "lucide-react";
 import { Alert, Button, DownloadButton, Field, FileDropzone, formatFileSize, Input, Panel, ResultSlab, Select, Toggle } from "@toolwright/ui";
+import { FILE_LIMITS, FileLimitError } from "@toolwright/core/file-limits";
+import { loadImage, type LoadedImage } from "../../shared/image";
 import { NumberField, num } from "../../shared/number-field";
 import { useObjectUrl } from "../../shared/svg-preview";
-import { GifAborted, GifSession, type GifInfo } from "../../shared/gif-client";
+import { GifAborted, GifSession, type MadeGif, type RawPicture } from "../../shared/gif-client";
 import { RunProgress } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
-interface Picture {
+interface Picture extends RawPicture {
   id: number;
   name: string;
   file: File;
-  width: number;
-  height: number;
-  pixels: ArrayBuffer;
+}
+
+/** Copies, one at a time, because the worker takes the memory and the pictures stay here for the next try. */
+function* copiesOf(pictures: readonly Picture[]): Generator<RawPicture> {
+  for (const { width, height, pixels } of pictures) yield { width, height, pixels: pixels.slice(0) };
 }
 
 /** Pictures are read at most this many pixels on a side; a GIF is never that big anyway. */
@@ -24,25 +28,26 @@ const MAX_SIDE = 2000;
 let nextId = 1;
 
 async function readPicture(file: File): Promise<Picture> {
-  let bitmap: ImageBitmap;
+  let image: LoadedImage;
   try {
-    bitmap = await createImageBitmap(file);
-  } catch {
+    image = await loadImage(file);
+  } catch (err) {
+    if (err instanceof FileLimitError) throw new Error(`“${file.name}”: ${err.message}`);
     throw new Error(`“${file.name}” could not be read as a picture.`);
   }
   try {
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("This browser cannot read pictures.");
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    return { id: nextId++, name: file.name, file, width, height, pixels: ctx.getImageData(0, 0, width, height).data.buffer.slice(0) as ArrayBuffer };
+    ctx.drawImage(image.source, 0, 0, width, height);
+    return { id: nextId++, name: file.name, file, width, height, pixels: ctx.getImageData(0, 0, width, height).data.buffer };
   } finally {
-    bitmap.close();
+    image.dispose();
   }
 }
 
@@ -69,7 +74,7 @@ export default function Tool() {
   const [loops, setLoops] = useState("1");
   const [colors, setColors] = useState("256");
   const [optimize, setOptimize] = useState(true);
-  const [result, setResult] = useState<{ blob: Blob; info: GifInfo } | null>(null);
+  const [result, setResult] = useState<MadeGif | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -122,7 +127,7 @@ export default function Tool() {
     try {
       const out = await session.current!.make(
         {
-          pictures: pictures.map((p) => ({ width: p.width, height: p.height, pixels: p.pixels })),
+          count: pictures.length,
           width: outWidth,
           height: outHeight,
           fit,
@@ -132,9 +137,10 @@ export default function Tool() {
           maxColors: Math.min(256, Math.max(2, Math.round(num(colors)))),
           optimize,
         },
+        copiesOf(pictures),
         (done, total) => setProgress({ done, total }),
       );
-      setResult({ blob: new Blob([out.bytes as BlobPart], { type: "image/gif" }), info: out.info });
+      setResult(out);
     } catch (err) {
       if (!(err instanceof GifAborted)) setError(errorMessage(err, "The GIF could not be made."));
     } finally {
@@ -145,7 +151,7 @@ export default function Tool() {
   return (
     <div className="flex flex-col gap-5">
       <ImageHandoffBanner state={handoff} onClear={() => setPictures([])} />
-      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple label="Drop pictures here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. Each becomes one frame. They are never uploaded." maxSizeMB={25} onReject={setError} onFiles={(f) => (handoff.dismiss(), void add(f))} />
+      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple label="Drop pictures here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. Each becomes one frame. They are never uploaded." maxSizeMB={FILE_LIMITS.image.maxBytes / 1048576} onReject={setError} onFiles={(f) => (handoff.dismiss(), void add(f))} />
       {reading ? <p className="text-sm text-muted-foreground">Reading pictures…</p> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
 

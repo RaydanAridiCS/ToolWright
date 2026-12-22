@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import "./jsdom-blob";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { detectPastedText, textForTool } from "@toolwright/core/input-detect";
@@ -6,6 +7,11 @@ import { getTool } from "../src";
 import { toolLoaders } from "../src/loaders.generated";
 import { registerToolNavigator } from "../src/shared/file-handoff";
 import { TEXT_TARGETS, handOffText, holdText, takeText } from "../src/shared/text-handoff";
+
+vi.mock("../src/shared/hash-client", async () => {
+  const { hashFile } = await import("../src/shared/hash-job");
+  return { hashInWorker: (file: File, _: AbortSignal, onProgress: (done: number) => void) => hashFile(file, onProgress) };
+});
 
 /** One text of every kind the home page box knows. SVG is missing: it travels as a file (image-handoff). */
 const SAMPLES = [
@@ -140,9 +146,7 @@ it("a checksum is there to compare with, before and after a file is chosen", asy
   holdText("hash-generator", digest, "hash");
   const { container } = await mount("hash-generator");
   await waitFor(() => expect(screen.getByLabelText("Compare with a known hash")).toHaveValue(digest));
-  const text = "The quick brown fox jumps over the lazy dog";
-  const file = new File([text], "fox.txt");
-  Object.defineProperty(file, "arrayBuffer", { value: async () => new TextEncoder().encode(text).buffer });
+  const file = new File(["The quick brown fox jumps over the lazy dog"], "fox.txt");
   fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
   expect(await screen.findByText("Match: MD5")).toBeInTheDocument();
   expect(screen.getByLabelText("Compare with a known hash")).toHaveValue(digest);

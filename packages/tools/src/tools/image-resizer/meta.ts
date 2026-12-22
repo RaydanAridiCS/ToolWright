@@ -20,7 +20,7 @@ export default defineTool({
   goodToKnow: [
     { label: "Modes", text: "Fit within a maximum size (never enlarges), scale by a percentage from 1 to 500, or exact dimensions with an aspect-ratio lock that starts on. Exact dimensions can enlarge." },
     { label: "Defaults", text: "The resize preset starts at a maximum width of 1280 pixels and quality 90, and, with Keep original format, saves JPEG, PNG, WebP and AVIF inputs in their own format. Any other input, such as GIF or BMP, becomes PNG." },
-    { label: "Limits", text: "Each file up to 100 MB, 50 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
+    { label: "Limits", text: "Each file up to 200 MB, 100 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
     { label: "Naming", text: "Resized files get their new width and height added to the file name." },
   ],
   uses: [

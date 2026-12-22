@@ -13,6 +13,8 @@ import {
   formatClock,
   planVideoGif,
 } from "@toolwright/core/video-to-gif";
+import { checkOpenMemory } from "@toolwright/core/file-limits";
+import { deviceHint } from "../../shared/big-file";
 import { NumberField, num } from "../../shared/number-field";
 import { useObjectUrl } from "../../shared/svg-preview";
 import { GifAborted, GifSession, type GifInfo } from "../../shared/gif-client";
@@ -20,7 +22,7 @@ import { RunProgress } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage } from "../../shared/image-handoff-ui";
 import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
-import { VideoAborted, openVideo, playableVideoFormats, readVideoFrames, releaseVideo, type VideoInfo } from "../../shared/video-frames";
+import { VideoAborted, openVideo, playableVideoFormats, readVideoFrame, readVideoFrames, releaseVideo, type VideoInfo } from "../../shared/video-frames";
 
 interface Made {
   blob: Blob;
@@ -124,6 +126,7 @@ export default function Tool() {
   }, [info, start, end, fps, width]);
   const plan = planned && "plan" in planned ? planned.plan : null;
 
+  const memoryWarning = plan ? checkOpenMemory(plan.width * plan.height * plan.times.length * 4, VIDEO_GIF_LIMITS.warnTotalPixels * 4, deviceHint(), "While it is made, this GIF").warn : undefined;
   const maxColors = Math.min(256, Math.max(2, Math.round(num(colors) || 256)));
   const loopCount = loopForever ? 0 : Math.max(1, Math.round(num(loops) || 1));
   const settingsKey = plan ? JSON.stringify([plan.times, plan.width, plan.height, plan.delayMs, maxColors, loopCount, optimize]) : "";
@@ -143,8 +146,8 @@ export default function Tool() {
         const w = Math.max(1, Math.round(info.width * scale));
         const h = Math.max(1, Math.round(info.height * scale));
         try {
-          const [frame] = await readVideoFrames(video, [Math.min(previewAt, Math.max(0, info.duration - 0.001))], w, h, { signal: videoLife.current?.signal });
-          if (!frame || ticket !== tickets.current.preview) return;
+          const frame = await readVideoFrame(video, Math.min(previewAt, Math.max(0, info.duration - 0.001)), w, h, videoLife.current?.signal);
+          if (ticket !== tickets.current.preview) return;
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d")?.putImageData(new ImageData(new Uint8ClampedArray(frame.pixels), w, h), 0, 0);
@@ -166,10 +169,10 @@ export default function Tool() {
         const video = reader.current;
         if (ticket !== tickets.current.estimate || !video) return;
         try {
-          const [frame] = await readVideoFrames(video, [plan.times[0]!], plan.width, plan.height, { signal: videoLife.current?.signal });
-          if (!frame || ticket !== tickets.current.estimate) return;
-          const one = await session.current!.make({ pictures: [{ width: plan.width, height: plan.height, pixels: frame.pixels }], width: plan.width, height: plan.height, fit: "stretch", background: WHITE, delayMs: plan.delayMs, loop: 0, maxColors, optimize: false });
-          if (ticket === tickets.current.estimate) setEstimate(estimateGifBytes(one.bytes.length, plan.times.length));
+          const frame = await readVideoFrame(video, plan.times[0]!, plan.width, plan.height, videoLife.current?.signal);
+          if (ticket !== tickets.current.estimate) return;
+          const one = await session.current!.make({ count: 1, width: plan.width, height: plan.height, fit: "stretch", background: WHITE, delayMs: plan.delayMs, loop: 0, maxColors, optimize: false }, [frame]);
+          if (ticket === tickets.current.estimate) setEstimate(estimateGifBytes(one.blob.size, plan.times.length));
         } catch {
           // The estimate is a convenience; a failure here must not hide the tool.
         }
@@ -218,14 +221,14 @@ export default function Tool() {
         if (controller.signal.aborted) throw new VideoAborted();
         const video = reader.current;
         if (!video) throw new Error("The video is no longer open. Choose it again.");
-        const frames = await readVideoFrames(video, plan.times, plan.width, plan.height, {
+        // Every frame goes to the worker as soon as it is read, so none of them is in memory twice.
+        const frames = readVideoFrames(video, plan.times, plan.width, plan.height, {
           signal: controller.signal,
           onProgress: (done, total) => setProgress({ stage: "reading", done, total }),
         });
-        setProgress({ stage: "encoding", done: 0, total: frames.length });
         const out = await session.current!.make(
           {
-            pictures: frames.map((f) => ({ width: plan.width, height: plan.height, pixels: f.pixels })),
+            count: plan.times.length,
             width: plan.width,
             height: plan.height,
             fit: "stretch",
@@ -235,9 +238,10 @@ export default function Tool() {
             maxColors,
             optimize,
           },
+          frames,
           (done, total) => setProgress({ stage: "encoding", done, total }),
         );
-        setResult({ blob: new Blob([out.bytes as BlobPart], { type: "image/gif" }), info: out.info, notes: plan.notes });
+        setResult({ ...out, notes: plan.notes });
       } catch (err) {
         if (!(err instanceof VideoAborted) && !(err instanceof GifAborted)) setError(errorMessage(err, "The GIF could not be made."));
       } finally {
@@ -269,7 +273,7 @@ export default function Tool() {
       <FileDropzone
         accept="video/*,.mp4,.m4v,.webm,.mov,.ogv"
         label="Drop a video here, or click to browse"
-        hint={`A video your browser can play. Up to ${VIDEO_GIF_LIMITS.maxFileBytes / 1048576} MB. It is read in this tab and never uploaded.`}
+        hint={`A video your browser can play. Up to ${VIDEO_GIF_LIMITS.maxFileBytes / 1024 ** 3} GB. It is read in this tab and never uploaded.`}
         maxSizeMB={VIDEO_GIF_LIMITS.maxFileBytes / 1048576}
         onReject={setError}
         onFiles={choose}
@@ -322,6 +326,7 @@ export default function Tool() {
                 <span data-testid="gif-estimate">{estimate !== null ? `Estimated size: about ${formatFileSize(estimate)}.` : busy ? "" : "Estimating the size…"}</span>
               </p>
               <p className="text-sm text-muted-foreground">The estimate is the first frame as a GIF times the number of frames, so it is a guide. The real size appears when the GIF is made.</p>
+              {memoryWarning ? <Alert tone="warning">{memoryWarning}</Alert> : null}
               {plan.notes.map((note) => (
                 <Alert key={note} tone="warning" title="Capped to keep this tab working">
                   {note}

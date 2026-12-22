@@ -10,7 +10,7 @@ const LOADS_ON_FIRST_USE: ReadonlySet<string> = new Set(
   `
   2fa-code-generator ai-token-counter alternate-mix-pdf apng-maker clean-text-for-ai compare-csv compare-pdf compress-pdf crop-pdf css-formatter
   csv-viewer cv-maker data-matrix-generator delete-pdf-pages edit-pdf excel-to-csv extract-pdf-images extract-pdf-pages favicon-generator
-  fill-pdf-form flatten-pdf gif-editor gif-maker grayscale-pdf har-viewer heic-to-jpg hide-part-of-image html-formatter html-to-markdown
+  fill-pdf-form flatten-pdf gif-editor gif-maker grayscale-pdf har-viewer hash-generator heic-to-jpg hide-part-of-image html-formatter html-to-markdown
   image-to-markdown image-to-svg image-to-text images-to-pdf insert-pdf-pages invoice-generator javascript-formatter
   json-to-markdown markdown-to-pdf markdown-to-word merge-pdf mermaid-editor ocr-pdf passport-photo-maker password-strength-checker pdf-booklet pdf-header-footer
   pdf-metadata-editor pdf-n-up pdf-organizer pdf-page-numbers pdf-to-excel pdf-to-images pdf-to-markdown pdf-to-text

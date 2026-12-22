@@ -1,7 +1,8 @@
 /** Browser-side image helpers built on canvas. Nothing here touches the network. */
 
 import { squareLayout, type IconFit } from "@toolwright/core/favicon-generator";
-import { checkFileSize, checkImagePixels } from "@toolwright/core/file-limits";
+import { checkFileSize, checkImagePixels, FILE_LIMITS, PHONE_CANVAS_PIXELS } from "@toolwright/core/file-limits";
+import { pictureSize } from "@toolwright/core/picture-size";
 
 export type OutputFormat = "image/jpeg" | "image/png" | "image/webp" | "image/avif";
 
@@ -20,14 +21,27 @@ export interface LoadedImage {
   dispose: () => void;
 }
 
-/** Decode an image file, honouring EXIF orientation. */
-export async function loadImage(file: Blob): Promise<LoadedImage> {
-  checkFileSize("image", file.size, "This image");
+/** The size of a picture without decoding it, or null when only decoding can tell. */
+export async function readPictureSize(file: Blob): Promise<{ width: number; height: number } | null> {
+  // Nearly always in the first part. A long colour profile or a preview picture can come before it.
+  for (const bytes of [64 * 1024, 4 * 1024 * 1024]) {
+    const size = pictureSize(new Uint8Array(await file.slice(0, bytes).arrayBuffer()));
+    if (size || file.size <= bytes) return size;
+  }
+  return null;
+}
+
+/** Decode an image file, honouring EXIF orientation. One that is too big is refused before it is decoded, where its file tells. */
+export async function loadImage(file: Blob, limits: "image" | "bigImage" = "image"): Promise<LoadedImage> {
+  const { maxPixels, maxDimension } = FILE_LIMITS[limits];
+  checkFileSize(limits, file.size, "This image");
+  const size = await readPictureSize(file);
+  if (size) checkImagePixels(size.width, size.height, maxPixels, maxDimension);
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       try {
-        checkImagePixels(bitmap.width, bitmap.height);
+        checkImagePixels(bitmap.width, bitmap.height, maxPixels, maxDimension);
       } catch (err) {
         bitmap.close();
         throw err;
@@ -47,11 +61,44 @@ export async function loadImage(file: Blob): Promise<LoadedImage> {
       img.onerror = () => reject(new Error("This image could not be read. It may be corrupted or in an unsupported format."));
       img.src = url;
     });
-    checkImagePixels(img.naturalWidth, img.naturalHeight);
+    checkImagePixels(img.naturalWidth, img.naturalHeight, maxPixels, maxDimension);
     return { source: img, width: img.naturalWidth, height: img.naturalHeight, dispose: () => URL.revokeObjectURL(url) };
   } catch (err) {
     URL.revokeObjectURL(url);
     throw err;
+  }
+}
+
+/** Up to this many pixels, a picture is small enough to have two more open next to it. */
+const SMALL_PIXELS = 16_000_000;
+
+/**
+ * Opens pictures one after the other and closes each when the loop goes on, so a long batch needs no more memory than a
+ * short one. While the caller works on a small picture, the next two are opened already.
+ */
+export async function* openImages(files: readonly Blob[]): AsyncGenerator<LoadedImage> {
+  const opening = new Map<number, Promise<LoadedImage>>();
+  const open = (i: number) => {
+    const file = files[i];
+    if (!file || opening.has(i)) return;
+    const image = loadImage(file);
+    image.catch(() => undefined); // thrown below, when it is its turn
+    opening.set(i, image);
+  };
+  try {
+    for (let i = 0; i < files.length; i++) {
+      open(i);
+      const image = await opening.get(i)!;
+      if (image.width * image.height <= SMALL_PIXELS) {
+        open(i + 1);
+        open(i + 2);
+      }
+      yield image;
+      opening.delete(i);
+      image.dispose();
+    }
+  } finally {
+    for (const image of opening.values()) image.then(({ dispose }) => dispose(), () => undefined);
   }
 }
 
@@ -81,6 +128,7 @@ export async function renderImage(image: LoadedImage, options: RenderOptions): P
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser does not support canvas, which this tool needs.");
+  checkBigCanvas(canvas, ctx);
   const background = options.background ?? (options.type === "image/jpeg" ? "#ffffff" : null);
   if (background) {
     ctx.fillStyle = background;
@@ -137,6 +185,11 @@ export function checkCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingConte
   }
   if (!drawn) throw new CanvasTooLargeError(canvas.width, canvas.height);
   ctx.clearRect(x, y, 1, 1);
+}
+
+/** The same check, only for sizes that some devices cannot draw. */
+export function checkBigCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): void {
+  if (canvas.width * canvas.height > PHONE_CANVAS_PIXELS) checkCanvas(canvas, ctx);
 }
 
 export async function blobToBytes(blob: Blob): Promise<Uint8Array> {

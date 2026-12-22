@@ -6,7 +6,7 @@
  */
 
 export const QR_SCAN_LIMITS = {
-  maxImageBytes: 30 * 1024 * 1024,
+  maxImageBytes: 100 * 1024 * 1024,
   maxDecodeDimension: 2048,
   maxCodesPerImage: 12,
   maxPayloadLength: 16_384,

@@ -19,14 +19,17 @@ import {
   DEFAULT_PBKDF2_ITERATIONS,
   ENCRYPT_LIMITS,
   assessPasswordStrength,
-  decryptBytes,
+  decryptFrom,
   decryptText,
   decryptedFilename,
-  encryptBytes,
+  encryptFrom,
   encryptText,
   inspectEncryptedHeader,
   type EncryptedHeader,
 } from "@toolwright/core/encrypt-file";
+import { BigFileQuestion, useBigFileGate } from "../../shared/big-file";
+import { createBlobWriter } from "../../shared/blob-writer";
+import { readRanges } from "../../shared/read-into";
 
 type ActionMode = "encrypt" | "decrypt";
 type PayloadKind = "file" | "text";
@@ -58,8 +61,15 @@ export default function Tool() {
   const [textOutput, setTextOutput] = useState<string>("");
 
   const resultUrlRef = useRef<string | null>(null);
+  const runRef = useRef<AbortController | null>(null);
+  const gate = useBigFileGate("encrypt");
 
+  /** Also stops a run, because its result would belong to an earlier choice. */
   const clearResult = () => {
+    runRef.current?.abort();
+    runRef.current = null;
+    gate.dismiss();
+    setBusy(false);
     if (resultUrlRef.current) {
       URL.revokeObjectURL(resultUrlRef.current);
       resultUrlRef.current = null;
@@ -72,6 +82,7 @@ export default function Tool() {
 
   useEffect(() => {
     return () => {
+      runRef.current?.abort();
       if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
     };
   }, []);
@@ -80,18 +91,22 @@ export default function Tool() {
 
   // An encrypted file is slightly larger than its original, so what this page encrypted can also be opened again.
   const maxBytes = action === "encrypt" ? ENCRYPT_LIMITS.maxFileBytes : ENCRYPT_LIMITS.maxEncryptedBytes;
-  const maxMB = Math.round(maxBytes / (1024 * 1024));
+  const maxSize = action === "encrypt" ? "1 GB" : "1,050 MB";
 
-  const handleSelectFile = async (files: File[]) => {
+  const handleSelectFile = (files: File[]) => {
     const picked = files[0];
     if (!picked) return;
     clearResult();
     setHeaderInfo(null);
+    setFile(null);
     if (picked.size > maxBytes) {
-      setError(`This file is ${formatFileSize(picked.size)}. Files up to ${maxMB} MB can be ${action === "encrypt" ? "encrypted" : "decrypted"} here.`);
-      setFile(null);
+      setError(`This file is ${formatFileSize(picked.size)}. Files up to ${maxSize} can be ${action === "encrypt" ? "encrypted" : "decrypted"} here.`);
       return;
     }
+    gate.admit([picked], () => void openFile(picked));
+  };
+
+  const openFile = async (picked: File) => {
     setFile(picked);
     if (action === "decrypt") {
       try {
@@ -119,14 +134,14 @@ export default function Tool() {
         setError(action === "encrypt" ? "Select a file to encrypt." : "Select an encrypted .twenc file to decrypt.");
         return;
       }
+      const { signal } = (runRef.current = new AbortController());
       setBusy(true);
       try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const outBytes =
-          action === "encrypt"
-            ? await encryptBytes(bytes, password, { onProgress: setProgress })
-            : await decryptBytes(bytes, password, { onProgress: setProgress });
-        const blob = new Blob([outBytes as BlobPart], { type: "application/octet-stream" });
+        const output = createBlobWriter();
+        const work = action === "encrypt" ? encryptFrom : decryptFrom;
+        await work(readRanges(file), file.size, password, output.write, { signal, onProgress: (done) => !signal.aborted && setProgress(done) });
+        if (signal.aborted) return;
+        const blob = output.finish("application/octet-stream");
         const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(blob) : "";
         resultUrlRef.current = url || null;
         const filename = action === "encrypt" ? `${file.name}.twenc` : decryptedFilename(file.name);
@@ -134,13 +149,13 @@ export default function Tool() {
           blob,
           filename,
           inputBytes: file.size,
-          outputBytes: outBytes.length,
+          outputBytes: blob.size,
           url,
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Operation failed.");
+        if (!signal.aborted) setError(err instanceof Error ? err.message : "Operation failed.");
       } finally {
-        setBusy(false);
+        if (!signal.aborted) setBusy(false);
       }
       return;
     }
@@ -149,17 +164,16 @@ export default function Tool() {
       setError(action === "encrypt" ? "Enter text to encrypt." : "Paste an encrypted message to decrypt.");
       return;
     }
+    const { signal } = (runRef.current = new AbortController());
     setBusy(true);
     try {
-      const out =
-        action === "encrypt"
-          ? await encryptText(textInput, password, { onProgress: setProgress })
-          : await decryptText(textInput, password, { onProgress: setProgress });
-      setTextOutput(out);
+      const work = action === "encrypt" ? encryptText : decryptText;
+      const out = await work(textInput, password, { signal, onProgress: (done) => !signal.aborted && setProgress(done) });
+      if (!signal.aborted) setTextOutput(out);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Operation failed.");
+      if (!signal.aborted) setError(err instanceof Error ? err.message : "Operation failed.");
     } finally {
-      setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   };
 
@@ -215,8 +229,9 @@ export default function Tool() {
                   : "Drop an encrypted .twenc file to decrypt"
             }
             maxSizeMB={Infinity} // handleSelectFile checks the size and says what is allowed
-            hint={`Up to ${maxMB} MB. Processed in 1 MiB authenticated chunks locally in your browser.`}
+            hint={`Up to ${maxSize}. Processed in 1 MiB authenticated chunks locally in your browser.`}
           />
+          <BigFileQuestion gate={gate} />
           {headerInfo ? (
             <p className="font-mono text-xs text-muted-foreground">
               TWENC v{headerInfo.version} · AES-256-GCM · PBKDF2-SHA-256 ({headerInfo.iterations.toLocaleString("en-US")} iterations) ·{" "}
@@ -367,7 +382,7 @@ export default function Tool() {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
             <li>Reading your file or text without the password (AES-256-GCM through the browser Web Crypto API).</li>
             <li>Undetected tampering, bit flips, chunk reordering or file truncation (each 1 MiB chunk is authenticated with the header and index).</li>
-            <li>Server interception: your file, text and password stay in memory in this tab and are never written to the URL, storage or network.</li>
+            <li>Server interception: your file, text and password are never sent over the network, put into the URL or saved in this site&apos;s storage.</li>
           </ul>
         </div>
         <div>
@@ -376,6 +391,7 @@ export default function Tool() {
             <li>Weak, short or reused passwords: PBKDF2 slows offline guessing but cannot protect an easily guessed password.</li>
             <li>Lost passwords: nobody can recover your file or message if you lose the password.</li>
             <li>Metadata leaks: the filename and approximate file size stay visible unless you rename the file yourself.</li>
+            <li>Traces on this device: while the tab is open, your browser may keep parts of a big result, decrypted or not, in a temporary file of its own.</li>
             <li>Compromised devices, malicious browser extensions, or live messaging threats (this is not a replacement for end-to-end encrypted messaging).</li>
           </ul>
         </div>

@@ -4,6 +4,8 @@
  * No React, no DOM, no network.
  */
 
+import type { ReadRange } from "./zip-files";
+
 const MB = 1024 * 1024;
 
 export const ENCRYPT_MAGIC = new Uint8Array([0x54, 0x57, 0x45, 0x4e, 0x43]); // "TWENC"
@@ -27,9 +29,9 @@ export const ENCRYPT_LIMITS = {
   minChunkBytes: 1024,
   maxChunkBytes: 16 * MB,
   defaultChunkBytes: 1 * MB,
-  maxFileBytes: 250 * MB,
+  maxFileBytes: 1024 * MB,
   /** The format adds a header and 16 bytes to every block, so an encrypted file may be a little larger. */
-  maxEncryptedBytes: 258 * MB,
+  maxEncryptedBytes: 1050 * MB,
   maxTextChars: 2_000_000,
 } as const;
 
@@ -65,12 +67,14 @@ export interface EncryptOptions {
   getRandomBytes?: (length: number) => Uint8Array;
   /** Optional progress callback receiving 0..1. */
   onProgress?: (fraction: number) => void;
+  /** Stops the work before the next chunk. */
+  signal?: AbortSignal;
 }
 
-export interface DecryptOptions {
-  /** Optional progress callback receiving 0..1. */
-  onProgress?: (fraction: number) => void;
-}
+export type DecryptOptions = Pick<EncryptOptions, "onProgress" | "signal">;
+
+/** Gets the output in order. It has to copy or use the bytes at once. */
+export type WriteBytes = (bytes: Uint8Array) => void;
 
 export interface PasswordStrength {
   level: "empty" | "weak" | "fair" | "strong";
@@ -214,17 +218,48 @@ export function inspectEncryptedHeader(bytes: Uint8Array): EncryptedHeader {
   };
 }
 
+const fromMemory =
+  (bytes: Uint8Array): ReadRange =>
+  async (start, end) =>
+    bytes.subarray(start, end);
+
+/** A file can get shorter while it is read. Then what was read must not pass as the whole. */
+async function readExactly(read: ReadRange, start: number, end: number): Promise<Uint8Array<ArrayBuffer>> {
+  const bytes = await read(start, end);
+  if (bytes.length !== end - start) throw new CryptoFormatError("The file could not be read to its end. Choose it again.");
+  return bytes as Uint8Array<ArrayBuffer>;
+}
+
+/** Encrypts raw bytes that are in memory. See `encryptFrom`. */
+export async function encryptBytes(plaintext: Uint8Array, password: string, options: EncryptOptions = {}): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  await encryptFrom(fromMemory(plaintext), plaintext.length, password, (part) => parts.push(part), options);
+  return joinParts(parts);
+}
+
+function joinParts(parts: Uint8Array[]): Uint8Array {
+  const output = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    output.set(part, offset);
+    offset += part.length;
+  }
+  return output;
+}
+
 /**
- * Encrypts raw bytes into the TWENC v1 chunk-authenticated container using Web Crypto AES-256-GCM
- * and PBKDF2-HMAC-SHA-256.
+ * Encrypts `size` bytes into the TWENC v1 chunk-authenticated container using Web Crypto AES-256-GCM and
+ * PBKDF2-HMAC-SHA-256. Reads, encrypts and writes one chunk after the other, so the file never has to fit in memory.
  */
-export async function encryptBytes(
-  plaintext: Uint8Array,
+export async function encryptFrom(
+  read: ReadRange,
+  size: number,
   password: string,
+  write: WriteBytes,
   options: EncryptOptions = {},
-): Promise<Uint8Array> {
+): Promise<void> {
   if (!password) throw new CryptoFormatError("Enter a password before encrypting.");
-  if (plaintext.length > ENCRYPT_LIMITS.maxFileBytes) {
+  if (size > ENCRYPT_LIMITS.maxFileBytes) {
     throw new CryptoFormatError(`File exceeds the ${Math.round(ENCRYPT_LIMITS.maxFileBytes / MB)} MB browser limit.`);
   }
 
@@ -271,14 +306,13 @@ export async function encryptBytes(
   const key = await deriveAesKey(password, salt, iterations, "encrypt");
   const subtle = getWebCrypto().subtle;
 
-  const totalChunks = Math.max(1, Math.ceil(plaintext.length / chunkSize));
-  const parts: Uint8Array[] = [header];
-  let totalOutLen = HEADER_BYTES;
+  const totalChunks = Math.max(1, Math.ceil(size / chunkSize));
+  write(header);
 
   for (let i = 0; i < totalChunks; i++) {
+    options.signal?.throwIfAborted();
     const start = i * chunkSize;
-    const end = Math.min(start + chunkSize, plaintext.length);
-    const slice = new Uint8Array(plaintext.subarray(start, end));
+    const slice = await readExactly(read, start, Math.min(start + chunkSize, size));
     const isFinal = i === totalChunks - 1;
     const nonce = deriveChunkNonce(baseNonce, i);
     const aad = buildChunkAad(header, i, isFinal);
@@ -291,59 +325,63 @@ export async function encryptBytes(
     const sealed = new Uint8Array(sealedBuffer);
     const frameLen = new Uint8Array(4);
     new DataView(frameLen.buffer).setUint32(0, sealed.length, false);
-    parts.push(frameLen, sealed);
-    totalOutLen += 4 + sealed.length;
+    write(frameLen);
+    write(sealed);
     options.onProgress?.((i + 1) / totalChunks);
   }
+}
 
-  const output = new Uint8Array(totalOutLen);
-  let offset = 0;
-  for (const part of parts) {
-    output.set(part, offset);
-    offset += part.length;
-  }
-  return output;
+/** Decrypts a TWENC v1 container that is in memory. Never returns partial plaintext. See `decryptFrom`. */
+export async function decryptBytes(encrypted: Uint8Array, password: string, options: DecryptOptions = {}): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  await decryptFrom(fromMemory(encrypted), encrypted.length, password, (part) => parts.push(part), options);
+  return joinParts(parts);
 }
 
 /**
- * Decrypts a TWENC v1 container. Verifies every chunk's GCM authentication tag, chunk index,
- * header AAD and final-chunk flag before returning any plaintext. Never outputs partial plaintext.
+ * Decrypts a TWENC v1 container of `size` bytes, one chunk after the other. Verifies every chunk's GCM authentication
+ * tag, chunk index, header AAD and final-chunk flag.
+ *
+ * `write` gets chunks that are verified, but only the last one shows that the file is complete. So whoever collects them
+ * must throw them away if this rejects, and must not hand anything to the visitor before it resolves.
  */
-export async function decryptBytes(
-  encrypted: Uint8Array,
+export async function decryptFrom(
+  read: ReadRange,
+  size: number,
   password: string,
+  write: WriteBytes,
   options: DecryptOptions = {},
-): Promise<Uint8Array> {
+): Promise<void> {
   if (!password) throw new CryptoFormatError("Enter the password to decrypt.");
-  if (encrypted.length > ENCRYPT_LIMITS.maxEncryptedBytes) {
+  if (size > ENCRYPT_LIMITS.maxEncryptedBytes) {
     throw new CryptoFormatError(`File exceeds the ${Math.round(ENCRYPT_LIMITS.maxEncryptedBytes / MB)} MB browser limit.`);
   }
 
-  const header = inspectEncryptedHeader(encrypted);
-  const rawHeader = encrypted.subarray(0, HEADER_BYTES);
+  const start = await readExactly(read, 0, Math.min(size, HEADER_BYTES + 4 + GCM_TAG_BYTES));
+  const header = inspectEncryptedHeader(start);
+  const rawHeader = start.slice(0, HEADER_BYTES);
   const key = await deriveAesKey(password, header.salt, header.iterations, "decrypt");
   const subtle = getWebCrypto().subtle;
-  const view = new DataView(encrypted.buffer, encrypted.byteOffset, encrypted.byteLength);
 
-  const plainChunks: Uint8Array[] = [];
-  let totalPlainLen = 0;
   let offset = HEADER_BYTES;
   let chunkIndex = 0;
   let sawFinal = false;
 
-  while (offset < encrypted.length) {
-    if (offset + 4 > encrypted.length) {
+  while (offset < size) {
+    options.signal?.throwIfAborted();
+    if (offset + 4 > size) {
       throw new CryptoFormatError("Wrong password or damaged file.");
     }
-    const sealedLen = view.getUint32(offset, false);
+    const frame = await readExactly(read, offset, offset + 4);
+    const sealedLen = new DataView(frame.buffer, frame.byteOffset, 4).getUint32(0, false);
     offset += 4;
-    if (sealedLen < GCM_TAG_BYTES || sealedLen > header.chunkSize + GCM_TAG_BYTES || offset + sealedLen > encrypted.length) {
+    if (sealedLen < GCM_TAG_BYTES || sealedLen > header.chunkSize + GCM_TAG_BYTES || offset + sealedLen > size) {
       throw new CryptoFormatError("Wrong password or damaged file.");
     }
 
-    const sealed = new Uint8Array(encrypted.subarray(offset, offset + sealedLen));
+    const sealed = await readExactly(read, offset, offset + sealedLen);
     offset += sealedLen;
-    const isFinal = offset === encrypted.length;
+    const isFinal = offset === size;
     const nonce = deriveChunkNonce(header.baseNonce, chunkIndex);
     const aad = buildChunkAad(rawHeader, chunkIndex, isFinal);
 
@@ -358,25 +396,15 @@ export async function decryptBytes(
       throw new CryptoFormatError("Wrong password or damaged file.");
     }
 
-    const plain = new Uint8Array(plainBuf);
-    plainChunks.push(plain);
-    totalPlainLen += plain.length;
+    write(new Uint8Array(plainBuf));
     chunkIndex++;
     if (isFinal) sawFinal = true;
-    options.onProgress?.(offset / encrypted.length);
+    options.onProgress?.(offset / size);
   }
 
   if (!sawFinal) {
     throw new CryptoFormatError("Wrong password or damaged file.");
   }
-
-  const output = new Uint8Array(totalPlainLen);
-  let outOffset = 0;
-  for (const chunk of plainChunks) {
-    output.set(chunk, outOffset);
-    outOffset += chunk.length;
-  }
-  return output;
 }
 
 function bytesToBase64(bytes: Uint8Array): string {

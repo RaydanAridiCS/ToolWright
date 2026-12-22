@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText } from "lucide-react";
+import { useNear } from "./long-list";
 import { createThumbnailer, type PageThumbnailer } from "./pdf-raster";
 
 /** After a job, the browser takes back the memory of the ended worker only after a moment. The PDF opens again after that. */
@@ -159,48 +160,6 @@ export function useThumbnails(file: File, { maxSide, pages, paused = false }: Th
   useEffect(() => store?.setPaused(paused), [store, paused]);
 
   return { store, failed };
-}
-
-/**
- * For the items of a list with a page each. A PDF can have 5,000 pages, so the browser skips drawing the ones that are far
- * from the screen. They stay in the page for search, keyboards and screen readers. Add the size of an item next to it.
- */
-export const LONG_LIST_ITEM = "[content-visibility:auto] [overflow-clip-margin:0.5rem]";
-
-const waiting = new WeakMap<Element, () => void>();
-let watcher: IntersectionObserver | null = null;
-
-/** Calls `onNear` once, when the element comes near the screen. All rows share one observer, because there can be thousands. */
-function watch(element: Element, onNear: () => void): () => void {
-  const stop = () => {
-    waiting.delete(element);
-    watcher?.unobserve(element);
-  };
-  watcher ??= new IntersectionObserver(
-    (entries) => {
-      for (const { isIntersecting, target } of entries) if (isIntersecting) waiting.get(target)?.();
-    },
-    { rootMargin: "300px" },
-  );
-  waiting.set(element, () => {
-    stop();
-    onNear();
-  });
-  watcher.observe(element);
-  return stop;
-}
-
-/**
- * Whether an element has been near the screen. Pictures and icons wait for it: drawn for every page of a long PDF, they
- * take more memory than the rest of the page. Buttons and texts must not wait, so that keyboards, screen readers and the
- * browser's search find them.
- */
-export function useNear(ref: RefObject<Element | null>): boolean {
-  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
-  useEffect(() => {
-    if (!near && ref.current) return watch(ref.current, () => setNear(true));
-  }, [near, ref]);
-  return near;
 }
 
 /** A 64px square (or custom size) holding a page picture, or the page icon until (or unless) the picture is ready. Decorative: the row names the page. */

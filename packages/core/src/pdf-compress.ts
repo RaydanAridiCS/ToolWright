@@ -10,6 +10,9 @@
 import { PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, decodePDFRawStream } from "pdf-lib";
 import { formatMegabytes, PDF_SIZES, type LimitCheck } from "./file-limits";
 import { loadPdf, PdfError } from "./pdf";
+import { readJpegInfo } from "./picture-size";
+
+export { readJpegInfo };
 
 /* ----------------------------------------------------------------------------------------------- */
 /* Settings, presets and limits                                                                     */
@@ -145,44 +148,6 @@ export function pickSmaller(before: number, after: number, minGain = 0): SizeOut
 /* ----------------------------------------------------------------------------------------------- */
 /* Reading JPEG headers                                                                              */
 /* ----------------------------------------------------------------------------------------------- */
-
-export interface JpegInfo {
-  width: number;
-  height: number;
-  components: number;
-  progressive: boolean;
-}
-
-/** Reads the start-of-frame marker. Returns `null` when the bytes are not a JPEG with a readable header. */
-export function readJpegInfo(data: Uint8Array): JpegInfo | null {
-  const at = (i: number) => data[i] ?? 0;
-  if (data.length < 4 || at(0) !== 0xff || at(1) !== 0xd8) return null;
-  let i = 2;
-  while (i + 4 <= data.length) {
-    if (at(i) !== 0xff) {
-      i++;
-      continue;
-    }
-    const marker = at(i + 1);
-    if (marker === 0xff) {
-      i++;
-      continue;
-    }
-    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
-      i += 2;
-      continue;
-    }
-    if (marker === 0xd9 || marker === 0xda) return null;
-    const length = (at(i + 2) << 8) | at(i + 3);
-    const isFrame = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
-    if (isFrame) {
-      if (i + 10 > data.length) return null;
-      return { height: (at(i + 5) << 8) | at(i + 6), width: (at(i + 7) << 8) | at(i + 8), components: at(i + 9), progressive: marker === 0xc2 };
-    }
-    i += 2 + length;
-  }
-  return null;
-}
 
 /**
  * Removes EXIF and XMP segments (APP1) from a JPEG. A PDF ignores the EXIF orientation tag but browsers apply it

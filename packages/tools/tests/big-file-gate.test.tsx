@@ -183,14 +183,21 @@ describe("Encrypt File", () => {
   it("takes what the page says, and the slightly larger encrypted file", async () => {
     const user = userEvent.setup();
     render(<EncryptFile />);
-    expect(screen.getByText(/^Up to 250 MB/)).toBeTruthy();
-    await user.upload(input(), named("made-up.bin", 250 * MB));
-    expect(await screen.findByText(/made-up\.bin \(250 MB\)/)).toBeTruthy();
-    await user.upload(input(), named("too-big.bin", 251 * MB));
-    expect(await screen.findByText(/This file is 251 MB\. Files up to 250 MB can be encrypted here/)).toBeTruthy();
+    expect(screen.getByText(/^Up to 1 GB/)).toBeTruthy();
+    await user.upload(input(), named("small.bin", 250 * MB));
+    expect(await screen.findByText(/small\.bin \(250 MB\)/)).toBeTruthy();
+    await user.upload(input(), named("made-up.bin", 1024 * MB));
+    expect(screen.getByText(/^This is a big file \(1024 MB\)/)).toBeTruthy();
+    expect(screen.queryByText(/small\.bin/)).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Continue anyway" }));
+    expect(await screen.findByText(/made-up\.bin \(1\.0 GB\)/)).toBeTruthy();
+    await user.upload(input(), named("too-big.bin", 1100 * MB));
+    expect(await screen.findByText(/This file is 1\.1 GB\. Files up to 1 GB can be encrypted here/)).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: /Decrypt/ }));
-    await user.upload(input(), named("made-up.bin.twenc", 250 * MB + 4096));
-    expect(await screen.findByText(/made-up\.bin\.twenc \(250 MB\)/)).toBeTruthy();
+    expect(screen.getByText(/^Up to 1,050 MB/)).toBeTruthy();
+    await user.upload(input(), named("made-up.bin.twenc", 1024 * MB + 20_524));
+    await user.click(await screen.findByRole("button", { name: "Continue anyway" }));
+    expect(await screen.findByText(/made-up\.bin\.twenc \(1\.0 GB\)/)).toBeTruthy();
   });
 });
 

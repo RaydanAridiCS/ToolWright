@@ -24,21 +24,25 @@ import {
   checkDecodedAudioSize,
   clampAudioRange,
   computeWaveformPeaks,
-  encodeWav,
   estimateWavBytes,
   formatAudioTime,
   maxAudioSeconds,
-  processAudioChannels,
+  renderWav,
   type ChannelMode,
   type WavBitDepth,
 } from "@toolwright/core/audio-trimmer";
 import { probeAudio } from "@toolwright/core/audio-probe";
+import { checkOpenMemory } from "@toolwright/core/file-limits";
+import { BigFileQuestion, deviceHint, useBigFileGate } from "../../shared/big-file";
+import { createBlobWriter } from "../../shared/blob-writer";
 import { errorMessage } from "../../shared/format";
 import { NumberField, num } from "../../shared/number-field";
 import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
+import { readInto } from "../../shared/read-into";
 import { useObjectUrl } from "../../shared/svg-preview";
 
 interface DecodedAudio {
+  /** The browser's own memory of the decoded sound, not a copy. */
   channels: Float32Array[];
   sampleRate: number;
   duration: number;
@@ -70,6 +74,9 @@ const SAMPLE_RATE_OPTIONS = [
   { value: "22050", label: "22,050 Hz (smaller)" },
   { value: "16000", label: "16,000 Hz (voice)" },
 ] as const;
+
+/** How long the page may stand still while it writes a WAV. */
+const BUSY_MS = 80;
 
 /**
  * A context to decode in. `decodeAudioData` resamples to the rate of its context, so when the file's own rate is known an
@@ -111,8 +118,17 @@ export default function Tool() {
   const [exported, setExported] = useState<ExportedAudio | null>(null);
 
   const loadToken = useRef(0);
+  const exportToken = useRef(0);
+  const gate = useBigFileGate();
   const sourceUrl = useObjectUrl(file);
   const outputUrl = useObjectUrl(exported?.blob ?? null);
+
+  /** Also stops an export, because its settings are not the ones on the page any more. */
+  function dropExport() {
+    exportToken.current++;
+    setExporting(false);
+    setExported(null);
+  }
 
   async function openFile(next: File) {
     const problem = checkAudioFile(next.size, next.name);
@@ -124,28 +140,52 @@ export default function Tool() {
     const token = ++loadToken.current;
     setFile(next);
     setAudio(null);
-    setExported(null);
+    dropExport();
     setError(null);
+    gate.dismiss();
     setDecoding(true);
 
-    let closeContext: (() => void) | null = null;
     try {
-      const buffer = await next.arrayBuffer();
+      const bytes = await readInto(next, new Uint8Array(next.size));
       if (token !== loadToken.current) return;
 
       // The header says what rate the file is stored at, and for some formats how long it is, before anything is decoded.
-      const probe = probeAudio(new Uint8Array(buffer));
+      const probe = probeAudio(bytes);
       if (probe?.durationSeconds !== undefined) {
-        const tooLong = checkDecodedAudioSize(probe.durationSeconds * probe.sampleRate, probe.channels, probe.sampleRate);
+        const frames = probe.durationSeconds * probe.sampleRate;
+        const tooLong = checkDecodedAudioSize(frames, probe.channels, probe.sampleRate);
         if (tooLong) throw new Error(tooLong);
+        const { warn } = checkOpenMemory(frames * probe.channels * 4, AUDIO_LIMITS.warnDecodedBytes, deviceHint());
+        if (warn) {
+          setFile(null);
+          setDecoding(false);
+          gate.ask(warn, () => void decode(next, bytes, probe));
+          return;
+        }
       }
+      await decode(next, bytes, probe);
+    } catch (err) {
+      if (token === loadToken.current) {
+        setFile(null);
+        setDecoding(false);
+        setError(errorMessage(err, "This file could not be read."));
+      }
+    }
+  }
 
+  /** Takes the memory of `bytes` away. */
+  async function decode(next: File, bytes: Uint8Array<ArrayBuffer>, probe: ReturnType<typeof probeAudio>) {
+    const token = ++loadToken.current;
+    setFile(next);
+    setDecoding(true);
+    let closeContext: (() => void) | null = null;
+    try {
       const context = openDecodingContext(probe?.sampleRate ?? null);
       if (!context) throw new Error("This browser cannot decode audio with the Web Audio API.");
       closeContext = context.close;
       let decoded: AudioBuffer;
       try {
-        decoded = await context.ctx.decodeAudioData(buffer);
+        decoded = await context.ctx.decodeAudioData(bytes.buffer);
       } catch {
         throw new Error(`This browser could not decode “${next.name}”. Try WAV, MP3, OGG, M4A or FLAC.`);
       }
@@ -157,10 +197,7 @@ export default function Tool() {
       const tooLong = checkDecodedAudioSize(decoded.length, decoded.numberOfChannels, decoded.sampleRate);
       if (tooLong) throw new Error(tooLong);
 
-      const channels: Float32Array[] = [];
-      for (let c = 0; c < decoded.numberOfChannels; c++) {
-        channels.push(new Float32Array(decoded.getChannelData(c)));
-      }
+      const channels = Array.from({ length: decoded.numberOfChannels }, (_, c) => decoded.getChannelData(c));
       const peaks = computeWaveformPeaks(channels, PEAKS_BUCKETS);
       const duration = decoded.duration;
       const range = clampAudioRange(0, duration, duration);
@@ -180,9 +217,10 @@ export default function Tool() {
 
   function reset() {
     loadToken.current++;
+    gate.dismiss();
     setFile(null);
     setAudio(null);
-    setExported(null);
+    dropExport();
     setError(null);
     setDecoding(false);
     setFadeIn("0");
@@ -221,7 +259,7 @@ export default function Tool() {
     const clamped = clampAudioRange(nextStart, end, audio.duration);
     setStart(clamped.start);
     setEnd(clamped.end);
-    setExported(null);
+    dropExport();
   }
 
   function moveEnd(nextEnd: number) {
@@ -229,18 +267,20 @@ export default function Tool() {
     const clamped = clampAudioRange(start, nextEnd, audio.duration);
     setStart(clamped.start);
     setEnd(clamped.end);
-    setExported(null);
+    dropExport();
   }
 
-  function buildWav() {
+  async function buildWav() {
     if (!audio || !file || exporting) return;
+    const token = ++exportToken.current;
     setExporting(true);
     setError(null);
     try {
       const fadeInSec = Math.max(0, num(fadeIn) || 0);
       const fadeOutSec = Math.max(0, num(fadeOut) || 0);
       const gain = Number.isFinite(num(gainDb)) ? num(gainDb) : 0;
-      const processed = processAudioChannels(audio.channels, audio.sampleRate, {
+      const wav = createBlobWriter();
+      const run = renderWav(audio.channels, audio.sampleRate, {
         startSec: start,
         endSec: end,
         fadeInSec,
@@ -250,22 +290,22 @@ export default function Tool() {
         targetSampleRate: targetRate,
         bitDepth,
       });
-      const wavBytes = encodeWav(processed.channels, processed.sampleRate, bitDepth);
+      let since = performance.now();
+      let step = run.next();
+      for (; !step.done; step = run.next()) {
+        wav.write(step.value);
+        if (performance.now() - since < BUSY_MS) continue;
+        await new Promise((resolve) => setTimeout(resolve));
+        if (token !== exportToken.current) return;
+        since = performance.now();
+      }
+      const { durationSeconds, sampleRate, channels } = step.value;
       const trimmed = start > 0.01 || end < audio.duration - 0.01;
-      const outDuration = processed.channels[0]!.length / processed.sampleRate;
-      setExported({
-        blob: new Blob([wavBytes as BlobPart], { type: "audio/wav" }),
-        filename: buildAudioOutputName(file.name, trimmed),
-        duration: outDuration,
-        sampleRate: processed.sampleRate,
-        channels: processed.channels.length,
-        bitDepth,
-      });
+      setExported({ blob: wav.finish("audio/wav"), filename: buildAudioOutputName(file.name, trimmed), duration: durationSeconds, sampleRate, channels, bitDepth });
     } catch (err) {
       setError(errorMessage(err, "Could not export WAV audio."));
-    } finally {
-      setExporting(false);
     }
+    setExporting(false);
   }
 
   return (
@@ -290,6 +330,8 @@ export default function Tool() {
           />
         </ul>
       )}
+
+      <BigFileQuestion gate={gate} />
 
       <p className="text-sm text-muted-foreground">
         Saves uncompressed PCM WAV only (16-bit or 24-bit). It does not make MP3 files.
@@ -403,12 +445,12 @@ export default function Tool() {
 
           <Panel title="WAV conversion & fades">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <NumberField label="Fade in" suffix="s" value={fadeIn} onChange={(v) => (setFadeIn(v), setExported(null))} min={0} max={30} step={0.1} />
-              <NumberField label="Fade out" suffix="s" value={fadeOut} onChange={(v) => (setFadeOut(v), setExported(null))} min={0} max={30} step={0.1} />
-              <NumberField label="Volume gain" suffix="dB" value={gainDb} onChange={(v) => (setGainDb(v), setExported(null))} min={AUDIO_LIMITS.minGainDb} max={AUDIO_LIMITS.maxGainDb} step={1} />
+              <NumberField label="Fade in" suffix="s" value={fadeIn} onChange={(v) => (setFadeIn(v), dropExport())} min={0} max={30} step={0.1} />
+              <NumberField label="Fade out" suffix="s" value={fadeOut} onChange={(v) => (setFadeOut(v), dropExport())} min={0} max={30} step={0.1} />
+              <NumberField label="Volume gain" suffix="dB" value={gainDb} onChange={(v) => (setGainDb(v), dropExport())} min={AUDIO_LIMITS.minGainDb} max={AUDIO_LIMITS.maxGainDb} step={1} />
               <Field label="Sample rate">
                 {(id) => (
-                  <Select id={id} value={sampleRateChoice} onChange={(e) => (setSampleRateChoice(e.target.value), setExported(null))}>
+                  <Select id={id} value={sampleRateChoice} onChange={(e) => (setSampleRateChoice(e.target.value), dropExport())}>
                     {SAMPLE_RATE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.value === "original" ? `${audio.ownRate ? "Keep original" : "Keep decoded rate"} (${audio.sampleRate.toLocaleString("en-US")} Hz)` : opt.label}
@@ -420,7 +462,7 @@ export default function Tool() {
               <SegmentedControl<ChannelMode>
                 label="Channels"
                 value={channelMode}
-                onValueChange={(v) => (setChannelMode(v), setExported(null))}
+                onValueChange={(v) => (setChannelMode(v), dropExport())}
                 options={[
                   { value: "original", label: "Original" },
                   { value: "mono", label: "Mono" },
@@ -430,7 +472,7 @@ export default function Tool() {
               <SegmentedControl<StringBitDepth>
                 label="PCM bit depth"
                 value={String(bitDepth) as StringBitDepth}
-                onValueChange={(v) => (setBitDepth(Number(v) as WavBitDepth), setExported(null))}
+                onValueChange={(v) => (setBitDepth(Number(v) as WavBitDepth), dropExport())}
                 options={[
                   { value: "16", label: "16-bit" },
                   { value: "24", label: "24-bit" },

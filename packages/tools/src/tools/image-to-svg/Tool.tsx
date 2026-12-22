@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Alert, CopyButton, DownloadButton, Field, FileDropzone, formatFileSize, Panel, ResultSlab, Select, SegmentedControl, Stat, StatGrid, baseName, Toggle } from "@toolwright/ui";
+import { FILE_LIMITS } from "@toolwright/core/file-limits";
 import type { TraceMode, TraceOptions, TraceResult } from "@toolwright/core/image-trace";
 import { NumberField, num } from "../../shared/number-field";
 import { SvgPreview, useObjectUrl } from "../../shared/svg-preview";
@@ -101,7 +102,7 @@ export default function Tool() {
           setResult(null);
         }}
       />
-      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" label="Drop a picture here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. It is traced in this tab and never uploaded." maxSizeMB={25} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
+      <FileDropzone accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" label="Drop a picture here, or click to browse" hint="PNG, JPG, WebP, GIF or BMP. It is traced in this tab and never uploaded." maxSizeMB={FILE_LIMITS.image.maxBytes / 1048576} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
 
       <Alert tone="info">Tracing works best on logos, icons, signatures and flat drawings. A photograph gives a huge, lumpy result.</Alert>
 

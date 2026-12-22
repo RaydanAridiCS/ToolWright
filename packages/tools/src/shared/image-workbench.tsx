@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Alert, Badge, Button, DownloadButton, Field, FileDropzone, Panel, Select, Toggle, cn, formatFileSize, useDebounced } from "@toolwright/ui";
+import { checkOpenMemory, checkPhoneCanvas, FILE_LIMITS } from "@toolwright/core/file-limits";
 import { searchImageUnderTarget } from "@toolwright/core/image-target-size";
+import { BigFileQuestion, deviceHint, useBigFileGate } from "./big-file";
 import { NumberField, num } from "./number-field";
-import { blobToBytes, fitWithin, loadImage, outputName, renderImage, type LoadedImage, type OutputFormat } from "./image";
-import { createZip } from "./zip";
+import { fitWithin, loadImage, outputName, readPictureSize, renderImage, type LoadedImage, type OutputFormat } from "./image";
+import { useResultsZip } from "./use-results-zip";
 import { errorMessage } from "./format";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "./image-handoff-ui";
 
@@ -81,6 +83,9 @@ interface Failure {
   error: string;
 }
 
+/** Decoded, and drawn for saving, a picture is in memory twice, with four bytes for each pixel. */
+const BYTES_PER_PIXEL = 8;
+
 function resolveFormat(choice: FormatChoice, file: File): OutputFormat {
   if (choice !== "same") return choice;
   if (file.type === "image/jpeg" || file.type === "image/webp" || file.type === "image/png" || file.type === "image/avif") return file.type;
@@ -117,11 +122,35 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
   const [results, setResults] = useState<(Result | Failure)[]>([]);
   const [busy, setBusy] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
+  const [phoneNote, setPhoneNote] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
-  const handoff = useImageHandoff((incoming) => {
+  const gate = useBigFileGate();
+  /** Changes when all files are taken away, so that the ones still being looked at do not come back. */
+  const round = useRef(0);
+  /** Every way in goes through this. Looks at the start of each file, and asks before a very large picture is opened. */
+  const offerFiles = async (incoming: File[], open: () => void) => {
+    const { current } = round;
+    gate.dismiss();
     setRejected(null);
-    setFiles(incoming);
-  });
+    let pixels = 0;
+    for (const file of incoming) {
+      const size = await readPictureSize(file).catch(() => null);
+      if (size) pixels = Math.max(pixels, size.width * size.height);
+    }
+    if (current !== round.current) return;
+    const device = deviceHint();
+    setPhoneNote((note) => checkPhoneCanvas(pixels, device).warn ?? note);
+    const { warn } = mode === "target" || pixels > FILE_LIMITS.bigImage.maxPixels ? {} : checkOpenMemory(pixels * BYTES_PER_PIXEL, FILE_LIMITS.bigImage.warnPixels * BYTES_PER_PIXEL, device, "Opened and saved again, the largest picture");
+    if (warn) gate.ask(warn, open);
+    else open();
+  };
+  const clear = () => {
+    round.current++;
+    gate.dismiss();
+    setPhoneNote(null);
+    setFiles([]);
+  };
+  const handoff = useImageHandoff((incoming) => void offerFiles(incoming, () => setFiles(incoming)));
   const set = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
   const debounced = useDebounced(settings, 350);
 
@@ -144,14 +173,14 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
       for (const [index, file] of files.entries()) {
         const id = `${index}-${file.name}-${file.size}`;
         try {
-          const image = await loadImage(file);
+          const image = await loadImage(file, mode === "target" ? "image" : "bigImage");
           try {
             const s = debounced;
             if (mode === "target") {
               const outcome = await processToTarget(image, file, s, out, id, urls.current);
               if (outcome) out.push(outcome);
             } else {
-              out.push(await encodeOnce(image, file, s, id, mode));
+              out.push(await encodeOnce(image, file, s, id, mode, urls.current));
             }
           } finally {
             image.dispose();
@@ -159,7 +188,13 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
         } catch (err) {
           out.push({ id, originalName: file.name, error: errorMessage(err, "This image could not be processed.") });
         }
-        if (cancelled) return;
+        if (cancelled) {
+          // Nobody will see these, so their memory can go.
+          const unused = new Set(out.flatMap((r) => ("url" in r ? [r.url] : [])));
+          unused.forEach((u) => URL.revokeObjectURL(u));
+          urls.current = urls.current.filter((u) => !unused.has(u));
+          return;
+        }
       }
       if (!cancelled) {
         setResults((previous) => {
@@ -180,24 +215,11 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
   const lossy = settings.format === "same" || settings.format === "image/jpeg" || settings.format === "image/webp" || settings.format === "image/avif";
   const showPngNote = settings.format === "image/png" || (settings.format === "same" && files.some((f) => f.type === "image/png"));
 
-  const zip = async () => {
-    const entries = await Promise.all(good.map(async (r) => ({ name: r.name, data: await blobToBytes(r.blob) })));
-    return createZip(entries);
-  };
-  const [zipData, setZipData] = useState<Uint8Array | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    if (good.length > 1) void zip().then((z) => !cancelled && setZipData(z));
-    else setZipData(null);
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [good]);
+  const { zip, problem: zipProblem } = useResultsZip(good);
 
   return (
     <div className="flex flex-col gap-5">
-      <ImageHandoffBanner state={handoff} onClear={() => setFiles([])} />
+      <ImageHandoffBanner state={handoff} onClear={clear} />
       <FileDropzone
         accept={accept ?? "image/*"}
         multiple
@@ -206,11 +228,13 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
         onReject={setRejected}
         onFiles={(added) => {
           handoff.dismiss();
-          setRejected(null);
-          setFiles((current) => [...current, ...added]);
+          void offerFiles(added, () => setFiles((current) => [...current, ...added]));
         }}
       />
+      <BigFileQuestion gate={gate} />
       {rejected ? <Alert tone="warning">{rejected}</Alert> : null}
+      {phoneNote && files.length > 0 ? <Alert tone="warning">{phoneNote}</Alert> : null}
+      {zipProblem ? <Alert tone="warning">{zipProblem}</Alert> : null}
 
       <div className="grid gap-5 rounded-xl border border-border bg-card p-4 md:grid-cols-2 lg:grid-cols-3">
         <Field label="Output format">
@@ -279,8 +303,8 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
           title={busy ? "Processing…" : `${results.length} image${results.length === 1 ? "" : "s"}`}
           actions={
             <>
-              {good.length > 1 && zipData ? <DownloadButton data={zipData} filename="images.zip" mime="application/zip" label="Download all (ZIP)" variant="primary" size="sm" /> : null}
-              <Button size="sm" variant="ghost" onClick={() => (handoff.dismiss(), setFiles([]))}>
+              {good.length > 1 && zip ? <DownloadButton data={zip} filename="images.zip" mime="application/zip" label="Download all (ZIP)" variant="primary" size="sm" /> : null}
+              <Button size="sm" variant="ghost" onClick={() => (handoff.dismiss(), clear())}>
                 Clear
               </Button>
             </>
@@ -344,7 +368,7 @@ function ResultItem({ r }: { r: Result }) {
 }
 
 /** The old single-pass encode used by the compress, convert and resize modes. */
-async function encodeOnce(image: LoadedImage, file: File, s: Settings, id: string, mode: WorkbenchMode): Promise<Result> {
+async function encodeOnce(image: LoadedImage, file: File, s: Settings, id: string, mode: WorkbenchMode, urls: string[]): Promise<Result> {
   let target = { width: image.width, height: image.height };
   if (s.resize === "fit") target = fitWithin(image.width, image.height, { maxWidth: num(s.maxWidth) || undefined, maxHeight: num(s.maxHeight) || undefined, noUpscale: true });
   else if (s.resize === "percent") {
@@ -366,6 +390,7 @@ async function encodeOnce(image: LoadedImage, file: File, s: Settings, id: strin
     background: type === "image/jpeg" || s.fillTransparent ? s.background : null,
   });
   const url = URL.createObjectURL(rendered.blob);
+  urls.push(url);
   return {
     id,
     name: outputName(file.name, rendered.blob.type || type, mode === "resize" ? `-${rendered.width}x${rendered.height}` : mode === "compress" ? "-compressed" : ""),

@@ -1,6 +1,8 @@
+import { FileLimitError } from "@toolwright/core/file-limits";
 import { MAX_TRACE_PIXELS } from "@toolwright/core/image-trace-limits";
 import type { TraceOptions, TraceResult } from "@toolwright/core/image-trace";
 import type { TraceReply, TraceRequest } from "./image-trace.worker";
+import { loadImage, type LoadedImage } from "./image";
 import { createWatchdog, WORKER_TIMEOUTS } from "./worker-watchdog";
 
 export class TraceAborted extends Error {
@@ -20,27 +22,28 @@ export interface DecodedPicture {
 
 /** Read a picture file into pixels, shrinking it if it is above the tracing limit. Needs the browser. */
 export async function decodePicture(file: File): Promise<DecodedPicture> {
-  let bitmap: ImageBitmap;
+  let image: LoadedImage;
   try {
-    bitmap = await createImageBitmap(file);
-  } catch {
+    image = await loadImage(file);
+  } catch (err) {
+    if (err instanceof FileLimitError) throw err;
     throw new Error("This picture could not be read. Use a PNG, JPG, WebP, GIF or BMP file.");
   }
   try {
-    const shrink = Math.min(1, Math.sqrt(MAX_TRACE_PIXELS / (bitmap.width * bitmap.height)));
-    const width = Math.max(1, Math.floor(bitmap.width * shrink));
-    const height = Math.max(1, Math.floor(bitmap.height * shrink));
+    const shrink = Math.min(1, Math.sqrt(MAX_TRACE_PIXELS / (image.width * image.height)));
+    const width = Math.max(1, Math.floor(image.width * shrink));
+    const height = Math.max(1, Math.floor(image.height * shrink));
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) throw new Error("This browser cannot read pictures.");
     context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, width, height);
+    context.drawImage(image.source, 0, 0, width, height);
     const data = context.getImageData(0, 0, width, height).data;
-    return { width, height, pixels: data.buffer.slice(0) as ArrayBuffer, shrunkFrom: shrink < 1 ? { width: bitmap.width, height: bitmap.height } : undefined };
+    return { width, height, pixels: data.buffer, shrunkFrom: shrink < 1 ? { width: image.width, height: image.height } : undefined };
   } finally {
-    bitmap.close();
+    image.dispose();
   }
 }
 

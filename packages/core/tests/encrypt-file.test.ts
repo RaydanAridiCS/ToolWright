@@ -7,10 +7,12 @@ import {
   assessPasswordStrength,
   buildChunkAad,
   decryptBytes,
+  decryptFrom,
   decryptText,
   decryptedFilename,
   deriveChunkNonce,
   encryptBytes,
+  encryptFrom,
   encryptText,
   inspectEncryptedHeader,
 } from "../src/encrypt-file";
@@ -104,7 +106,121 @@ function independentNodeDecrypt(encrypted: Buffer, password: string): Buffer {
   return Buffer.concat(parts);
 }
 
+/**
+ * Made with the version of 2026-12-22 that still held the whole file in memory (commit f6bfe8f): 120 made-up lines in two
+ * chunks, and a message. They must open for as long as the site says that it reads TWENC v1.
+ */
+const OLD_FILE = [
+  "VFdFTkMBAQEAAYagAAAEAI60PI5VbD8DZeIHLFkk0SkugNsutvTW286y5CIAAAQQpjAbQJgclr1hhZaJryqzk2dQ8aAir42XdO3w5PZ9DYZebV",
+  "PQZl37CQIl3/B9fQ1so493L4EhclXlSiaixKQLLY/3rOE5O/EZeraT73tZE3TIoLI2Y4qfocrAnvtmVI23s3n3nPFT5AVk82YyhYO8uVq3cney",
+  "socTfkHRQ+QqLe4g26Kq67AcMSgVPFiZ8p7JWoV3KKiFZuO2NrPENej61I5p6AYGGKWGE4UbW3+jfHnA5SC6nGwbJ8C+irwKhShPpKOYDFoKnu",
+  "Pv/Xafzec2h/JvAzhSZNfeglORig+0vemyyo8AQWAaa8+1w9ZCvgr60iensvqhZ1cq+N3oY4chHWGugs5KWY5i5DEeRjGmA19iOuPwNlrcBqL6",
+  "02HdjZFYH2m0+30ZQouFLyliTChLKnLn7PjgMN3RbtqbVGiaRJ7guOyP3A1eTqmw2CZrP/A8jhff2GbEuZaKVRM546TuuFSeixC9ztSOpJyzR4",
+  "9hFuI7wbwZMld9KgNvk5b3OWWvRns5IIwi+vCPrHp48gG1HAIcQT8fIWOKarO6ie5MIKrDRLyKlHcQHFck3AHgE7sbpAthkThLU4L2P5HrMzJ+",
+  "K9PeU3wmpeiaqL/evmUu7vyrKHXOpNeUqKK4G2ckKrvwCRKzrcCGLZEvMxANYNUtZ85wfmYU0gX/lkp5zj29ie0iWYORn3Kwj9s0ZlnZagqW4j",
+  "q/mtDGLds92cGkBs+xFt1YC9opD9V8O/dp/kBR16Sz4yGT8CoeSfhWQRABgwiUibZQMNCErcP6K53gvfRW6nT7R5emeZY0KHwFWsdXkPeOOwlU",
+  "auYjRcLEgCGrScBAGgyifpgaG5TUfH/L6ND6Y9LICoCV73E4aeVkK3pHQMc56gzGC+9Vv1xkE6plYOH+rjyOroX/pxYpIu+tw1KIWW2HEIPcjP",
+  "mdfsavhX0VJ2kBJhf3xzRGtnZVHiVF4DG5hoMwALzfgub4kkLnDAWFqqUTp4emSFK0GhRroTZkg2JA3vZIaWp9taGr42yCvrlbSUzBrJkoQNH2",
+  "FPS6sVB95ZULWUwHpL+AGKGd4lg4UWa0McU2GtuBhjlu5l4AhqSbhyuc4pj94ArSJSXPhJOclVWpVOgLv0FYx7JmnJChSY6elzzISX9sM72PDn",
+  "h6f76gwNHNt9L6/GJfGApKMFsdfoFR8Pi/nVYgBuPUrbHwk+hlURzp20RbuzapVDjnzospOginnfMiN6mScgVXBw5bI0aBOJoXo/6ZO8lNUTJf",
+  "KnjO4yL79E1AFvz9fhtEra9dsUY2uNzxo5tgVmKUWqiIdgQiG+GwNXaqok5UYgGV7ez0/82LUTeilPddZhFK0/DzZSnFbZj1Yw4C03q6z9D7kW",
+  "Zqlf0eG7Y72c4U2Y6aZNUAAAObG1A5YqkCEJhswYACp8IuB0uPJNC1HH3hZvpMV9HK+ShP1NDm2kNgBVpJ9nL/76AWtMIKyPcJ5wj6Rq/k8T17",
+  "w84T2W0aF/9msi5UP5i8/X2vnsZviEQ0moUdUVLB6O4U8UuOO/cpT99IhzOOvMy8sOvh0Kw3dEZBZjjdyf/cE/RflZvUmh/pCSSSgAcECikyig",
+  "CKcMLja2/X4STura5p2jxC+TxuVTHtWp8nMIeGNcYdDTo7AaJjeCgSohAKLKmBMCeMrUMEAIZF0JMoPuYDJSvvtqC2jKTs3MV2cR7gklgOUFGg",
+  "bEKhDGnAYDz0P+OZtuXbaU//haqGUnlaryw7jOcrfTWrGw5oyCBX1aCTbrR9yfWV1vMDWduxBg29lrMaNUTuUq/GFbY5MH/ItpAfjuiehd8WQI",
+  "q8gy9sj92Ua73SabjSCKCuseZVHDEkZH6UpXvooRFkdEOLnMcBrP5aN+LC4ZZ4C/kXB6OZ8hee0ECGIiNPHNPJRCeGG0qoM8er2F2z3wQpclpN",
+  "OhJeiJkk2uztM6ATErhS0YCX1lDAmy3Wyj8l4ji9TCLXoSj+RtAxiwcFPJBd4fOSWH8HHfjaZQ83cOGKTKF6f9SKZi8k4pEZi0YRmGNUw8MQQB",
+  "7tGMnFiGJO8uPTcb9QtXWwVxUfLccoADzXsfjk/rlfH0wrztPUFxqp5FeL16pinXDwIZCCgaRolhOE+YWRsclqN50g1lMxhf8QGJWb6FZ2nJvl",
+  "BfrvLbwFr/K79Nm5EqIu1OgNAvQrfEfZZ/b/yF6q3Ja0QYjL8BMG3aiOWvAAvFJ/loXT7WxiWKj28wJpdeaerfYAKNGnAiI/pRPfMfWFmWFUgx",
+  "wDW/e3o4CmC0tBx/fB1QJdqMKEkR6+1Jzvnm9dJjaY15+1FRJ4pvYrZlcOUEjs0cmoc55XabW6LPbFrfssHZhePWZuLL6P5l1RXhSttykCG5lJ",
+  "/D+4URljSoYvJTtqrdMAOOk8XOkr0fKMNTFjBNsIL0U7+RSGmX4PirT0pfevLNXcRuDJY5CRjAeUNcSVecFqbkNN1aDQn8G3Nab+2qdzP7E2sH",
+  "LuS4pVe6RavgRF+OVFAmKJ95HpiMGFQUokrI8+41Tqs4ZiypED1WjOVXQ5FOxl24m4JdDOpGX+TYi7cxQD2BMfZa2jjDOdgE+/PLv+C5F3CiJU",
+  "LEIxmN0FmHG/c3eCkoqtX6o/yHOJ9jz0PAJ2pNZS4aRUn3w=",
+].join("");
+const OLD_MESSAGE = `-----BEGIN TOOLWRIGHT ENCRYPTED MESSAGE-----
+VFdFTkMBAQEACSfAABAAAIx4joQdYu21e0J8OvEdnCYqVykwlQ0mgYoEiBEAAAAz
+WQMsp9lHH6VEk48pkPJaTRmsq5VTPmbzlVV7OZnIrkpgpjqnnsb2gQVA2iaaWTKs
+sIMU
+-----END TOOLWRIGHT ENCRYPTED MESSAGE-----`;
+
+/** Reads from memory like from a file, and collects what is written. */
+function pipe(input: Uint8Array) {
+  const parts: Uint8Array[] = [];
+  let longest = 0;
+  return {
+    read: async (start: number, end: number) => {
+      longest = Math.max(longest, end - start);
+      return input.slice(start, end);
+    },
+    // Copies, because the caller may use its memory again.
+    write: (part: Uint8Array) => void parts.push(part.slice()),
+    output: () => new Uint8Array(Buffer.concat(parts)),
+    longest: () => longest,
+  };
+}
+
 describe("encrypt-file (TWENC v1 Web Crypto)", () => {
+  it("opens a file and a message from before it worked chunk by chunk", async () => {
+    const plain = Array.from({ length: 120 }, (_, i) => `Made-up line ${i + 1}`).join("\n");
+    const old = new Uint8Array(Buffer.from(OLD_FILE, "base64"));
+    expect(Buffer.from(await decryptBytes(old, "old pass phrase")).toString()).toBe(plain);
+    const file = pipe(old);
+    await decryptFrom(file.read, old.length, "old pass phrase", file.write);
+    expect(Buffer.from(file.output()).toString()).toBe(plain);
+    expect(await decryptText(OLD_MESSAGE, "old pass phrase")).toBe("Written before the change: ملف 1");
+  });
+
+  it("works through a file chunk by chunk, with the same bytes as in memory", async () => {
+    const plain = new Uint8Array(randomBytes(41_000));
+    const fixed = { chunkSize: 4096, iterations: FAST_ITERS, getRandomBytes: (length: number) => new Uint8Array(length).fill(7) };
+    const done: number[] = [];
+    const encrypted = pipe(plain);
+    await encryptFrom(encrypted.read, plain.length, "pass", encrypted.write, { ...fixed, onProgress: (d) => done.push(d) });
+    expect(encrypted.output()).toEqual(await encryptBytes(plain, "pass", fixed));
+    expect(encrypted.longest()).toBe(4096);
+    expect(done).toHaveLength(11);
+    expect(done.at(-1)).toBe(1);
+    expect(independentNodeDecrypt(Buffer.from(encrypted.output()), "pass").equals(Buffer.from(plain))).toBe(true);
+
+    const decrypted = pipe(encrypted.output());
+    await decryptFrom(decrypted.read, encrypted.output().length, "pass", decrypted.write);
+    expect(decrypted.output()).toEqual(plain);
+    expect(decrypted.longest()).toBe(4096 + 16);
+  });
+
+  it("rejects at the end when the end is missing, although the chunks before it were fine", async () => {
+    const plain = new Uint8Array(3 * 4096);
+    const whole = await encryptBytes(plain, "pass", { chunkSize: 4096, iterations: FAST_ITERS });
+    const cut = pipe(whole.slice(0, whole.length - (4 + 4096 + 16)));
+    await expect(decryptFrom(cut.read, whole.length - (4 + 4096 + 16), "pass", cut.write)).rejects.toThrow("Wrong password or damaged file.");
+    expect(cut.output().length).toBe(4096);
+  });
+
+  it("does not take a file for whole that got shorter while it was read, and stops when asked to", async () => {
+    const plain = new Uint8Array(10_000);
+    const options = { chunkSize: 4096, iterations: FAST_ITERS };
+    const shorter = pipe(plain.slice(0, 6000));
+    await expect(encryptFrom(shorter.read, plain.length, "pass", shorter.write, options)).rejects.toThrow("could not be read to its end");
+    const whole = await encryptBytes(plain, "pass", options);
+    const cut = pipe(whole.slice(0, 6000));
+    await expect(decryptFrom(cut.read, whole.length, "pass", cut.write)).rejects.toThrow("could not be read to its end");
+
+    const stop = new AbortController();
+    const stopped = pipe(plain);
+    const run = encryptFrom(stopped.read, plain.length, "pass", stopped.write, { ...options, signal: stop.signal, onProgress: () => stop.abort() });
+    await expect(run).rejects.toMatchObject({ name: "AbortError" });
+    expect(stopped.output().length).toBe(HEADER_BYTES + 4 + 4096 + 16);
+  });
+
+  it("refuses files over the limit without reading them", async () => {
+    const never = () => Promise.reject(new Error("read"));
+    await expect(encryptFrom(never, 1024 * 1024 * 1024 + 1, "pass", () => undefined)).rejects.toThrow("File exceeds the 1024 MB browser limit.");
+    await expect(decryptFrom(never, 1050 * 1024 * 1024 + 1, "pass", () => undefined)).rejects.toThrow("File exceeds the 1050 MB browser limit.");
+    // What the page encrypts, it can open again, even at the biggest size and with the smallest chunks.
+    const { maxFileBytes, maxEncryptedBytes, minChunkBytes } = ENCRYPT_LIMITS;
+    expect(HEADER_BYTES + maxFileBytes + (maxFileBytes / minChunkBytes) * 20).toBeLessThanOrEqual(maxEncryptedBytes);
+  });
+
   it("round-trips empty data, text with Unicode, and multi-chunk binary files", async () => {
     const emptyEnc = await encryptBytes(new Uint8Array(), "correct horse battery staple", { iterations: FAST_ITERS });
     const emptyDec = await decryptBytes(emptyEnc, "correct horse battery staple");

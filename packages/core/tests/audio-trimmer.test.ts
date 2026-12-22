@@ -13,6 +13,7 @@ import {
   maxAudioSeconds,
   parseWavHeader,
   processAudioChannels,
+  renderWav,
   resampleLinear,
 } from "../src/audio-trimmer";
 
@@ -24,15 +25,15 @@ describe("audio-trimmer", () => {
   });
 
   it("says how long audio may be for the decoded-memory limit, in minutes at the file's rate and channels", () => {
-    // 256 MB of 4-byte samples: 760.9 s of 44,100 Hz stereo, twice that in mono.
-    expect(maxAudioSeconds(44_100, 2)).toBeCloseTo(760.87, 1);
-    expect(maxAudioSeconds(44_100, 1)).toBeCloseTo(1521.74, 1);
-    expect(checkDecodedAudioSize(44_100 * 600, 2, 44_100)).toBeNull();
+    // 512 MB of 4-byte samples: 1521.7 s of 44,100 Hz stereo, twice that in mono.
+    expect(maxAudioSeconds(44_100, 2)).toBeCloseTo(1521.74, 1);
+    expect(maxAudioSeconds(44_100, 1)).toBeCloseTo(3043.49, 1);
+    expect(checkDecodedAudioSize(44_100 * 1500, 2, 44_100)).toBeNull();
     expect(checkDecodedAudioSize(AUDIO_LIMITS.maxDecodedBytes / 8, 2, 48_000)).toBeNull();
-    expect(checkDecodedAudioSize(48_000 * 2700, 1, 48_000)).toBe(
-      "This audio is 45:00.00 long. The tool opens up to about 23 minutes of mono sound at 48,000 Hz, because it holds the decoded sound in this tab's memory (256 MB at most).",
+    expect(checkDecodedAudioSize(48_000 * 3000, 1, 48_000)).toBe(
+      "This audio is 50:00.00 long. The tool opens up to about 46 minutes of mono sound at 48,000 Hz, because it holds the decoded sound in this tab's memory (512 MB at most).",
     );
-    expect(checkDecodedAudioSize(44_100 * 1800, 2, 44_100)).toContain("up to about 12 minutes of stereo sound at 44,100 Hz");
+    expect(checkDecodedAudioSize(44_100 * 1800, 2, 44_100)).toContain("up to about 25 minutes of stereo sound at 44,100 Hz");
     expect(checkDecodedAudioSize(0, 2, 44_100)).toBeNull();
   });
 
@@ -118,6 +119,29 @@ describe("audio-trimmer", () => {
       frameCount: 16000,
       durationSeconds: 1,
     });
+  });
+
+  it("writes the same file in blocks of any size", () => {
+    const rate = 11_025;
+    const channels = [3, 7, 11].map((n) => Float32Array.from({ length: 5000 }, (_, i) => Math.sin(i / n) * 1.05));
+    const base = { startSec: 0.03, endSec: 0.41, fadeInSec: 0.1, fadeOutSec: 0.05, gainDb: -2 };
+    for (const options of [base, { ...base, targetSampleRate: 16_000 }, { ...base, targetSampleRate: 8000, bitDepth: 24 }, { ...base, channelMode: "mono", targetSampleRate: 44_100 }, { ...base, channelMode: "stereo" }] as const) {
+      const whole = processAudioChannels(channels, rate, options);
+      const file = encodeWav(whole.channels, whole.sampleRate, "bitDepth" in options ? options.bitDepth : 16);
+      for (const block of [1, 97, 1024, 1_000_000]) {
+        const parts: Uint8Array[] = [];
+        const run = renderWav(channels, rate, options, block);
+        let step = run.next();
+        for (; !step.done; step = run.next()) parts.push(step.value);
+        expect(Buffer.compare(Buffer.concat(parts), file), JSON.stringify({ options, block })).toBe(0);
+        expect(step.value).toEqual({ sampleRate: whole.sampleRate, channels: whole.channels.length, durationSeconds: whole.channels[0]!.length / whole.sampleRate });
+      }
+    }
+    expect(() => renderWav([], rate, base).next()).toThrow(/no sound samples/);
+    // A header is enough to find out that the file would be too big.
+    const long = new Float32Array(100);
+    Object.defineProperty(long, "length", { value: 80_000_000 });
+    expect(() => renderWav([long], 44_100, { startSec: 0, endSec: 1e6, channelMode: "stereo", bitDepth: 24, targetSampleRate: 96_000 }).next()).toThrow("would exceed 512 MB");
   });
 
   it("encodes 24-bit PCM WAV with accurate signed little-endian samples", () => {

@@ -6,7 +6,8 @@ import { Alert, Badge, Button, baseName, cn } from "@toolwright/ui";
 import { collateDuplexScan, duplicatePage, initialPlan, isUntouched, movePage, planToOps, removePage, reversePlan, turnPage, type PlanPage } from "@toolwright/core/pdf-organizer";
 import { DownloadResult, PdfDrop, PdfLoadStatus, PdfSourceCard } from "../../shared/pdf-ui";
 import { runInPdfWorker, RunPagesJob, usePagePdf, usePagesJob, type PagePdf } from "../../shared/pdf-pages-ui";
-import { LONG_LIST_ITEM, PageThumb, useNear, useThumbnails, type ThumbStore } from "../../shared/pdf-thumbs";
+import { LONG_LIST_ITEM, useNear } from "../../shared/long-list";
+import { PageThumb, useThumbnails, type ThumbStore } from "../../shared/pdf-thumbs";
 
 export default function Tool() {
   const pdf = usePagePdf({ longList: true });

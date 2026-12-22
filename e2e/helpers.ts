@@ -95,3 +95,23 @@ export async function expectKeptPrivate(page: Page, words: string[], title: stri
   const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
   for (const word of words) expect(stored).not.toContain(word);
 }
+
+/**
+ * Some workers write pictures with OffscreenCanvas. Safari has had that since 16.4, but Playwright's WebKit build here
+ * (27.2) has none in workers, so there Compress PDF cannot recompress photos and GIF Editor cannot save frames.
+ */
+export async function workerHasOffscreenCanvas(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const url = URL.createObjectURL(new Blob(["postMessage(typeof OffscreenCanvas !== 'undefined')"], { type: "text/javascript" }));
+        const worker = new Worker(url);
+        worker.onmessage = (e) => {
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          resolve(e.data === true);
+        };
+        worker.onerror = () => resolve(false);
+      }),
+  );
+}

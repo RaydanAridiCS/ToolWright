@@ -1,13 +1,13 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, degrees } from "pdf-lib";
 import { scanContent } from "../packages/core/src/pdf-compress";
 import { displaySize, readPageGeometry, userToDisplay } from "../packages/core/src/pdf-sign";
 import { unzipSync } from "fflate";
 import { plainStore, pngChunk, pngWith } from "../packages/core/tests/fixtures/c2pa";
-import { appAlert, makeJpeg, makePng, trackRequests, withExifOrientation } from "./helpers";
+import { appAlert, makeJpeg, makePng, trackRequests, withExifOrientation, workerHasOffscreenCanvas } from "./helpers";
 
 async function samplePdf(pages: number, label: string): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -199,26 +199,6 @@ function imageSizes(doc: PDFDocument): [number, number][] {
     .map(([, o]) => o)
     .filter((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"))
     .map((o) => [Number(o.dict.get(PDFName.of("Width"))), Number(o.dict.get(PDFName.of("Height")))]);
-}
-
-/**
- * Keep text mode decodes and encodes the photos in a worker with OffscreenCanvas. Safari has had that since 16.4, but
- * Playwright's WebKit build here (27.2) has none in workers, so the photos can never be recompressed in it.
- */
-async function workerHasOffscreenCanvas(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      new Promise<boolean>((resolve) => {
-        const url = URL.createObjectURL(new Blob(["postMessage(typeof OffscreenCanvas !== 'undefined')"], { type: "text/javascript" }));
-        const worker = new Worker(url);
-        worker.onmessage = (e) => {
-          worker.terminate();
-          URL.revokeObjectURL(url);
-          resolve(e.data === true);
-        };
-        worker.onerror = () => resolve(false);
-      }),
-  );
 }
 
 const NEEDS_OFFSCREEN = "This browser has no OffscreenCanvas in workers (Playwright's WebKit build), so photos cannot be recompressed in it.";

@@ -8,9 +8,11 @@ import { detectImageKind } from "./image-meta";
 const MB = 1024 * 1024;
 
 export const WATERMARK_LIMITS = {
-  maxFileBytes: 50 * MB,
+  maxFileBytes: 100 * MB,
   maxLogoBytes: 10 * MB,
-  maxBatchFiles: 50,
+  maxBatchFiles: 100,
+  /** Above this many files the visitor is asked first. */
+  warnBatchFiles: 50,
   maxPixels: 50_000_000,
   maxTextBoxes: 20,
   maxTextLength: 500,

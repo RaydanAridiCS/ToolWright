@@ -18,7 +18,7 @@ export default defineTool({
   icon: Clapperboard,
   popular: true,
   goodToKnow: [
-    { label: "Limits", text: "A GIF of up to 100 MB, 500 frames, 4,000 pixels on a side and 60 million pixels in total (width times height times frames). Edits that would pass these limits are refused." },
+    { label: "Limits", text: "A GIF of up to 200 MB, 1,000 frames, 4,000 pixels on a side and 120 million pixels in total (width times height times frames). Edits that would pass these limits are refused." },
     { label: "Edits", text: "Trim, keep one frame in N, reverse or boomerang, change speed or set a fixed delay, rotate, flip, resize and set the loop count." },
     { label: "Colours", text: "Colours can be set from 2 to 256 (default 256). Optimize is on by default and is skipped when any frame has transparency, which is on or off per pixel only." },
     { label: "Timing", text: "Delays are at least 20 ms. A stored delay of 10 ms or less is read as 100 ms, which is how browsers play it." },
@@ -62,7 +62,7 @@ export default defineTool({
     },
     {
       question: "What are the limits?",
-      answer: "Up to 100 MB, 500 frames and about 60 million pixels over all frames (for example 500 × 500 for 240 frames). Larger GIFs are refused with a reason, because the tab would run out of memory.",
+      answer: "Up to 200 MB, 1,000 frames and 120 million pixels over all frames (for example 500 × 500 for 480 frames). Larger GIFs are refused with a reason, because the tab would run out of memory.",
     },
   ],
   nextStep: { slug: "gif-maker", text: "Starting from pictures instead? Make a GIF from a set of images." },

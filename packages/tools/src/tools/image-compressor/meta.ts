@@ -19,7 +19,7 @@ export default defineTool({
   popular: true,
   goodToKnow: [
     { label: "Formats", text: "Opens images your browser can decode and saves JPEG, PNG, WebP or AVIF (AVIF only where the browser can encode it). Keep original keeps those four; any other input, such as GIF or BMP, becomes PNG." },
-    { label: "Limits", text: "Each file up to 100 MB, 50 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
+    { label: "Limits", text: "Each file up to 200 MB, 100 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
     { label: "Quality", text: "Quality runs from 10 to 100 and starts at 75 for compression. The slider is disabled only when PNG is the chosen output format. With Keep original format, a PNG input is still saved as PNG and the slider does not change it." },
     { label: "Size", text: "Compressing never falls back to the original, so a file can come out larger. The result shows a red +N% when it does." },
     { label: "Transparency", text: "JPEG has no transparency, so transparent areas are filled with a background colour, white by default." },

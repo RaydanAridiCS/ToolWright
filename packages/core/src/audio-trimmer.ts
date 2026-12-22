@@ -5,10 +5,12 @@
  */
 
 export const AUDIO_LIMITS = {
-  /** Maximum encoded input file size (200 MB). */
-  maxFileBytes: 200 * 1024 * 1024,
-  /** Maximum uncompressed float PCM buffer size kept in memory (256 MB, ~67M samples across channels). */
-  maxDecodedBytes: 256 * 1024 * 1024,
+  /** Maximum encoded input file size (300 MB). */
+  maxFileBytes: 300 * 1024 * 1024,
+  /** Maximum uncompressed float PCM buffer size kept in memory (512 MB, ~134M samples across channels). */
+  maxDecodedBytes: 512 * 1024 * 1024,
+  /** Above this decoded size the visitor is asked before a file is decoded, if its header says how long it is. */
+  warnDecodedBytes: 256 * 1024 * 1024,
   /** Shortest trimmed clip in seconds. */
   minClipSeconds: 0.05,
   /** Maximum gain boost/cut in dB. */
@@ -174,27 +176,42 @@ export function resampleLinear(channel: Float32Array, fromRate: number, toRate: 
     throw new RangeError("Sample rate must be a positive number.");
   }
   if (fromRate === toRate || channel.length === 0) return new Float32Array(channel);
-  const outLength = Math.max(1, Math.round((channel.length * toRate) / fromRate));
-  const out = new Float32Array(outLength);
-  const ratio = fromRate / toRate;
-  const last = channel.length - 1;
-  for (let i = 0; i < outLength; i++) {
+  return resampleWindow(channel, 0, channel.length - 1, fromRate / toRate, 0, resampledLength(channel.length, fromRate, toRate));
+}
+
+const resampledLength = (frames: number, fromRate: number, toRate: number) => Math.max(1, Math.round((frames * toRate) / fromRate));
+
+/**
+ * The output frames from `from` up to `to`. `channel` holds the input from frame `offset` on, and `last` is the last
+ * frame of the whole input.
+ */
+function resampleWindow(channel: Float32Array, offset: number, last: number, ratio: number, from: number, to: number): Float32Array {
+  const out = new Float32Array(to - from);
+  for (let i = from; i < to; i++) {
     const pos = i * ratio;
     const idx = Math.floor(pos);
     const frac = pos - idx;
-    const a = channel[Math.min(idx, last)] ?? 0;
-    const b = channel[Math.min(idx + 1, last)] ?? a;
-    out[i] = a + (b - a) * frac;
+    const a = channel[Math.min(idx, last) - offset] ?? 0;
+    const b = channel[Math.min(idx + 1, last) - offset] ?? a;
+    out[i - from] = a + (b - a) * frac;
   }
   return out;
 }
 
-/** Slices `[startSec, endSec]`, applies optional gain and linear fade-in/fade-out, converts channels and resamples. */
-export function processAudioChannels(
-  channels: readonly Float32Array[],
-  sourceSampleRate: number,
-  options: TrimAudioOptions,
-): { channels: Float32Array[]; sampleRate: number } {
+/** What to do with the sound, in whole frames, checked and with every default filled in. */
+interface AudioPlan {
+  startFrame: number;
+  sliceFrames: number;
+  gain: number;
+  fadeInFrames: number;
+  fadeOutFrames: number;
+  channelMode: ChannelMode;
+  sourceRate: number;
+  targetRate: number;
+  outFrames: number;
+}
+
+function planAudio(channels: readonly Float32Array[], sourceSampleRate: number, options: TrimAudioOptions): AudioPlan {
   if (channels.length === 0 || (channels[0]?.length ?? 0) === 0) {
     throw new Error("This audio file contains no sound samples.");
   }
@@ -208,49 +225,87 @@ export function processAudioChannels(
   const startFrame = Math.max(0, Math.min(totalFrames - 1, Math.round(range.start * sourceSampleRate)));
   const endFrame = Math.max(startFrame + 1, Math.min(totalFrames, Math.round(range.end * sourceSampleRate)));
   const sliceFrames = endFrame - startFrame;
-
   const gainDb = Math.min(AUDIO_LIMITS.maxGainDb, Math.max(AUDIO_LIMITS.minGainDb, options.gainDb ?? 0));
-  const gainLinear = gainDb === 0 ? 1 : 10 ** (gainDb / 20);
+  const fade = (seconds = 0) => Math.min(sliceFrames, Math.max(0, Math.round(seconds * sourceSampleRate)));
+  const targetRate = options.targetSampleRate && options.targetSampleRate > 0 ? Math.round(options.targetSampleRate) : Math.round(sourceSampleRate);
+  return {
+    startFrame,
+    sliceFrames,
+    gain: gainDb === 0 ? 1 : 10 ** (gainDb / 20),
+    fadeInFrames: fade(options.fadeInSec),
+    fadeOutFrames: fade(options.fadeOutSec),
+    channelMode: options.channelMode ?? "original",
+    sourceRate: sourceSampleRate,
+    targetRate,
+    outFrames: targetRate === Math.round(sourceSampleRate) ? sliceFrames : resampledLength(sliceFrames, sourceSampleRate, targetRate),
+  };
+}
 
-  const fadeInFrames = Math.min(sliceFrames, Math.max(0, Math.round((options.fadeInSec ?? 0) * sourceSampleRate)));
-  const fadeOutFrames = Math.min(sliceFrames, Math.max(0, Math.round((options.fadeOutSec ?? 0) * sourceSampleRate)));
+/** The finished sound from output frame `from` up to `to`. The result does not depend on how the sound is divided. */
+function renderFrames(channels: readonly Float32Array[], plan: AudioPlan, from: number, to: number): Float32Array[] {
+  const { startFrame, sliceFrames, gain, fadeInFrames, fadeOutFrames, sourceRate, targetRate } = plan;
+  const resample = targetRate !== Math.round(sourceRate);
+  const ratio = sourceRate / targetRate;
+  // The input frames that these need. Resampling also looks at the frame after each.
+  const first = resample ? Math.min(Math.floor(from * ratio), sliceFrames - 1) : from;
+  const end = resample ? Math.min(Math.floor((to - 1) * ratio) + 2, sliceFrames) : to;
 
   const sliced = channels.map((ch) => {
-    const out = new Float32Array(sliceFrames);
-    for (let i = 0; i < sliceFrames; i++) {
-      let sample = (ch[startFrame + i] ?? 0) * gainLinear;
+    const out = new Float32Array(end - first);
+    for (let i = first; i < end; i++) {
+      let sample = (ch[startFrame + i] ?? 0) * gain;
       if (fadeInFrames > 0 && i < fadeInFrames) sample *= i / fadeInFrames;
       if (fadeOutFrames > 0 && i >= sliceFrames - fadeOutFrames) {
         const remaining = sliceFrames - 1 - i;
         sample *= remaining / fadeOutFrames;
       }
-      out[i] = Math.max(-1, Math.min(1, Number.isFinite(sample) ? sample : 0));
+      out[i - first] = Math.max(-1, Math.min(1, Number.isFinite(sample) ? sample : 0));
     }
     return out;
   });
+  const converted = convertChannels(sliced, plan.channelMode);
+  return resample ? converted.map((ch) => resampleWindow(ch, first, sliceFrames - 1, ratio, from, to)) : converted;
+}
 
-  const channelMode = options.channelMode ?? "original";
-  const converted = convertChannels(sliced, channelMode);
+/** Slices `[startSec, endSec]`, applies optional gain and linear fade-in/fade-out, converts channels and resamples. */
+export function processAudioChannels(
+  channels: readonly Float32Array[],
+  sourceSampleRate: number,
+  options: TrimAudioOptions,
+): { channels: Float32Array[]; sampleRate: number } {
+  const plan = planAudio(channels, sourceSampleRate, options);
+  return { channels: renderFrames(channels, plan, 0, plan.outFrames), sampleRate: plan.targetRate };
+}
 
-  const targetRate = options.targetSampleRate && options.targetSampleRate > 0 ? Math.round(options.targetSampleRate) : Math.round(sourceSampleRate);
-  const resampled = targetRate === Math.round(sourceSampleRate)
-    ? converted
-    : converted.map((ch) => resampleLinear(ch, sourceSampleRate, targetRate));
+export interface RenderedWav {
+  sampleRate: number;
+  channels: number;
+  durationSeconds: number;
+}
 
-  return { channels: resampled, sampleRate: targetRate };
+/**
+ * The same as `processAudioChannels` and `encodeWav` together, one block after the other, so a long sound is not in memory
+ * three more times. Gives the parts of the file in order. Whoever runs it can take a break between two of them.
+ */
+export function* renderWav(channels: readonly Float32Array[], sourceSampleRate: number, options: TrimAudioOptions, blockFrames = 65_536): Generator<Uint8Array<ArrayBuffer>, RenderedWav> {
+  const plan = planAudio(channels, sourceSampleRate, options);
+  const { bitDepth = 16 } = options;
+  const count = plan.channelMode === "mono" ? 1 : plan.channelMode === "stereo" ? 2 : channels.length;
+  yield wavHeader(count, plan.outFrames, plan.targetRate, bitDepth);
+  for (let from = 0; from < plan.outFrames; from += blockFrames) {
+    yield encodeSamples(renderFrames(channels, plan, from, Math.min(from + blockFrames, plan.outFrames)), bitDepth);
+  }
+  return { sampleRate: plan.targetRate, channels: count, durationSeconds: plan.outFrames / plan.targetRate };
 }
 
 function writeAscii(view: DataView, offset: number, text: string): void {
   for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
 }
 
-/** Encodes normalized `[-1, 1]` Float32 channels into an uncompressed RIFF/WAVE PCM buffer (16-bit or 24-bit). */
-export function encodeWav(
-  channels: readonly Float32Array[],
-  sampleRate: number,
-  bitDepth: WavBitDepth = 16,
-): Uint8Array {
-  if (channels.length === 0 || (channels[0]?.length ?? 0) === 0) {
+const WAV_HEADER_BYTES = 44;
+
+function wavHeader(numChannels: number, numFrames: number, sampleRate: number, bitDepth: WavBitDepth): Uint8Array<ArrayBuffer> {
+  if (numChannels === 0 || numFrames === 0) {
     throw new Error("There are no audio samples to write.");
   }
   const rate = Math.round(sampleRate);
@@ -258,21 +313,14 @@ export function encodeWav(
     throw new RangeError("WAV sample rate must be between 1,000 Hz and 384,000 Hz.");
   }
 
-  const numChannels = channels.length;
-  const numFrames = channels[0]!.length;
-  const bytesPerSample = bitDepth / 8;
-  const blockAlign = numChannels * bytesPerSample;
-  const byteRate = rate * blockAlign;
+  const blockAlign = numChannels * (bitDepth / 8);
   const dataBytes = numFrames * blockAlign;
-  const totalBytes = 44 + dataBytes;
-
-  if (totalBytes > AUDIO_LIMITS.maxDecodedBytes) {
-    throw new Error("The exported WAV would exceed 256 MB. Trim a shorter clip, use mono, or lower the sample rate.");
+  if (WAV_HEADER_BYTES + dataBytes > AUDIO_LIMITS.maxDecodedBytes) {
+    throw new Error(`The exported WAV would exceed ${AUDIO_LIMITS.maxDecodedBytes / 1048576} MB. Trim a shorter clip, use mono, or lower the sample rate.`);
   }
 
-  const out = new Uint8Array(totalBytes);
+  const out = new Uint8Array(WAV_HEADER_BYTES);
   const view = new DataView(out.buffer);
-
   writeAscii(view, 0, "RIFF");
   view.setUint32(4, 36 + dataBytes, true);
   writeAscii(view, 8, "WAVE");
@@ -281,37 +329,45 @@ export function encodeWav(
   view.setUint16(20, 1, true); // PCM format = 1
   view.setUint16(22, numChannels, true);
   view.setUint32(24, rate, true);
-  view.setUint32(28, byteRate, true);
+  view.setUint32(28, rate * blockAlign, true);
   view.setUint16(32, blockAlign, true);
   view.setUint16(34, bitDepth, true);
   writeAscii(view, 36, "data");
   view.setUint32(40, dataBytes, true);
+  return out;
+}
 
-  let offset = 44;
-  if (bitDepth === 16) {
-    for (let i = 0; i < numFrames; i++) {
-      for (let ch = 0; ch < numChannels; ch++) {
-        const s = Math.max(-1, Math.min(1, channels[ch]![i] ?? 0));
-        const int16 = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
-        view.setInt16(offset, Math.max(-32768, Math.min(32767, int16)), true);
-        offset += 2;
-      }
+function encodeSamples(channels: readonly Float32Array[], bitDepth: WavBitDepth): Uint8Array<ArrayBuffer> {
+  const numChannels = channels.length;
+  const numFrames = channels[0]!.length;
+  const sampleBytes = bitDepth / 8;
+  const step = numChannels * sampleBytes;
+  const out = new Uint8Array(numFrames * step);
+  const highest = 2 ** (bitDepth - 1) - 1;
+  channels.forEach((samples, ch) => {
+    for (let i = 0, at = ch * sampleBytes; i < numFrames; i++, at += step) {
+      const s = Math.max(-1, Math.min(1, samples[i] ?? 0));
+      // The same as Math.round for these numbers, and more than twice as fast.
+      const value = Math.floor((s < 0 ? s * (highest + 1) : s * highest) + 0.5);
+      out[at] = value;
+      out[at + 1] = value >> 8;
+      if (sampleBytes === 3) out[at + 2] = value >> 16;
     }
-  } else {
-    for (let i = 0; i < numFrames; i++) {
-      for (let ch = 0; ch < numChannels; ch++) {
-        const s = Math.max(-1, Math.min(1, channels[ch]![i] ?? 0));
-        const int24 = s < 0 ? Math.round(s * 8388608) : Math.round(s * 8388607);
-        const clamped = Math.max(-8388608, Math.min(8388607, int24));
-        const unsigned = clamped < 0 ? clamped + 0x1000000 : clamped;
-        out[offset] = unsigned & 0xff;
-        out[offset + 1] = (unsigned >> 8) & 0xff;
-        out[offset + 2] = (unsigned >> 16) & 0xff;
-        offset += 3;
-      }
-    }
-  }
+  });
+  return out;
+}
 
+/** Encodes normalized `[-1, 1]` Float32 channels into an uncompressed RIFF/WAVE PCM buffer (16-bit or 24-bit). */
+export function encodeWav(
+  channels: readonly Float32Array[],
+  sampleRate: number,
+  bitDepth: WavBitDepth = 16,
+): Uint8Array {
+  const header = wavHeader(channels.length, channels[0]?.length ?? 0, sampleRate, bitDepth);
+  const samples = encodeSamples(channels, bitDepth);
+  const out = new Uint8Array(header.length + samples.length);
+  out.set(header);
+  out.set(samples, header.length);
   return out;
 }
 

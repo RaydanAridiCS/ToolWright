@@ -8,7 +8,8 @@ import { bookmarkStarts, planSplit, type PlannedPart, type SplitPlanMode } from 
 import { PdfDrop, PdfLoadStatus, PdfSourceCard } from "../../shared/pdf-ui";
 import { runInPdfWorker, RunPagesJob, usePagePdf, usePagesJob, type PagePdf } from "../../shared/pdf-pages-ui";
 import type { PdfJobResults } from "../../shared/pdf-pages-job";
-import { LONG_LIST_ITEM, PageThumb, useNear, useThumbnails, type ThumbStore } from "../../shared/pdf-thumbs";
+import { LONG_LIST_ITEM, useNear } from "../../shared/long-list";
+import { PageThumb, useThumbnails, type ThumbStore } from "../../shared/pdf-thumbs";
 import { NumberField, num } from "../../shared/number-field";
 import { zipBlobs } from "../../shared/zip";
 import { errorMessage } from "../../shared/format";

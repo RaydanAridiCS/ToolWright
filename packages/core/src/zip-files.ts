@@ -2,6 +2,9 @@
  * Pure TypeScript ZIP reader, on-demand extractor and archive builder.
  * No React, no DOM, no network.
  *
+ * An archive is read in ranges, so a page can open one from a `File` without loading it (`inspectZipFrom`,
+ * `extractZipEntryFrom`). The functions that take bytes run the same steps.
+ *
  * Security model:
  *  - Reads only the Central Directory on open (O(entries), zero decompression).
  *  - Neutralizes path traversal (`..`, drive letters, leading slashes, control characters).
@@ -12,15 +15,18 @@
  *    after each slice and stopping on the first breach.
  */
 
-import { Inflate, zipSync } from "fflate";
+import { Deflate, deflateSync, Inflate, zipSync } from "fflate";
+import { crc32 } from "./crc32";
+
+export { crc32 };
 
 const MB = 1024 * 1024;
 
 export const ZIP_LIMITS = {
-  maxArchiveBytes: 250 * MB,
-  maxEntries: 5000,
-  maxEntryBytes: 128 * MB,
-  maxTotalExtractedBytes: 256 * MB,
+  maxArchiveBytes: 500 * MB,
+  maxEntries: 10_000,
+  maxEntryBytes: 256 * MB,
+  maxTotalExtractedBytes: 512 * MB,
   /** Maximum allowed uncompressed / compressed ratio once an entry reaches `minBytesForRatioCheck`. */
   maxCompressionRatio: 100,
   minBytesForRatioCheck: 10 * 1024,
@@ -178,6 +184,36 @@ function decodeDosDateTime(dosTime: number, dosDate: number): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
+/** Gives the bytes from `start` up to `end`, for example from a slice of a `File`. */
+export type ReadRange = (start: number, end: number) => Promise<Uint8Array>;
+
+/** Steps that ask for ranges of an archive. Whoever runs them has the archive in memory or reads it from a file. */
+type RangeSteps<T> = Generator<readonly [start: number, end: number], T, Uint8Array>;
+
+function runInMemory<T>(archive: Uint8Array, steps: RangeSteps<T>): T {
+  let step = steps.next();
+  while (!step.done) step = steps.next(archive.subarray(step.value[0], step.value[1]));
+  return step.value;
+}
+
+async function runFrom<T>(read: ReadRange, steps: RangeSteps<T>): Promise<T> {
+  let step = steps.next();
+  while (!step.done) {
+    const [start, end] = step.value;
+    const bytes = await read(start, end);
+    if (bytes.length !== end - start) throw new ZipError("The archive could not be read to its end. Choose it again.");
+    step = steps.next(bytes);
+  }
+  return step.value;
+}
+
+const viewOf = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+/** The end record, the longest comment after it and the ZIP64 locator before it. */
+const ARCHIVE_END_BYTES = 22 + 65_535 + 20;
+/** How much of an entry is asked for at a time. */
+const RANGE_BYTES = 4 * MB;
+
 function findEocdOffset(bytes: Uint8Array, view: DataView): number {
   const minOffset = Math.max(0, bytes.length - 22 - 65535);
   for (let i = bytes.length - 22; i >= minOffset; i--) {
@@ -187,26 +223,6 @@ function findEocdOffset(bytes: Uint8Array, view: DataView): number {
     }
   }
   return -1;
-}
-
-/** Standard IEEE 802.3 CRC-32 for verifying extracted ZIP entry integrity. */
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-/** `before` is the checksum of what came before `data`, for content that arrives in pieces. */
-export function crc32(data: Uint8Array, before = 0): number {
-  let c = ~before;
-  for (let i = 0; i < data.length; i++) {
-    c = CRC_TABLE[(c ^ data[i]!) & 0xff]! ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
 }
 
 function resolveLimits(options: ZipSafetyOptions = {}) {
@@ -225,48 +241,60 @@ function resolveLimits(options: ZipSafetyOptions = {}) {
  * Throws a readable `ZipError` if the input is empty, oversized, truncated or not a ZIP file.
  */
 export function inspectZip(bytes: Uint8Array, options: ZipSafetyOptions = {}): ZipArchiveIndex {
+  return runInMemory(bytes, inspectSteps(bytes.length, options));
+}
+
+/** The same for an archive that is not in memory. Only its end and its directory are read. */
+export function inspectZipFrom(read: ReadRange, archiveBytes: number, options: ZipSafetyOptions = {}): Promise<ZipArchiveIndex> {
+  return runFrom(read, inspectSteps(archiveBytes, options));
+}
+
+function* inspectSteps(archiveBytes: number, options: ZipSafetyOptions): RangeSteps<ZipArchiveIndex> {
   const limits = resolveLimits(options);
-  if (bytes.length === 0) throw new ZipError("The file is empty.");
-  if (bytes.length > limits.maxArchiveBytes) {
+  if (archiveBytes === 0) throw new ZipError("The file is empty.");
+  if (archiveBytes > limits.maxArchiveBytes) {
     throw new ZipError(`This archive exceeds the ${Math.round(limits.maxArchiveBytes / MB)} MB browser limit.`);
   }
-  if (bytes.length < 22) throw new ZipError("This file is too short to be a valid ZIP archive.");
+  if (archiveBytes < 22) throw new ZipError("This file is too short to be a valid ZIP archive.");
 
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const eocdOffset = findEocdOffset(bytes, view);
+  const tail = yield [Math.max(0, archiveBytes - ARCHIVE_END_BYTES), archiveBytes];
+  const tailView = viewOf(tail);
+  const eocdOffset = findEocdOffset(tail, tailView);
   if (eocdOffset < 0) {
     throw new ZipError("This file is not a valid ZIP archive (end-of-central-directory record not found).");
   }
 
-  let totalEntries = view.getUint16(eocdOffset + 10, true);
-  let cdSize = view.getUint32(eocdOffset + 12, true);
-  let cdOffset = view.getUint32(eocdOffset + 16, true);
+  let totalEntries = tailView.getUint16(eocdOffset + 10, true);
+  let cdSize = tailView.getUint32(eocdOffset + 12, true);
+  let cdOffset = tailView.getUint32(eocdOffset + 16, true);
 
   // Check for ZIP64 locator immediately preceding EOCD.
   if (
     eocdOffset >= 20 &&
-    view.getUint32(eocdOffset - 20, true) === SIG_ZIP64_LOCATOR &&
+    tailView.getUint32(eocdOffset - 20, true) === SIG_ZIP64_LOCATOR &&
     (totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff)
   ) {
-    const zip64Offset = readUint64AsNumber(view, eocdOffset - 12);
-    if (zip64Offset < 0 || zip64Offset + 56 > bytes.length || view.getUint32(zip64Offset, true) !== SIG_ZIP64_EOCD) {
-      throw new ZipError("This ZIP64 archive header is damaged.");
-    }
-    totalEntries = readUint64AsNumber(view, zip64Offset + 32);
-    cdSize = readUint64AsNumber(view, zip64Offset + 40);
-    cdOffset = readUint64AsNumber(view, zip64Offset + 48);
+    const zip64Offset = readUint64AsNumber(tailView, eocdOffset - 12);
+    if (zip64Offset < 0 || zip64Offset + 56 > archiveBytes) throw new ZipError("This ZIP64 archive header is damaged.");
+    const zip64View = viewOf(yield [zip64Offset, zip64Offset + 56]);
+    if (zip64View.getUint32(0, true) !== SIG_ZIP64_EOCD) throw new ZipError("This ZIP64 archive header is damaged.");
+    totalEntries = readUint64AsNumber(zip64View, 32);
+    cdSize = readUint64AsNumber(zip64View, 40);
+    cdOffset = readUint64AsNumber(zip64View, 48);
   }
 
   if (totalEntries > limits.maxEntries) {
     throw new ZipError(`This archive contains ${totalEntries.toLocaleString("en-US")} entries, which exceeds the limit of ${limits.maxEntries.toLocaleString("en-US")}.`);
   }
-  if (cdOffset < 0 || cdSize < 0 || cdOffset + cdSize > bytes.length) {
+  if (cdOffset < 0 || cdSize < 0 || cdOffset + cdSize > archiveBytes) {
     throw new ZipError("This ZIP archive's directory is truncated or corrupted.");
   }
 
+  const directory = yield [cdOffset, cdOffset + cdSize];
+  const view = viewOf(directory);
   const entries: ZipIndexEntry[] = [];
-  let cursor = cdOffset;
-  const cdEnd = cdOffset + cdSize;
+  let cursor = 0;
+  const cdEnd = cdSize;
   let fileCount = 0;
   let directoryCount = 0;
   let totalCompressedBytes = 0;
@@ -297,7 +325,7 @@ export function inspectZip(bytes: Uint8Array, options: ZipSafetyOptions = {}): Z
     const headerEnd = cursor + 46 + nameLen + extraLen + commentLen;
     if (headerEnd > cdEnd) throw new ZipError("A ZIP directory entry extends past the end of the directory.");
 
-    const nameBytes = bytes.subarray(cursor + 46, cursor + 46 + nameLen);
+    const nameBytes = directory.subarray(cursor + 46, cursor + 46 + nameLen);
     const isUtf8 = (flags & 0x0800) !== 0;
     const rawName = (isUtf8 ? utf8Decoder : latin1Decoder).decode(nameBytes);
 
@@ -384,7 +412,7 @@ export function inspectZip(bytes: Uint8Array, options: ZipSafetyOptions = {}): Z
   }
 
   return {
-    archiveBytes: bytes.length,
+    archiveBytes,
     entries,
     fileCount,
     directoryCount,
@@ -403,7 +431,32 @@ export function inspectZip(bytes: Uint8Array, options: ZipSafetyOptions = {}): Z
  * stopping on the first breach so a crafted stream whose actual output exceeds its declared header
  * cannot inflate an entire bomb into memory.
  */
-export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, options: ExtractZipOptions = {}): Uint8Array {
+export function extractZipEntry(archive: Uint8Array, entry: ZipIndexEntry, options: ExtractZipOptions = {}): Uint8Array {
+  const chunks: Uint8Array[] = [];
+  const { size } = runInMemory(archive, extractSteps(archive.length, entry, (chunk) => chunks.push(chunk.slice()), options));
+  const output = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, at);
+    at += chunk.length;
+  }
+  return output;
+}
+
+export interface ExtractedEntry {
+  size: number;
+  crc: number;
+}
+
+/**
+ * The same for an archive that is not in memory, and without collecting the content: `write` gets it in chunks, which
+ * it has to copy or use at once. The checksum comes last, so nothing may be handed to the visitor before this resolves.
+ */
+export function extractZipEntryFrom(read: ReadRange, archiveBytes: number, entry: ZipIndexEntry, write: (chunk: Uint8Array) => void, options: ExtractZipOptions = {}): Promise<ExtractedEntry> {
+  return runFrom(read, extractSteps(archiveBytes, entry, write, options));
+}
+
+function* extractSteps(archiveBytes: number, entry: ZipIndexEntry, write: (chunk: Uint8Array) => void, options: ExtractZipOptions): RangeSteps<ExtractedEntry> {
   const limits = resolveLimits(options);
   if (entry.isDirectory) throw new ZipError("Cannot extract a folder as a single file.");
   if (entry.refusedReason) throw new ZipError(entry.refusedReason);
@@ -418,32 +471,36 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
     throw new ZipError(`Compression ratio exceeds the ${limits.maxCompressionRatio}× safety limit (refused as a possible zip bomb).`);
   }
 
-  if (entry.localHeaderOffset < 0 || entry.localHeaderOffset + 30 > archiveBytes.length) {
+  if (entry.localHeaderOffset < 0 || entry.localHeaderOffset + 30 > archiveBytes) {
     throw new ZipError(`Entry "${entry.safePath}" points outside the archive.`);
   }
-  const view = new DataView(archiveBytes.buffer, archiveBytes.byteOffset, archiveBytes.byteLength);
-  if (view.getUint32(entry.localHeaderOffset, true) !== SIG_LOCAL_HEADER) {
+  const header = viewOf(yield [entry.localHeaderOffset, entry.localHeaderOffset + 30]);
+  if (header.getUint32(0, true) !== SIG_LOCAL_HEADER) {
     throw new ZipError(`Local header for "${entry.safePath}" is corrupted.`);
   }
-  const localNameLen = view.getUint16(entry.localHeaderOffset + 26, true);
-  const localExtraLen = view.getUint16(entry.localHeaderOffset + 28, true);
+  const localNameLen = header.getUint16(26, true);
+  const localExtraLen = header.getUint16(28, true);
   const dataStart = entry.localHeaderOffset + 30 + localNameLen + localExtraLen;
   const dataEnd = dataStart + entry.compressedSize;
-  if (dataEnd > archiveBytes.length) {
+  if (dataEnd > archiveBytes) {
     throw new ZipError(`Compressed data for "${entry.safePath}" is truncated.`);
   }
 
-  const compressed = archiveBytes.subarray(dataStart, dataEnd);
-  let output: Uint8Array;
+  let actualTotal = 0;
+  let crc = 0;
 
   if (entry.compressionMethod === 0) {
-    if (compressed.length > limits.maxEntryBytes) {
+    if (entry.compressedSize > limits.maxEntryBytes) {
       throw new ZipError(`Entry exceeds the ${formatByteLimit(limits.maxEntryBytes)} per-file extraction limit.`);
     }
-    output = compressed.slice();
+    for (let at = dataStart; at < dataEnd; at += RANGE_BYTES) {
+      const part = yield [at, Math.min(at + RANGE_BYTES, dataEnd)];
+      crc = crc32(part, crc);
+      actualTotal += part.length;
+      write(part);
+      options.onInflateProgress?.(actualTotal);
+    }
   } else {
-    const chunks: Uint8Array[] = [];
-    let actualTotal = 0;
     let streamError: Error | null = null;
     const inflator = new Inflate((chunk) => {
       if (streamError) return;
@@ -464,45 +521,43 @@ export function extractZipEntry(archiveBytes: Uint8Array, entry: ZipIndexEntry, 
         );
         return;
       }
-      chunks.push(chunk.slice());
+      crc = crc32(chunk, crc);
+      write(chunk);
     });
     const ratioBudget =
       entry.compressedSize > 0
         ? Math.max(limits.minBytesForRatioCheck, Math.floor(entry.compressedSize * limits.maxCompressionRatio))
         : limits.minBytesForRatioCheck;
     const effectiveMaxOutput = Math.min(limits.maxEntryBytes, ratioBudget);
-    try {
-      if (compressed.length === 0) {
-        inflator.push(compressed, true);
-      } else {
-        for (let offset = 0; offset < compressed.length; ) {
-          const remainingBudget = Math.max(0, effectiveMaxOutput - actualTotal);
-          const sliceSize = Math.min(
-            INFLATE_MAX_SLICE_BYTES,
-            Math.max(INFLATE_MIN_SLICE_BYTES, Math.floor(remainingBudget / DEFLATE_MAX_EXPANSION)),
-          );
-          const end = Math.min(offset + sliceSize, compressed.length);
-          inflator.push(compressed.subarray(offset, end), end === compressed.length);
-          offset = end;
-          if (streamError) break;
-        }
+    const inflate = (slice: Uint8Array, last: boolean) => {
+      try {
+        inflator.push(slice, last);
+      } catch {
+        if (!streamError) throw new ZipError(`Could not decompress "${entry.safePath}". The archive may be damaged.`);
       }
-    } catch {
-      if (!streamError) throw new ZipError(`Could not decompress "${entry.safePath}". The archive may be damaged.`);
-    }
-    if (streamError) throw streamError;
-    output = new Uint8Array(actualTotal);
-    let offset = 0;
-    for (const c of chunks) {
-      output.set(c, offset);
-      offset += c.length;
+      if (streamError) throw streamError;
+    };
+    if (entry.compressedSize === 0) inflate(new Uint8Array(0), true);
+    for (let at = dataStart; at < dataEnd; ) {
+      const part = yield [at, Math.min(at + RANGE_BYTES, dataEnd)];
+      for (let offset = 0; offset < part.length; ) {
+        const remainingBudget = Math.max(0, effectiveMaxOutput - actualTotal);
+        const sliceSize = Math.min(
+          INFLATE_MAX_SLICE_BYTES,
+          Math.max(INFLATE_MIN_SLICE_BYTES, Math.floor(remainingBudget / DEFLATE_MAX_EXPANSION)),
+        );
+        const end = Math.min(offset + sliceSize, part.length);
+        inflate(part.subarray(offset, end), at + end === dataEnd);
+        offset = end;
+      }
+      at += part.length;
     }
   }
 
-  if ((entry.crc32 !== 0 || output.length > 0) && crc32(output) !== entry.crc32) {
+  if ((entry.crc32 !== 0 || actualTotal > 0) && crc !== entry.crc32) {
     throw new ZipError(`Checksum mismatch for "${entry.safePath}". The archive may be corrupted.`);
   }
-  return output;
+  return { size: actualTotal, crc };
 }
 
 export type PreviewKind = "text" | "image" | "none";
@@ -572,7 +627,7 @@ export interface ZipCreateResult {
 }
 
 /** Deduplicates a sanitized relative path cleanly (`dir/a.txt` -> `dir/a (2).txt`). */
-function deduplicatePath(path: string, seen: Set<string>): string {
+export function deduplicatePath(path: string, seen: Set<string>): string {
   if (!seen.has(path)) {
     seen.add(path);
     return path;
@@ -592,8 +647,8 @@ function deduplicatePath(path: string, seen: Set<string>): string {
   }
 }
 
-/** Builds a ZIP archive from the given entries, sanitizing paths and validating limits. */
-export function buildZipArchive(entries: readonly ZipCreateEntry[], options: ZipCreateOptions = {}): ZipCreateResult {
+/** Checks the level, the number of files and their total size, and gives every file a safe name of its own. */
+export function planZip(files: readonly { name: string; size: number }[], options: ZipCreateOptions = {}): { level: ZipCompressionLevel; names: string[]; totalInputBytes: number } {
   const level = options.level ?? 6;
   if (!isZipCompressionLevel(level)) {
     throw new ZipError("Compression level must be 0 (Store), 1 (Fast), 6 (Balanced) or 9 (Maximum).");
@@ -601,58 +656,59 @@ export function buildZipArchive(entries: readonly ZipCreateEntry[], options: Zip
   const maxEntries = options.maxEntries ?? ZIP_LIMITS.maxEntries;
   const maxTotalInputBytes = options.maxTotalInputBytes ?? ZIP_LIMITS.maxArchiveBytes;
 
-  if (entries.length === 0) throw new ZipError("Add at least one file to create a ZIP archive.");
-  if (entries.length > maxEntries) {
-    throw new ZipError(`Too many files (${entries.length.toLocaleString("en-US")}). Up to ${maxEntries.toLocaleString("en-US")} files are supported.`);
+  if (files.length === 0) throw new ZipError("Add at least one file to create a ZIP archive.");
+  if (files.length > maxEntries) {
+    throw new ZipError(`Too many files (${files.length.toLocaleString("en-US")}). Up to ${maxEntries.toLocaleString("en-US")} files are supported.`);
   }
-
-  let totalInputBytes = 0;
-  const files: Record<string, Uint8Array> = Object.create(null);
+  const totalInputBytes = files.reduce((sum, file) => sum + file.size, 0);
+  if (totalInputBytes > maxTotalInputBytes) {
+    throw new ZipError(`Total input size exceeds the ${Math.round(maxTotalInputBytes / MB)} MB browser limit.`);
+  }
   const seen = new Set<string>();
-  const names: string[] = [];
-
-  for (const entry of entries) {
-    totalInputBytes += entry.data.length;
-    if (totalInputBytes > maxTotalInputBytes) {
-      throw new ZipError(`Total input size exceeds the ${Math.round(maxTotalInputBytes / MB)} MB browser limit.`);
-    }
-    const { safePath } = sanitizeZipPath(entry.name, false);
-    const unique = deduplicatePath(safePath, seen);
-    files[unique] = entry.data;
-    names.push(unique);
-  }
-
-  const data = zipSync(files, { level });
-  return {
-    data,
-    entryCount: names.length,
-    totalInputBytes,
-    outputBytes: data.length,
-    level,
-    names,
-  };
+  return { level, names: files.map((file) => deduplicatePath(sanitizeZipPath(file.name, false).safePath, seen)), totalInputBytes };
 }
 
-/** Extracts multiple selected entries into a downloadable ZIP (for "Download selected" or "Download all"). */
-export function repackSelectedEntries(
-  archiveBytes: Uint8Array,
-  entries: readonly ZipIndexEntry[],
-  options: ZipSafetyOptions = {},
-): Uint8Array {
-  const limits = resolveLimits(options);
+/** Builds a ZIP archive in memory. Zip Files packs one file at a time instead, with `planZip` and `zipPacker`. */
+export function buildZipArchive(entries: readonly ZipCreateEntry[], options: ZipCreateOptions = {}): ZipCreateResult {
+  const { level, names, totalInputBytes } = planZip(entries.map(({ name, data }) => ({ name, size: data.length })), options);
   const files: Record<string, Uint8Array> = Object.create(null);
-  const seen = new Set<string>();
-  let total = 0;
-  for (const entry of entries) {
-    if (entry.isDirectory) continue;
-    const extracted = extractZipEntry(archiveBytes, entry, limits);
-    total += extracted.length;
-    if (total > limits.maxTotalExtractedBytes) {
-      throw new ZipError(`Selected files exceed the ${Math.round(limits.maxTotalExtractedBytes / MB)} MB total extraction limit.`);
-    }
-    const unique = deduplicatePath(entry.safePath, seen);
-    files[unique] = extracted;
-  }
-  if (Object.keys(files).length === 0) throw new ZipError("Select at least one file to download.");
-  return zipSync(files, { level: 0 });
+  entries.forEach((entry, i) => (files[names[i] as string] = entry.data));
+  const data = zipSync(files, { level });
+  return { data, entryCount: names.length, totalInputBytes, outputBytes: data.length, level, names };
+}
+
+export interface PackedFile extends ExtractedEntry {
+  /** 0 is stored, 8 is deflate. */
+  method: 0 | 8;
+  packedSize: number;
+}
+
+/** Compresses one whole file, like `zipSync` does. For files that fit in memory without a thought. */
+export function packWhole(data: Uint8Array, level: ZipCompressionLevel): PackedFile & { packed: Uint8Array } {
+  const packed = level === 0 ? data : deflateSync(data, { level });
+  return { packed, method: level === 0 ? 0 : 8, size: data.length, packedSize: packed.length, crc: crc32(data) };
+}
+
+/** Compresses one file that arrives in parts. `write` gets the compressed chunks, which it has to copy or use at once. */
+export function zipPacker(level: ZipCompressionLevel, write: (chunk: Uint8Array) => void): { push: (part: Uint8Array) => void; end: () => PackedFile } {
+  let size = 0;
+  let packedSize = 0;
+  let crc = 0;
+  const out = (chunk: Uint8Array) => {
+    packedSize += chunk.length;
+    if (chunk.length > 0) write(chunk);
+  };
+  const deflate = level === 0 ? null : new Deflate({ level }, out);
+  return {
+    push(part) {
+      size += part.length;
+      crc = crc32(part, crc);
+      if (deflate) deflate.push(part);
+      else out(part);
+    },
+    end() {
+      deflate?.push(new Uint8Array(0), true);
+      return { method: deflate ? 8 : 0, size, packedSize, crc };
+    },
+  };
 }

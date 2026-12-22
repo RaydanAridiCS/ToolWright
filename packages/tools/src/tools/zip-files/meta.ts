@@ -12,7 +12,7 @@ export default defineTool({
   seoDescription:
     "Create a ZIP archive from files or a folder directly in your browser. Rename entries, choose compression level and download locally with no upload.",
   answer:
-    "Zip Files packs multiple files or a folder into one .zip archive in your browser with no upload. Rename archive paths, choose Store, Fast, Balanced or Maximum compression, and download the finished ZIP up to the 250 MB browser limit.",
+    "Zip Files packs multiple files or a folder into one .zip archive in your browser with no upload. Rename archive paths, choose Store, Fast, Balanced or Maximum compression, and download the finished ZIP up to the 500 MB browser limit.",
   category: "developer",
   keywords: [
     "zip files online",
@@ -39,7 +39,7 @@ export default defineTool({
     },
     {
       question: "How large can the archive be?",
-      answer: "Up to 250 MB total input and 5,000 files per archive in a browser tab. Larger archives depend on available device memory, so split very large folders into separate ZIP files.",
+      answer: "Up to 500 MB total input and 10,000 files per archive in a browser tab. Larger archives depend on available device memory, so split very large folders into separate ZIP files.",
     },
     {
       question: "Can I add a password to the ZIP file?",

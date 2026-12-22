@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { mkdtemp, open, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -117,6 +119,56 @@ test.describe("Big files", () => {
     await proceed(page).click();
     await expect(page.getByText("made-up-a.pdf").first()).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("made-up-b.pdf").first()).toBeVisible();
+  });
+
+  /** A picture of one colour: a few hundred KB as a file, and four bytes for every pixel once it is open. */
+  async function plainPicture(page: Page, width: number, height: number) {
+    const bytes = await page.evaluate(
+      async ([width, height]) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width!;
+        canvas.height = height!;
+        const context = canvas.getContext("2d")!;
+        context.fillStyle = "teal";
+        context.fillRect(0, 0, width!, height!);
+        const blob = await new Promise<Blob>((resolve) => canvas.toBlob((made) => resolve(made!), "image/png"));
+        canvas.width = canvas.height = 0;
+        return Array.from(new Uint8Array(await blob.arrayBuffer()));
+      },
+      [width, height],
+    );
+    return { name: `plain-${width}.png`, mimeType: "image/png", buffer: Buffer.from(bytes) };
+  }
+
+  test("Image Resizer asks before it opens 60 megapixels, and refuses over 100", async ({ page }) => {
+    await page.goto("/tools/image-resizer");
+    const picture = await plainPicture(page, 10_000, 6_000);
+    await input(page).setInputFiles(picture);
+    await expect(page.getByText(/^Opened and saved again, the largest picture takes about 458 MB of memory/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Download", exact: true })).toHaveCount(0);
+    await proceed(page).click();
+    await expect(page.getByRole("button", { name: "Download", exact: true }).first()).toBeVisible({ timeout: 60_000 });
+
+    // Its header says how large it is, so it is refused before it takes any memory.
+    picture.buffer.writeUInt32BE(12_000, 16);
+    picture.buffer.writeUInt32BE(9_000, 20);
+    await input(page).setInputFiles({ ...picture, name: "too-many-pixels.png" });
+    await expect(page.getByText(/This image is 108\.0 megapixels, which exceeds the 100 megapixel browser limit/)).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("Hash Generator reads 210 MB in parts, and the page still answers", async ({ page }) => {
+    const path = join(folder, "made-up-210.bin");
+    const file = await open(path, "w");
+    await file.write("made-up start");
+    await file.truncate(210 * MB);
+    await file.close();
+    const sum = createHash("sha256");
+    for await (const part of createReadStream(path)) sum.update(part as Buffer);
+    await page.goto("/tools/hash-generator");
+    await page.getByRole("radio", { name: "File" }).check({ force: true });
+    await input(page).setInputFiles(path);
+    await proceed(page).click();
+    await expect(page.getByText(sum.digest("hex"))).toBeVisible({ timeout: 90_000 });
   });
 
   test("Encrypt File takes 240 MB and opens its own result again", async ({ page }) => {

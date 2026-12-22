@@ -10,7 +10,7 @@ import { writeOutline } from "../src/pdf-outline";
 import { pdfToBytes, preparePdf, SharedBytes, shareBytes } from "../src/pdf-pieces";
 import { splitDocument, type SplitPlanMode } from "../src/pdf-split";
 import { crc32, inspectZip } from "../src/zip-files";
-import { storedZipFrame } from "../src/zip-stored";
+import { openZipFrame } from "../src/zip-frame";
 
 const FOLDER = join(import.meta.dirname, "fixtures/pdf");
 const FIXTURES = readdirSync(FOLDER)
@@ -165,15 +165,16 @@ describe("the page tools give the same file both ways", () => {
   });
 });
 
-describe("storedZipFrame", () => {
+describe("openZipFrame", () => {
   const FILES = [
     { name: "report-1.pdf", data: noise(5000, 1) },
     { name: "Übersicht – ملف.pdf", data: noise(3, 2) },
     { name: "folder/empty.pdf", data: new Uint8Array(0) },
   ];
   const build = (files: typeof FILES) => {
-    const { headers, end } = storedZipFrame(files.map(({ name, data }) => ({ name, size: data.length, crc: crc32(data) })), new Date(2026, 11, 22, 13, 30, 10));
-    return new Uint8Array(Buffer.concat([...files.flatMap((file, i) => [headers[i]!, file.data]), end]));
+    const frame = openZipFrame(new Date(2026, 11, 22, 13, 30, 10));
+    const parts = files.flatMap(({ name, data }) => [frame.add({ name, size: data.length, crc: crc32(data) }), data]);
+    return new Uint8Array(Buffer.concat([...parts, frame.end()]));
   };
 
   it("makes a ZIP that two readers open, with names in any script", () => {
@@ -187,8 +188,9 @@ describe("storedZipFrame", () => {
 
   it("refuses what an ordinary ZIP cannot hold", () => {
     const big = { name: "a.pdf", size: 3 * 1024 ** 3, crc: 0 };
-    expect(() => storedZipFrame([big])).not.toThrow();
-    expect(() => storedZipFrame([big, big])).toThrow("Download them one by one");
+    const frame = openZipFrame();
+    frame.add(big);
+    expect(() => frame.add(big)).toThrow("Download them one by one");
   });
 
   it("works out a checksum in pieces", () => {

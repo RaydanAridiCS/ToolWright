@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EXTRACT_PDF_IMAGES_LIMITS } from "../src/extract-pdf-images";
 import {
+  checkBatchCount,
+  checkFileSize,
+  checkImagePixels,
+  checkOpenMemory,
   checkOpenSize,
+  checkPhoneCanvas,
   FILE_LIMITS,
   formatMegabytes,
   isSmallDevice,
@@ -79,6 +84,17 @@ describe("checkOpenSize", () => {
     expect(checkOpenSize("pdfPages", [...four, MB], DESKTOP).refuse).toBeUndefined();
   });
 
+  it("asks above the size that other tools took before, and names no PDF there", () => {
+    for (const [kind, warn, max] of [["zip", 200, 500], ["encrypt", 250, 1050], ["hash", 200, 500]] as const) {
+      expect(checkOpenSize(kind, [warn * MB], DESKTOP), kind).toEqual({});
+      expect(checkOpenSize(kind, [warn * MB + 1], DESKTOP).warn, kind).toMatch(/^This is a big file/);
+      expect(checkOpenSize(kind, [(warn / 2) * MB], { memoryGB: 4 }).warn, kind).toMatch(/^This is a big file/);
+      expect(checkOpenSize(kind, [max * MB], DESKTOP).refuse, kind).toBeUndefined();
+      expect(checkOpenSize(kind, [(max + 1) * MB], DESKTOP).refuse, kind).toBe(`This file is ${max + 1} MB. A file can be up to ${max} MB here.`);
+    }
+    expect(checkOpenSize("zip", [150 * MB], DESKTOP, 100 * MB).warn).toMatch(/^Together these files are big \(250 MB\)/);
+  });
+
   it("counts files together for the warning, and never refuses a total", () => {
     expect(checkOpenSize("pdf", [60 * MB, 60 * MB], DESKTOP).warn).toMatch(
       /^Together these files are big \(120 MB\)/,
@@ -101,6 +117,48 @@ describe("checkOpenSize", () => {
     );
     expect(checkOpenSize("pdf", [300 * MB], phone).refuse).toBeUndefined();
     expect(checkOpenSize("pdf", [50 * MB], {})).toEqual({});
+  });
+});
+
+describe("checkOpenMemory", () => {
+  it("asks above the given size, from half of it on a small device, and never refuses", () => {
+    expect(checkOpenMemory(256 * MB, 256 * MB, DESKTOP)).toEqual({});
+    expect(checkOpenMemory(300 * MB, 256 * MB, DESKTOP)).toEqual({
+      warn: "Opened, this file takes about 300 MB of memory. Your device may slow down, or this tab may crash. Save your other work first.",
+    });
+    expect(checkOpenMemory(127 * MB, 256 * MB, { memoryGB: 4 })).toEqual({});
+    expect(checkOpenMemory(128 * MB, 256 * MB, { memoryGB: 4 }).warn).toContain("about 128 MB");
+  });
+});
+
+describe("checkBatchCount", () => {
+  it("asks above the given number, from half of it on a small device", () => {
+    expect(checkBatchCount(50, 50, DESKTOP)).toEqual({});
+    expect(checkBatchCount(51, 50, DESKTOP).warn).toMatch(/^These are 51 pictures, and every result stays in memory/);
+    expect(checkBatchCount(24, 50, { coarsePointer: true })).toEqual({});
+    expect(checkBatchCount(25, 50, { coarsePointer: true }).warn).toContain("25 pictures");
+  });
+});
+
+describe("checkPhoneCanvas", () => {
+  it("speaks up only on a phone or tablet, and only for a picture some of them cannot draw", () => {
+    expect(checkPhoneCanvas(48_000_000, DESKTOP)).toEqual({});
+    expect(checkPhoneCanvas(16_000_000, { coarsePointer: true })).toEqual({});
+    expect(checkPhoneCanvas(48_000_000, { coarsePointer: true }).warn).toBe("This picture has 48 million pixels. Some phones cannot save pictures this large.");
+  });
+});
+
+describe("large pictures", () => {
+  it("are taken by the tools that open one at a time, and by no other", () => {
+    const { image, bigImage } = FILE_LIMITS;
+    expect(() => checkFileSize("bigImage", 200 * MB)).not.toThrow();
+    expect(() => checkFileSize("bigImage", 200 * MB + 1)).toThrow(/200 MB browser limit/);
+    expect(() => checkFileSize("image", 100 * MB + 1)).toThrow(/100 MB browser limit/);
+    expect(() => checkImagePixels(11_547, 8660, bigImage.maxPixels, bigImage.maxDimension)).not.toThrow();
+    expect(() => checkImagePixels(11_600, 8700, bigImage.maxPixels, bigImage.maxDimension)).toThrow(/100\.9 megapixels.*100 megapixel/);
+    expect(() => checkImagePixels(16_385, 10, bigImage.maxPixels, bigImage.maxDimension)).toThrow(/per-side/);
+    expect(() => checkImagePixels(8000, 6300)).toThrow(/exceeds the 50 megapixel/);
+    expect(image.maxDimension).toBe(bigImage.maxDimension);
   });
 });
 

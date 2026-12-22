@@ -289,13 +289,14 @@ test.describe("Video to GIF", () => {
   test("caps a long, fast clip, lowers the frame rate and says so", async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto("/tools/video-to-gif");
-    const clip = await recordClip(page, 11);
+    const clip = await recordClip(page, 21);
     await page.locator('input[type="file"]').setInputFiles({ name: "long.webm", mimeType: "video/webm", buffer: clip });
     await expect(page.getByTestId("gif-plan")).toContainText("frames at 10 per second", { timeout: 30_000 });
-    // 11 seconds at 30 per second is 330 frames; the limit is 300.
+    // The first 10 seconds are chosen at the start. All 21 at 30 per second are 630 frames; the limit is 600.
+    await page.getByRole("slider", { name: /End/ }).press("End");
     await page.getByLabel("Frame rate").fill("30");
     await expect(page.getByRole("status").filter({ hasText: "Capped to keep this tab working" }).filter({ hasText: /frame rate was lowered from 30 to/ })).toBeVisible();
     const text = await page.getByTestId("gif-plan").innerText();
-    expect(Number(/^(\d+) frames/.exec(text)![1])).toBeLessThanOrEqual(300);
+    expect(Number(/^(\d+) frames/.exec(text)![1])).toBeLessThanOrEqual(600);
   });
 });

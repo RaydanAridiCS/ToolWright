@@ -34,7 +34,7 @@ export default defineTool({
     { label: "Output format", text: "Saves uncompressed 16-bit or 24-bit PCM WAV only. It does not make MP3, M4A or OGG files." },
     { label: "Input formats", text: "Opens whatever your browser's Web Audio decoder supports, typically MP3, WAV, OGG, WebM, AAC/M4A and FLAC." },
     { label: "Sample rate", text: "Keeps the file's own sample rate for WAV, MP3, FLAC and OGG files. Other formats, such as M4A, are decoded at your device's rate, and the page says so." },
-    { label: "Limits", text: "Files up to 200 MB, and the decoded sound has to fit in 256 MB of memory: about 12 minutes of stereo or 25 minutes of mono at 44,100 Hz. Longer audio is refused with a message." },
+    { label: "Limits", text: "Files up to 300 MB, and the decoded sound has to fit in 512 MB of memory: about 25 minutes of stereo or 50 minutes of mono at 44,100 Hz. Longer audio is refused with a message." },
   ],
   uses: [
     "Cut silence from the start or end of a voice memo or podcast clip.",

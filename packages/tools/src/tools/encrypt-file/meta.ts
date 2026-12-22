@@ -6,7 +6,7 @@ export default defineTool({
   name: "Encrypt & Decrypt File or Text",
   tagline: "Encrypt or decrypt files and text locally with AES-256-GCM and a password.",
   description:
-    "Password-encrypt and decrypt files or text in your browser using the standard Web Crypto API (AES-256-GCM with PBKDF2-HMAC-SHA-256 at 600,000 iterations). Files are processed in authenticated 1 MiB chunks in memory; nothing is uploaded, stored or placed in the URL.",
+    "Password-encrypt and decrypt files or text in your browser using the standard Web Crypto API (AES-256-GCM with PBKDF2-HMAC-SHA-256 at 600,000 iterations). Files are processed in authenticated 1 MiB chunks; nothing is uploaded, saved by the site or placed in the URL.",
   primaryKeyword: "encrypt file",
   seoTitle: "Encrypt File & Text Online with AES-256-GCM",
   seoDescription:
@@ -38,7 +38,7 @@ export default defineTool({
     {
       question: "Is my password or file stored or put into the URL?",
       answer:
-        "No. Passwords, files and messages stay in temporary component memory only. Nothing is written to the URL hash, localStorage, cookies or any network request.",
+        "No. Nothing is written to the URL hash, localStorage, cookies or any network request. Passwords and messages stay in the memory of the tab. With a big file, your browser may keep parts of the result in a temporary file of its own while the tab is open.",
     },
     {
       question: "What happens if I lose the password or the file is modified?",

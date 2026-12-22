@@ -19,7 +19,7 @@ export default defineTool({
   popular: true,
   goodToKnow: [
     { label: "Formats", text: "Saves JPEG, PNG, WebP or AVIF (AVIF only where the browser can encode it). If the chosen format cannot be encoded, a PNG is saved and a warning shows. Animated GIF output is not possible." },
-    { label: "Limits", text: "Each file up to 100 MB, 50 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
+    { label: "Limits", text: "Each file up to 200 MB, 100 million pixels and 16,384 pixels on a side. Several results can be downloaded together as a ZIP." },
     { label: "Quality", text: "Quality runs from 10 to 100 and starts at 90 with WebP as the default output. PNG is lossless and ignores the slider." },
     { label: "Transparency", text: "JPEG output fills transparent areas with a background colour, white by default. A switch applies the colour to other formats too." },
   ],

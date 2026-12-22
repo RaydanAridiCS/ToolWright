@@ -404,7 +404,7 @@ const RAW_COMPARISON_DATA: ComparisonData = {
         {
           question: "Does Toolwright cap images at 5 MB or 20 files like TinyPNG Web Free?",
           answer:
-            "No. Toolwright has no 5 MB per-image ceiling, no 20-image session cap and no paid Pro tier. In Image Compressor each file can be up to 100 MB and 50 million pixels. TinyPNG's pricing page lists 20 compressions per session and 5 MB per image on Web Free (75 MB on paid Web Pro).",
+            "No. Toolwright has no 5 MB per-image ceiling, no 20-image session cap and no paid Pro tier. In Image Compressor each file can be up to 200 MB and 100 million pixels. TinyPNG's pricing page lists 20 compressions per session and 5 MB per image on Web Free (75 MB on paid Web Pro).",
         },
         {
           question: "Are my photos uploaded when I compress them on Toolwright?",

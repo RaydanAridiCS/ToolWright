@@ -1,7 +1,14 @@
-import type { EditSettings, GifInfo, GifReply, GifRequest, MakeSettings } from "./gif.worker";
+import type { EditSettings, GifInfo, GifReply, GifRequest, MakeSettings, RawPicture } from "./gif.worker";
 import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
-export type { EditSettings, GifInfo, MakeSettings };
+export type { EditSettings, GifInfo, MakeSettings, RawPicture };
+
+export interface MadeGif {
+  blob: Blob;
+  info: GifInfo;
+}
+
+type Progress = (done: number, total: number) => void;
 
 export class GifAborted extends Error {
   constructor() {
@@ -17,8 +24,11 @@ export class GifAborted extends Error {
 export class GifSession {
   private worker: Worker | null = null;
   private nextId = 1;
-  private pending: { id: number; resolve(reply: GifReply): void; reject(reason: unknown): void; onProgress?: (done: number, total: number) => void; watchdog: WorkerWatchdog } | null = null;
-  private loadedBytes: Uint8Array | null = null;
+  private pending: { id: number; resolve(reply: GifReply): void; reject(reason: unknown): void; onProgress?: Progress; watchdog: WorkerWatchdog } | null = null;
+  /** Kept so that a cancelled worker can be started again. */
+  private loadedFile: File | null = null;
+  /** Counts the jobs. A job of several requests ends when a newer one has started. */
+  private job = 0;
 
   private start(): Worker {
     if (this.worker) return this.worker;
@@ -48,7 +58,7 @@ export class GifSession {
     return worker;
   }
 
-  private send(build: (id: number) => GifRequest, transfer: Transferable[], onProgress?: (done: number, total: number) => void): Promise<GifReply> {
+  private send<T extends GifReply["type"]>(expected: readonly T[], build: (id: number) => GifRequest, transfer: Transferable[] = [], onProgress?: Progress): Promise<Extract<GifReply, { type: T }>> {
     // A new request replaces an older one that is still running.
     if (this.pending) {
       this.pending.watchdog.clear();
@@ -67,57 +77,68 @@ export class GifSession {
       });
       this.pending = { id, resolve, reject, onProgress, watchdog };
       worker.postMessage(build(id), transfer);
+    }).then((reply) => {
+      if (!(expected as readonly string[]).includes(reply.type)) throw new Error("Unexpected reply.");
+      return reply as Extract<GifReply, { type: T }>;
     });
   }
 
-  /** Read a GIF. The bytes are kept so that a cancelled worker can be started again. */
-  async load(file: File): Promise<GifInfo> {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    this.loadedBytes = bytes;
-    const copy = bytes.slice();
-    const reply = await this.send((id) => ({ type: "load", id, bytes: copy }), [copy.buffer]);
-    if (reply.type !== "loaded") throw new Error("Unexpected reply.");
+  /** Read a GIF. If it has more pixels than `askAbove` over all its frames, `confirm` is asked first. */
+  async load(file: File, askAbove = Infinity, confirm?: (totalPixels: number) => Promise<boolean>): Promise<GifInfo> {
+    const job = ++this.job;
+    this.loadedFile = null;
+    let reply = await this.send(["loaded", "big"], (id) => ({ type: "load", id, file, askAbove }));
+    if (reply.type === "big") {
+      const go = await confirm?.(reply.totalPixels);
+      if (!go || job !== this.job) throw new GifAborted();
+      reply = await this.send(["loaded"], (id) => ({ type: "load", id, file, askAbove: Infinity }));
+    }
+    this.loadedFile = file;
     return reply.info;
   }
 
-  async edit(settings: EditSettings, onProgress?: (done: number, total: number) => void): Promise<{ bytes: Uint8Array; info: GifInfo }> {
-    const reply = await this.send((id) => ({ type: "edit", id, settings }), [], onProgress);
-    if (reply.type !== "result") throw new Error("Unexpected reply.");
-    return { bytes: reply.bytes, info: reply.info };
+  async edit(settings: EditSettings, onProgress?: Progress): Promise<MadeGif> {
+    this.job++;
+    return this.send(["result"], (id) => ({ type: "edit", id, settings }), [], onProgress);
   }
 
-  async frames(): Promise<{ width: number; height: number; frames: { pixels: ArrayBuffer; delayMs: number }[] }> {
-    const reply = await this.send((id) => ({ type: "frames", id }), []);
-    if (reply.type !== "frames") throw new Error("Unexpected reply.");
-    return reply;
+  /** Every frame of the loaded GIF as a PNG, in one ZIP. */
+  async frames(onProgress?: Progress): Promise<Blob> {
+    this.job++;
+    return (await this.send(["frames"], (id) => ({ type: "frames", id }), [], onProgress)).zip;
   }
 
-  async make(settings: MakeSettings, onProgress?: (done: number, total: number) => void): Promise<{ bytes: Uint8Array; info: GifInfo }> {
-    // The pixels are copied, so the pictures stay usable here for the next try.
-    const copy: MakeSettings = { ...settings, pictures: settings.pictures.map((p) => ({ ...p, pixels: p.pixels.slice(0) })) };
-    const reply = await this.send((id) => ({ type: "make", id, settings: copy }), copy.pictures.map((p) => p.pixels), onProgress);
-    if (reply.type !== "result") throw new Error("Unexpected reply.");
-    return { bytes: reply.bytes, info: reply.info };
-  }
-
-  /** Stop at once. The loaded GIF is read again the next time it is needed. */
-  async cancel(): Promise<void> {
-    this.pending?.watchdog.clear();
-    this.worker?.terminate();
-    this.worker = null;
-    this.pending?.reject(new GifAborted());
-    this.pending = null;
-    if (this.loadedBytes) {
-      const copy = this.loadedBytes.slice();
-      await this.send((id) => ({ type: "load", id, bytes: copy }), [copy.buffer]).catch(() => {});
+  /** Make a GIF of pictures that come one by one. The memory of each goes to the worker. */
+  async make(settings: MakeSettings, pictures: AsyncIterable<RawPicture> | Iterable<RawPicture>, onProgress?: Progress): Promise<MadeGif> {
+    const job = ++this.job;
+    await this.send(["ready"], (id) => ({ type: "begin", id, settings }));
+    for await (const picture of pictures) {
+      if (job !== this.job) throw new GifAborted();
+      await this.send(["ready"], (id) => ({ type: "picture", id, picture }), [picture.pixels]);
     }
+    if (job !== this.job) throw new GifAborted();
+    return this.send(["result"], (id) => ({ type: "finish", id }), [], onProgress);
+  }
+
+  /** Stop at once. The loaded GIF is read again for the next change. */
+  async cancel(): Promise<void> {
+    this.stop();
+    const file = this.loadedFile;
+    if (file) await this.send(["loaded"], (id) => ({ type: "load", id, file, askAbove: Infinity })).catch(() => {});
   }
 
   dispose(): void {
-    this.pending?.watchdog.clear();
+    this.loadedFile = null;
+    this.stop();
+  }
+
+  private stop() {
+    this.job++;
+    const { pending } = this;
+    this.pending = null;
+    pending?.watchdog.clear();
     this.worker?.terminate();
     this.worker = null;
-    this.pending = null;
-    this.loadedBytes = null;
+    pending?.reject(new GifAborted());
   }
 }

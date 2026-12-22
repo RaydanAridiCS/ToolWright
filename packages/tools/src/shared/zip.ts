@@ -1,5 +1,7 @@
 import { zipSync } from "fflate";
-import { storedZipFrame } from "@toolwright/core/zip-stored";
+import { crc32 } from "@toolwright/core/crc32";
+import { openZipFrame } from "@toolwright/core/zip-frame";
+import { readParts } from "./read-into";
 
 export interface ZipEntry {
   name: string;
@@ -30,6 +32,20 @@ export function createZip(entries: ZipEntry[]): Uint8Array {
 /** A ZIP around files that are already `Blob`s, with their checksums. None of them is loaded or copied. */
 export function zipBlobs(entries: readonly { name: string; blob: Blob; crc: number }[]): Blob {
   const names = uniqueNames(entries.map((entry) => entry.name));
-  const { headers, end } = storedZipFrame(entries.map(({ blob, crc }, i) => ({ name: names[i] as string, size: blob.size, crc })));
-  return new Blob([...entries.flatMap(({ blob }, i) => [headers[i] as Uint8Array<ArrayBuffer>, blob]), end], { type: "application/zip" });
+  const frame = openZipFrame();
+  const files = entries.flatMap(({ blob, crc }, i) => [frame.add({ name: names[i] as string, size: blob.size, crc }), blob]);
+  return new Blob([...files, frame.end()], { type: "application/zip" });
+}
+
+/** The same for results without a checksum. They are read for it one after the other, in parts. */
+export async function zipResults(results: readonly { name: string; blob: Blob }[]): Promise<Blob> {
+  const entries = [];
+  for (const { name, blob } of results) {
+    let crc = 0;
+    await readParts(blob, (part) => {
+      crc = crc32(part, crc);
+    });
+    entries.push({ name, blob, crc });
+  }
+  return zipBlobs(entries);
 }

@@ -1,10 +1,6 @@
-import type {
-  ZipArchiveIndex,
-  ZipCompressionLevel,
-  ZipCreateEntry,
-  ZipCreateResult,
-} from "@toolwright/core/zip-files";
-import type { ZipWorkerReply, ZipWorkerRequest } from "./zip-archive.worker";
+import type { ZipArchiveIndex, ZipCompressionLevel, ZipIndexEntry } from "@toolwright/core/zip-files";
+import type { BuiltZip, ZipInputFile } from "./zip-archive-job";
+import type { ZipWorkerReply, ZipWorkerRequest, ZipWorkerResults } from "./zip-archive.worker";
 import { createWatchdog, WORKER_TIMEOUTS, type WorkerWatchdog } from "./worker-watchdog";
 
 export class ZipAborted extends Error {
@@ -14,6 +10,7 @@ export class ZipAborted extends Error {
   }
 }
 
+/** In bytes. */
 export interface ZipProgress {
   done: number;
   total: number;
@@ -26,7 +23,7 @@ export interface ZipTask<T> {
 
 /**
  * Worker client for Unzip Files and Zip Files.
- * Keeps large archive bytes off the main thread and supports immediate cancellation.
+ * Files are sent as they are, without reading them, and Cancel ends the worker at once.
  */
 export class ZipWorkerSession {
   private worker: Worker | null = null;
@@ -43,15 +40,11 @@ export class ZipWorkerSession {
     return worker;
   }
 
-  private run<T>(
-    buildRequest: (id: number) => { request: ZipWorkerRequest; transfer?: Transferable[] },
-    pick: (reply: ZipWorkerReply) => T | undefined,
-    onProgress?: (progress: ZipProgress) => void,
-  ): ZipTask<T> {
-    const deferred: { resolve?: (value: T) => void; reject?: (reason: unknown) => void } = {};
+  private run<K extends ZipWorkerRequest["type"]>(request: Extract<ZipWorkerRequest, { type: K }>, onProgress?: (progress: ZipProgress) => void): ZipTask<ZipWorkerResults[K]> {
+    const deferred: { resolve?: (value: ZipWorkerResults[K]) => void; reject?: (reason: unknown) => void } = {};
     let cancelled = false;
     let watchdog: WorkerWatchdog | null = null;
-    const promise = new Promise<T>((resolve, reject) => {
+    const promise = new Promise<ZipWorkerResults[K]>((resolve, reject) => {
       deferred.resolve = resolve;
       deferred.reject = reject;
     });
@@ -74,7 +67,7 @@ export class ZipWorkerSession {
 
     try {
       const worker = this.ensureWorker();
-      const id = this.nextId++;
+      const { id } = request;
       watchdog = createWatchdog(WORKER_TIMEOUTS.zipMs, () => {
         if (cancelled) return;
         cancelled = true;
@@ -96,8 +89,7 @@ export class ZipWorkerSession {
           deferred.reject?.(new Error(reply.message));
           return;
         }
-        const value = pick(reply);
-        if (value !== undefined) deferred.resolve?.(value);
+        deferred.resolve?.(reply.result as ZipWorkerResults[K]);
       };
       worker.onerror = () => {
         cleanup();
@@ -105,8 +97,7 @@ export class ZipWorkerSession {
         this.worker = null;
         deferred.reject?.(new Error("The ZIP worker could not start in this browser."));
       };
-      const { request, transfer } = buildRequest(id);
-      worker.postMessage(request, transfer ?? []);
+      worker.postMessage(request);
     } catch (err) {
       cleanup();
       deferred.reject?.(err);
@@ -115,38 +106,20 @@ export class ZipWorkerSession {
     return { promise, cancel };
   }
 
-  inspect(bytes: Uint8Array): ZipTask<ZipArchiveIndex> {
-    // Pass a copy so transferring does not detach a buffer the caller may still hold.
-    const copy = bytes.slice();
-    return this.run(
-      (id) => ({ request: { type: "inspect", id, bytes: copy }, transfer: [copy.buffer] }),
-      (reply) => (reply.type === "index" ? reply.index : undefined),
-    );
+  inspect(file: File): ZipTask<ZipArchiveIndex> {
+    return this.run<"inspect">({ type: "inspect", id: this.nextId++, file });
   }
 
-  extractOne(entryId: number): ZipTask<Uint8Array> {
-    return this.run(
-      (id) => ({ request: { type: "extract-one", id, entryId } }),
-      (reply) => (reply.type === "entry" ? reply.data : undefined),
-    );
+  extractOne(file: File, entry: ZipIndexEntry, onProgress?: (progress: ZipProgress) => void): ZipTask<Blob> {
+    return this.run<"extract-one">({ type: "extract-one", id: this.nextId++, file, entry }, onProgress);
   }
 
-  extractMany(entryIds: number[], onProgress?: (progress: ZipProgress) => void): ZipTask<{ data: Uint8Array; count: number }> {
-    return this.run(
-      (id) => ({ request: { type: "extract-many", id, entryIds } }),
-      (reply) => (reply.type === "bundle" ? { data: reply.data, count: reply.count } : undefined),
-      onProgress,
-    );
+  extractMany(file: File, entries: ZipIndexEntry[], onProgress?: (progress: ZipProgress) => void): ZipTask<{ blob: Blob; count: number }> {
+    return this.run<"extract-many">({ type: "extract-many", id: this.nextId++, file, entries }, onProgress);
   }
 
-  build(entries: ZipCreateEntry[], level: ZipCompressionLevel, onProgress?: (progress: ZipProgress) => void): ZipTask<ZipCreateResult> {
-    const cloned = entries.map((e) => ({ name: e.name, data: e.data.slice() }));
-    const transfer = cloned.map((e) => e.data.buffer);
-    return this.run(
-      (id) => ({ request: { type: "build", id, entries: cloned, level }, transfer }),
-      (reply) => (reply.type === "built" ? reply.result : undefined),
-      onProgress,
-    );
+  build(files: ZipInputFile[], level: ZipCompressionLevel, onProgress?: (progress: ZipProgress) => void): ZipTask<BuiltZip> {
+    return this.run<"build">({ type: "build", id: this.nextId++, files, level }, onProgress);
   }
 
   dispose() {

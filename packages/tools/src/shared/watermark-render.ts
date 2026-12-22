@@ -14,7 +14,7 @@ import {
   type WatermarkMode,
   type WatermarkSettings,
 } from "@toolwright/core/watermark-image";
-import { blobToBytes, type LoadedImage } from "./image";
+import { blobToBytes, checkBigCanvas, type LoadedImage } from "./image";
 
 /** Resolves a self-hosted site font CSS variable or local stack for canvas ctx.font. */
 export function resolveCanvasFontFamily(fontId: WatermarkFontId): string {
@@ -79,6 +79,7 @@ export function drawWatermarkedCanvas(
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser does not support canvas, which this tool needs.");
+  checkBigCanvas(canvas, ctx);
 
   ctx.clearRect(0, 0, w, h);
   if (background) {
@@ -163,7 +164,6 @@ export function drawWatermarkedCanvas(
 
 export interface RenderedWatermarkedFile {
   blob: Blob;
-  bytes: Uint8Array;
   mime: "image/jpeg" | "image/png" | "image/webp";
   width: number;
   height: number;
@@ -172,18 +172,17 @@ export interface RenderedWatermarkedFile {
 
 /**
  * Renders one image at its full natural resolution with overlays, encodes it in the chosen format,
- * and optionally copies JPEG/PNG metadata segments from the original file bytes.
+ * and optionally copies JPEG/PNG metadata segments from the original file.
  */
 export async function renderWatermarkedFullRes(
   image: LoadedImage,
-  originalBytes: Uint8Array,
-  originalMime: string,
+  original: File,
   overlay: DrawOverlayOptions,
   formatChoice: OutputFormatChoice,
   quality: number,
   keepMetadata: boolean,
 ): Promise<RenderedWatermarkedFile> {
-  const mime = resolveOutputMime(originalMime, formatChoice);
+  const mime = resolveOutputMime(original.type, formatChoice);
   const canvas = document.createElement("canvas");
   const background = mime === "image/jpeg" ? "#ffffff" : null;
   drawWatermarkedCanvas(canvas, image, image.width, image.height, overlay, background);
@@ -191,13 +190,11 @@ export async function renderWatermarkedFullRes(
   canvas.width = canvas.height = 0;
   if (!blob) throw new Error("The image could not be encoded. It may be too large for this browser.");
 
-  const encodedBytes = await blobToBytes(blob);
   if (keepMetadata) {
-    const meta = copyImageMetadata(originalBytes, encodedBytes, mime);
+    const meta = copyImageMetadata(await blobToBytes(original), await blobToBytes(blob), mime);
     const finalBlob = meta.preserved ? new Blob([meta.data as BlobPart], { type: mime }) : blob;
     return {
       blob: finalBlob,
-      bytes: meta.data,
       mime,
       width: image.width,
       height: image.height,
@@ -207,7 +204,6 @@ export async function renderWatermarkedFullRes(
 
   return {
     blob,
-    bytes: encodedBytes,
     mime,
     width: image.width,
     height: image.height,

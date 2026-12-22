@@ -18,7 +18,7 @@ export default defineTool({
   icon: Waypoints,
   popular: true,
   goodToKnow: [
-    { label: "Input", text: "One PNG, JPG, WebP, GIF or BMP file of up to 25 MB." },
+    { label: "Input", text: "One PNG, JPG, WebP, GIF or BMP file of up to 100 MB and 50 million pixels." },
     { label: "Size cap", text: "Pictures over 1.5 million pixels (about 1,200 by 1,200) are scaled down before tracing, and a warning says so." },
     { label: "Settings", text: "Colour mode with 2 to 64 colours (default 8), or black and white with an automatic or manual cut-off from 0 to 255. Detail is smooth, balanced or exact." },
     { label: "Time limit", text: "Tracing stops with an error if it takes longer than 45 seconds in total. The limit is flat: the tracer does not report progress, so nothing extends it." },

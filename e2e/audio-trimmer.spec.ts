@@ -114,7 +114,7 @@ test.describe("Audio Trimmer & WAV Converter", () => {
     long.set([0x0a, 0xc4, 0x42, 0xf0], 18); // 44,100 Hz, 2 channels, 16 bits
     long.writeUInt32BE(frames, 22);
     await page.locator('input[type="file"]').setInputFiles({ name: "long.flac", mimeType: "audio/flac", buffer: long });
-    await expect(appAlert(page)).toContainText("This audio is 30:00.00 long. The tool opens up to about 12 minutes of stereo sound at 44,100 Hz", { timeout: 15_000 });
+    await expect(appAlert(page)).toContainText("This audio is 30:00.00 long. The tool opens up to about 25 minutes of stereo sound at 44,100 Hz", { timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Export WAV" })).toHaveCount(0);
   });
 

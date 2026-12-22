@@ -39,11 +39,11 @@ export default defineTool({
     },
     {
       question: "How does it protect against zip bombs and unsafe file names?",
-      answer: "It reads the central directory first, refuses entries over 128 MB or above a 100× compression ratio, feeds deflate data in small slices and stops on the first size or ratio breach, caps total extraction at 256 MB, strips ../ traversal from names, and displays HTML or SVG previews only as plain text.",
+      answer: "It reads the central directory first, refuses entries over 256 MB or above a 100× compression ratio, feeds deflate data in small slices and stops on the first size or ratio breach, caps total extraction at 512 MB, strips ../ traversal from names, and displays HTML or SVG previews only as plain text.",
     },
     {
       question: "What archive size is supported?",
-      answer: "Archives up to 250 MB and 5,000 entries, with up to 256 MB total extracted size per run. Actual memory headroom depends on your device.",
+      answer: "Archives up to 500 MB and 10,000 entries, with up to 512 MB total extracted size per run. Actual memory headroom depends on your device.",
     },
   ],
   nextStep: { slug: "zip-files", text: "Need to pack files into a new archive? Create one locally with Zip Files." },

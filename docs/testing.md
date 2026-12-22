@@ -117,8 +117,8 @@ E2E_BROWSERS=webkit E2E_BASE_URL=http://localhost:3219 pnpm exec playwright test
 `E2E_BROWSERS` takes `webkit`, `firefox` or both, and only adds the project; nothing changes without it. Playwright's
 WebKit build is not Safari. Known differences, handled in the specs and not in the app:
 
-- No `OffscreenCanvas` in workers (Safari has had it since 16.4), so Compress PDF "Keep text" cannot recompress photos.
-  Three specs skip, and one spec checks the page says the photos were kept.
+- No `OffscreenCanvas` in workers (Safari has had it since 16.4), so Compress PDF "Keep text" cannot recompress photos and
+  GIF Editor cannot save frames as PNG. Four specs skip, and one spec checks the page says the photos were kept.
 - Tab skips links, as Safari does by default; the focus spec checks the first stop and its ring instead.
 
 ### Running the specs in Firefox

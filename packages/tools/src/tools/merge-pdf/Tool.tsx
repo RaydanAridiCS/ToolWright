@@ -9,7 +9,8 @@ import { DownloadResult, isLockedPdf, PdfLoadStatus, useEndSignal, type LockedPd
 import { readPagePdf, runInPdfWorker, RunPagesJob, useLockedPagePdfs, usePagesJob, type PagePdf } from "../../shared/pdf-pages-ui";
 import type { MadePdf } from "../../shared/pdf-pages-job";
 import { useMultiPdfHandoff } from "../../shared/pdf-handoff";
-import { LONG_LIST_ITEM, PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
+import { LONG_LIST_ITEM } from "../../shared/long-list";
+import { PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
 import { moveInList, useDragReorder } from "../../shared/drag-reorder";
 import { useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";

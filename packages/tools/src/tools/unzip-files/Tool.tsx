@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Eye, FileText, Folder, Image as ImageIcon, ShieldAlert, X } from "lucide-react";
 import {
   Alert,
@@ -16,6 +16,7 @@ import {
   Stat,
   StatGrid,
   baseName,
+  cn,
   downloadBlob,
   formatFileSize,
 } from "@toolwright/ui";
@@ -27,14 +28,72 @@ import {
 } from "@toolwright/core/zip-files";
 import { ZipAborted, ZipWorkerSession, type ZipProgress } from "../../shared/zip-archive-client";
 import { JobError, RunProgress } from "../../shared/pdf-ui";
+import { BigFileQuestion, useBigFileGate } from "../../shared/big-file";
+import { LONG_LIST_ITEM, useNear } from "../../shared/long-list";
 import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
 type PreviewState =
-  | { kind: "text"; entry: ZipIndexEntry; text: string; data: Uint8Array }
-  | { kind: "image"; entry: ZipIndexEntry; url: string; mime: string; data: Uint8Array };
+  | { kind: "text"; entry: ZipIndexEntry; text: string; data: Blob }
+  | { kind: "image"; entry: ZipIndexEntry; url: string; mime: string; data: Blob };
 
-const textDecoder = new TextDecoder("utf-8", { fatal: false });
+const MB = 1024 * 1024;
+const MAX_MB = ZIP_LIMITS.maxArchiveBytes / MB;
+
+interface EntryRowProps {
+  entry: ZipIndexEntry;
+  checked: boolean;
+  busy: boolean;
+  onToggle: (id: number) => void;
+  onPreview: (entry: ZipIndexEntry) => void;
+  onDownload: (entry: ZipIndexEntry) => void;
+}
+
+const EntryRow = memo(function EntryRow({ entry, checked, busy, onToggle, onPreview, onDownload }: EntryRowProps) {
+  const row = useRef<HTMLLIElement>(null);
+  const near = useNear(row);
+  const previewKind = entry.refusedReason ? "none" : classifyZipPreview(entry.safePath, entry.uncompressedSize).kind;
+  const nameAt = entry.safePath.lastIndexOf("/") + 1;
+  const folder = entry.safePath.slice(0, nameAt);
+  const Icon = entry.refusedReason ? ShieldAlert : previewKind === "image" ? ImageIcon : folder ? Folder : FileText;
+  return (
+    <li ref={row} className={cn("flex flex-wrap items-center gap-3 py-2.5 text-sm [contain-intrinsic-height:auto_57px]", LONG_LIST_ITEM)}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={!!entry.refusedReason}
+        aria-label={`Select ${entry.safePath}`}
+        onChange={() => onToggle(entry.id)}
+        className="h-4 w-4 accent-foreground"
+      />
+      <span className="size-4 text-muted-foreground" aria-hidden>
+        {near ? <Icon className={cn("size-4", entry.refusedReason && "text-destructive")} /> : null}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-mono text-xs text-foreground">
+          {folder ? <span className="text-muted-foreground">{folder}</span> : null}
+          {entry.safePath.slice(nameAt)}
+        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{formatFileSize(entry.uncompressedSize)}</span>
+          <span>· packed {formatFileSize(entry.compressedSize)}</span>
+          {entry.hadTraversal ? <Badge>Path cleaned</Badge> : null}
+          {entry.refusedReason ? <span className="text-destructive">{entry.refusedReason}</span> : null}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        {previewKind !== "none" ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={`Preview ${entry.safePath}`} onClick={() => onPreview(entry)}>
+            {near ? <Eye className="h-3.5 w-3.5" aria-hidden /> : null} Preview
+          </Button>
+        ) : null}
+        <Button type="button" variant="outline" size="sm" disabled={busy || !!entry.refusedReason} aria-label={`Download ${entry.safePath}`} onClick={() => onDownload(entry)}>
+          {near ? <Download className="h-3.5 w-3.5" aria-hidden /> : null} Download
+        </Button>
+      </div>
+    </li>
+  );
+});
 
 export default function Tool() {
   const [file, setFile] = useState<File | null>(null);
@@ -91,17 +150,11 @@ export default function Tool() {
       setCancelled(false);
       setFilter("");
       setSelectedIds(new Set());
-      if (next.size > ZIP_LIMITS.maxArchiveBytes) {
-        setFile(null);
-        setError(`This archive is ${formatFileSize(next.size)}, which exceeds the 250 MB browser limit.`);
-        return;
-      }
       setLoading(true);
       try {
-        const bytes = new Uint8Array(await next.arrayBuffer());
         const session = new ZipWorkerSession();
         sessionRef.current = session;
-        const task = session.inspect(bytes);
+        const task = session.inspect(next);
         stopRef.current = task.cancel;
         const parsed = await task.promise;
         setIndex(parsed);
@@ -122,9 +175,14 @@ export default function Tool() {
     [release],
   );
 
-  useIncomingFileHandoff((incoming) => {
-    if (incoming[0]) void openArchive(incoming[0]);
-  });
+  const gate = useBigFileGate("zip");
+  const offerFile = ([next]: File[]) => {
+    if (!next) return;
+    setError(null);
+    const [refused] = gate.admit([next], () => void openArchive(next));
+    if (refused) setError(refused);
+  };
+  useIncomingFileHandoff(offerFile);
 
   const fileEntries = useMemo(() => (index ? index.entries.filter((e) => !e.isDirectory) : []), [index]);
   const safeFileEntries = useMemo(() => fileEntries.filter((e) => !e.refusedReason), [fileEntries]);
@@ -134,59 +192,58 @@ export default function Tool() {
     return fileEntries.filter((e) => e.safePath.toLowerCase().includes(q));
   }, [fileEntries, filter]);
 
-  const toggleSelect = (id: number) => {
+  const toggleSelect = useCallback((id: number) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
   const selectAllSafe = () => setSelectedIds(new Set(safeFileEntries.map((e) => e.id)));
   const clearSelection = () => setSelectedIds(new Set());
 
-  const downloadSingle = async (entry: ZipIndexEntry) => {
+  const downloadSingle = useCallback(async (entry: ZipIndexEntry) => {
     const session = sessionRef.current;
-    if (!session || entry.refusedReason) return;
+    if (!session || !file || entry.refusedReason) return;
     setError(null);
     setCancelled(false);
     setBusyAction(`Extracting ${entry.downloadName}…`);
     try {
-      const task = session.extractOne(entry.id);
+      const task = session.extractOne(file, entry, setProgress);
       stopRef.current = task.cancel;
-      const bytes = await task.promise;
-      const { mime } = classifyZipPreview(entry.safePath, bytes.length);
-      downloadBlob(bytes, entry.downloadName, mime);
+      downloadBlob(await task.promise, entry.downloadName);
     } catch (err) {
       if (err instanceof ZipAborted) setCancelled(true);
       else setError(errorMessage(err, `Could not extract ${entry.safePath}.`));
     } finally {
       stopRef.current = null;
       setBusyAction(null);
+      setProgress(null);
     }
-  };
+  }, [file]);
 
-  const previewEntry = async (entry: ZipIndexEntry) => {
+  const previewEntry = useCallback(async (entry: ZipIndexEntry) => {
     const session = sessionRef.current;
-    if (!session || entry.refusedReason) return;
+    if (!session || !file || entry.refusedReason) return;
     const info = classifyZipPreview(entry.safePath, entry.uncompressedSize);
     if (info.kind === "none") return;
     setError(null);
     setCancelled(false);
     setBusyAction(`Loading preview for ${entry.downloadName}…`);
     try {
-      const task = session.extractOne(entry.id);
+      const task = session.extractOne(file, entry);
       stopRef.current = task.cancel;
-      const bytes = await task.promise;
+      const content = await task.promise;
+      const text = info.kind === "text" ? await content.text() : null;
       revokePreview();
-      if (info.kind === "text") {
-        setPreview({ kind: "text", entry, text: textDecoder.decode(bytes), data: bytes });
+      if (text !== null) {
+        setPreview({ kind: "text", entry, text, data: content });
       } else if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
-        const blob = new Blob([bytes.slice().buffer as ArrayBuffer], { type: info.mime });
-        const url = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(content);
         previewUrlRef.current = url;
-        setPreview({ kind: "image", entry, url, mime: info.mime, data: bytes });
+        setPreview({ kind: "image", entry, url, mime: info.mime, data: content });
       }
     } catch (err) {
       if (err instanceof ZipAborted) setCancelled(true);
@@ -195,20 +252,19 @@ export default function Tool() {
       stopRef.current = null;
       setBusyAction(null);
     }
-  };
+  }, [file, revokePreview]);
 
-  const downloadMany = async (ids: number[], suffix: string) => {
+  const downloadMany = async (entries: ZipIndexEntry[], suffix: string) => {
     const session = sessionRef.current;
-    if (!session || !file || ids.length === 0) return;
+    if (!session || !file || entries.length === 0) return;
     setError(null);
     setCancelled(false);
-    setBusyAction(`Extracting ${pluralize(ids.length, "file")}…`);
-    setProgress({ done: 0, total: ids.length });
+    setBusyAction(`Extracting ${pluralize(entries.length, "file")}…`);
     try {
-      const task = session.extractMany(ids, setProgress);
+      const task = session.extractMany(file, entries, setProgress);
       stopRef.current = task.cancel;
       const bundle = await task.promise;
-      downloadBlob(bundle.data, `${baseName(file.name)}-${suffix}.zip`, "application/zip");
+      downloadBlob(bundle.blob, `${baseName(file.name)}-${suffix}.zip`, "application/zip");
     } catch (err) {
       if (err instanceof ZipAborted) setCancelled(true);
       else setError(errorMessage(err, "Could not extract the selected files."));
@@ -219,10 +275,7 @@ export default function Tool() {
     }
   };
 
-  const selectedSafeIds = useMemo(
-    () => safeFileEntries.filter((e) => selectedIds.has(e.id)).map((e) => e.id),
-    [safeFileEntries, selectedIds],
-  );
+  const selectedSafeEntries = useMemo(() => safeFileEntries.filter((e) => selectedIds.has(e.id)), [safeFileEntries, selectedIds]);
   const nonEncryptedRefused = index ? index.refusedCount - index.encryptedCount : 0;
 
   return (
@@ -239,14 +292,15 @@ export default function Tool() {
       ) : (
         <FileDropzone
           accept=".zip,application/zip,application/x-zip-compressed"
-          maxSizeMB={250}
+          maxSizeMB={MAX_MB}
           label={loading ? "Reading archive…" : "Drop a ZIP file here, or click to browse"}
-          hint="Reads the central directory in this browser tab without uploading anything. Up to 250 MB."
+          hint={`Reads the central directory in this browser tab without uploading anything. Up to ${MAX_MB} MB.`}
           disabled={loading}
           onReject={setError}
-          onFiles={([f]) => f && void openArchive(f)}
+          onFiles={offerFile}
         />
       )}
+      <BigFileQuestion gate={gate} />
 
       <JobError error={error} />
       {cancelled ? <Alert tone="info">Cancelled. Your archive is untouched.</Alert> : null}
@@ -283,7 +337,7 @@ export default function Tool() {
 
           {nonEncryptedRefused > 0 ? (
             <Alert tone="error" title="Unsafe or unsupported entries refused">
-              {pluralize(nonEncryptedRefused, "entry")} were blocked for safety (compression ratio over {ZIP_LIMITS.maxCompressionRatio}×, file over 128 MB or unsupported compression method).
+              {pluralize(nonEncryptedRefused, "entry")} were blocked for safety (compression ratio over {ZIP_LIMITS.maxCompressionRatio}×, file over {ZIP_LIMITS.maxEntryBytes / MB} MB or unsupported compression method).
             </Alert>
           ) : null}
 
@@ -295,7 +349,7 @@ export default function Tool() {
 
           {index.exceedsTotalLimit ? (
             <Alert tone="warning" title="Archive exceeds total extraction limit">
-              Total uncompressed size exceeds the 256 MB browser safety cap. Download individual files instead of extracting everything at once.
+              Total uncompressed size exceeds the {ZIP_LIMITS.maxTotalExtractedBytes / MB} MB browser safety cap. Download individual files instead of extracting everything at once.
             </Alert>
           ) : null}
 
@@ -304,7 +358,7 @@ export default function Tool() {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs text-muted-foreground">
-                    {formatFileSize(preview.data.length)}
+                    {formatFileSize(preview.data.size)}
                     {preview.kind === "text" ? " · shown as plain text" : ""}
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -355,24 +409,24 @@ export default function Tool() {
                 <Button type="button" variant="outline" size="sm" onClick={selectAllSafe} disabled={safeFileEntries.length === 0}>
                   Select all ({formatInt(safeFileEntries.length)})
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={clearSelection} disabled={selectedSafeIds.length === 0}>
+                <Button type="button" variant="outline" size="sm" onClick={clearSelection} disabled={selectedSafeEntries.length === 0}>
                   Select none
                 </Button>
                 <Button
                   type="button"
                   variant="primary"
                   size="sm"
-                  disabled={!!busyAction || selectedSafeIds.length === 0}
-                  onClick={() => void downloadMany(selectedSafeIds, "selected")}
+                  disabled={!!busyAction || selectedSafeEntries.length === 0}
+                  onClick={() => void downloadMany(selectedSafeEntries, "selected")}
                 >
-                  <Download className="h-3.5 w-3.5" aria-hidden /> Download selected ({formatInt(selectedSafeIds.length)})
+                  <Download className="h-3.5 w-3.5" aria-hidden /> Download selected ({formatInt(selectedSafeEntries.length)})
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={!!busyAction || safeFileEntries.length === 0 || index.exceedsTotalLimit}
-                  onClick={() => void downloadMany(safeFileEntries.map((e) => e.id), "extracted")}
+                  onClick={() => void downloadMany(safeFileEntries, "extracted")}
                 >
                   Download all
                 </Button>
@@ -385,72 +439,9 @@ export default function Tool() {
               </p>
             ) : (
               <ul className="max-h-[28rem] divide-y divide-border overflow-auto border-t border-border">
-                {filteredEntries.map((entry) => {
-                  const previewInfo = entry.refusedReason ? { kind: "none" as const } : classifyZipPreview(entry.safePath, entry.uncompressedSize);
-                  const isChecked = selectedIds.has(entry.id);
-                  const slash = entry.safePath.lastIndexOf("/");
-                  const dirPart = slash >= 0 ? entry.safePath.slice(0, slash + 1) : "";
-                  const filePart = slash >= 0 ? entry.safePath.slice(slash + 1) : entry.safePath;
-                  return (
-                    <li key={entry.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        disabled={!!entry.refusedReason}
-                        aria-label={`Select ${entry.safePath}`}
-                        onChange={() => toggleSelect(entry.id)}
-                        className="h-4 w-4 accent-foreground"
-                      />
-                      <span className="text-muted-foreground" aria-hidden>
-                        {entry.refusedReason ? (
-                          <ShieldAlert className="h-4 w-4 text-destructive" />
-                        ) : previewInfo.kind === "image" ? (
-                          <ImageIcon className="h-4 w-4" />
-                        ) : dirPart ? (
-                          <Folder className="h-4 w-4" />
-                        ) : (
-                          <FileText className="h-4 w-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-mono text-xs text-foreground">
-                          {dirPart ? <span className="text-muted-foreground">{dirPart}</span> : null}
-                          {filePart}
-                        </p>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span>{formatFileSize(entry.uncompressedSize)}</span>
-                          <span>· packed {formatFileSize(entry.compressedSize)}</span>
-                          {entry.hadTraversal ? <Badge>Path cleaned</Badge> : null}
-                          {entry.refusedReason ? <span className="text-destructive">{entry.refusedReason}</span> : null}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {previewInfo.kind !== "none" ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={!!busyAction}
-                            aria-label={`Preview ${entry.safePath}`}
-                            onClick={() => void previewEntry(entry)}
-                          >
-                            <Eye className="h-3.5 w-3.5" aria-hidden /> Preview
-                          </Button>
-                        ) : null}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={!!busyAction || !!entry.refusedReason}
-                          aria-label={`Download ${entry.safePath}`}
-                          onClick={() => void downloadSingle(entry)}
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden /> Download
-                        </Button>
-                      </div>
-                    </li>
-                  );
-                })}
+                {filteredEntries.map((entry) => (
+                  <EntryRow key={entry.id} entry={entry} checked={selectedIds.has(entry.id)} busy={!!busyAction} onToggle={toggleSelect} onPreview={previewEntry} onDownload={downloadSingle} />
+                ))}
               </ul>
             )}
           </div>

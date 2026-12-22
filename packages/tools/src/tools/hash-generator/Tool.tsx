@@ -2,30 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Field, FileDropzone, FileListItem, Input, Panel, SegmentedControl, Textarea, useDebounced } from "@toolwright/ui";
+import { HASH_MAX_BYTES } from "@toolwright/core/file-limits";
 import { hashAll, hmac, SHA_ALGORITHMS, toHex, type HashResult } from "@toolwright/core/hash";
 import { utf8ToBytes } from "@toolwright/core/encoding";
 import { ResultRow } from "../../shared/result-row";
+import { BigFileQuestion, useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
+import { hashInWorker } from "../../shared/hash-client";
+import { RunProgress } from "../../shared/job-ui";
 import { useTextHandoff } from "../../shared/use-text-handoff";
 
 type Mode = "text" | "file";
 
-interface LoadedFile {
-  name: string;
-  size: number;
-  bytes: Uint8Array;
-}
-
 export default function Tool() {
   const [mode, setMode] = useState<Mode>("text");
   const [text, setText] = useState("");
-  const [file, setFile] = useState<LoadedFile | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [key, setKey] = useState("");
   const [compare, setCompare] = useState("");
   const [results, setResults] = useState<HashResult[]>([]);
   const [macs, setMacs] = useState<{ algorithm: string; hex: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const gate = useBigFileGate("hash");
   const dText = useDebounced(text, 150);
   const carried = useTextHandoff("hash-generator");
   useEffect(() => {
@@ -38,18 +38,33 @@ export default function Tool() {
   }, [carried]);
 
   useEffect(() => {
+    if (mode !== "file") return;
+    setResults([]);
+    setMacs([]);
+    if (!file) return;
+    const stop = new AbortController();
+    setBusy(true);
+    setProgress(0);
+    hashInWorker(file, stop.signal, setProgress)
+      .then(setResults, (err: unknown) => setError(errorMessage(err)))
+      .finally(() => setBusy(false));
+    return () => stop.abort();
+  }, [mode, file]);
+
+  useEffect(() => {
+    if (mode !== "text") return;
     let cancelled = false;
-    const bytes = mode === "file" ? file?.bytes : dText ? utf8ToBytes(dText) : undefined;
-    if (!bytes) {
+    if (!dText) {
       setResults([]);
       setMacs([]);
       return;
     }
+    const bytes = utf8ToBytes(dText);
     setBusy(true);
     (async () => {
       try {
         const hashes = await hashAll(bytes);
-        const mac = key && mode === "text" ? await Promise.all(SHA_ALGORITHMS.map(async (a) => ({ algorithm: `HMAC-${a}`, hex: toHex(await hmac(a, key, dText)) }))) : [];
+        const mac = key ? await Promise.all(SHA_ALGORITHMS.map(async (a) => ({ algorithm: `HMAC-${a}`, hex: toHex(await hmac(a, key, dText)) }))) : [];
         if (!cancelled) {
           setResults(hashes);
           setMacs(mac);
@@ -64,7 +79,7 @@ export default function Tool() {
     return () => {
       cancelled = true;
     };
-  }, [mode, dText, file, key]);
+  }, [mode, dText, key]);
 
   const needle = compare.trim().toLowerCase().replace(/\s+/g, "");
   const match = needle ? [...results, ...macs].find((r) => r.hex.toLowerCase() === needle) : undefined;
@@ -95,15 +110,19 @@ export default function Tool() {
           <FileListItem name={file.name} size={file.size} onRemove={() => setFile(null)} />
         </ul>
       ) : (
-        <FileDropzone
-          label="Drop a file to hash, or click to browse"
-          onReject={setError}
-          onFiles={async ([f]) => {
-            if (!f) return;
-            setError(null);
-            setFile({ name: f.name, size: f.size, bytes: new Uint8Array(await f.arrayBuffer()) });
-          }}
-        />
+        <>
+          <FileDropzone
+            label="Drop a file to hash, or click to browse"
+            hint={`Any type, up to ${HASH_MAX_BYTES / (1024 * 1024)} MB. It is read in this tab and never uploaded.`}
+            maxSizeMB={HASH_MAX_BYTES / (1024 * 1024)}
+            onReject={setError}
+            onFiles={(files) => {
+              setError(null);
+              gate.admit(files, ([picked]) => setFile(picked!));
+            }}
+          />
+          <BigFileQuestion gate={gate} />
+        </>
       )}
 
       {mode === "text" ? (
@@ -113,6 +132,8 @@ export default function Tool() {
       ) : null}
 
       {error ? <Alert tone="error">{error}</Alert> : null}
+
+      {mode === "file" && file && busy ? <RunProgress label="Hashing" done={progress} total={1} /> : null}
 
       {results.length > 0 ? (
         <Panel title={busy ? "Hashes (calculating…)" : "Hashes"}>

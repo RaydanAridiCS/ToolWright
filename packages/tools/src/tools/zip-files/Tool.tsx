@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { FolderUp, Trash2 } from "lucide-react";
 import {
   Alert,
@@ -15,16 +15,15 @@ import {
   Stat,
   StatGrid,
   baseName,
+  cn,
   formatFileSize,
 } from "@toolwright/ui";
-import {
-  ZIP_LEVELS,
-  ZIP_LIMITS,
-  type ZipCompressionLevel,
-  type ZipCreateResult,
-} from "@toolwright/core/zip-files";
+import { ZIP_LEVELS, ZIP_LIMITS, type ZipCompressionLevel } from "@toolwright/core/zip-files";
 import { ZipAborted, ZipWorkerSession, type ZipProgress } from "../../shared/zip-archive-client";
+import type { BuiltZip } from "../../shared/zip-archive-job";
 import { JobError, RunButton, RunProgress, useJob } from "../../shared/pdf-ui";
+import { BigFileQuestion, useBigFileGate } from "../../shared/big-file";
+import { LONG_LIST_ITEM, useNear } from "../../shared/long-list";
 import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
@@ -33,6 +32,8 @@ interface PendingFile {
   file: File;
   entryName: string;
 }
+
+const MAX_MB = ZIP_LIMITS.maxArchiveBytes / (1024 * 1024);
 
 const LEVEL_OPTIONS = ZIP_LEVELS.map((item) => ({
   value: String(item.level) as "0" | "1" | "6" | "9",
@@ -50,6 +51,23 @@ function safeArchiveFilename(raw: string): string {
   return cleaned.toLowerCase().endsWith(".zip") ? cleaned : `${cleaned}.zip`;
 }
 
+const FileRow = memo(function FileRow({ item, number, onRename, onRemove }: { item: PendingFile; number: number; onRename: (id: string, name: string) => void; onRemove: (id: string) => void }) {
+  const row = useRef<HTMLLIElement>(null);
+  const near = useNear(row);
+  return (
+    <li ref={row} className={cn("flex flex-wrap items-center gap-3 py-2.5 [contain-intrinsic-height:auto_60px] first:pt-0 last:pb-0", LONG_LIST_ITEM)}>
+      <span className="w-8 font-mono text-xs text-muted-foreground">{String(number).padStart(2, "0")}</span>
+      <div className="min-w-0 flex-1">
+        <Input aria-label={`Archive path for ${item.file.name}`} value={item.entryName} onChange={(e) => onRename(item.id, e.target.value)} mono />
+      </div>
+      <span className="font-mono text-xs text-muted-foreground">{formatFileSize(item.file.size)}</span>
+      <Button type="button" variant="outline" size="sm" className="min-w-9" aria-label={`Remove ${item.file.name}`} onClick={() => onRemove(item.id)}>
+        {near ? <Trash2 className="h-3.5 w-3.5" aria-hidden /> : null}
+      </Button>
+    </li>
+  );
+});
+
 export default function Tool() {
   const [items, setItems] = useState<PendingFile[]>([]);
   const [level, setLevel] = useState<ZipCompressionLevel>(6);
@@ -58,11 +76,13 @@ export default function Tool() {
   const [progress, setProgress] = useState<ZipProgress | null>(null);
   const [cancelled, setCancelled] = useState(false);
 
-  const job = useJob<ZipCreateResult>();
+  const job = useJob<BuiltZip>();
+  const { reset } = job;
   const sessionRef = useRef<ZipWorkerSession | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const nextIdRef = useRef(1);
+  const gate = useBigFileGate("zip");
 
   const release = useCallback(() => {
     stopRef.current?.();
@@ -78,7 +98,7 @@ export default function Tool() {
       if (incoming.length === 0) return;
       setRejectError(null);
       setCancelled(false);
-      job.reset();
+      reset();
       setItems((prev) => {
         const added: PendingFile[] = incoming.map((file) => ({
           id: `f-${nextIdRef.current++}`,
@@ -94,24 +114,30 @@ export default function Tool() {
         return next;
       });
     },
-    [job],
+    [reset],
   );
 
-  useIncomingFileHandoff((incoming) => addFiles(incoming));
 
-  const removeItem = (id: string) => {
-    job.reset();
-    setCancelled(false);
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
+  const removeItem = useCallback(
+    (id: string) => {
+      reset();
+      setCancelled(false);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    },
+    [reset],
+  );
 
-  const renameItem = (id: string, entryName: string) => {
-    job.reset();
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, entryName } : item)));
-  };
+  const renameItem = useCallback(
+    (id: string, entryName: string) => {
+      reset();
+      setItems((prev) => prev.map((item) => (item.id === id ? { ...item, entryName } : item)));
+    },
+    [reset],
+  );
 
   const clearAll = () => {
     release();
+    gate.dismiss();
     setItems([]);
     setRejectError(null);
     setProgress(null);
@@ -121,30 +147,31 @@ export default function Tool() {
   };
 
   const totalInputBytes = items.reduce((sum, item) => sum + item.file.size, 0);
+  const offerFiles = (incoming: File[]) => {
+    const refused = gate.admit(incoming, addFiles, totalInputBytes);
+    if (refused.length > 0) setRejectError(refused.join(" "));
+  };
+  useIncomingFileHandoff(offerFiles);
+
   const overLimit = totalInputBytes > ZIP_LIMITS.maxArchiveBytes || items.length > ZIP_LIMITS.maxEntries;
 
   const createArchive = () => {
     if (items.length === 0 || overLimit) return;
     setRejectError(null);
     setCancelled(false);
-    setProgress({ done: 0, total: items.length });
+    setProgress({ done: 0, total: totalInputBytes });
 
     job.run(async () => {
       try {
-        const entries = [];
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i]!;
-          const bytes = new Uint8Array(await item.file.arrayBuffer());
-          entries.push({ name: item.entryName.trim() || item.file.name, data: bytes });
-        }
         const session = sessionRef.current ?? (sessionRef.current = new ZipWorkerSession());
-        const task = session.build(entries, level, setProgress);
+        const files = items.map((item) => ({ name: item.entryName.trim() || item.file.name, file: item.file }));
+        const task = session.build(files, level, setProgress);
         stopRef.current = task.cancel;
         return await task.promise;
       } catch (err) {
         if (err instanceof ZipAborted) {
           setCancelled(true);
-          return null as unknown as ZipCreateResult;
+          return null as unknown as BuiltZip;
         }
         throw new Error(errorMessage(err, "Could not build the ZIP archive."));
       } finally {
@@ -163,13 +190,14 @@ export default function Tool() {
       <div className="flex flex-col gap-3">
         <FileDropzone
           multiple
-          maxSizeMB={250}
+          maxSizeMB={MAX_MB}
           label="Drop files here, or click to browse"
-          hint="Files are compressed in this browser tab and never uploaded. Up to 250 MB total."
+          hint={`Files are compressed in this browser tab and never uploaded. Up to ${MAX_MB} MB total.`}
           disabled={job.busy}
           onReject={setRejectError}
-          onFiles={addFiles}
+          onFiles={offerFiles}
         />
+        <BigFileQuestion gate={gate} />
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={folderInputRef}
@@ -181,7 +209,7 @@ export default function Tool() {
             aria-label="Choose a folder to zip"
             onChange={(e) => {
               const list = Array.from(e.target.files ?? []);
-              addFiles(list);
+              offerFiles(list);
               e.target.value = "";
             }}
           />
@@ -214,7 +242,7 @@ export default function Tool() {
 
           {totalInputBytes > ZIP_LIMITS.maxArchiveBytes ? (
             <Alert tone="error">
-              Total size is {formatFileSize(totalInputBytes)}, which exceeds the 250 MB browser limit. Remove some files or split them into two archives.
+              Total size is {formatFileSize(totalInputBytes)}, which exceeds the {MAX_MB} MB browser limit. Remove some files or split them into two archives.
             </Alert>
           ) : null}
           {items.length > ZIP_LIMITS.maxEntries ? (
@@ -224,33 +252,14 @@ export default function Tool() {
           ) : null}
 
           <Panel title={`Files to archive (${formatInt(items.length)})`}>
-            <ul className="flex max-h-80 flex-col divide-y divide-border overflow-auto">
-              {items.map((item, idx) => (
-                <li key={item.id} className="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                  <span className="w-8 font-mono text-xs text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
-                  <div className="min-w-0 flex-1">
-                    <Input
-                      aria-label={`Archive path for ${item.file.name}`}
-                      value={item.entryName}
-                      onChange={(e) => renameItem(item.id, e.target.value)}
-                      mono
-                      disabled={job.busy}
-                    />
-                  </div>
-                  <span className="font-mono text-xs text-muted-foreground">{formatFileSize(item.file.size)}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={job.busy}
-                    aria-label={`Remove ${item.file.name}`}
-                    onClick={() => removeItem(item.id)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            {/* Switches every row off while the archive is made, without drawing thousands of rows again. */}
+            <fieldset disabled={job.busy} className="contents">
+              <ul className="flex max-h-80 flex-col divide-y divide-border overflow-auto">
+                {items.map((item, i) => (
+                  <FileRow key={item.id} item={item} number={i + 1} onRename={renameItem} onRemove={removeItem} />
+                ))}
+              </ul>
+            </fieldset>
           </Panel>
 
           <div className="flex flex-col gap-4 border border-border bg-card p-4">
@@ -295,7 +304,7 @@ export default function Tool() {
             <RunProgress
               label={`Archiving ${pluralize(items.length, "file")}…`}
               done={progress?.done ?? 0}
-              total={progress?.total ?? items.length}
+              total={progress?.total ?? 0}
             />
           ) : null}
         </>
@@ -325,7 +334,7 @@ export default function Tool() {
               </p>
             </div>
             <DownloadButton
-              data={result.data}
+              data={result.blob}
               filename={outputFilename}
               mime="application/zip"
               variant="primary"

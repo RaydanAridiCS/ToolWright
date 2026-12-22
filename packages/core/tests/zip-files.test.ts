@@ -1,18 +1,61 @@
 import { describe, expect, it } from "vitest";
+import { inflateRawSync } from "node:zlib";
 import { zipSync } from "fflate";
 import {
   ZIP_LIMITS,
   ZipError,
   buildZipArchive,
   classifyZipPreview,
+  crc32,
   extractZipEntry,
+  extractZipEntryFrom,
   inspectZip,
-  repackSelectedEntries,
+  inspectZipFrom,
+  packWhole,
+  planZip,
   sanitizeZipPath,
+  zipPacker,
+  type ReadRange,
 } from "../src/zip-files";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+/** Bytes that hardly compress. */
+function noise(length: number, seed = 1): Uint8Array {
+  const out = new Uint8Array(length);
+  for (let i = 0, x = seed; i < length; i++) {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    out[i] = x >>> 8;
+  }
+  return out;
+}
+
+/** Made-up words and numbers, which compress about as well as real text. */
+function prose(words: number): Uint8Array {
+  const list = "north river table lamp seven green paper stone window market ledger drawer copper garden signal".split(" ");
+  const random = noise(words * 2, 9);
+  return encoder.encode(Array.from({ length: words }, (_, i) => (random[i]! % 8 ? list[random[i + words]! % list.length] : String(random[i]! * 37))).join(" "));
+}
+
+/** The archive as a page has it: a file that is read in ranges. Counts what was read. */
+function onDisk(archive: Uint8Array): { read: ReadRange; bytes: () => number; largest: () => number } {
+  let bytes = 0;
+  let largest = 0;
+  return {
+    read: async (start, end) => {
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(end).toBeLessThanOrEqual(archive.length);
+      bytes += end - start;
+      largest = Math.max(largest, end - start);
+      return archive.slice(start, end);
+    },
+    bytes: () => bytes,
+    largest: () => largest,
+  };
+}
 
 describe("sanitizeZipPath", () => {
   it("neutralizes path traversal, absolute paths, drive letters and control chars", () => {
@@ -93,11 +136,6 @@ describe("buildZipArchive, inspectZip and extractZipEntry", () => {
       const bytes = extractZipEntry(built.data, entry);
       expect(decoder.decode(bytes)).toBe(`File payload number ${idx} with unique content ${idx * 17}`);
     }
-
-    // Repack a selection and verify it opens cleanly.
-    const subset = repackSelectedEntries(built.data, [index.entries[0]!, index.entries[499]!]);
-    const subIndex = inspectZip(subset);
-    expect(subIndex.fileCount).toBe(2);
   });
 
   it("refuses a crafted over-ratio zip bomb with a clear message", () => {
@@ -258,6 +296,79 @@ describe("buildZipArchive, inspectZip and extractZipEntry", () => {
     const pos = index.entries[0]!.localHeaderOffset + 30 + "check.txt".length;
     archive[pos] = archive[pos]! ^ 0xff;
     expect(() => extractZipEntry(archive, index.entries[0]!)).toThrow(/Checksum mismatch/);
+  });
+
+  it("reads an archive in ranges with the same result, and only as much of it as it needs", async () => {
+    const big = noise(9 * 1024 * 1024);
+    const text = prose(300_000);
+    const files = [
+      { name: "stored/big.bin", data: big },
+      { name: "text.txt", data: text },
+      { name: "empty.txt", data: new Uint8Array(0) },
+      { name: "ملف.txt", data: encoder.encode("hello") },
+    ];
+    for (const level of [0, 6] as const) {
+      const { data } = buildZipArchive(files, { level });
+      const disk = onDisk(data);
+      const index = await inspectZipFrom(disk.read, data.length);
+      expect(index).toEqual(inspectZip(data));
+      expect(disk.bytes()).toBeLessThan(70_000);
+      for (const [i, file] of files.entries()) {
+        const chunks: Uint8Array[] = [];
+        const { size, crc } = await extractZipEntryFrom(disk.read, data.length, index.entries[i]!, (chunk) => chunks.push(chunk.slice()));
+        expect(Buffer.compare(Buffer.concat(chunks), file.data), file.name).toBe(0);
+        expect(Buffer.compare(extractZipEntry(data, index.entries[i]!), file.data), file.name).toBe(0);
+        expect([size, crc]).toEqual([file.data.length, crc32(file.data)]);
+      }
+      expect(disk.largest()).toBeLessThanOrEqual(4 * 1024 * 1024);
+    }
+  });
+
+  it("says so when an archive changes or gets shorter while it is read", async () => {
+    const { data } = buildZipArchive([{ name: "a.bin", data: noise(50_000) }], { level: 0 });
+    const index = inspectZip(data);
+    const cut: ReadRange = async (start, end) => data.slice(start, Math.min(end, 20_000));
+    await expect(inspectZipFrom(cut, data.length)).rejects.toThrow("could not be read to its end");
+    await expect(extractZipEntryFrom(cut, data.length, index.entries[0]!, () => undefined)).rejects.toThrow("could not be read to its end");
+    const changed: ReadRange = async (start, end) => data.slice(start, end).map((byte, i) => (start + i === 30_000 ? byte ^ 1 : byte));
+    await expect(extractZipEntryFrom(changed, data.length, index.entries[0]!, () => undefined)).rejects.toThrow(/Checksum mismatch/);
+  });
+
+  it("stops a zip bomb that is read from a file just as early", async () => {
+    const bomb = zipSync({ "zeros.bin": new Uint8Array(16 * 1024 * 1024) }, { level: 9 });
+    const view = new DataView(bomb.buffer, bomb.byteOffset, bomb.byteLength);
+    const directory = Buffer.from(bomb).indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+    view.setUint32(directory + 24, 100, true); // says that it is 100 bytes long
+    const disk = onDisk(bomb);
+    const entry = (await inspectZipFrom(disk.read, bomb.length)).entries[0]!;
+    let written = 0;
+    await expect(extractZipEntryFrom(disk.read, bomb.length, entry, (chunk) => (written += chunk.length))).rejects.toThrow(/zip bomb/);
+    expect(written).toBeLessThan(4 * 1024 * 1024);
+  });
+
+  it("packs a file in parts to something every reader opens, at every level", () => {
+    const text = prose(300_000);
+    for (const [data, level] of [[text, 0], [text, 1], [text, 6], [text, 9], [noise(700_000), 6], [new Uint8Array(0), 6]] as const) {
+      const chunks: Uint8Array[] = [];
+      const packer = zipPacker(level, (chunk) => chunks.push(chunk.slice()));
+      for (let at = 0; at < data.length; at += 250_001) packer.push(data.subarray(at, at + 250_001));
+      const info = packer.end();
+      const packed = Buffer.concat(chunks);
+      expect(info).toEqual({ method: level ? 8 : 0, size: data.length, packedSize: packed.length, crc: crc32(data) });
+      expect(Buffer.compare(level ? inflateRawSync(packed) : packed, data)).toBe(0);
+      const { packed: whole, ...wholeInfo } = packWhole(data, level);
+      expect({ ...wholeInfo, packedSize: 0 }).toEqual({ ...info, packedSize: 0 });
+      expect(Buffer.compare(level ? inflateRawSync(whole) : whole, data)).toBe(0);
+      // Parts may cost a little, never much.
+      expect(packed.length).toBeLessThanOrEqual(whole.length * 1.02 + 50);
+    }
+  });
+
+  it("plans an archive: safe names of their own, and its limits", () => {
+    expect(planZip([{ name: "../a.txt", size: 1 }, { name: "a.txt", size: 2 }]).names).toEqual(["a.txt", "a (2).txt"]);
+    expect(planZip([{ name: "a", size: ZIP_LIMITS.maxArchiveBytes }])).toMatchObject({ level: 6, totalInputBytes: 500 * 1024 * 1024 });
+    expect(() => planZip([{ name: "a", size: ZIP_LIMITS.maxArchiveBytes }, { name: "b", size: 1 }])).toThrow("exceeds the 500 MB browser limit");
+    expect(() => planZip(Array.from({ length: 10_001 }, (_, i) => ({ name: String(i), size: 0 })))).toThrow("Up to 10,000 files");
   });
 
   it("classifies HTML and SVG as text previews and raster formats as image previews", () => {

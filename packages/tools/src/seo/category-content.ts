@@ -345,7 +345,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "How long can a recording or a clip be?",
         answer:
-          "Audio Trimmer opens files up to 200 MB whose decoded sound fits in 256 MB of memory, which is about 12 minutes of stereo at 44,100 Hz. Video to GIF opens videos up to 500 MB and makes at most 300 frames.",
+          "Audio Trimmer opens files up to 300 MB whose decoded sound fits in 512 MB of memory, which is about 25 minutes of stereo at 44,100 Hz. Video to GIF opens videos up to 2 GB and makes at most 600 frames.",
       },
       {
         question: "Can I trim a video and save it as a video?",

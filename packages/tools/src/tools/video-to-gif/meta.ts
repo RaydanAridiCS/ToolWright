@@ -36,7 +36,7 @@ export default defineTool({
     },
     {
       question: "How long a clip can I make?",
-      answer: "At most 300 frames and 30 million pixels in all (width times height times frames), from a video file of up to 500 MB. If a clip is too long, the frame rate is lowered, never below 5 per second, and then the end is cut. The page says exactly what was changed.",
+      answer: "At most 600 frames and 60 million pixels in all (width times height times frames), from a video file of up to 2 GB. If a clip is too long, the frame rate is lowered, never below 5 per second, and then the end is cut. The page says exactly what was changed.",
     },
     {
       question: "How are the frames read, and why not WebCodecs?",

@@ -19,7 +19,7 @@ export default defineTool({
   popular: true,
   goodToKnow: [
     { label: "Algorithms", text: "MD5, SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32. Hex is shown for all of them and Base64 for all except CRC-32." },
-    { label: "Input", text: "Hash text (read as UTF-8) or a file of any type up to 200 MB. A file is read into memory whole." },
+    { label: "Input", text: "Hash text (read as UTF-8) or a file of any type up to 500 MB. A file is read into memory whole." },
     { label: "HMAC", text: "HMAC with SHA-1, SHA-256, SHA-384 or SHA-512 is available for text only, not for files." },
     { label: "Compare", text: "Paste a known hash to compare. The match ignores case and whitespace and checks hex values only, not Base64." },
   ],

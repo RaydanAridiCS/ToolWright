@@ -1,5 +1,6 @@
 /** Hashing and checksums. SHA family and HMAC use Web Crypto; MD5 and CRC32 are implemented here. */
 
+import { crc32 as crc32Bytes } from "./crc32";
 import { bytesToBase64, utf8ToBytes } from "./encoding";
 
 export type ShaAlgorithm = "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
@@ -15,7 +16,8 @@ const asBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer as Arr
 
 export async function sha(algorithm: ShaAlgorithm, data: Uint8Array | string): Promise<Uint8Array> {
   const bytes = typeof data === "string" ? utf8ToBytes(data) : data;
-  return new Uint8Array(await crypto.subtle.digest(algorithm, asBuffer(bytes)));
+  // The browser copies the bytes itself, so a second copy here would only cost memory.
+  return new Uint8Array(await crypto.subtle.digest(algorithm, bytes as Uint8Array<ArrayBuffer>));
 }
 
 export async function hmac(algorithm: ShaAlgorithm, key: string, data: string): Promise<Uint8Array> {
@@ -23,89 +25,105 @@ export async function hmac(algorithm: ShaAlgorithm, key: string, data: string): 
   return new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, asBuffer(utf8ToBytes(data))));
 }
 
-const MD5_S = [
-  7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4,
-  11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
-];
-const MD5_K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
+const MD5_K = Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32));
+
+const rotate = (x: number, by: number) => (x << by) | (x >>> (32 - by));
+
+/** Works the blocks of 64 bytes from `start` up to `end` into `state`. */
+function md5Blocks(state: Int32Array, data: Uint8Array, start: number, end: number) {
+  const m = new Int32Array(16);
+  const k = MD5_K;
+  let a = state[0]!;
+  let b = state[1]!;
+  let c = state[2]!;
+  let d = state[3]!;
+  for (let at = start; at < end; at += 64) {
+    for (let i = 0, p = at; i < 16; i++, p += 4) m[i] = data[p]! | (data[p + 1]! << 8) | (data[p + 2]! << 16) | (data[p + 3]! << 24);
+    const [a0, b0, c0, d0] = [a, b, c, d];
+    for (let i = 0; i < 16; i += 4) {
+      a = (b + rotate((a + ((b & c) | (~b & d)) + m[i]! + k[i]!) | 0, 7)) | 0;
+      d = (a + rotate((d + ((a & b) | (~a & c)) + m[i + 1]! + k[i + 1]!) | 0, 12)) | 0;
+      c = (d + rotate((c + ((d & a) | (~d & b)) + m[i + 2]! + k[i + 2]!) | 0, 17)) | 0;
+      b = (c + rotate((b + ((c & d) | (~c & a)) + m[i + 3]! + k[i + 3]!) | 0, 22)) | 0;
+    }
+    for (let i = 16; i < 32; i += 4) {
+      a = (b + rotate((a + ((d & b) | (~d & c)) + m[(5 * i + 1) & 15]! + k[i]!) | 0, 5)) | 0;
+      d = (a + rotate((d + ((c & a) | (~c & b)) + m[(5 * i + 6) & 15]! + k[i + 1]!) | 0, 9)) | 0;
+      c = (d + rotate((c + ((b & d) | (~b & a)) + m[(5 * i + 11) & 15]! + k[i + 2]!) | 0, 14)) | 0;
+      b = (c + rotate((b + ((a & c) | (~a & d)) + m[(5 * i) & 15]! + k[i + 3]!) | 0, 20)) | 0;
+    }
+    for (let i = 32; i < 48; i += 4) {
+      a = (b + rotate((a + (b ^ c ^ d) + m[(3 * i + 5) & 15]! + k[i]!) | 0, 4)) | 0;
+      d = (a + rotate((d + (a ^ b ^ c) + m[(3 * i + 8) & 15]! + k[i + 1]!) | 0, 11)) | 0;
+      c = (d + rotate((c + (d ^ a ^ b) + m[(3 * i + 11) & 15]! + k[i + 2]!) | 0, 16)) | 0;
+      b = (c + rotate((b + (c ^ d ^ a) + m[(3 * i + 14) & 15]! + k[i + 3]!) | 0, 23)) | 0;
+    }
+    for (let i = 48; i < 64; i += 4) {
+      a = (b + rotate((a + (c ^ (b | ~d)) + m[(7 * i) & 15]! + k[i]!) | 0, 6)) | 0;
+      d = (a + rotate((d + (b ^ (a | ~c)) + m[(7 * i + 7) & 15]! + k[i + 1]!) | 0, 10)) | 0;
+      c = (d + rotate((c + (a ^ (d | ~b)) + m[(7 * i + 14) & 15]! + k[i + 2]!) | 0, 15)) | 0;
+      b = (c + rotate((b + (d ^ (c | ~a)) + m[(7 * i + 5) & 15]! + k[i + 3]!) | 0, 21)) | 0;
+    }
+    a = (a + a0) | 0;
+    b = (b + b0) | 0;
+    c = (c + c0) | 0;
+    d = (d + d0) | 0;
+  }
+  state.set([a, b, c, d]);
+}
+
+/** MD5 of data that comes in parts. MD5 is broken for security; use it only for checksums. */
+export function createMd5(): { update: (part: Uint8Array) => void; digest: () => Uint8Array } {
+  const state = Int32Array.of(0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476);
+  // What did not fill a block yet. The second block is for the padding.
+  const rest = new Uint8Array(128);
+  let kept = 0;
+  let length = 0;
+  return {
+    update(part) {
+      length += part.length;
+      let at = 0;
+      if (kept > 0) {
+        at = Math.min(64 - kept, part.length);
+        rest.set(part.subarray(0, at), kept);
+        kept += at;
+        if (kept < 64) return;
+        md5Blocks(state, rest, 0, 64);
+      }
+      const end = part.length - ((part.length - at) % 64);
+      md5Blocks(state, part, at, end);
+      rest.set(part.subarray(end));
+      kept = part.length - end;
+    },
+    digest() {
+      const padded = kept < 56 ? 64 : 128;
+      rest.fill(0, kept);
+      rest[kept] = 0x80;
+      const view = new DataView(rest.buffer);
+      view.setUint32(padded - 8, (length * 8) >>> 0, true);
+      view.setUint32(padded - 4, Math.floor((length * 8) / 2 ** 32), true);
+      md5Blocks(state, rest, 0, padded);
+      const out = new Uint8Array(16);
+      state.forEach((word, i) => new DataView(out.buffer).setInt32(i * 4, word, true));
+      return out;
+    },
+  };
+}
 
 /** MD5 digest as raw bytes. MD5 is broken for security; use it only for checksums. */
 export function md5Bytes(data: Uint8Array): Uint8Array {
-  const length = data.length;
-  const paddedLength = (((length + 8) >>> 6) + 1) << 6;
-  const padded = new Uint8Array(paddedLength);
-  padded.set(data);
-  padded[length] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(paddedLength - 8, (length * 8) >>> 0, true);
-  view.setUint32(paddedLength - 4, Math.floor((length * 8) / 2 ** 32), true);
-
-  let a0 = 0x67452301;
-  let b0 = 0xefcdab89;
-  let c0 = 0x98badcfe;
-  let d0 = 0x10325476;
-
-  for (let offset = 0; offset < paddedLength; offset += 64) {
-    const m = new Uint32Array(16);
-    for (let i = 0; i < 16; i++) m[i] = view.getUint32(offset + i * 4, true);
-    let a = a0;
-    let b = b0;
-    let c = c0;
-    let d = d0;
-    for (let i = 0; i < 64; i++) {
-      let f: number;
-      let g: number;
-      if (i < 16) {
-        f = (b & c) | (~b & d);
-        g = i;
-      } else if (i < 32) {
-        f = (d & b) | (~d & c);
-        g = (5 * i + 1) % 16;
-      } else if (i < 48) {
-        f = b ^ c ^ d;
-        g = (3 * i + 5) % 16;
-      } else {
-        f = c ^ (b | ~d);
-        g = (7 * i) % 16;
-      }
-      const sum = ((f >>> 0) + a + (MD5_K[i] as number) + (m[g] as number)) >>> 0;
-      a = d;
-      d = c;
-      c = b;
-      const s = MD5_S[i] as number;
-      b = (b + (((sum << s) | (sum >>> (32 - s))) >>> 0)) >>> 0;
-    }
-    a0 = (a0 + a) >>> 0;
-    b0 = (b0 + b) >>> 0;
-    c0 = (c0 + c) >>> 0;
-    d0 = (d0 + d) >>> 0;
-  }
-  const out = new Uint8Array(16);
-  const outView = new DataView(out.buffer);
-  [a0, b0, c0, d0].forEach((v, i) => outView.setUint32(i * 4, v, true));
-  return out;
+  const md5 = createMd5();
+  md5.update(data);
+  return md5.digest();
 }
 
 export function md5(data: Uint8Array | string): string {
   return toHex(md5Bytes(typeof data === "string" ? utf8ToBytes(data) : data));
 }
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-/** CRC-32 (IEEE) as an unsigned integer. */
-export function crc32(data: Uint8Array | string): number {
-  const bytes = typeof data === "string" ? utf8ToBytes(data) : data;
-  let crc = 0xffffffff;
-  for (const byte of bytes) crc = (CRC_TABLE[(crc ^ byte) & 0xff] as number) ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
+/** CRC-32 (IEEE) as an unsigned integer. For data in parts, give the result of the parts so far as `before`. */
+export function crc32(data: Uint8Array | string, before = 0): number {
+  return crc32Bytes(typeof data === "string" ? utf8ToBytes(data) : data, before);
 }
 
 /** Adler-32 checksum as an unsigned integer. */
@@ -126,17 +144,34 @@ export interface HashResult {
   base64: string;
 }
 
+/**
+ * Every supported digest of the same data. MD5 and CRC-32 take it in parts, so they can run while a file is read. The SHA
+ * family needs the whole data at the end, because Web Crypto cannot take it in parts.
+ */
+export function startHashes(): { update: (part: Uint8Array) => void; finish: (whole: Uint8Array, onDigest?: (done: number) => void) => Promise<HashResult[]> } {
+  const md5Sum = createMd5();
+  let crc = 0;
+  return {
+    update(part) {
+      md5Sum.update(part);
+      crc = crc32(part, crc);
+    },
+    async finish(whole, onDigest) {
+      const result = (algorithm: string, digest: Uint8Array): HashResult => ({ algorithm, hex: toHex(digest), base64: bytesToBase64(digest) });
+      const results = [result("MD5", md5Sum.digest())];
+      for (const algorithm of SHA_ALGORITHMS) {
+        results.push(result(algorithm, await sha(algorithm, whole)));
+        onDigest?.(results.length - 1);
+      }
+      return [...results, { algorithm: "CRC-32", hex: crc.toString(16).padStart(8, "0"), base64: "" }];
+    },
+  };
+}
+
 /** Compute every supported digest for the same input. */
 export async function hashAll(data: Uint8Array | string): Promise<HashResult[]> {
   const bytes = typeof data === "string" ? utf8ToBytes(data) : data;
-  const results: HashResult[] = [];
-  const md5Digest = md5Bytes(bytes);
-  results.push({ algorithm: "MD5", hex: toHex(md5Digest), base64: bytesToBase64(md5Digest) });
-  for (const algorithm of SHA_ALGORITHMS) {
-    const digest = await sha(algorithm, bytes);
-    results.push({ algorithm, hex: toHex(digest), base64: bytesToBase64(digest) });
-  }
-  const crc = crc32(bytes);
-  results.push({ algorithm: "CRC-32", hex: crc.toString(16).padStart(8, "0"), base64: "" });
-  return results;
+  const hashes = startHashes();
+  hashes.update(bytes);
+  return hashes.finish(bytes);
 }

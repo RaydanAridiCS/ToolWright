@@ -4,6 +4,21 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Improved: bigger pictures, GIFs, videos, sound files and archives
+
+- **Encrypt File** takes files of up to 1 GB (250 MB before), **Hash Generator** 500 MB (200 MB before), **Zip Files** and
+  **Unzip Files** 500 MB (250 MB before) and 10,000 files. They need less memory than before, and the page stays usable
+  while they work. A ZIP job that takes longer than 45 seconds is no longer stopped.
+- **Image Compressor, Converter and Resizer** take pictures of up to 200 MB and 100 megapixels (100 MB and 50 before) and
+  ask first above 50. The mode that aims at a file size stays at 50 megapixels.
+- **HEIC to JPG** and **Watermark Image** take 100 files at a time (50 before). **GIF Maker**, **Image to SVG** and **QR
+  Code Scanner** take pictures of up to 100 MB.
+- **GIF Editor** takes 200 MB and 1,000 frames, **Video to GIF** videos of up to 2 GB and 600 frames, and **Audio
+  Trimmer** 300 MB.
+- **A picture that is too large is refused before it is opened,** because its size is read from the start of the file. On
+  phones, a result that the browser left blank is now reported instead of saved.
+- Encrypted files and messages made before this change still open.
+
 ### Improved: PDFs of up to 500 MB, with less memory
 
 - **Merge, Split, Extract, Delete, Rotate and Alternate & Mix take PDFs of up to 500 MB** (300 MB before). Merge and

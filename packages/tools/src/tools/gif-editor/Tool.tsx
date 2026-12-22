@@ -5,8 +5,10 @@ import { Archive, Play } from "lucide-react";
 import { Alert, Button, DownloadButton, Field, FileDropzone, formatFileSize, Panel, ResultSlab, Select, Stat, StatGrid, Toggle, baseName, downloadBlob } from "@toolwright/ui";
 import { NumberField, num } from "../../shared/number-field";
 import { useObjectUrl } from "../../shared/svg-preview";
-import { GifAborted, GifSession, type EditSettings, type GifInfo } from "../../shared/gif-client";
-import { createZip } from "../../shared/zip";
+import { checkOpenMemory, isSmallDevice } from "@toolwright/core/file-limits";
+import { GIF_LIMITS } from "@toolwright/core/gif-limits";
+import { BigFileQuestion, deviceHint, useBigFileGate } from "../../shared/big-file";
+import { GifAborted, GifSession, type EditSettings, type GifInfo, type MadeGif } from "../../shared/gif-client";
 import { RunProgress } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
@@ -17,10 +19,11 @@ export default function Tool() {
   const session = useRef<GifSession | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<GifInfo | null>(null);
-  const [result, setResult] = useState<{ blob: Blob; info: GifInfo } | null>(null);
+  const [result, setResult] = useState<MadeGif | null>(null);
   const [busy, setBusy] = useState<"edit" | "split" | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
+  const gate = useBigFileGate();
   // Before the hand-off hook: its effect loads a GIF sent from another tool, and needs the session by then.
   useEffect(() => {
     const s = new GifSession();
@@ -76,8 +79,17 @@ export default function Tool() {
     setResult(null);
     setInfo(null);
     setFile(next);
+    gate.dismiss();
+    const device = deviceHint();
+    const askAbove = isSmallDevice(device) ? GIF_LIMITS.warnTotalPixels / 2 - 1 : GIF_LIMITS.warnTotalPixels;
+    // Not answering is fine: the next file, or leaving the page, ends the wait.
+    const confirm = (pixels: number) =>
+      new Promise<boolean>((resolve) => {
+        setFile(null);
+        gate.ask(checkOpenMemory(pixels * 4, GIF_LIMITS.warnTotalPixels * 4, device).warn!, () => (setFile(next), resolve(true)));
+      });
     try {
-      const loaded = await session.current!.load(next);
+      const loaded = await session.current!.load(next, askAbove, confirm);
       setInfo(loaded);
       setFrom("1");
       setTo(String(loaded.frames));
@@ -94,8 +106,7 @@ export default function Tool() {
     setError(null);
     setProgress({ done: 0, total: 0 });
     try {
-      const out = await session.current!.edit(settings, (done, total) => setProgress({ done, total }));
-      setResult({ blob: new Blob([out.bytes as BlobPart], { type: "image/gif" }), info: out.info });
+      setResult(await session.current!.edit(settings, (done, total) => setProgress({ done, total })));
     } catch (err) {
       if (!(err instanceof GifAborted)) setError(errorMessage(err, "The GIF could not be saved."));
     } finally {
@@ -106,22 +117,10 @@ export default function Tool() {
   const split = async () => {
     setBusy("split");
     setError(null);
+    setProgress({ done: 0, total: 0 });
     try {
-      const all = await session.current!.frames();
-      const canvas = document.createElement("canvas");
-      canvas.width = all.width;
-      canvas.height = all.height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("This browser cannot make PNG pictures.");
-      const entries = [];
-      const pad = String(all.frames.length).length;
-      for (let i = 0; i < all.frames.length; i++) {
-        ctx.putImageData(new ImageData(new Uint8ClampedArray(all.frames[i]!.pixels), all.width, all.height), 0, 0);
-        const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-        if (!png) throw new Error("A frame could not be turned into a PNG.");
-        entries.push({ name: `frame-${String(i + 1).padStart(pad, "0")}.png`, data: new Uint8Array(await png.arrayBuffer()) });
-      }
-      downloadBlob(createZip(entries), `${file ? baseName(file.name) : "gif"}-frames.zip`, "application/zip");
+      const zip = await session.current!.frames((done, total) => setProgress({ done, total }));
+      downloadBlob(zip, `${file ? baseName(file.name) : "gif"}-frames.zip`);
     } catch (err) {
       if (!(err instanceof GifAborted)) setError(errorMessage(err, "The frames could not be saved."));
     } finally {
@@ -139,7 +138,8 @@ export default function Tool() {
   return (
     <div className="flex flex-col gap-5">
       <ImageHandoffBanner state={handoff} onClear={() => (setFile(null), setInfo(null), setResult(null))} />
-      <FileDropzone accept="image/gif" label="Drop an animated GIF here, or click to browse" hint="It is edited in this tab and never uploaded." maxSizeMB={100} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
+      <FileDropzone accept="image/gif" label="Drop an animated GIF here, or click to browse" hint="It is edited in this tab and never uploaded." maxSizeMB={GIF_LIMITS.maxFileBytes / 1048576} onReject={setError} onFiles={([f]) => f && (handoff.dismiss(), void load(f))} />
+      <BigFileQuestion gate={gate} />
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {file && !info && !error ? <p className="text-sm text-muted-foreground">Reading the GIF…</p> : null}
@@ -235,7 +235,7 @@ export default function Tool() {
               </Button>
             ) : null}
           </div>
-          {busy === "edit" && progress.total > 0 ? <RunProgress label="Frame" done={progress.done} total={progress.total} /> : null}
+          {busy && progress.total > 0 ? <RunProgress label="Frame" done={progress.done} total={progress.total} /> : null}
 
           {result ? (
             <>

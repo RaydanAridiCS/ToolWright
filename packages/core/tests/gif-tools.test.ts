@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   boomerangFrames,
+  changePictures,
   changeSpeed,
   checkGifBudget,
   countColors,
@@ -11,17 +12,17 @@ import {
   effectiveDelay,
   encodeGif,
   fitRgba,
-  flipGif,
+  flipRgba,
   GIF_LIMITS,
-  heightForWidth,
   isGif,
-  resizeGif,
+  measureGif,
   resizeRgba,
   reverseFrames,
-  rotateGif,
+  rotateRgba,
   setDelay,
   totalDuration,
   trimFrames,
+  writeGif,
   type GifFrame,
   type GifImage,
 } from "../src/gif-tools";
@@ -184,7 +185,21 @@ describe("encodeGif and decodeGif together", () => {
   it("reports progress", () => {
     const seen: number[] = [];
     encodeGif(image, { onProgress: (done) => seen.push(done) });
-    expect(seen).toEqual([1, 2, 3]);
+    expect(seen).toEqual([0, 0, 0, 1, 2, 3]);
+  });
+
+  it("asks for each picture twice, writes in chunks, and says when a picture is not needed any more", () => {
+    const log: string[] = [];
+    const parts: Uint8Array[] = [];
+    const pictures = image.frames.map(({ rgba, delayMs }, i) => ({ delayMs, pixels: () => (log.push(`look ${i}`), rgba), done: () => void log.push(`done ${i}`) }));
+    writeGif({ width: image.width, height: image.height, loop: image.loop, pictures }, {}, (chunk) => (log.push("write"), parts.push(chunk.slice())));
+    expect(log).toEqual(["look 0", "look 1", "look 2", "look 0", "write", "done 0", "look 1", "write", "done 1", "look 2", "write", "done 2", "write"]);
+    expect(new Uint8Array(Buffer.concat(parts))).toEqual(encodeGif(image));
+  });
+
+  it("measures a GIF without reading its pictures", () => {
+    expect(measureGif(fixture("solid-3.gif"))).toEqual({ width: 40, height: 30, frames: 3 });
+    expect(() => measureGif(new Uint8Array([1, 2, 3]))).toThrow(/not a GIF/);
   });
 
   it("refuses an empty animation, and a size that is too big", () => {
@@ -224,7 +239,8 @@ describe("decodeGif: bad files", () => {
     expect(checkGifBudget(100, 100, 10)).toBeNull();
     expect(checkGifBudget(5000, 100, 1)).toMatch(/too large/);
     expect(checkGifBudget(100, 100, GIF_LIMITS.maxFrames + 1)).toMatch(/frames/);
-    expect(checkGifBudget(3000, 3000, 20)).toMatch(/million pixels/);
+    expect(checkGifBudget(3000, 3000, 13)).toBeNull();
+    expect(checkGifBudget(3000, 3000, 14)).toMatch(/126 million pixels, and the limit is 120 million/);
   });
 });
 
@@ -298,44 +314,66 @@ describe("resizing", () => {
 
   it("resizes a whole GIF and keeps the shape when only the width is given", () => {
     const gif = decodeGif(fixture("solid-3.gif"));
-    const small = resizeGif(gif, 20, heightForWidth(gif.width, gif.height, 20));
-    expect([small.width, small.height, small.frames.length]).toEqual([20, 15, 3]);
-    close(px(small.frames[1]!, 20, 10, 7), GREEN, 2);
-    expect(() => resizeGif(gif, 0, 10)).toThrow(/whole numbers/);
-    expect(() => resizeGif(gif, 5000, 10)).toThrow(/too large/);
+    const none = { rotate: 0, flip: "none", width: null } as const;
+    const small = changePictures(gif, { ...none, width: 20 });
+    expect([small.width, small.height, small.pictures.length]).toEqual([20, 15, 3]);
+    close(px({ rgba: small.pictures[1]!.pixels(), delayMs: 0 }, 20, 10, 7), GREEN, 2);
+    expect(() => changePictures(gif, { ...none, width: 0 })).toThrow(/whole numbers/);
+    expect(() => changePictures(gif, { ...none, width: 10.5 })).toThrow(/whole numbers/);
+    expect(() => writeGif(changePictures(gif, { ...none, width: 5000 }), {}, () => undefined)).toThrow(/too large/);
+    // Without a change, these are the pictures themselves and not copies.
+    expect(changePictures(gif, none).pictures[1]!.pixels()).toBe(gif.frames[1]!.rgba);
+    expect(changePictures(gif, { ...none, width: gif.width }).pictures[1]!.pixels()).toBe(gif.frames[1]!.rgba);
+  });
+
+  it("keeps changed pictures of a small GIF for the second look, and makes those of a big one again", () => {
+    const one = new Uint8ClampedArray(100 * 100 * 4);
+    const image = (frames: number): GifImage => ({ width: 100, height: 100, loop: 0, frames: Array.from({ length: frames }, () => ({ rgba: one, delayMs: 100 })) });
+    const wide = { rotate: 0, flip: "horizontal", width: 300 } as const;
+    const small = changePictures(image(2), wide).pictures[1]!;
+    expect(small.pixels()).toBe(small.pixels());
+    const big = changePictures(image(GIF_LIMITS.warnTotalPixels / (300 * 300) + 1), wide).pictures[1]!;
+    expect(big.pixels()).not.toBe(big.pixels());
+    expect(big.pixels()).toEqual(small.pixels());
   });
 });
 
 describe("rotating, flipping and fitting", () => {
   const w = 4;
   const h = 2;
-  const make = (): GifImage => {
+  const make = () => {
     const rgba = new Uint8ClampedArray(w * h * 4);
     for (let i = 0; i < w * h; i++) rgba.set([i * 10, 0, 0, 255], i * 4); // pixel number as red
-    return { width: w, height: h, frames: [{ rgba, delayMs: 100 }], loop: 0 };
+    return rgba;
   };
-  const reds = (g: GifImage) => Array.from({ length: g.width * g.height }, (_, i) => g.frames[0]!.rgba[i * 4]! / 10);
+  const reds = (rgba: Uint8ClampedArray) => Array.from({ length: rgba.length / 4 }, (_, i) => rgba[i * 4]! / 10);
 
   it("turns 90, 180 and 270 degrees clockwise", () => {
     // Row 0 is 0 1 2 3, row 1 is 4 5 6 7.
-    const r90 = rotateGif(make(), 90);
-    expect([r90.width, r90.height]).toEqual([2, 4]);
-    expect(reds(r90)).toEqual([4, 0, 5, 1, 6, 2, 7, 3]);
-    expect(reds(rotateGif(make(), 180))).toEqual([7, 6, 5, 4, 3, 2, 1, 0]);
-    const r270 = rotateGif(make(), 270);
-    expect([r270.width, r270.height]).toEqual([2, 4]);
-    expect(reds(r270)).toEqual([3, 7, 2, 6, 1, 5, 0, 4]);
+    expect(reds(rotateRgba(make(), w, h, 90))).toEqual([4, 0, 5, 1, 6, 2, 7, 3]);
+    expect(reds(rotateRgba(make(), w, h, 180))).toEqual([7, 6, 5, 4, 3, 2, 1, 0]);
+    expect(reds(rotateRgba(make(), w, h, 270))).toEqual([3, 7, 2, 6, 1, 5, 0, 4]);
+    expect(reds(rotateRgba(make(), w, h, 0))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("turns first, then mirrors, then resizes, and swaps the sides for a quarter turn", () => {
+    const image: GifImage = { width: w, height: h, frames: [{ rgba: make(), delayMs: 100 }], loop: 3 };
+    const turned = changePictures(image, { rotate: 90, flip: "horizontal", width: null });
+    expect([turned.width, turned.height, turned.loop]).toEqual([2, 4, 3]);
+    expect(reds(turned.pictures[0]!.pixels())).toEqual([0, 4, 1, 5, 2, 6, 3, 7]);
+    const resized = changePictures(image, { rotate: 270, flip: "none", width: 4 });
+    expect([resized.width, resized.height, resized.pictures[0]!.pixels().length]).toEqual([4, 8, 4 * 8 * 4]);
   });
 
   it("four quarter turns bring it back", () => {
-    let g = make();
-    for (let i = 0; i < 4; i++) g = rotateGif(g, 90);
+    let g: Uint8ClampedArray = make();
+    for (let i = 0; i < 4; i++) g = rotateRgba(g, i % 2 ? h : w, i % 2 ? w : h, 90);
     expect(reds(g)).toEqual(reds(make()));
   });
 
   it("flips both ways", () => {
-    expect(reds(flipGif(make(), "horizontal"))).toEqual([3, 2, 1, 0, 7, 6, 5, 4]);
-    expect(reds(flipGif(make(), "vertical"))).toEqual([4, 5, 6, 7, 0, 1, 2, 3]);
+    expect(reds(flipRgba(make(), w, h, "horizontal"))).toEqual([3, 2, 1, 0, 7, 6, 5, 4]);
+    expect(reds(flipRgba(make(), w, h, "vertical"))).toEqual([4, 5, 6, 7, 0, 1, 2, 3]);
   });
 
   it("fits a picture onto a canvas with bars of the background colour", () => {

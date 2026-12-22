@@ -13,6 +13,7 @@ import {
   Toggle,
   formatFileSize,
 } from "@toolwright/ui";
+import { checkBatchCount } from "@toolwright/core/file-limits";
 import {
   HEIC_LIMITS,
   buildHeicOutputName,
@@ -21,8 +22,9 @@ import {
 import { convertHeicFile, resetHeicWorker, type HeicDecoderEngine } from "../../shared/heic-decode";
 import { ContinueWithImage, type ContinueWithImageItem } from "../../shared/image-handoff-ui";
 import { useIncomingFileHandoff } from "../../shared/pdf-handoff";
-import { createZip } from "../../shared/zip";
+import { BigFileQuestion, deviceHint, useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
+import { useResultsZip } from "../../shared/use-results-zip";
 
 interface ConvertedItem {
   id: string;
@@ -30,7 +32,6 @@ interface ConvertedItem {
   outputName: string;
   status: "pending" | "working" | "done" | "error" | "cancelled";
   blob?: Blob;
-  bytes?: Uint8Array;
   previewUrl?: string;
   width?: number;
   height?: number;
@@ -74,9 +75,27 @@ export default function Tool() {
     };
   }, [revokeAllUrls]);
 
-  useIncomingFileHandoff((incoming) => {
-    setFiles(incoming.slice(0, HEIC_LIMITS.maxFiles));
-  });
+  const { ask, dismiss, question } = useBigFileGate();
+
+  /** Every way in goes through this: too many files are cut off, and many are asked about. */
+  const offerFiles = useCallback(
+    (combined: File[]) => {
+      setDropError(null);
+      setBatchWarning(
+        combined.length > HEIC_LIMITS.maxFiles
+          ? `Kept the first ${HEIC_LIMITS.maxFiles} files. Split larger sets into batches of ${HEIC_LIMITS.maxFiles} to stay within browser memory.`
+          : null,
+      );
+      dismiss();
+      const fitting = combined.slice(0, HEIC_LIMITS.maxFiles);
+      const { warn } = checkBatchCount(fitting.length, HEIC_LIMITS.warnFiles, deviceHint());
+      if (warn) ask(warn, () => setFiles(fitting));
+      else setFiles(fitting);
+    },
+    [ask, dismiss],
+  );
+
+  useIncomingFileHandoff(offerFiles);
 
   const runConversion = useCallback(
     async (
@@ -135,7 +154,6 @@ export default function Tool() {
                     ...item,
                     status: "done",
                     blob: result.blob,
-                    bytes: result.bytes,
                     previewUrl,
                     width: result.width,
                     height: result.height,
@@ -188,21 +206,6 @@ export default function Tool() {
     });
   }, [files, format, qualityPct, keepMetadata, runConversion]);
 
-  const handleFilesAdded = useCallback((incoming: File[]) => {
-    setBatchWarning(null);
-    setDropError(null);
-    setFiles((prev) => {
-      const combined = [...prev, ...incoming];
-      if (combined.length > HEIC_LIMITS.maxFiles) {
-        setBatchWarning(
-          `Kept the first ${HEIC_LIMITS.maxFiles} files. Split larger sets into batches of ${HEIC_LIMITS.maxFiles} to stay within browser memory.`,
-        );
-        return combined.slice(0, HEIC_LIMITS.maxFiles);
-      }
-      return combined;
-    });
-  }, []);
-
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
     setWorking(false);
@@ -210,12 +213,13 @@ export default function Tool() {
 
   const handleClear = useCallback(() => {
     abortRef.current?.abort();
+    dismiss();
     setBatchWarning(null);
     setDropError(null);
     setFiles([]);
     setItems([]);
     setWorking(false);
-  }, []);
+  }, [dismiss]);
 
   const handleRemoveOne = useCallback((sourceFile: File) => {
     setBatchWarning(null);
@@ -223,17 +227,15 @@ export default function Tool() {
   }, []);
 
   const completed = useMemo(
-    () => items.filter((item) => item.status === "done" && item.blob && item.bytes && item.mime),
+    () => items.filter((item) => item.status === "done" && item.blob && item.mime),
     [items],
   );
 
-  const zipBlob = useMemo(() => {
-    if (completed.length < 2) return null;
-    const zipBytes = createZip(
-      completed.map((item) => ({ name: item.outputName, data: item.bytes! })),
-    );
-    return new Blob([zipBytes as Uint8Array<ArrayBuffer>], { type: "application/zip" });
-  }, [completed]);
+  const zipSource = useMemo(
+    () => (working ? null : completed.map((item) => ({ name: item.outputName, blob: item.blob! }))),
+    [completed, working],
+  );
+  const { zip: zipBlob, problem: zipProblem } = useResultsZip(zipSource);
 
   const handoffItems = useMemo<ContinueWithImageItem[]>(
     () =>
@@ -241,7 +243,6 @@ export default function Tool() {
         name: item.outputName,
         mime: item.mime!,
         blob: item.blob!,
-        bytes: item.bytes!,
       })),
     [completed],
   );
@@ -326,8 +327,8 @@ export default function Tool() {
         <FileDropzone
           accept=".heic,.heif,.hif,image/heic,image/heif"
           multiple
-          maxSizeMB={100}
-          onFiles={handleFilesAdded}
+          maxSizeMB={HEIC_LIMITS.maxFileBytes / 1048576}
+          onFiles={(incoming) => offerFiles([...files, ...incoming])}
           onReject={setDropError}
           label="Drop HEIC or HEIF photos here, or click to pick"
           hint={`Up to ${HEIC_LIMITS.maxFiles} files per batch, 100 MB and 50 megapixels per photo. Runs locally in your browser.`}
@@ -335,6 +336,8 @@ export default function Tool() {
 
         {dropError && <Alert tone="error">{dropError}</Alert>}
         {batchWarning && <Alert tone="warning">{batchWarning}</Alert>}
+        <BigFileQuestion gate={{ question }} />
+        {zipProblem && <Alert tone="warning">{zipProblem}</Alert>}
       </Panel>
 
       {items.length > 0 && (

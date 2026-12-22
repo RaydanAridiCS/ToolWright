@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { adler32, crc32, hashAll, hmac, md5, md5Bytes, sha, toHex } from "../src/hash";
+import { adler32, crc32, createMd5, hashAll, hmac, md5, md5Bytes, sha, startHashes, toHex } from "../src/hash";
 
 describe("md5 (RFC 1321 test suite)", () => {
   it.each([
@@ -18,6 +19,16 @@ describe("md5 (RFC 1321 test suite)", () => {
     expect(md5("a".repeat(55))).toBe("ef1772b6dff9a122358552954ad0df65");
     expect(md5("a".repeat(56))).toBe("3b0c8ac703f828b04c6c197006d17218");
     expect(md5("a".repeat(64))).toBe("014842d480b571495a4a0363793f7367");
+  });
+  it("agrees with another implementation for every length up to three blocks, and in parts of any size", () => {
+    const data = Uint8Array.from({ length: 5000 }, (_, i) => (i * 197 + (i >> 3)) & 0xff);
+    const other = (bytes: Uint8Array) => createHash("md5").update(bytes).digest("hex");
+    for (let length = 0; length <= 192; length++) expect(toHex(md5Bytes(data.subarray(0, length))), String(length)).toBe(other(data.subarray(0, length)));
+    for (const step of [1, 7, 63, 64, 65, 128, 1000]) {
+      const parts = createMd5();
+      for (let at = 0; at < data.length; at += step) parts.update(data.subarray(at, at + step));
+      expect(toHex(parts.digest()), String(step)).toBe(other(data));
+    }
   });
   it("returns 16 bytes", () => {
     expect(md5Bytes(new Uint8Array(0))).toHaveLength(16);
@@ -50,8 +61,38 @@ describe("checksums", () => {
     expect(crc32("123456789")).toBe(0xcbf43926);
     expect(crc32("The quick brown fox jumps over the lazy dog")).toBe(0x414fa339);
   });
+  it("continues a CRC-32 from the parts before", () => {
+    expect(crc32("456789", crc32("123"))).toBe(0xcbf43926);
+    // Eight bytes at a time or one by one: every length, every start and every cut give the same.
+    const slow = (data: Uint8Array) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+      }
+      return ~crc >>> 0;
+    };
+    const data = Uint8Array.from({ length: 64 }, (_, i) => (i * i * 37 + 200) & 0xff);
+    for (let from = 0; from < 9; from++) {
+      for (let to = from; to <= data.length; to++) expect(crc32(data.subarray(from, to))).toBe(slow(data.subarray(from, to)));
+      expect(crc32(data.subarray(from), crc32(data.subarray(0, from)))).toBe(slow(data));
+    }
+    expect(crc32("", crc32("123456789"))).toBe(0xcbf43926);
+  });
   it("computes Adler-32", () => {
     expect(adler32("Wikipedia")).toBe(0x11e60398);
+  });
+});
+
+describe("startHashes", () => {
+  it("gives the same for parts as for the whole, and says when each digest is done", async () => {
+    const data = Uint8Array.from({ length: 1000 }, (_, i) => i & 0xff);
+    const hashes = startHashes();
+    hashes.update(data.subarray(0, 333));
+    hashes.update(data.subarray(333));
+    const done: number[] = [];
+    expect(await hashes.finish(data, (n) => done.push(n))).toEqual(await hashAll(data));
+    expect(done).toEqual([1, 2, 3, 4]);
   });
 });
 

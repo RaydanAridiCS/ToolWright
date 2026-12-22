@@ -15,7 +15,9 @@ const MAX_JPEG_APP1_TIFF_BYTES = 0xffff - 8; // 2-byte length + 6-byte "Exif\0\0
 
 export const HEIC_LIMITS = {
   maxFileBytes: 100 * MB,
-  maxFiles: 50,
+  maxFiles: 100,
+  /** Above this many files the visitor is asked first. */
+  warnFiles: 50,
   maxDimension: 16_384,
   maxPixels: 50_000_000,
   defaultQuality: 0.9,

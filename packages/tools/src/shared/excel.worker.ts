@@ -3,7 +3,7 @@
  * Reads one Excel workbook off the main thread and writes its sheets as CSV, TSV or JSON. The workbook stays in this
  * worker between requests; nothing leaves the browser tab.
  */
-import { exportSheet, previewSheet, sheetFileName, type SheetExportOptions, type SheetPreview } from "@toolwright/core/sheet-export";
+import { exportSheet, MAX_OUTPUT_MB, previewSheet, sheetFileName, type SheetExportOptions, type SheetPreview } from "@toolwright/core/sheet-export";
 import { XlsxBook, checkIsXlsx, type SheetFacts } from "@toolwright/core/xlsx-reader";
 import { buildZipArchive } from "@toolwright/core/zip-files";
 
@@ -81,7 +81,7 @@ async function run(request: ExcelRequest): Promise<ExcelBookInfo | ExcelSheetVie
     }
     entries.push({ name: sheetFileName(sheet.name, options.format), data });
   }
-  const zip = buildZipArchive(entries, { level: 6 });
+  const zip = buildZipArchive(entries, { level: 6, maxTotalInputBytes: MAX_OUTPUT_MB * 1024 * 1024 });
   return { blob: new Blob([zip.data as Uint8Array<ArrayBuffer>], { type: "application/zip" }), filename: sheetFileName(request.base, options.format).replace(/\.\w+$/, ".zip"), files: zip.entryCount };
 }
 

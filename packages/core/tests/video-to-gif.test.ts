@@ -104,11 +104,11 @@ describe("planVideoGif", () => {
   });
 
   it("lowers the frame rate before cutting the clip when there are too many frames", () => {
-    // 60 s at 10 per second is 600 frames; 300 frames fit if the rate drops to 5 per second.
-    const p = plan({ end: 60, fps: 10, width: 320 });
+    // 120 s at 10 per second is 1,200 frames; 600 frames fit if the rate drops to 5 per second.
+    const p = plan({ end: 120, fps: 10, width: 320 });
     expect(p.times.length).toBeLessThanOrEqual(VIDEO_GIF_LIMITS.maxFrames);
     expect(p.delayMs).toBe(200);
-    expect(p.clipSeconds).toBe(60);
+    expect(p.clipSeconds).toBe(120);
     expect(p.notes).toHaveLength(1);
     expect(p.notes[0]).toMatch(/lowered from 10 to 5 per second/);
   });
@@ -117,9 +117,9 @@ describe("planVideoGif", () => {
     const p = plan({ end: 300, fps: 10, width: 320 });
     expect(p.times).toHaveLength(VIDEO_GIF_LIMITS.maxFrames);
     expect(p.delayMs).toBe(200);
-    expect(p.clipSeconds).toBe(60);
+    expect(p.clipSeconds).toBe(120);
     expect(p.notes[0]).toMatch(/end was cut/);
-    expect(p.notes[0]).toMatch(/first 60 s of the 300 s/);
+    expect(p.notes[0]).toMatch(/first 120 s of the 300 s/);
   });
 
   it("holds the pixel budget over all frames, not only the frame count", () => {
@@ -143,7 +143,7 @@ describe("planVideoGif", () => {
   });
 
   it("scales a very tall picture down so that one frame fits", () => {
-    const p = plan({ width: 1280, sourceWidth: 1280, sourceHeight: 40_000, end: 1, fps: 1 });
+    const p = plan({ width: 1280, sourceWidth: 1280, sourceHeight: 80_000, end: 1, fps: 1 });
     expect(p.width * p.height).toBeLessThanOrEqual(VIDEO_GIF_LIMITS.maxTotalPixels);
     expect(p.notes.join(" ")).toMatch(/scaled down/);
   });
@@ -187,7 +187,8 @@ describe("estimateGifBytes", () => {
 describe("checks", () => {
   it("refuses an empty or oversized file with a reason", () => {
     expect(checkVideoFile(0)).toMatch(/empty/);
-    expect(checkVideoFile(600 * 1024 * 1024, "clip.mp4")).toBe("clip.mp4 is 600 MB. The limit is 500 MB.");
+    expect(checkVideoFile(2100 * 1024 * 1024, "clip.mp4")).toBe("clip.mp4 is 2100 MB. The limit is 2 GB.");
+    expect(checkVideoFile(2 * 1024 ** 3)).toBeNull();
     expect(checkVideoFile(10 * 1024 * 1024)).toBeNull();
   });
   it("refuses a file without a picture or without a length", () => {

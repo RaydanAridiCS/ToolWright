@@ -26,7 +26,7 @@ export default defineTool({
   icon: Image,
   popular: true,
   goodToKnow: [
-    { label: "Input", text: "Accepts .heic, .heif and .hif files, up to 100 MB each, 50 files per batch, 16,384 pixels on a side and 50 million pixels." },
+    { label: "Input", text: "Accepts .heic, .heif and .hif files, up to 100 MB each, 100 files per batch, 16,384 pixels on a side and 50 million pixels." },
     { label: "Decoding", text: "Tries your browser's own HEIC decoder first and falls back to a built-in one only if that fails. The fallback gives up after 60 seconds without progress." },
     { label: "Quality", text: "JPG quality runs from 10 to 100 (default 90). PNG is lossless. JPG is painted on white, so transparency is flattened." },
     { label: "Metadata", text: "Metadata is removed by default. Keep EXIF copies it across with the orientation set upright, and leaves it out with a note if a JPG's EXIF block is over 65,527 bytes." },
@@ -39,7 +39,7 @@ export default defineTool({
     "Convert to PNG when you need a lossless copy.",
   ],
   howTo: [
-    "Drop one or more .heic or .heif photos onto the dropzone (up to 50 files per batch).",
+    "Drop one or more .heic or .heif photos onto the dropzone (up to 100 files per batch).",
     "Choose JPG or PNG, adjust JPG quality if needed, and keep metadata stripped or turn on Keep EXIF metadata.",
     "Download each converted image, save all of them together as a ZIP, or send them straight to another image tool.",
   ],
@@ -62,7 +62,7 @@ export default defineTool({
     {
       question: "How many HEIC files can I convert at once?",
       answer:
-        "Up to 50 files per batch, up to 100 MB and 50 megapixels per photo. Very large photos or large batches depend on your device's available memory; you can cancel a running batch at any time.",
+        "Up to 100 files per batch, up to 100 MB and 50 megapixels per photo. Very large photos or large batches depend on your device's available memory; you can cancel a running batch at any time.",
     },
     {
       question: "Should I pick JPG or PNG?",

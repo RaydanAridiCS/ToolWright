@@ -1,3 +1,5 @@
+import type { ReadRange } from "@toolwright/core/zip-files";
+
 /** Read into again and again, because new memory for every part of a big file adds up to a second copy of it. */
 const READ_BYTES = 4 * 1024 * 1024;
 
@@ -21,6 +23,32 @@ export async function readInto<T extends Uint8Array<ArrayBuffer>>(file: Blob, by
     at += part.length;
     onRead?.(at);
   }
+}
+
+/** Reads a file from start to end. `take` gets part after part, and the memory of a part is used again for the next one. */
+export async function readParts(file: Blob, take: (part: Uint8Array, done: number) => void): Promise<void> {
+  const { next } = openReader(file.stream());
+  let done = 0;
+  for (let part = await next(); part; part = await next()) {
+    done += part.length;
+    take(part, done);
+  }
+}
+
+/**
+ * Reads the ranges that are asked for, and some more each time, because thousands of tiny reads that follow each other are
+ * slow. The next call may drop the memory of a range.
+ */
+export function readRanges(file: Blob): ReadRange {
+  let block = new Uint8Array(0);
+  let from = 0;
+  return async (start, end) => {
+    if (start < from || end > from + block.length) {
+      block = new Uint8Array(await file.slice(start, Math.max(end, start + READ_BYTES)).arrayBuffer());
+      from = start;
+    }
+    return block.subarray(start - from, end - from);
+  };
 }
 
 function openReader(stream: ReadableStream<Uint8Array<ArrayBuffer>>): { next: () => Promise<Uint8Array | null>; cancel: () => Promise<void> } {

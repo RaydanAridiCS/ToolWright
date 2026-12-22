@@ -4,6 +4,8 @@
  */
 
 import { inspectZip, ZIP_LIMITS, type ZipArchiveIndex } from "./zip-files";
+import { ENCRYPT_LIMITS } from "./encrypt-file";
+import { GIF_LIMITS } from "./gif-limits";
 import { QR_SCAN_LIMITS } from "./qr-code-scanner";
 
 const MB = 1024 * 1024;
@@ -29,6 +31,8 @@ export const PDF_PAGE_SIZES = {
 
 /** For Merge and Alternate & Mix, which need all of their files in memory together. */
 export const PDF_PAGES_TOTAL_BYTES = 1000 * MB;
+
+export const HASH_MAX_BYTES = 500 * MB;
 
 export const FILE_LIMITS = {
   pdf: {
@@ -73,10 +77,18 @@ export const FILE_LIMITS = {
     maxPixels: 50_000_000,
     maxDimension: 16_384,
   },
+  /** Compress, Convert and Resize, which open one picture at a time. */
+  bigImage: {
+    maxBytes: 200 * MB,
+    maxPixels: 100_000_000,
+    /** Above this many pixels the visitor is asked first. */
+    warnPixels: 50_000_000,
+    maxDimension: 16_384,
+  },
   gif: {
-    maxBytes: 100 * MB,
-    maxFrames: 1_000,
-    maxPixels: 16_000_000,
+    maxBytes: GIF_LIMITS.maxFileBytes,
+    maxFrames: GIF_LIMITS.maxFrames,
+    maxPixels: GIF_LIMITS.maxTotalPixels,
   },
   qr: {
     maxBytes: QR_SCAN_LIMITS.maxImageBytes,
@@ -91,7 +103,7 @@ export const FILE_LIMITS = {
   },
 } as const;
 
-export type FileKind = "pdf" | "pdfPages" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
+export type FileKind = "pdf" | "pdfPages" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "bigImage" | "gif" | "qr" | "ocr";
 
 export interface LimitCheck {
   /** Set when the file must not be processed. */
@@ -118,12 +130,23 @@ export function formatMegabytes(bytes: number): string {
 }
 
 /** `pdfTogether` is for the page tools that open several files at once. */
-export type OpenKind = "pdf" | "pdfPages" | "pdfTogether";
+export type OpenKind = "pdf" | "pdfPages" | "pdfTogether" | "zip" | "encrypt" | "hash";
 
-const OPEN_SIZES: Record<OpenKind, { warnBytes: number; smallDeviceWarnBytes: number; maxBytes: number; maxTotalBytes?: number }> = {
+interface OpenSizes {
+  warnBytes: number;
+  smallDeviceWarnBytes: number;
+  maxBytes: number;
+  maxTotalBytes?: number;
+}
+
+const OPEN_SIZES: Record<OpenKind, OpenSizes> = {
   pdf: PDF_SIZES,
   pdfPages: PDF_PAGE_SIZES,
   pdfTogether: { ...PDF_PAGE_SIZES, maxTotalBytes: PDF_PAGES_TOTAL_BYTES },
+  // The files for a new ZIP, and the ZIP to unpack. Zip Files shows by itself when all files together are too much.
+  zip: { warnBytes: 200 * MB, smallDeviceWarnBytes: 100 * MB, maxBytes: ZIP_LIMITS.maxArchiveBytes },
+  encrypt: { warnBytes: 250 * MB, smallDeviceWarnBytes: 125 * MB, maxBytes: ENCRYPT_LIMITS.maxEncryptedBytes },
+  hash: { warnBytes: 200 * MB, smallDeviceWarnBytes: 100 * MB, maxBytes: HASH_MAX_BYTES },
 };
 
 /**
@@ -134,7 +157,8 @@ export function checkOpenSize(kind: OpenKind, sizes: readonly number[], device: 
   const limits = OPEN_SIZES[kind];
   const largest = Math.max(0, ...sizes);
   if (largest > limits.maxBytes) {
-    return { refuse: `This file is ${formatMegabytes(largest)}. A PDF can be up to ${formatMegabytes(limits.maxBytes)} here. Split it or make it smaller with a program on your computer first.` };
+    const [what, advice] = kind.startsWith("pdf") ? ["A PDF", " Split it or make it smaller with a program on your computer first."] : ["A file", ""];
+    return { refuse: `This file is ${formatMegabytes(largest)}. ${what} can be up to ${formatMegabytes(limits.maxBytes)} here.${advice}` };
   }
   const total = sizes.reduce((sum, size) => sum + size, openBytes);
   if (limits.maxTotalBytes !== undefined && total > limits.maxTotalBytes) {
@@ -144,6 +168,29 @@ export function checkOpenSize(kind: OpenKind, sizes: readonly number[], device: 
   if (!big) return {};
   const what = sizes.length === 1 && openBytes === 0 ? `This is a big file (${formatMegabytes(total)}).` : `Together these files are big (${formatMegabytes(total)}).`;
   return { warn: `${what} Your device may slow down, or this tab may crash. Save your other work first.` };
+}
+
+/**
+ * For content that takes far more memory opened than its file size tells: sound, pictures and animations. `bytes` is what it
+ * takes opened, and `warnBytes` is above what the visitor is asked, half of it on a small device.
+ */
+export function checkOpenMemory(bytes: number, warnBytes: number, device: DeviceHint = {}, what = "Opened, this file"): LimitCheck {
+  const big = isSmallDevice(device) ? bytes >= warnBytes / 2 : bytes > warnBytes;
+  return big ? { warn: `${what} takes about ${Math.round(bytes / MB)} MB of memory. Your device may slow down, or this tab may crash. Save your other work first.` } : {};
+}
+
+/** For batches that keep every result until the visitor clears it. `warnCount` is half as much on a small device. */
+export function checkBatchCount(count: number, warnCount: number, device: DeviceHint = {}): LimitCheck {
+  const big = isSmallDevice(device) ? count >= warnCount / 2 : count > warnCount;
+  return big ? { warn: `These are ${count} pictures, and every result stays in memory until you clear it. Your device may slow down, or this tab may crash. Save your other work first.` } : {};
+}
+
+/** More than this, iPhones cannot draw (the ceiling of a canvas in iOS Safari is about 16.7 million pixels). */
+export const PHONE_CANVAS_PIXELS = 16_000_000;
+
+/** A note for phones and tablets. The page finds out for sure only when it draws the result. */
+export function checkPhoneCanvas(pixels: number, { coarsePointer }: DeviceHint): LimitCheck {
+  return coarsePointer && pixels > PHONE_CANVAS_PIXELS ? { warn: `This picture has ${Math.round(pixels / 1e6)} million pixels. Some phones cannot save pictures this large.` } : {};
 }
 
 export class FileLimitError extends Error {

@@ -17,6 +17,7 @@ import {
   downloadBlob,
   formatFileSize,
 } from "@toolwright/ui";
+import { checkBatchCount, checkPhoneCanvas } from "@toolwright/core/file-limits";
 import {
   WATERMARK_ANCHORS,
   WATERMARK_FONTS,
@@ -39,27 +40,32 @@ import {
   type WatermarkSettings,
   type WatermarkSourceKind,
 } from "@toolwright/core/watermark-image";
-import { loadImage, outputName, type LoadedImage } from "../../shared/image";
+import { loadImage, openImages, outputName, type LoadedImage } from "../../shared/image";
 import { drawWatermarkedCanvas, renderWatermarkedFullRes } from "../../shared/watermark-render";
-import { createZip } from "../../shared/zip";
+import { zipResults } from "../../shared/zip";
+import { BigFileQuestion, deviceHint, useBigFileGate } from "../../shared/big-file";
 import { ContinueWithImage, ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
 
 interface SourceItem {
   id: string;
   file: File;
-  bytes: Uint8Array;
-  loaded: LoadedImage;
+  width: number;
+  height: number;
+}
+
+/** The image on screen, in the size of the preview. The full one is closed as soon as this is made. */
+interface Preview {
+  id: string;
+  image: LoadedImage;
 }
 
 interface ExportItem {
   id: string;
   name: string;
   originalBytes: number;
-  outputBytes: number;
   width: number;
   height: number;
   blob: Blob;
-  bytes: Uint8Array;
   url: string;
   metadataNote: string;
 }
@@ -75,9 +81,22 @@ const SWATCHES = [
 
 const MAX_PREVIEW_SIDE = 960;
 
+function makePreview(loaded: LoadedImage): LoadedImage {
+  const scale = Math.min(1, MAX_PREVIEW_SIDE / Math.max(loaded.width, loaded.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(loaded.width * scale));
+  canvas.height = Math.max(1, Math.round(loaded.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Your browser does not support canvas, which this tool needs.");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(loaded.source, 0, 0, canvas.width, canvas.height);
+  return { source: canvas, width: canvas.width, height: canvas.height, dispose: () => void (canvas.width = canvas.height = 0) };
+}
+
 export default function Tool() {
   const [items, setItems] = useState<SourceItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
   const [mode, setMode] = useState<WatermarkMode>("watermark");
   const [textBoxes, setTextBoxes] = useState<TextBox[]>(() => [createDefaultTextBox("box-1", "Sample text")]);
   const [selectedBoxId, setSelectedBoxId] = useState<string>("box-1");
@@ -89,6 +108,8 @@ export default function Tool() {
   const [keepMetadata, setKeepMetadata] = useState<boolean>(false);
 
   const [busy, setBusy] = useState<boolean>(false);
+  const [doneCount, setDoneCount] = useState<number>(0);
+  const [phoneNote, setPhoneNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exports, setExports] = useState<ExportItem[]>([]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -96,16 +117,12 @@ export default function Tool() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const nextIdRef = useRef<number>(2);
-  const itemsRef = useRef<SourceItem[]>([]);
   const logoRef = useRef<{ name: string; loaded: LoadedImage } | null>(null);
   const exportsRef = useRef<ExportItem[]>([]);
+  const gate = useBigFileGate();
   const handoff = useImageHandoff((incoming) => {
-    void handleAddFiles(incoming);
+    offerFiles(incoming);
   });
-
-  useEffect(() => {
-    itemsRef.current = items;
-  }, [items]);
 
   useEffect(() => {
     logoRef.current = logo;
@@ -117,7 +134,6 @@ export default function Tool() {
 
   useEffect(() => {
     return () => {
-      for (const item of itemsRef.current) item.loaded.dispose();
       logoRef.current?.loaded.dispose();
       for (const exp of exportsRef.current) URL.revokeObjectURL(exp.url);
     };
@@ -140,43 +156,63 @@ export default function Tool() {
     [textBoxes, selectedBoxId],
   );
 
+  // Open the image that is to be shown, unless its preview is there already.
+  useEffect(() => {
+    if (!activeItem || preview?.id === activeItem.id) return;
+    let cancelled = false;
+    loadImage(activeItem.file)
+      .then((loaded) => {
+        try {
+          if (!cancelled) setPreview({ id: activeItem.id, image: makePreview(loaded) });
+        } finally {
+          loaded.dispose();
+        }
+      })
+      .catch((err) => !cancelled && setError(err instanceof Error ? err.message : "Could not open image."));
+    return () => {
+      cancelled = true;
+    };
+  }, [activeItem, preview]);
+
+  useEffect(() => () => preview?.image.dispose(), [preview]);
+
   // Redraw preview canvas whenever active image or overlay settings change.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !activeItem) return;
-    const { width, height } = activeItem.loaded;
-    const scale = Math.min(1, MAX_PREVIEW_SIDE / Math.max(width, height));
+    if (!canvas || !preview || preview.id !== activeItem?.id) return;
+    const { image } = preview;
     try {
-      drawWatermarkedCanvas(
-        canvas,
-        activeItem.loaded,
-        Math.max(1, Math.round(width * scale)),
-        Math.max(1, Math.round(height * scale)),
-        { mode, textBoxes, watermark, logo: logo?.loaded ?? null },
-      );
+      drawWatermarkedCanvas(canvas, image, image.width, image.height, { mode, textBoxes, watermark, logo: logo?.loaded ?? null });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not draw preview.");
     }
-  }, [activeItem, mode, textBoxes, watermark, logo]);
+  }, [activeItem, preview, mode, textBoxes, watermark, logo]);
+
+  /** Every way in goes through this: many images are asked about. */
+  const offerFiles = (files: File[]) => {
+    gate.dismiss();
+    const { warn } = checkBatchCount(items.length + files.length, WATERMARK_LIMITS.warnBatchFiles, deviceHint());
+    if (warn && items.length + files.length <= WATERMARK_LIMITS.maxBatchFiles) gate.ask(warn, () => void handleAddFiles(files));
+    else void handleAddFiles(files);
+  };
 
   const handleAddFiles = async (files: File[]) => {
     setError(null);
     clearExports();
     try {
       validateBatchCount(items.length + files.length);
+      for (const file of files) validateImageSizeBytes(file.size, file.name);
       const added: SourceItem[] = [];
-      for (const file of files) {
-        validateImageSizeBytes(file.size, file.name);
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const loaded = await loadImage(file);
-        try {
-          validateImageDimensions(loaded.width, loaded.height);
-        } catch (err) {
-          loaded.dispose();
-          throw err;
-        }
-        added.push({ id: `img-${nextIdRef.current++}`, file, bytes, loaded });
+      // Each is opened only to see that it can be read and how large it is.
+      for await (const loaded of openImages(files)) {
+        const { width, height } = loaded;
+        validateImageDimensions(width, height);
+        const id = `img-${nextIdRef.current++}`;
+        if (items.length === 0 && added.length === 0) setPreview({ id, image: makePreview(loaded) });
+        added.push({ id, file: files[added.length]!, width, height });
       }
+      const { warn } = checkPhoneCanvas(Math.max(...added.map(({ width, height }) => width * height)), deviceHint());
+      if (warn) setPhoneNote(warn);
       setItems((prev) => [...prev, ...added]);
       if (!activeId && added[0]) setActiveId(added[0].id);
     } catch (err) {
@@ -187,8 +223,6 @@ export default function Tool() {
   const handleRemoveItem = (id: string) => {
     clearExports();
     setItems((prev) => {
-      const target = prev.find((x) => x.id === id);
-      target?.loaded.dispose();
       const next = prev.filter((x) => x.id !== id);
       if (activeId === id) setActiveId(next[0]?.id ?? null);
       return next;
@@ -197,10 +231,12 @@ export default function Tool() {
 
   const handleClearAll = () => {
     handoff.dismiss();
+    gate.dismiss();
     clearExports();
-    for (const item of items) item.loaded.dispose();
     setItems([]);
     setActiveId(null);
+    setPreview(null);
+    setPhoneNote(null);
     setError(null);
   };
 
@@ -289,14 +325,15 @@ export default function Tool() {
     }
     setError(null);
     setBusy(true);
+    setDoneCount(0);
     clearExports();
+    const results: ExportItem[] = [];
     try {
-      const results: ExportItem[] = [];
-      for (const item of items) {
+      for await (const loaded of openImages(items.map(({ file }) => file))) {
+        const item = items[results.length]!;
         const rendered = await renderWatermarkedFullRes(
-          item.loaded,
-          item.bytes,
-          item.file.type,
+          loaded,
+          item.file,
           { mode, textBoxes, watermark, logo: logo?.loaded ?? null },
           formatChoice,
           quality / 100,
@@ -307,31 +344,34 @@ export default function Tool() {
           id: item.id,
           name: outputName(item.file.name, rendered.mime, mode === "watermark" ? "-watermarked" : "-text"),
           originalBytes: item.file.size,
-          outputBytes: rendered.bytes.length,
           width: rendered.width,
           height: rendered.height,
           blob: rendered.blob,
-          bytes: rendered.bytes,
           url,
           metadataNote: rendered.metadataNote,
         });
+        setDoneCount(results.length);
       }
       setExports(results);
     } catch (err) {
+      for (const { url } of results) URL.revokeObjectURL(url);
       setError(err instanceof Error ? err.message : "Could not export images.");
     } finally {
       setBusy(false);
     }
   };
 
-  const handleDownloadZip = () => {
+  const handleDownloadZip = async () => {
     if (exports.length === 0) return;
-    const zipBytes = createZip(exports.map((e) => ({ name: e.name, data: e.bytes })));
-    downloadBlob(new Blob([zipBytes as BlobPart], { type: "application/zip" }), "watermarked-images.zip");
+    try {
+      downloadBlob(await zipResults(exports), "watermarked-images.zip");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not make the ZIP.");
+    }
   };
 
   const totalOriginal = useMemo(() => exports.reduce((sum, e) => sum + e.originalBytes, 0), [exports]);
-  const totalOutput = useMemo(() => exports.reduce((sum, e) => sum + e.outputBytes, 0), [exports]);
+  const totalOutput = useMemo(() => exports.reduce((sum, e) => sum + e.blob.size, 0), [exports]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -361,13 +401,15 @@ export default function Tool() {
         multiple
         onFiles={(files) => {
           handoff.dismiss();
-          void handleAddFiles(files);
+          offerFiles(files);
         }}
         label={items.length > 0 ? "Add more images to this batch" : "Drop JPG, PNG or WebP images here"}
         hint={`Up to ${WATERMARK_LIMITS.maxBatchFiles} images, ${Math.round(WATERMARK_LIMITS.maxFileBytes / (1024 * 1024))} MB each. Processed locally at full resolution.`}
       />
 
+      <BigFileQuestion gate={gate} />
       {error ? <Alert tone="error">{error}</Alert> : null}
+      {phoneNote && items.length > 0 ? <Alert tone="warning">{phoneNote}</Alert> : null}
 
       {activeItem ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -389,7 +431,7 @@ export default function Tool() {
                           : "border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
-                      {item.file.name} ({item.loaded.width}×{item.loaded.height})
+                      {item.file.name} ({item.width}×{item.height})
                     </button>
                     <button
                       type="button"
@@ -452,7 +494,7 @@ export default function Tool() {
                   : null}
               </div>
               <p className="mt-2 font-mono text-xs text-muted-foreground">
-                {activeItem.file.name} · {activeItem.loaded.width} × {activeItem.loaded.height} px · {formatFileSize(activeItem.file.size)}
+                {activeItem.file.name} · {activeItem.width} × {activeItem.height} px · {formatFileSize(activeItem.file.size)}
                 {mode === "text" ? " · Drag a numbered handle or focus it and press arrow keys (Shift for larger steps)." : ""}
               </p>
             </div>
@@ -954,7 +996,9 @@ export default function Tool() {
 
             <Button onClick={handleApplyAndExport} disabled={busy}>
               {busy
-                ? "Rendering full resolution…"
+                ? items.length > 1
+                  ? `Rendering ${Math.min(doneCount + 1, items.length)} of ${items.length}…`
+                  : "Rendering full resolution…"
                 : items.length > 1
                   ? `Apply to all ${items.length} images`
                   : "Render full-resolution image"}
@@ -981,7 +1025,7 @@ export default function Tool() {
                 label={`Download ${exports[0]!.name}`}
               />
             ) : (
-              <Button onClick={handleDownloadZip}>Download all as ZIP ({exports.length})</Button>
+              <Button onClick={() => void handleDownloadZip()}>Download all as ZIP ({exports.length})</Button>
             )}
           </div>
 
@@ -996,7 +1040,7 @@ export default function Tool() {
 
           <p className="text-xs text-muted-foreground">{exports[0]!.metadataNote}</p>
           <ContinueWithImage
-            items={exports.map((e) => ({ name: e.name, bytes: e.bytes, mime: e.blob.type }))}
+            items={exports.map((e) => ({ name: e.name, blob: e.blob, mime: e.blob.type }))}
           />
 
           {exports.length > 1 ? (
@@ -1006,7 +1050,7 @@ export default function Tool() {
                   <div>
                     <span className="font-mono text-xs">{exp.name}</span>
                     <span className="ml-2 text-xs text-muted-foreground">
-                      {exp.width}×{exp.height} · {formatFileSize(exp.originalBytes)} → {formatFileSize(exp.outputBytes)}
+                      {exp.width}×{exp.height} · {formatFileSize(exp.originalBytes)} → {formatFileSize(exp.blob.size)}
                     </span>
                   </div>
                   <DownloadButton data={exp.blob} filename={exp.name} mime={exp.blob.type} label="Download" />
