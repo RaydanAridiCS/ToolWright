@@ -36,5 +36,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "json-merge", text: "Two edited copies of one file? Merge them with a three-way merge." },
-  related: ["compare-csv", "json-merge", "json-formatter", "text-diff", "json-to-typescript", "json-yaml-converter", "jsonpath-tester"],
+  related: ["compare-csv", "json-merge", "json-formatter", "text-diff", "json-to-typescript", "json-yaml-converter", "jsonpath-tester", "compare-env-files"],
 });

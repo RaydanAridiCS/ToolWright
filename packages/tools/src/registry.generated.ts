@@ -16,6 +16,7 @@ import meta_clean_text_for_ai from "./tools/clean-text-for-ai/meta";
 import meta_color_converter from "./tools/color-converter/meta";
 import meta_combine_images from "./tools/combine-images/meta";
 import meta_compare_csv from "./tools/compare-csv/meta";
+import meta_compare_env_files from "./tools/compare-env-files/meta";
 import meta_compare_pdf from "./tools/compare-pdf/meta";
 import meta_compound_interest_calculator from "./tools/compound-interest-calculator/meta";
 import meta_compress_pdf from "./tools/compress-pdf/meta";
@@ -203,6 +204,7 @@ export const tools: readonly ToolMeta[] = [
   meta_color_converter,
   meta_combine_images,
   meta_compare_csv,
+  meta_compare_env_files,
   meta_compare_pdf,
   meta_compound_interest_calculator,
   meta_compress_pdf,

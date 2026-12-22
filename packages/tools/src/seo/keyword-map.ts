@@ -80,6 +80,10 @@ const REAL = new Set(REAL_SEARCHES);
 export const isRealSearch = (phrase: string): boolean => REAL.has(phrase);
 
 export const KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "compare-env-files": { primary: "compare env files", intent: "do", volume: "low", difficulty: "low", serp: "dev",
+    secondary: ["env file diff", "dotenv compare", "env example generator", "missing environment variables", "env to json", "env to docker compose"],
+    modifiers: ["online", "free", "no upload"],
+    edge: "Compares by name with every value hidden, and makes a .env.example without the values." },
   "har-viewer": { primary: "har viewer", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
     secondary: ["har file viewer", "open har file", "har analyzer", "har cleaner", "sanitize har file", "remove cookies from har", "har file reader"],
     modifiers: ["online", "free", "no upload"],

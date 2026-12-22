@@ -4,6 +4,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Compare .env Files
+
+- **New tool: `/tools/compare-env-files`.** Compares two to six files by name and shows what is missing, empty, different
+  or the same, with every value hidden until you ask. It points out repeated names, spaces around the equals sign,
+  missing quotes and placeholders, makes a `.env.example` without values, and converts a file to JSON or Docker Compose.
+
 ### Added: HAR Viewer and Cleaner
 
 - **New tool: `/tools/har-viewer`.** Lists the requests of a HAR file with their headers, bodies and timing, filters and

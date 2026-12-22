@@ -71,5 +71,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "hidden-character-finder", text: "Check the text for hidden characters and hidden messages too." },
-  related: ["hidden-character-finder", "redact-pdf", "encrypt-file", "clean-text-for-ai", "sanitize-pdf", "find-and-replace", "har-viewer"],
+  related: ["hidden-character-finder", "redact-pdf", "encrypt-file", "clean-text-for-ai", "sanitize-pdf", "find-and-replace", "har-viewer", "compare-env-files"],
 });

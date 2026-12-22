@@ -40,5 +40,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "json-yaml-converter", text: "Need it as JSON? Convert between YAML and JSON." },
-  related: ["json-yaml-converter", "json-formatter", "dockerfile-linter", "toml-validator", "json-schema-validator", "json-schema-generator", "csv-delimiter-converter", "xml-formatter"],
+  related: ["json-yaml-converter", "json-formatter", "dockerfile-linter", "toml-validator", "json-schema-validator", "json-schema-generator", "csv-delimiter-converter", "xml-formatter", "compare-env-files"],
 });

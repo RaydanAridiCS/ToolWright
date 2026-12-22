@@ -16,6 +16,7 @@
     "color-converter": "2026-12-22",
     "combine-images": "2026-12-22",
     "compare-csv": "2026-12-22",
+    "compare-env-files": "2026-12-22",
     "compare-pdf": "2026-12-22",
     "compound-interest-calculator": "2026-12-22",
     "compress-pdf": "2026-12-22",
@@ -183,7 +184,7 @@
     "word-to-markdown": "2026-12-22",
     "word-to-pdf": "2026-12-22",
     "xml-formatter": "2026-12-17",
-    "yaml-validator": "2026-12-19",
+    "yaml-validator": "2026-12-22",
     "zip-files": "2026-12-13"
   },
   "pages": {

@@ -4,7 +4,7 @@
 
 **Do the job. Keep the data.** Free, open-source tools that never see your data.
 
-Toolwright is a collection of 185 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
+Toolwright is a collection of 186 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
 
 [Open the site](https://toolwright.com) · [Browse the tools](docs/tools.md) · [How privacy works](docs/privacy-model.md) · [Request a tool](https://toolwright.com/requests) · [Contribute](CONTRIBUTING.md)
 
@@ -30,11 +30,11 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-185 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+186 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
-| **Developer** | 40 | JSON formatter & validator, JSON diff, JWT decoder and signer, regex tester, cron explainer, SQL formatter, Unix timestamp converter, JSON to TypeScript, XML formatter, IP & subnet calculator, Mermaid editor, SVG sanitizer, SVG to React, HAR viewer and cleaner |
+| **Developer** | 41 | JSON formatter & validator, JSON diff, JWT decoder and signer, regex tester, cron explainer, SQL formatter, Unix timestamp converter, JSON to TypeScript, XML formatter, IP & subnet calculator, Mermaid editor, SVG sanitizer, SVG to React, HAR viewer and cleaner, .env comparison |
 | **PDF** | 38 | CV maker, merge, split, compress, rotate, crop, organize, edit, sign, redact, protect and unlock, fill forms, compare, flatten, sanitize, grayscale, N-up, booklet, page numbers, watermark, photos of paper to a scanned PDF, searchable PDF (OCR), PDF to Word, images and text |
 | **Calculators** | 16 | Units, percentages, dates, time zones, loans and mortgages, compound interest, number bases, salary to hourly |
 | **Image** | 22 | Compressor, compress to a target size, converter, resizer, crop / rotate / flip, hide parts of an image, combine images, passport photos, EXIF viewer and remover, image to text (OCR), compare two images, SVG to PNG, image to SVG, GIF maker and editor, APNG maker |

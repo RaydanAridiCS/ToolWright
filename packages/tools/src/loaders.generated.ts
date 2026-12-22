@@ -20,6 +20,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "color-converter": () => import("./tools/color-converter/Tool"),
   "combine-images": () => import("./tools/combine-images/Tool"),
   "compare-csv": () => import("./tools/compare-csv/Tool"),
+  "compare-env-files": () => import("./tools/compare-env-files/Tool"),
   "compare-pdf": () => import("./tools/compare-pdf/Tool"),
   "compound-interest-calculator": () => import("./tools/compound-interest-calculator/Tool"),
   "compress-pdf": () => import("./tools/compress-pdf/Tool"),
