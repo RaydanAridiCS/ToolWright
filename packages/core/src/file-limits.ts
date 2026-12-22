@@ -18,11 +18,26 @@ export const PDF_SIZES = {
   maxBytes: 300 * MB,
 } as const;
 
+/**
+ * Merge, Split, Extract, Delete, Rotate and Alternate & Mix work in a worker that holds the file once, so they take more.
+ * The Page Organizer and Insert work the same way, but with thousands of pages their lists need too much memory on top.
+ */
+export const PDF_PAGE_SIZES = {
+  ...PDF_SIZES,
+  maxBytes: 500 * MB,
+} as const;
+
+/** For Merge and Alternate & Mix, which need all of their files in memory together. */
+export const PDF_PAGES_TOTAL_BYTES = 1000 * MB;
+
 export const FILE_LIMITS = {
   pdf: {
     maxBytes: PDF_SIZES.maxBytes,
     maxPages: 5_000,
     maxNestingDepth: 200,
+  },
+  pdfPages: {
+    maxBytes: PDF_PAGE_SIZES.maxBytes,
   },
   docx: {
     maxBytes: 100 * MB,
@@ -76,7 +91,7 @@ export const FILE_LIMITS = {
   },
 } as const;
 
-export type FileKind = "pdf" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
+export type FileKind = "pdf" | "pdfPages" | "docx" | "pptx" | "xlsx" | "zip" | "svg" | "html" | "image" | "gif" | "qr" | "ocr";
 
 export interface LimitCheck {
   /** Set when the file must not be processed. */
@@ -102,17 +117,29 @@ export function formatMegabytes(bytes: number): string {
   return `${(Math.ceil((bytes / MB) * 10) / 10).toString()} MB`;
 }
 
+/** `pdfTogether` is for the page tools that open several files at once. */
+export type OpenKind = "pdf" | "pdfPages" | "pdfTogether";
+
+const OPEN_SIZES: Record<OpenKind, { warnBytes: number; smallDeviceWarnBytes: number; maxBytes: number; maxTotalBytes?: number }> = {
+  pdf: PDF_SIZES,
+  pdfPages: PDF_PAGE_SIZES,
+  pdfTogether: { ...PDF_PAGE_SIZES, maxTotalBytes: PDF_PAGES_TOTAL_BYTES },
+};
+
 /**
- * Asked before files are read into memory. `sizes` are the new files, `openBytes` is what the tool already holds: the
- * warning counts them together, the refusal looks at each file alone.
+ * Asked before files are read into memory. `sizes` are the new files, `openBytes` is what the tool already has: the
+ * warning counts them together. The refusal looks at each file alone, and at all of them where the kind has a total.
  */
-export function checkOpenSize(kind: "pdf", sizes: readonly number[], device: DeviceHint = {}, openBytes = 0): LimitCheck {
-  const limits = { pdf: PDF_SIZES }[kind];
+export function checkOpenSize(kind: OpenKind, sizes: readonly number[], device: DeviceHint = {}, openBytes = 0): LimitCheck {
+  const limits = OPEN_SIZES[kind];
   const largest = Math.max(0, ...sizes);
   if (largest > limits.maxBytes) {
     return { refuse: `This file is ${formatMegabytes(largest)}. A PDF can be up to ${formatMegabytes(limits.maxBytes)} here. Split it or make it smaller with a program on your computer first.` };
   }
   const total = sizes.reduce((sum, size) => sum + size, openBytes);
+  if (limits.maxTotalBytes !== undefined && total > limits.maxTotalBytes) {
+    return { refuse: `Together these files are ${formatMegabytes(total)}. Up to ${formatMegabytes(limits.maxTotalBytes)} can be open here at once.` };
+  }
   const big = isSmallDevice(device) ? total >= limits.smallDeviceWarnBytes : total > limits.warnBytes;
   if (!big) return {};
   const what = sizes.length === 1 && openBytes === 0 ? `This is a big file (${formatMegabytes(total)}).` : `Together these files are big (${formatMegabytes(total)}).`;
@@ -161,8 +188,8 @@ export function checkPdfPageCount(pageCount: number, maxPages: number = FILE_LIM
  * - Unreasonably huge declared `/Count N` values in page tree dictionaries (e.g. 1,000,000 pages)
  * - Excessive dictionary/array nesting depth (`<<` / `[`) that can overflow recursive parsers.
  */
-export function precheckPdfStructure(bytes: Uint8Array, label = "PDF"): void {
-  checkFileSize("pdf", bytes.length, label);
+export function precheckPdfStructure(bytes: Uint8Array, label = "PDF", kind: "pdf" | "pdfPages" = "pdf"): void {
+  checkFileSize(kind, bytes.length, label);
   // Inspect ASCII structure in bounded slices (skipping binary stream bodies roughly by ignoring high bytes).
   // Check declared /Count values in page trees without allocating a full decoded string for huge files.
   const scanLimit = Math.min(bytes.length, 4 * MB);

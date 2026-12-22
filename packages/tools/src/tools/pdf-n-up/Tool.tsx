@@ -31,7 +31,7 @@ export default function Tool() {
 function NUp({ source }: { source: PdfSource }) {
   const [sizes, setSizes] = useState<Size[] | null>(null);
   const [sizeError, setSizeError] = useState<string | null>(null);
-  const { store } = useThumbnails(source.file, 360);
+  const { store } = useThumbnails(source.file, { maxSide: 360 });
   const [perSheet, setPerSheet] = useState<NUpCount>(4);
   const [paper, setPaper] = useState<"auto" | SheetSizeId>("auto");
   const [orientation, setOrientation] = useState<Orientation>("auto");

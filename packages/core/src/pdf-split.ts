@@ -5,7 +5,8 @@
  * Each part keeps the bookmarks that point into it.
  */
 import { PDFDocument, type PDFRef } from "pdf-lib";
-import { loadPdf, parsePageRanges, PdfError, type SplitPart } from "./pdf";
+import { IN_MEMORY, loadPdf, parsePageRanges, PdfError, type PdfWork, type SplitPart } from "./pdf";
+import { preparePdf } from "./pdf-pieces";
 import { fileNameFromTitle, plainView, readOutline, writeOutline, type NewOutlineItem, type OutlineItem } from "./pdf-outline";
 
 export type SplitPlanMode =
@@ -109,7 +110,7 @@ export function planSplit(mode: SplitPlanMode, pageCount: number, outline: reado
 }
 
 /** Copy pages into a new file, with the bookmarks that point to them. */
-async function makePart(src: PDFDocument, pages: readonly number[], outline: readonly OutlineItem[]): Promise<Uint8Array> {
+async function makePart(src: PDFDocument, pages: readonly number[], outline: readonly OutlineItem[]): Promise<PDFDocument> {
   if (pages.length === 0) throw new PdfError("A part has no pages.");
   const out = await PDFDocument.create();
   const copied = await out.copyPages(src, [...pages]);
@@ -122,7 +123,7 @@ async function makePart(src: PDFDocument, pages: readonly number[], outline: rea
     const map = (items: readonly OutlineItem[]): NewOutlineItem[] => items.map((it) => ({ title: it.title, pageRef: it.page === null ? null : (refOf.get(it.page) ?? null), view: plainView(it.view), children: map(it.children) }));
     writeOutline(out, map(outline));
   }
-  return out.save({ useObjectStreams: true });
+  return out;
 }
 
 export interface SplitProgress {
@@ -130,19 +131,27 @@ export interface SplitProgress {
   total: number;
 }
 
+export interface SplitOptions {
+  keepBookmarks?: boolean;
+  onProgress?: (p: SplitProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface SplitResult<T = Uint8Array> {
+  parts: SplitPart<T>[];
+  oversized: number;
+}
+
 /**
  * Make the parts. Names are `<base>-1.pdf` and so on (zero-padded to the number of parts), with the bookmark title or "odd-pages" added where there is one.
  * A split by size grows each part while the saved file still fits; a single page bigger than the limit becomes a
- * part of its own (`oversized` counts them).
+ * part of its own (`oversized` counts them). Each part is saved before the next one is made.
  */
-export async function splitDocument(
-  bytes: Uint8Array,
-  mode: SplitPlanMode,
-  base = "split",
-  options: { keepBookmarks?: boolean; onProgress?: (p: SplitProgress) => void; signal?: AbortSignal } = {},
-): Promise<{ parts: SplitPart[]; oversized: number }> {
+export function splitDocument(bytes: Uint8Array, mode: SplitPlanMode, base?: string, options?: SplitOptions): Promise<SplitResult>;
+export function splitDocument<S, T>(source: S, mode: SplitPlanMode, base: string, options: SplitOptions, work: PdfWork<S, T>): Promise<SplitResult<T>>;
+export async function splitDocument(source: unknown, mode: SplitPlanMode, base = "split", options: SplitOptions = {}, work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<SplitResult<unknown>> {
   const { keepBookmarks = true, onProgress, signal } = options;
-  const src = await loadPdf(bytes);
+  const src = await work.open(source);
   const count = src.getPageCount();
   const outline = readOutline(src);
   const kept = keepBookmarks ? outline : [];
@@ -150,7 +159,7 @@ export async function splitDocument(
     if (signal?.aborted) throw new PdfError("Stopped. Nothing was saved.");
   };
   let planned = planSplit(mode, count, outline);
-  const made: Uint8Array[] = [];
+  const made: unknown[] = [];
   let oversized = 0;
 
   if (planned === null) {
@@ -161,11 +170,13 @@ export async function splitDocument(
       check();
       onProgress?.({ done: start, total: count });
       const size = async (n: number) => {
-        const data = await makePart(src, range(start, start + n), kept);
-        return { n, data };
+        const doc = await makePart(src, range(start, start + n), kept);
+        const { size: bytes } = await preparePdf(doc);
+        onProgress?.({ done: start, total: count });
+        return { n, doc, bytes };
       };
       let best = await size(1);
-      if (best.data.length > max) oversized++;
+      if (best.bytes > max) oversized++;
       else {
         // Double the part while it fits, then halve the gap to the first size that does not.
         let tooBig = Infinity;
@@ -174,7 +185,7 @@ export async function splitDocument(
           check();
           const next = Math.min(count - start, n * 2);
           const tried = await size(next);
-          if (tried.data.length <= max) {
+          if (tried.bytes <= max) {
             best = tried;
             n = next;
           } else {
@@ -188,14 +199,14 @@ export async function splitDocument(
           check();
           const mid = Math.floor((lo + hi) / 2);
           const tried = await size(mid);
-          if (tried.data.length <= max) {
+          if (tried.bytes <= max) {
             best = tried;
             lo = mid;
           } else hi = mid;
         }
       }
       planned.push({ pages: range(start, start + best.n) });
-      made.push(best.data);
+      made.push(await work.save(best.doc));
       start += best.n;
       if (planned.length > SPLIT_LIMITS.maxParts) throw new PdfError(`That makes more than ${SPLIT_LIMITS.maxParts} files. Choose a larger size.`);
     }
@@ -203,7 +214,7 @@ export async function splitDocument(
     for (let i = 0; i < planned.length; i++) {
       check();
       onProgress?.({ done: i, total: planned.length });
-      made.push(await makePart(src, (planned[i] as PlannedPart).pages, kept));
+      made.push(await work.save(await makePart(src, (planned[i] as PlannedPart).pages, kept)));
     }
   }
   onProgress?.({ done: 1, total: 1 });
@@ -211,7 +222,7 @@ export async function splitDocument(
   const pad = String(planned.length).length;
   const parts = planned.map((part, i) => ({
     name: `${base}-${String(i + 1).padStart(pad, "0")}${part.slug ? `-${part.slug}` : ""}.pdf`,
-    data: made[i] as Uint8Array,
+    data: made[i],
     pages: part.pages.map((p) => p + 1),
     ...(part.label ? { label: part.label } : {}),
   }));

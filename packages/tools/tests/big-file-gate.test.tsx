@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BigFileWarning } from "@toolwright/ui";
 import { errorMessage } from "../src/shared/format";
 import { handOffFiles, registerToolNavigator } from "../src/shared/file-handoff";
@@ -11,22 +11,22 @@ import MergePdf from "../src/tools/merge-pdf/Tool";
 import PdfToWord from "../src/tools/pdf-to-word/Tool";
 import RotatePdf from "../src/tools/rotate-pdf/Tool";
 import UnlockPdf from "../src/tools/unlock-pdf/Tool";
+import { stubPdfWorker, type StubbedJob } from "./pdf-worker-stub";
 
 const MB = 1024 * 1024;
 
-// jsdom has no Blob.arrayBuffer.
-Blob.prototype.arrayBuffer ??= function (this: Blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as ArrayBuffer);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(this);
-  });
-};
+vi.mock("../src/shared/pdf-raster", () => ({ createThumbnailer: () => Promise.reject(new Error("No previews in jsdom.")) }));
 
 const SMALL_PDF = readFileSync(join(import.meta.dirname, "../../core/tests/fixtures/pdf/text-only.pdf"));
 
-/** A small PDF that says it is `size` bytes long, with a count of how often its content was read. */
+/** The page tools read in a worker: the files it was given so far. It gets the small file without the made-up size. */
+let jobs: StubbedJob[] = [];
+beforeEach(() => {
+  jobs = stubPdfWorker({ read: (file) => new File([new Uint8Array(SMALL_PDF)], file.name, { type: file.type }) });
+});
+const opened = () => jobs.map(({ job }) => ("file" in job ? job.file.name : ""));
+
+/** A small PDF that says it is `size` bytes long, with a count of how often the page itself read its content. */
 async function pdf(name: string, size: number) {
   const file = new File([new Uint8Array(SMALL_PDF)], name, { type: "application/pdf" });
   Object.defineProperty(file, "size", { value: size });
@@ -38,6 +38,7 @@ const input = () => document.querySelector<HTMLInputElement>('input[type="file"]
 const proceed = () => screen.findByRole("button", { name: "Continue anyway" });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   registerToolNavigator(null);
   window.history.replaceState(null, "", "/");
   Reflect.deleteProperty(navigator, "deviceMemory");
@@ -47,14 +48,14 @@ describe("the question about big files", () => {
   it("comes before the file is read, and opens it after Continue anyway", async () => {
     const user = userEvent.setup();
     render(<RotatePdf />);
-    const { file, reads } = await pdf("made-up.pdf", 110 * MB);
+    const { file } = await pdf("made-up.pdf", 110 * MB);
     await user.upload(input(), file);
     expect(await screen.findByText(/This is a big file \(110 MB\)/)).toBeTruthy();
     expect(screen.getByRole("status")).toBeTruthy();
-    expect(reads).not.toHaveBeenCalled();
+    expect(opened()).toEqual([]);
     await user.click(await proceed());
     await waitFor(() => expect(screen.getByText("made-up.pdf")).toBeTruthy());
-    expect(reads).toHaveBeenCalled();
+    expect(opened()).toEqual(["made-up.pdf"]);
     expect(screen.queryByRole("button", { name: "Continue anyway" })).toBeNull();
   });
 
@@ -67,22 +68,45 @@ describe("the question about big files", () => {
     const picker = vi.spyOn(input(), "click");
     await user.click(screen.getByRole("button", { name: "Choose another file" }));
     expect(picker).toHaveBeenCalledOnce();
-    expect(big.reads).not.toHaveBeenCalled();
+    expect(opened()).toEqual([]);
     const small = await pdf("small.pdf", 100 * MB);
     await user.upload(input(), small.file);
     await waitFor(() => expect(screen.getByText("small.pdf")).toBeTruthy());
     expect(screen.queryByRole("button", { name: "Continue anyway" })).toBeNull();
   });
 
-  it("refuses a file over 300 MB without reading it, and still takes the others", async () => {
+  it("refuses a file over 500 MB without reading it, and still takes the others", async () => {
     const user = userEvent.setup();
     render(<RotatePdf />);
-    const huge = await pdf("huge.pdf", 301 * MB);
+    const huge = await pdf("huge.pdf", 501 * MB);
     const fine = await pdf("fine.pdf", 2 * MB);
     await user.upload(input(), [huge.file, fine.file]);
-    expect(await screen.findByText(/huge\.pdf: This file is 301 MB\. A PDF can be up to 300 MB here\. Split it/)).toBeTruthy();
+    expect(await screen.findByText(/huge\.pdf: This file is 501 MB\. A PDF can be up to 500 MB here\./)).toBeTruthy();
     await waitFor(() => expect(screen.getByText("fine.pdf")).toBeTruthy());
-    expect(huge.reads).not.toHaveBeenCalled();
+    expect(opened()).toEqual(["fine.pdf"]);
+  });
+
+  it("refuses more than 300 MB in a tool that works in the page", async () => {
+    const user = userEvent.setup();
+    render(<UnlockPdf />);
+    const { file, reads } = await pdf("huge.pdf", 301 * MB);
+    await user.upload(input(), file);
+    expect(await screen.findByText(/This file is 301 MB\. A PDF can be up to 300 MB here\./)).toBeTruthy();
+    expect(reads).not.toHaveBeenCalled();
+  });
+
+  it("refuses files that are too big together in Merge PDF, and keeps the ones that are open", async () => {
+    const user = userEvent.setup();
+    render(<MergePdf />);
+    for (const name of ["a.pdf", "b.pdf"]) {
+      await user.upload(input(), (await pdf(name, 450 * MB)).file);
+      await user.click(await proceed());
+      await waitFor(() => expect(screen.getAllByText(name).length).toBeGreaterThan(0));
+    }
+    await user.upload(input(), (await pdf("c.pdf", 200 * MB)).file);
+    expect(await screen.findByText(/Together these files are 1100 MB\. Up to 1000 MB can be open here at once\./)).toBeTruthy();
+    expect(opened()).toEqual(["a.pdf", "b.pdf"]);
+    expect(screen.getByText(/^2 files/)).toBeTruthy();
   });
 
   it("counts the files of Merge PDF together, also when they are added one after the other", async () => {
@@ -94,7 +118,7 @@ describe("the question about big files", () => {
     await waitFor(() => expect(screen.getAllByText(/a\.pdf/).length).toBeGreaterThan(0));
     await user.upload(input(), b.file);
     expect(await screen.findByText(/Together these files are big \(120 MB\)/)).toBeTruthy();
-    expect(b.reads).not.toHaveBeenCalled();
+    expect(opened()).toEqual(["a.pdf"]);
     await user.click(await proceed());
     await waitFor(() => expect(screen.getAllByText(/b\.pdf/).length).toBeGreaterThan(0));
   });

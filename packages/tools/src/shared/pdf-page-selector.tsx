@@ -11,6 +11,8 @@ export interface PdfPageSelectorProps {
   selectedIndexes: number[];
   onSelectionChange: (indexes: number[]) => void;
   mode: "keep" | "delete";
+  /** Lets go of the file while the job runs. */
+  paused: boolean;
   maxThumbnails?: number;
 }
 
@@ -20,9 +22,10 @@ export function PdfPageSelector({
   selectedIndexes,
   onSelectionChange,
   mode,
+  paused,
   maxThumbnails = 150,
 }: PdfPageSelectorProps) {
-  const thumbs = useThumbnails(file);
+  const thumbs = useThumbnails(file, { pages: pageCount, paused });
   const selectedSet = useMemo(() => new Set(selectedIndexes), [selectedIndexes]);
 
   const togglePage = (index: number) => {

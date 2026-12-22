@@ -41,7 +41,7 @@ export default function AboutPage() {
           <strong>Private by construction.</strong> No uploads. A strict Content Security Policy stops pages from calling third parties. <Link href="/privacy">See how to check</Link>.
         </li>
         <li>
-          <strong>Free, without catches.</strong> No accounts, watermarks, file-size limits or daily quotas.
+          <strong>Free, without catches.</strong> No accounts, watermarks or daily quotas.
         </li>
         <li>
           <strong>Open source.</strong> MIT licensed. If a tool is wrong, you can fix it; if one is missing, you can add it.

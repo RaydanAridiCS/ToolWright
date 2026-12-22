@@ -4,6 +4,16 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Improved: PDFs of up to 500 MB, with less memory
+
+- **Merge, Split, Extract, Delete, Rotate and Alternate & Mix take PDFs of up to 500 MB** (300 MB before). Merge and
+  Alternate & Mix take up to 1,000 MB together. The Page Organizer, Insert and PDFs that need a password stay at 300 MB.
+- **The work runs beside the page** in these eight tools, so it can still be scrolled and clicked. Longer jobs show their
+  progress and can be cancelled.
+- **Less memory:** a file is no longer copied at every step, previews read only what they need or close while a job runs,
+  and Split puts its ZIP together only when you download it.
+- Pressing Enter twice in the password field of a protected PDF no longer opens it twice.
+
 ### Added: Test Data Generator
 
 - **New tool: `/tools/test-data-generator`.** Makes up to 100,000 rows of invented names, emails, phone numbers,

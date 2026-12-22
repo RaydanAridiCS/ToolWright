@@ -84,14 +84,14 @@ export function JobError({ error }: { error: string | null }) {
 }
 
 /** The finished file. `children` is the row that hands it on to another tool. */
-export function ResultCard({ data, filename, mime, note, children }: { data: Uint8Array; filename: string; mime: string; note?: string; children?: ReactNode }) {
+export function ResultCard({ data, filename, mime, note, children }: { data: Uint8Array | Blob; filename: string; mime: string; note?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 border border-l-4 border-foreground border-l-success bg-card p-4 shadow-md">
       <div className="flex flex-wrap items-center gap-4">
         <LiveRegion className="min-w-0 flex-1">
           <p className="font-medium">Done! Your file is ready.</p>
           <p className="truncate text-sm text-muted-foreground">
-            {filename} · {formatFileSize(data.length)}
+            {filename} · {formatFileSize(data instanceof Blob ? data.size : data.length)}
             {note ? ` · ${note}` : ""}
           </p>
         </LiveRegion>

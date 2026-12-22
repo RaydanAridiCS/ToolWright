@@ -5,11 +5,12 @@
  * is rebuilt here, and fields that share a name across files are renamed so filling one does not fill the other.
  */
 import { PDFArray, PDFBool, PDFDict, PDFDocument, PDFHexString, PDFName, PDFObjectCopier, PDFPage, PDFRef, PDFString, degrees, type PDFPageLeaf } from "pdf-lib";
-import { loadPdf, PdfError } from "./pdf";
+import { IN_MEMORY, PdfError, type PdfWork } from "./pdf";
 import { plainView, readOutline, writeOutline, type NewOutlineItem, type OutlineItem } from "./pdf-outline";
 
-export interface MergeFile {
-  bytes: Uint8Array;
+export interface MergeFile<S = Uint8Array> {
+  /** What `PdfWork.open` takes: the bytes, or the file itself in a worker. */
+  bytes: S;
   name: string;
 }
 
@@ -31,8 +32,8 @@ export interface MergeOptions {
   infoFrom?: number;
 }
 
-export interface MergeResult {
-  data: Uint8Array;
+export interface MergeResult<T = Uint8Array> {
+  data: T;
   pages: number;
   blanks: number;
   /** Form fields renamed because another file had a field with the same name. */
@@ -57,7 +58,9 @@ export function sequenceFromFiles(files: readonly { pageCount: number; pages?: r
 
 const baseTitle = (name: string) => name.replace(/\.pdf$/i, "").trim() || "Untitled";
 
-export async function mergeDocuments(files: readonly MergeFile[], sequence: readonly MergeEntry[], options: MergeOptions = {}): Promise<MergeResult> {
+export function mergeDocuments(files: readonly MergeFile[], sequence: readonly MergeEntry[], options?: MergeOptions): Promise<MergeResult>;
+export function mergeDocuments<S, T>(files: readonly MergeFile<S>[], sequence: readonly MergeEntry[], options: MergeOptions, work: PdfWork<S, T>): Promise<MergeResult<T>>;
+export async function mergeDocuments(files: readonly MergeFile<unknown>[], sequence: readonly MergeEntry[], options: MergeOptions = {}, work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<MergeResult<unknown>> {
   const { bookmarkPerFile = false, keepBookmarks = true, keepForms = true } = options;
   if (sequence.filter((e) => !("blank" in e)).length === 0) throw new PdfError("There are no pages to merge.");
   const used = [...new Set([...sequence.flatMap((e) => ("blank" in e ? (e.like ? [e.like.file] : []) : [e.file])), ...(options.infoFrom === undefined ? [] : [options.infoFrom])])].sort((a, b) => a - b);
@@ -65,7 +68,7 @@ export async function mergeDocuments(files: readonly MergeFile[], sequence: read
   for (const i of used) {
     const f = files[i];
     if (!f) throw new PdfError(`File ${i + 1} is missing.`);
-    sources.set(i, await loadPdf(f.bytes, `${f.name}`));
+    sources.set(i, await work.open(f.bytes, f.name));
   }
 
   const merged = await PDFDocument.create();
@@ -161,7 +164,7 @@ export async function mergeDocuments(files: readonly MergeFile[], sequence: read
   const renamedFields = keepForms ? mergeForms(merged, sources, batches) : 0;
   const infoSource = options.infoFrom === undefined ? undefined : sources.get(options.infoFrom);
   if (infoSource) copyInfo(infoSource, merged);
-  const data = await merged.save({ useObjectStreams: true });
+  const data = await work.save(merged);
   return { data, pages: sequence.length, blanks, renamedFields };
 }
 

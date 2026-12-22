@@ -40,7 +40,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
       {
         question: "Is there a file size or page limit?",
         answer:
-          "There are no account quotas or paywalls, though your device's memory sets a practical limit. Some heavier tools enforce explicit browser caps: Compress PDF accepts files up to 300 MB (and 1,000 pages in Smallest file mode), and Remove Blank Pages checks up to 1,000 pages.",
+          "There are no account quotas or paywalls, though your device's memory sets a practical limit. The tools also have caps of their own: Merge PDF and Split PDF accept files up to 500 MB, Compress PDF up to 300 MB (and 1,000 pages in Smallest file mode), and Remove Blank Pages checks up to 1,000 pages.",
       },
       {
         question: "Do the PDF tools work with password-protected files?",

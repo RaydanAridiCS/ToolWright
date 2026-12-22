@@ -34,7 +34,7 @@ export default function Tool() {
 function Booklet({ source }: { source: PdfSource }) {
   const [sizes, setSizes] = useState<Size[] | null>(null);
   const [sizeError, setSizeError] = useState<string | null>(null);
-  const { store } = useThumbnails(source.file, 360);
+  const { store } = useThumbnails(source.file, { maxSide: 360 });
   const [paper, setPaper] = useState<Paper>("a4");
   const [binding, setBinding] = useState<"left" | "right">("left");
   const [blanks, setBlanks] = useState<"end" | "before-back">("end");

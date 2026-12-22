@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
 import { Button, Field, Input, SegmentedControl, baseName } from "@toolwright/ui";
-import { parsePageRanges, rotatePagesBy } from "@toolwright/core/pdf";
-import { DownloadResult, JobError, PdfBatchDrop, PdfLoadStatus, PdfSourceList, RunButton, runOnAll, useJob, usePdfSource, type BatchOutput, type PdfSource } from "../../shared/pdf-ui";
+import { parsePageRanges } from "@toolwright/core/pdf";
+import { DownloadResult, PdfBatchDrop, PdfLoadStatus, PdfSourceList } from "../../shared/pdf-ui";
+import { runInPdfWorker, runOnAllPages, RunPagesJob, usePagePdf, usePagesJob, type PageBatchOutput, type PagePdf } from "../../shared/pdf-pages-ui";
 import { PageThumb, useThumbnails } from "../../shared/pdf-thumbs";
 import { errorMessage } from "../../shared/format";
 
@@ -24,14 +25,14 @@ function quickTurns(pageCount: number, angle: number, scope: Scope, spec: string
 }
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePagePdf();
   const source = pdf.source;
   return (
     <div className="flex flex-col gap-5">
       {source ? <PdfSourceList sources={pdf.all} onRemove={pdf.remove} /> : null}
       <PdfBatchDrop more={Boolean(source)} onFiles={(files) => void pdf.loadMany(files)} onReject={pdf.setError} loading={pdf.loading} />
       <PdfLoadStatus pdf={pdf} />
-      {pdf.all.length > 1 ? <BatchRotator sources={pdf.all} /> : source ? <Rotator key={`${source.file.name}-${source.file.size}-${source.file.lastModified}`} source={source} /> : null}
+      {pdf.all.length > 1 ? <BatchRotator sources={pdf.all} loading={pdf.loading} /> : source ? <Rotator key={`${source.file.name}-${source.file.size}-${source.file.lastModified}`} source={source} loading={pdf.loading} /> : null}
     </div>
   );
 }
@@ -68,11 +69,11 @@ function QuickControls({ angle, scope, pages, hint, invalid, onAngle, onScope, o
 }
 
 /** Several files: the same quick setting for each, no per-page grid. */
-function BatchRotator({ sources }: { sources: PdfSource[] }) {
+function BatchRotator({ sources, loading }: { sources: PagePdf[]; loading: boolean }) {
   const [angle, setAngle] = useState<Angle>("90");
   const [scope, setScope] = useState<Scope>("all");
   const [pages, setPages] = useState("1");
-  const job = useJob<BatchOutput>();
+  const job = usePagesJob<PageBatchOutput>();
   return (
     <>
       <QuickControls
@@ -85,16 +86,19 @@ function BatchRotator({ sources }: { sources: PdfSource[] }) {
         onScope={(s) => (setScope(s), job.reset())}
         onPages={(p) => (setPages(p), job.reset())}
       />
-      <RunButton busy={job.busy} onClick={() => job.run(() => runOnAll(sources, "rotated", (s) => rotatePagesBy(s.bytes, quickTurns(s.info.pageCount, Number(angle), scope, pages))))}>
+      <RunPagesJob
+        job={job}
+        disabled={loading}
+        onRun={() => void job.run((task) => runOnAllPages(sources, "rotated", async ({ file, info }, one) => runInPdfWorker("rotate", { file, turns: quickTurns(info.pageCount, Number(angle), scope, pages) }, one), task))}
+      >
         Rotate {sources.length} PDFs
-      </RunButton>
-      <JobError error={job.error} />
+      </RunPagesJob>
       {job.result ? <DownloadResult {...job.result} /> : null}
     </>
   );
 }
 
-function Rotator({ source }: { source: PdfSource }) {
+function Rotator({ source, loading }: { source: PagePdf; loading: boolean }) {
   const total = source.info.pageCount;
   const [angle, setAngle] = useState<Angle>("90");
   const [scope, setScope] = useState<Scope>("all");
@@ -102,8 +106,8 @@ function Rotator({ source }: { source: PdfSource }) {
   const [rangeError, setRangeError] = useState<string | null>(null);
   // Extra clockwise turn for each page. Starts as "every page 90° clockwise", which matches the quick controls.
   const [turns, setTurns] = useState<number[]>(() => Array.from({ length: total }, () => 90));
-  const job = useJob<Uint8Array>();
-  const thumbs = useThumbnails(source.file);
+  const job = usePagesJob<Blob>();
+  const thumbs = useThumbnails(source.file, { pages: total, paused: job.busy });
 
   /** The quick controls set the whole plan; per-page buttons below then fine-tune it. */
   const applyQuick = (next: { angle?: Angle; scope?: Scope; pages?: string }) => {
@@ -195,11 +199,10 @@ function Rotator({ source }: { source: PdfSource }) {
         </p>
       ) : null}
 
-      <RunButton busy={job.busy} disabled={changed === 0 || rangeError !== null} onClick={() => job.run(() => rotatePagesBy(source.bytes, turns))}>
+      <RunPagesJob job={job} disabled={changed === 0 || rangeError !== null || loading} onRun={() => void job.run(async (task) => (await runInPdfWorker("rotate", { file: source.file, turns }, task)).blob)}>
         Rotate PDF
-      </RunButton>
+      </RunPagesJob>
 
-      <JobError error={job.error} />
       {job.result ? <DownloadResult data={job.result} filename={`${baseName(source.file.name)}-rotated.pdf`} note={`${changed} page${changed === 1 ? "" : "s"} turned`} /> : null}
     </>
   );

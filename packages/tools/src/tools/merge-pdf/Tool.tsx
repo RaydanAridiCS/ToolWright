@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, GripVertical, RotateCw, Trash2 } from "lucide-react";
 import { Alert, Button, Field, FileDropzone, Input, SegmentedControl, Toggle, cn, formatFileSize } from "@toolwright/ui";
 import { isPdf, parsePageRanges } from "@toolwright/core/pdf";
-import { mergeDocuments, sequenceFromFiles, type MergeEntry, type MergeResult } from "@toolwright/core/pdf-merge";
-import { DownloadResult, isLockedPdf, JobError, PdfLoadStatus, readPdfFile, RunButton, useJob, useLockedPdfs, type LockedPdf, type PdfSource } from "../../shared/pdf-ui";
+import { sequenceFromFiles, type MergeEntry, type MergeResult } from "@toolwright/core/pdf-merge";
+import { DownloadResult, isLockedPdf, PdfLoadStatus, useEndSignal, type LockedPdf } from "../../shared/pdf-ui";
+import { readPagePdf, runInPdfWorker, RunPagesJob, useLockedPagePdfs, usePagesJob, type PagePdf } from "../../shared/pdf-pages-ui";
+import type { MadePdf } from "../../shared/pdf-pages-job";
 import { useMultiPdfHandoff } from "../../shared/pdf-handoff";
-import { PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
+import { LONG_LIST_ITEM, PageThumb, useThumbStores, type ThumbStore } from "../../shared/pdf-thumbs";
 import { moveInList, useDragReorder } from "../../shared/drag-reorder";
 import { useBigFileGate } from "../../shared/big-file";
 import { errorMessage } from "../../shared/format";
@@ -18,7 +20,6 @@ interface Item {
   name: string;
   size: number;
   pages: number;
-  bytes: Uint8Array;
   /** Which pages to take, such as "1-3, 5". Empty means all. */
   range: string;
 }
@@ -56,9 +57,11 @@ export default function Tool() {
   const [outName, setOutName] = useState("merged");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const job = useJob<MergeResult>();
+  const [reading, setReading] = useState<string | null>(null);
+  const job = usePagesJob<MergeResult<MadePdf>>();
+  const { reset } = job;
 
-  const toItem = (s: PdfSource): Item => ({ id: nextId++, file: s.file, name: s.file.name, size: s.file.size, pages: s.info.pageCount, bytes: s.bytes, range: "" });
+  const toItem = (s: PagePdf): Item => ({ id: nextId++, file: s.file, name: s.file.name, size: s.file.size, pages: s.info.pageCount, range: "" });
   const append = (added: Item[]) => {
     job.reset();
     setItems((current) => [...current, ...added]);
@@ -66,29 +69,34 @@ export default function Tool() {
     setArranged((a) => (a ? [...a, ...added.flatMap((it) => Array.from({ length: it.pages }, (_, p) => ({ key: `${it.id}:${p}:${Math.random()}`, item: it.id, page: p, turn: 0 })))] : a));
   };
   // Password-protected files wait for their password, then join the end of the list.
-  const locks = useLockedPdfs((s) => append([toItem(s)]));
+  const locks = useLockedPagePdfs((s) => append([toItem(s)]));
+  const { signal } = useEndSignal();
 
   const readFiles = async (files: File[]) => {
+    const wanted = signal();
     const added: Item[] = [];
     const waiting: LockedPdf[] = [];
     const problems: string[] = [];
     for (const file of files) {
+      setReading(file.name);
       try {
         if (!isPdf(new Uint8Array(await file.slice(0, 5).arrayBuffer()))) throw new Error("not a PDF file.");
-        const read = await readPdfFile(file);
+        const read = await readPagePdf(file, false, wanted);
         if (isLockedPdf(read)) waiting.push(read);
         else added.push(toItem(read));
       } catch (err) {
+        if (wanted.aborted) return;
         problems.push(`${file.name}: ${errorMessage(err, "could not be read.")}`);
       }
     }
+    setReading(null);
     if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
     if (added.length) append(added);
     locks.addLocked(waiting);
   };
 
-  // All files are held in memory together, so the warning counts the ones that are already in the list.
-  const gate = useBigFileGate();
+  // The job holds all files in memory together, so the warning and the total count the ones that are already in the list.
+  const gate = useBigFileGate("pdfTogether");
   const addFiles = (files: File[]) => {
     const held = items.reduce((sum, it) => sum + it.size, 0) + locks.locked.reduce((sum, l) => sum + l.file.size, 0);
     const refused = gate.admit(files, (fitting) => void readFiles(fitting), held);
@@ -142,21 +150,21 @@ export default function Tool() {
     }
   };
 
-  const run = () =>
-    job.run(() =>
-      mergeDocuments(
-        items.map((it) => ({ bytes: it.bytes, name: it.name })),
-        sequence,
-        { bookmarkPerFile, keepBookmarks, keepForms },
-      ),
-    );
+  const run = () => void job.run((task) => runInPdfWorker("merge", { files: items.map((it) => it.file), sequence, options: { bookmarkPerFile, keepBookmarks, keepForms } }, task));
+  const arrangePages = useCallback(
+    (next: (current: Placed[]) => Placed[]) => {
+      reset();
+      setArranged((a) => next(a ?? []));
+    },
+    [reset],
+  );
 
   const fileName = `${(outName.trim() || "merged").replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]+/g, "-")}.pdf`;
   const canRun = items.length > 0 && pageTotal > 0 && rangeErrors.length === 0 && (items.length > 1 || arranged !== null || items.some((it) => it.range.trim()));
 
   return (
     <div className="flex flex-col gap-5">
-      <FileDropzone accept=".pdf,application/pdf" multiple label={items.length ? "Add more PDFs" : "Drop PDFs here, or click to browse"} hint="Add two or more PDF files. They never leave your device." maxSizeMB={Infinity} onReject={setError} onFiles={addFiles} />
+      <FileDropzone accept=".pdf,application/pdf" multiple label={reading ? `Reading ${reading}…` : items.length ? "Add more PDFs" : "Drop PDFs here, or click to browse"} hint="Add two or more PDF files. They never leave your device." maxSizeMB={Infinity} onReject={setError} onFiles={addFiles} />
       {error ? <Alert tone="warning">{error}</Alert> : null}
       <PdfLoadStatus pdf={{ error: null, ...locks, question: gate.question }} />
 
@@ -191,7 +199,7 @@ export default function Tool() {
           </div>
           {notice ? <Alert tone="info">{notice}</Alert> : null}
 
-          {view === "files" ? <FileList items={items} ranges={ranges} arranged={arranged !== null} changeFiles={changeFiles} remove={remove} /> : <PageGrid items={items} arranged={arranged ?? []} setArranged={(a) => (job.reset(), setArranged(a))} />}
+          {view === "files" ? <FileList items={items} ranges={ranges} arranged={arranged !== null} paused={job.busy} changeFiles={changeFiles} remove={remove} /> : <PageGrid items={items} arranged={arranged ?? NO_PAGES} paused={job.busy} arrange={arrangePages} />}
 
           <div className="flex flex-col gap-3 border border-border bg-card p-4">
             <p className="label-plate">Options</p>
@@ -217,19 +225,20 @@ export default function Tool() {
           </div>
 
           {rangeErrors.length ? <Alert tone="error">Check the pages for {rangeErrors.map((it) => it.name).join(", ")}.</Alert> : null}
-          <div className="flex flex-wrap items-center gap-4">
-            <RunButton busy={job.busy} disabled={!canRun} onClick={run}>
-              Merge {items.length} {items.length === 1 ? "PDF" : "PDFs"} ({pageTotal} {pageTotal === 1 ? "page" : "pages"})
-            </RunButton>
-            {items.length < 2 && !canRun ? <span className="text-sm text-muted-foreground">Add at least one more PDF, or choose pages to take from this one.</span> : null}
-          </div>
+          <RunPagesJob
+            job={job}
+            disabled={!canRun || reading !== null}
+            onRun={run}
+            aside={items.length < 2 && !canRun ? <span className="text-sm text-muted-foreground">Add at least one more PDF, or choose pages to take from this one.</span> : null}
+          >
+            Merge {items.length} {items.length === 1 ? "PDF" : "PDFs"} ({pageTotal} {pageTotal === 1 ? "page" : "pages"})
+          </RunPagesJob>
         </>
       ) : null}
 
-      <JobError error={job.error} />
       {job.result ? (
         <div className="flex flex-col gap-3">
-          <DownloadResult data={job.result.data} filename={fileName} note={`${job.result.pages} pages${job.result.blanks ? `, ${job.result.blanks} of them blank` : ""}`} />
+          <DownloadResult data={job.result.data.blob} filename={fileName} note={`${job.result.pages} pages${job.result.blanks ? `, ${job.result.blanks} of them blank` : ""}`} />
           {job.result.renamedFields ? (
             <Alert tone="info">
               {job.result.renamedFields} form {job.result.renamedFields === 1 ? "field was" : "fields were"} renamed (for example “name” became “name_2”), because more than one file had a field with that name.
@@ -249,18 +258,20 @@ function FileList({
   items,
   ranges,
   arranged,
+  paused,
   changeFiles,
   remove,
 }: {
   items: Item[];
   ranges: Map<number, { pages: number[] | null; error: string | null }>;
   arranged: boolean;
+  paused: boolean;
   changeFiles: (next: (current: Item[]) => Item[]) => void;
   remove: (id: number) => void;
 }) {
   const drag = useDragReorder((from, to) => changeFiles((c) => moveInList(c, from, to)));
-  // One PDF.js worker per file draws its first page; with many files the list goes without pictures.
-  const stores = useThumbStores(items, items.length <= 20);
+  // Only the first page of each file is drawn; with many files the list goes without pictures.
+  const stores = useThumbStores(items, { enabled: items.length <= 20, paused, coversOnly: true });
   return (
     <>
       {arranged ? <p className="text-sm text-muted-foreground">You arranged single pages by hand. Moving files or changing their pages here starts the page order again from the files.</p> : null}
@@ -327,50 +338,60 @@ function FileList({
 /* Single pages                                                                                     */
 /* ----------------------------------------------------------------------------------------------- */
 
-function PageGrid({ items, arranged, setArranged }: { items: Item[]; arranged: Placed[]; setArranged: (a: Placed[]) => void }) {
-  const stores = useThumbStores(items);
-  const drag = useDragReorder((from, to) => setArranged(moveInList(arranged, from, to)));
-  const fileIndex = new Map(items.map((it, i) => [it.id, i]));
+type Arrange = (next: (current: Placed[]) => Placed[]) => void;
+const NO_PAGES: Placed[] = [];
+
+function PageGrid({ items, arranged, paused, arrange }: { items: Item[]; arranged: Placed[]; paused: boolean; arrange: Arrange }) {
+  const stores = useThumbStores(items, { paused });
   if (arranged.length === 0) return <Alert tone="info">Every page has been removed. Start the page order again, or add more PDFs.</Alert>;
   return (
     <>
       <p className="text-sm text-muted-foreground">Drag pages to put them in any order, across files. Use the buttons on a page to move, turn or remove it.</p>
-      <ol aria-label="Pages of the merged file, in order" className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
-        {arranged.map((p, i) => {
-          const f = fileIndex.get(p.item) ?? 0;
-          const name = `${letter(f)} page ${p.page + 1}`;
-          return (
-            <li
-              key={p.key}
-              {...drag.itemProps(i)}
-              aria-label={`Position ${i + 1}: file ${name}${p.turn ? `, turned ${p.turn}°` : ""}`}
-              className={cn("flex cursor-grab flex-col gap-1.5 border bg-card p-2", drag.over === i && drag.dragging !== i ? "border-2 border-foreground" : "border-border", drag.dragging === i && "opacity-50")}
-            >
-              <PageThumb store={(stores.get(p.item) as ThumbStore | undefined) ?? null} pageIndex={p.page} turn={p.turn} className="grid aspect-[3/4] w-full place-items-center overflow-hidden border border-border bg-muted" />
-              <p className="flex items-baseline justify-between gap-1 font-mono text-xs">
-                <span className="font-semibold">{i + 1}</span>
-                <span className="truncate text-muted-foreground" title={items[f]?.name}>
-                  {name}
-                </span>
-              </p>
-              <div className="flex justify-between">
-                <Button variant="ghost" size="icon" className="size-7" aria-label={`Move ${name} earlier`} disabled={i === 0} onClick={() => setArranged(moveInList(arranged, i, i - 1))}>
-                  <ArrowLeft />
-                </Button>
-                <Button variant="ghost" size="icon" className="size-7" aria-label={`Turn ${name} clockwise`} onClick={() => setArranged(arranged.map((x, k) => (k === i ? { ...x, turn: (x.turn + 90) % 360 } : x)))}>
-                  <RotateCw />
-                </Button>
-                <Button variant="ghost" size="icon" className="size-7" aria-label={`Remove ${name}`} onClick={() => setArranged(arranged.filter((_, k) => k !== i))}>
-                  <Trash2 />
-                </Button>
-                <Button variant="ghost" size="icon" className="size-7" aria-label={`Move ${name} later`} disabled={i === arranged.length - 1} onClick={() => setArranged(moveInList(arranged, i, i + 1))}>
-                  <ArrowRight />
-                </Button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <PageTiles items={items} arranged={arranged} stores={stores} arrange={arrange} />
     </>
   );
 }
+
+/** Not drawn again when a job starts or ends, because there can be thousands of pages. */
+const PageTiles = memo(function PageTiles({ items, arranged, stores, arrange }: { items: Item[]; arranged: Placed[]; stores: Map<number, ThumbStore>; arrange: Arrange }) {
+  const drag = useDragReorder((from, to) => arrange((pages) => moveInList(pages, from, to)));
+  const fileIndex = new Map(items.map((it, i) => [it.id, i]));
+  return (
+    <ol aria-label="Pages of the merged file, in order" className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
+      {arranged.map((p, i) => {
+        const f = fileIndex.get(p.item) ?? 0;
+        const name = `${letter(f)} page ${p.page + 1}`;
+        return (
+          <li
+            key={p.key}
+            {...drag.itemProps(i)}
+            aria-label={`Position ${i + 1}: file ${name}${p.turn ? `, turned ${p.turn}°` : ""}`}
+            className={cn("flex cursor-grab flex-col gap-1.5 border bg-card p-2 [contain-intrinsic-height:auto_193px]", LONG_LIST_ITEM, drag.over === i && drag.dragging !== i ? "border-2 border-foreground" : "border-border", drag.dragging === i && "opacity-50")}
+          >
+            <PageThumb store={stores.get(p.item) ?? null} pageIndex={p.page} turn={p.turn} className="grid aspect-[3/4] w-full place-items-center overflow-hidden border border-border bg-muted" />
+            <p className="flex items-baseline justify-between gap-1 font-mono text-xs">
+              <span className="font-semibold">{i + 1}</span>
+              <span className="truncate text-muted-foreground" title={items[f]?.name}>
+                {name}
+              </span>
+            </p>
+            <div className="flex justify-between">
+              <Button variant="ghost" size="icon" className="size-7" aria-label={`Move ${name} earlier`} disabled={i === 0} onClick={() => arrange((pages) => moveInList(pages, i, i - 1))}>
+                <ArrowLeft />
+              </Button>
+              <Button variant="ghost" size="icon" className="size-7" aria-label={`Turn ${name} clockwise`} onClick={() => arrange((pages) => pages.map((x, k) => (k === i ? { ...x, turn: (x.turn + 90) % 360 } : x)))}>
+                <RotateCw />
+              </Button>
+              <Button variant="ghost" size="icon" className="size-7" aria-label={`Remove ${name}`} onClick={() => arrange((pages) => pages.filter((_, k) => k !== i))}>
+                <Trash2 />
+              </Button>
+              <Button variant="ghost" size="icon" className="size-7" aria-label={`Move ${name} later`} disabled={i === arranged.length - 1} onClick={() => arrange((pages) => moveInList(pages, i, i + 1))}>
+                <ArrowRight />
+              </Button>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+});

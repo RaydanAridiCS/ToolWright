@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { Field, Input, baseName } from "@toolwright/ui";
-import { extractPages, formatPageRanges, parsePageRanges } from "@toolwright/core/pdf";
-import { DownloadResult, JobError, PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource } from "../../shared/pdf-ui";
+import { formatPageRanges, parsePageRanges } from "@toolwright/core/pdf";
+import { DownloadResult, PdfDrop, PdfLoadStatus, PdfSourceCard } from "../../shared/pdf-ui";
+import { runInPdfWorker, RunPagesJob, usePagePdf, usePagesJob } from "../../shared/pdf-pages-ui";
 import { PdfPageSelector } from "../../shared/pdf-page-selector";
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePagePdf();
   const [spec, setSpec] = useState("1-3");
-  const job = useJob<{ data: Uint8Array; count: number }>();
+  const job = usePagesJob<{ data: Blob; count: number }>();
   const source = pdf.source;
 
   const selectedIndexes = useMemo(() => {
@@ -44,23 +45,23 @@ export default function Tool() {
               selectedIndexes={selectedIndexes}
               onSelectionChange={handleSelectionChange}
               mode="keep"
+              paused={job.busy}
             />
           </div>
-          <RunButton
-            busy={job.busy}
-            onClick={() =>
-              job.run(async () => {
-                const indexes = parsePageRanges(spec, source.info.pageCount);
-                return { data: await extractPages(source.bytes, indexes), count: indexes.length };
+          <RunPagesJob
+            job={job}
+            onRun={() =>
+              void job.run(async (task) => {
+                const pages = parsePageRanges(spec, source.info.pageCount);
+                return { data: (await runInPdfWorker("extract", { file: source.file, pages }, task)).blob, count: pages.length };
               })
             }
           >
             Extract pages
-          </RunButton>
+          </RunPagesJob>
         </>
       ) : null}
 
-      <JobError error={job.error} />
       {job.result && source ? <DownloadResult data={job.result.data} filename={`${baseName(source.file.name)}-extract.pdf`} note={`${job.result.count} page${job.result.count === 1 ? "" : "s"}`} /> : null}
     </div>
   );

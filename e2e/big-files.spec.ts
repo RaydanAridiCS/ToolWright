@@ -40,6 +40,7 @@ test.describe("Big files", () => {
     await input(page).setInputFiles(path);
     await expect(page.getByText(/^This is a big file \(110\.\d MB\)\. Your device may slow down/)).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "This is a big file" })).toBeVisible();
+    await expect(proceed(page)).toBeVisible(); // assistive technology gets it a moment after it shows
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => v.id)).toEqual([]);
     await proceed(page).focus();
@@ -48,18 +49,61 @@ test.describe("Big files", () => {
     await expect(proceed(page)).toHaveCount(0);
   });
 
-  test("a PDF over 300 MB is refused with what to do instead", async ({ page }) => {
-    const path = join(folder, "made-up-301.pdf");
-    const file = await open(path, "w");
-    await file.write("%PDF-1.7\n");
-    await file.truncate(301 * MB);
-    await file.close();
-    for (const slug of ["rotate-pdf", "merge-pdf", "unlock-pdf"]) {
-      await page.goto(`/tools/${slug}`);
-      await input(page).setInputFiles(path);
-      await expect(page.getByText(/made-up-301\.pdf: This file is 301 MB\. A PDF can be up to 300 MB here\. Split it/)).toBeVisible();
-      await expect(proceed(page)).toHaveCount(0);
-    }
+  for (const [limit, slugs] of [
+    [300, ["pdf-organizer", "insert-pdf-pages", "unlock-pdf"]],
+    [500, ["rotate-pdf", "merge-pdf", "alternate-mix-pdf"]],
+  ] as const) {
+    test(`a PDF over ${limit} MB is refused with what to do instead`, async ({ page }) => {
+      const size = limit + 1;
+      const path = join(folder, `made-up-${size}.pdf`);
+      const file = await open(path, "w");
+      await file.write("%PDF-1.7\n");
+      await file.truncate(size * MB);
+      await file.close();
+      for (const slug of slugs) {
+        await page.goto(`/tools/${slug}`);
+        await input(page).setInputFiles(path);
+        await expect(page.getByText(new RegExp(`made-up-${size}\\.pdf: This file is ${size} MB\\. A PDF can be up to ${limit} MB here\\. Split it`))).toBeVisible();
+        await expect(proceed(page)).toHaveCount(0);
+      }
+      await rm(path);
+    });
+  }
+
+  test("a job can be cancelled while the page still works, and started again", async ({ page }) => {
+    const path = await bigPdf("made-up-20.pdf", 20);
+    // How long a job takes depends on the computer, so the test decides whether the worker hears of it at all.
+    await page.addInitScript(() => {
+      const state = window as unknown as { held?: boolean };
+      window.Worker = class extends Worker {
+        override postMessage(message: unknown, options?: never) {
+          if (!state.held) super.postMessage(message, options);
+        }
+      };
+    });
+    const hold = (held: boolean) => page.evaluate((value) => void ((window as unknown as { held?: boolean }).held = value), held);
+    await page.goto("/tools/rotate-pdf");
+    await input(page).setInputFiles(path);
+    const run = page.getByRole("button", { name: "Rotate PDF", exact: true });
+    await expect(run).toBeEnabled({ timeout: 60_000 });
+    await hold(true);
+    await run.click();
+    const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+    await expect(cancel).toBeVisible();
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    await expect(run).toHaveCount(0); // it says "Working…" and cannot be pressed
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await page.getByRole("button", { name: /^Turn page 1 clockwise, now/ }).click();
+    await expect(cancel).toHaveCount(0); // a change ends the job, because its result would be out of date
+    await run.click();
+    await cancel.click();
+    await expect(page.getByText("Stopped. Nothing was saved.")).toBeVisible();
+    await expect(page.getByRole("progressbar")).toHaveCount(0);
+    await hold(false);
+    await run.click();
+    await expect(page.getByText("Done! Your file is ready")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Stopped. Nothing was saved.")).toHaveCount(0);
   });
 
   test("Merge PDF counts its files together", async ({ page }) => {

@@ -6,7 +6,7 @@
  * along, and the first file's title, author and language are kept.
  */
 import { mergeDocuments, type MergeEntry, type MergeFile } from "./pdf-merge";
-import { PdfError } from "./pdf";
+import { IN_MEMORY, PdfError, type PdfWork } from "./pdf";
 
 /**
  * A gap between pages, numbered from 0 (before the first page) to the page count (after the last). Gap `k` is
@@ -69,22 +69,24 @@ export function insertSequence(pageCount: number, gaps: readonly Gap[], insertio
 
 export const MAX_BLANKS_PER_GAP = 50;
 
-export interface InsertOptions {
+export interface InsertOptions<S = Uint8Array> {
   gaps: readonly Gap[];
   /** Blank pages to add at each gap, or the pages of `from` to add. */
   insertion: Insertion;
   /** The PDF whose pages are inserted, when `insertion` has pages. */
-  from?: MergeFile;
+  from?: MergeFile<S>;
 }
 
-export interface InsertResult {
-  data: Uint8Array;
+export interface InsertResult<T = Uint8Array> {
+  data: T;
   pages: number;
   inserted: number;
   renamedFields: number;
 }
 
-export async function insertPages(document: MergeFile & { pageCount: number }, options: InsertOptions): Promise<InsertResult> {
+export function insertPages(document: MergeFile & { pageCount: number }, options: InsertOptions): Promise<InsertResult>;
+export function insertPages<S, T>(document: MergeFile<S> & { pageCount: number }, options: InsertOptions<S>, work: PdfWork<S, T>): Promise<InsertResult<T>>;
+export async function insertPages(document: MergeFile<unknown> & { pageCount: number }, options: InsertOptions<unknown>, work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<InsertResult<unknown>> {
   const { insertion } = options;
   const gaps = cleanGaps(options.gaps, document.pageCount);
   if (gaps.length === 0) throw new PdfError("Choose where to insert the pages.");
@@ -98,7 +100,7 @@ export async function insertPages(document: MergeFile & { pageCount: number }, o
   }
   const plan = insertSequence(document.pageCount, gaps, insertion);
   const files = options.from ? [document, options.from] : [document];
-  const result = await mergeDocuments(files, plan.sequence, { keepBookmarks: true, bookmarkPerFile: false, keepForms: true, infoFrom: 0 });
+  const result = await mergeDocuments(files, plan.sequence, { keepBookmarks: true, bookmarkPerFile: false, keepForms: true, infoFrom: 0 }, work);
   return { data: result.data, pages: result.pages, inserted: plan.inserted.length, renamedFields: result.renamedFields };
 }
 
@@ -157,16 +159,18 @@ export function halves(pageCount: number): { fronts: number[]; backs: number[] }
   return { fronts: Array.from({ length: split }, (_, i) => i), backs: Array.from({ length: pageCount - split }, (_, i) => split + i) };
 }
 
-export interface MixResult {
-  data: Uint8Array;
+export interface MixResult<T = Uint8Array> {
+  data: T;
   pages: number;
   renamedFields: number;
 }
 
-export async function alternatePdfs(files: readonly MergeFile[], sources: readonly MixSource[]): Promise<MixResult> {
+export function alternatePdfs(files: readonly MergeFile[], sources: readonly MixSource[]): Promise<MixResult>;
+export function alternatePdfs<S, T>(files: readonly MergeFile<S>[], sources: readonly MixSource[], work: PdfWork<S, T>): Promise<MixResult<T>>;
+export async function alternatePdfs(files: readonly MergeFile<unknown>[], sources: readonly MixSource[], work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<MixResult<unknown>> {
   if (sources.some((s, i) => !files[s.file ?? i])) throw new PdfError("A file to mix is missing.");
   const sequence = alternateSequence(sources);
   if (sequence.length === 0) throw new PdfError("There are no pages to mix.");
-  const result = await mergeDocuments(files, sequence, { keepBookmarks: true, bookmarkPerFile: false, keepForms: true, infoFrom: 0 });
+  const result = await mergeDocuments(files, sequence, { keepBookmarks: true, bookmarkPerFile: false, keepForms: true, infoFrom: 0 }, work);
   return { data: result.data, pages: result.pages, renamedFields: result.renamedFields };
 }

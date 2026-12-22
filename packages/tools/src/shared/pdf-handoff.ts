@@ -15,7 +15,7 @@ export interface PdfHandoff {
   /** Slug of the tool that should receive the file. */
   to: string;
   name: string;
-  bytes: Uint8Array;
+  bytes: Uint8Array | Blob;
 }
 
 /** Tools that take one PDF as input and can pick up a handed-off file. Order is the order shown to people. */
@@ -57,7 +57,7 @@ export const HANDOFF_TARGETS: readonly { slug: string; label: string }[] = [
 ];
 
 /** Holds the file for `to` and moves there. Returns false when the site has not registered a navigator. */
-export function handOffPdf(to: string, name: string, bytes: Uint8Array): boolean {
+export function handOffPdf(to: string, name: string, bytes: Uint8Array | Blob): boolean {
   return handOffFiles(to, [{ name, mime: "application/pdf", bytes }]);
 }
 
@@ -82,7 +82,7 @@ export function usePdfHandoff(receive: (file: File) => void, enabled = true): vo
     if (!enabled) return;
     const slug = currentToolSlug();
     const handoff = slug ? takePdfHandoff(slug) : null;
-    if (handoff) receiveRef.current(new File([handoff.bytes as Uint8Array<ArrayBuffer>], handoff.name, { type: "application/pdf" }));
+    if (handoff) receiveRef.current(new File([handoff.bytes as BlobPart], handoff.name, { type: "application/pdf" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount; `enabled` is fixed per drop box
   }, []);
 }
@@ -101,7 +101,7 @@ export function useMultiPdfHandoff(receive: (files: File[]) => void, enabled = t
     const taken = slug ? takeFileHandoff(slug, (p) => p.files.length > 0 && p.files.every((f) => f.mime === "application/pdf")) : null;
     if (taken) {
       receiveRef.current(
-        taken.files.map((f) => new File([f.bytes as Uint8Array<ArrayBuffer>], f.name, { type: "application/pdf" })),
+        taken.files.map((f) => new File([f.bytes as BlobPart], f.name, { type: "application/pdf" })),
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount
@@ -122,7 +122,7 @@ export function useIncomingFileHandoff(receive: (files: File[]) => void, enabled
     const taken = slug ? takeFileHandoff(slug) : null;
     if (taken && taken.files.length > 0) {
       receiveRef.current(
-        taken.files.map((f) => new File([f.bytes as Uint8Array<ArrayBuffer>], f.name, { type: f.mime || "application/octet-stream" })),
+        taken.files.map((f) => new File([f.bytes as BlobPart], f.name, { type: f.mime || "application/octet-stream" })),
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount

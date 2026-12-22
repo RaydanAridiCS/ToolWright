@@ -200,8 +200,9 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
-export function crc32(data: Uint8Array): number {
-  let c = 0xffffffff;
+/** `before` is the checksum of what came before `data`, for content that arrives in pieces. */
+export function crc32(data: Uint8Array, before = 0): number {
+  let c = ~before;
   for (let i = 0; i < data.length; i++) {
     c = CRC_TABLE[(c ^ data[i]!) & 0xff]! ^ (c >>> 8);
   }

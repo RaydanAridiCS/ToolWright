@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Alert, Button, FileDropzone, FileListItem, Select, baseName } from "@toolwright/ui";
+import type { OpenKind } from "@toolwright/core/file-limits";
 import { getPdfInfo, isPdf, type PdfInfo } from "@toolwright/core/pdf";
 import { BigFileQuestion, useBigFileGate, type BigFileGate } from "./big-file";
 import { errorMessage } from "./format";
@@ -13,17 +14,21 @@ import { PasswordField } from "./password-field";
 
 export { JobError, RunButton, RunProgress, useJob } from "./job-ui";
 
-export interface PdfSource {
+/** An open PDF, as every PDF tool knows it. */
+export interface PdfFile {
   file: File;
-  bytes: Uint8Array;
   info: PdfInfo;
+}
+
+/** An open PDF whose bytes the page holds, for the tools that work on them in the page. */
+export interface PdfSource extends PdfFile {
+  bytes: Uint8Array;
 }
 
 /** A dropped PDF that needs its password before it can be used. */
 export interface LockedPdf {
   locked: true;
   file: File;
-  bytes: Uint8Array;
 }
 
 /** Wraps decrypted bytes as a source with the original name, so previews and downloads read the unlocked file. */
@@ -47,17 +52,48 @@ export async function readPdfFile(file: File): Promise<PdfSource | LockedPdf> {
     const { decryptPdf, readPdfSecurity } = await import("@toolwright/core/pdf-crypto");
     const security = await readPdfSecurity(bytes);
     if (security && !security.needsPassword) return sourceFrom(file, await decryptPdf(bytes, ""));
-    return { locked: true, file, bytes };
+    return { locked: true, file };
   }
 }
 
-export const isLockedPdf = (x: PdfSource | LockedPdf): x is LockedPdf => "locked" in x;
+async function unlockPdfFile(file: File, password: string): Promise<PdfSource> {
+  const { decryptPdf } = await import("@toolwright/core/pdf-crypto");
+  return sourceFrom(file, await decryptPdf(new Uint8Array(await file.arrayBuffer()), password));
+}
+
+/** How a tool opens its files: in the page (`usePdfSource`), or in a worker (`usePagePdf` in `pdf-pages-ui.tsx`). */
+export interface PdfReader<S extends PdfFile> {
+  /** Which size limits apply. */
+  sizes: OpenKind;
+  /** The signal says that nobody waits for the file any more. */
+  read(file: File, signal: AbortSignal): Promise<S | LockedPdf>;
+  unlock(file: File, password: string, signal: AbortSignal): Promise<S>;
+}
+
+const IN_PAGE: PdfReader<PdfSource> = { sizes: "pdf", read: readPdfFile, unlock: unlockPdfFile };
+
+export const isLockedPdf = (x: PdfFile | LockedPdf): x is LockedPdf => "locked" in x;
+
+/** A signal for work that must end when the tool goes away, or when `renew` is called because the work is not wanted any more. */
+export function useEndSignal() {
+  const controller = useRef<AbortController | null>(null);
+  const signal = useCallback(() => (controller.current ??= new AbortController()).signal, []);
+  const renew = useCallback(() => {
+    controller.current?.abort();
+    controller.current = null;
+  }, []);
+  useEffect(() => renew, [renew]);
+  return { signal, renew };
+}
 
 /**
  * The queue of password-protected files waiting for their password. `unlock` opens the first one and hands it
  * to `onOpened`; a wrong password keeps it waiting with a message. Render it with `PdfLoadStatus`.
  */
-export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
+export const useLockedPdfs = (onOpened: (source: PdfSource) => void) => useLocks(IN_PAGE, onOpened);
+
+/** `useLockedPdfs` for any way of opening files. `reader` has to stay the same object. */
+export function useLocks<S extends PdfFile>(reader: PdfReader<S>, onOpened: (source: S) => void) {
   const [locked, setLocked] = useState<LockedPdf[]>([]);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
@@ -65,6 +101,7 @@ export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
   useEffect(() => {
     opened.current = onOpened;
   });
+  const { signal } = useEndSignal();
 
   const addLocked = useCallback((items: LockedPdf[], replace = false) => {
     setUnlockError(null);
@@ -79,8 +116,7 @@ export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
       setUnlockError(null);
       setUnlocking(true);
       try {
-        const { decryptPdf } = await import("@toolwright/core/pdf-crypto");
-        const source = await sourceFrom(first.file, await decryptPdf(first.bytes, password));
+        const source = await reader.unlock(first.file, password, signal());
         setLocked((current) => current.slice(1));
         opened.current(source);
         return true;
@@ -91,7 +127,7 @@ export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
         setUnlocking(false);
       }
     },
-    [locked],
+    [locked, reader, signal],
   );
 
   const skipLocked = useCallback(() => {
@@ -112,13 +148,22 @@ export function useLockedPdfs(onOpened: (source: PdfSource) => void) {
  *
  * `checkSize` is for a tool whose own limit is lower than the one for PDFs. It throws the message to show.
  */
-export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean; checkSize?: (bytes: number) => void } = {}) {
-  const [all, setAll] = useState<PdfSource[]>([]);
+export const usePdfSource = (options?: PdfSourceOptions) => usePdfFiles(IN_PAGE, options);
+
+export interface PdfSourceOptions {
+  handoff?: boolean;
+  checkSize?: (bytes: number) => void;
+}
+
+/** `usePdfSource` for any way of opening files. `reader` has to stay the same object. */
+export function usePdfFiles<S extends PdfFile>(reader: PdfReader<S>, { handoff = true, checkSize }: PdfSourceOptions = {}) {
+  const [all, setAll] = useState<S[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const locks = useLockedPdfs((source) => setAll((current) => [...current, source]));
+  const locks = useLocks(reader, (source) => setAll((current) => [...current, source]));
   const { addLocked } = locks;
-  const gate = useBigFileGate();
+  const { signal, renew } = useEndSignal();
+  const gate = useBigFileGate(reader.sizes);
   const { admit, dismiss } = gate;
   const heldBytes = useRef(0);
   useEffect(() => {
@@ -127,21 +172,24 @@ export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean;
 
   const read = useCallback(
     async (file: File) => {
+      const wanted = signal();
       setLoading(true);
       setError(null);
       try {
-        const read = await readPdfFile(file);
+        const read = await reader.read(file, wanted);
+        if (wanted.aborted) return;
         setAll(isLockedPdf(read) ? [] : [read]);
         addLocked(isLockedPdf(read) ? [read] : [], true);
       } catch (err) {
+        if (wanted.aborted) return;
         setAll([]);
         addLocked([], true);
         setError(errorMessage(err));
       } finally {
-        setLoading(false);
+        if (!wanted.aborted) setLoading(false);
       }
     },
-    [addLocked],
+    [addLocked, reader, signal],
   );
 
   const load = useCallback(
@@ -169,25 +217,28 @@ export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean;
 
   const readMany = useCallback(
     async (files: File[]) => {
+      const wanted = signal();
       setLoading(true);
-      const read: PdfSource[] = [];
+      const read: S[] = [];
       const waiting: LockedPdf[] = [];
       const problems: string[] = [];
       for (const file of files) {
         try {
-          const one = await readPdfFile(file);
+          const one = await reader.read(file, wanted);
           if (isLockedPdf(one)) waiting.push(one);
           else read.push(one);
         } catch (err) {
+          if (wanted.aborted) return;
           problems.push(errorMessage(err));
         }
       }
+      if (wanted.aborted) return;
       setAll((current) => [...current, ...read]);
       addLocked(waiting);
       if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
       setLoading(false);
     },
-    [addLocked],
+    [addLocked, reader, signal],
   );
 
   /** Adds files to the batch (keeping the ones already there). The size warning counts all of them together. */
@@ -212,11 +263,13 @@ export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean;
   }, []);
 
   const clear = useCallback(() => {
+    renew();
+    setLoading(false);
     setAll([]);
     addLocked([], true);
     setError(null);
     dismiss();
-  }, [addLocked, dismiss]);
+  }, [addLocked, dismiss, renew]);
 
   // A file passed on from another tool ("Continue with…") loads as if it had been dropped.
   usePdfHandoff((file) => void load(file), handoff);
@@ -224,14 +277,12 @@ export function usePdfSource({ handoff = true, checkSize }: { handoff?: boolean;
   return { source: all[0] ?? null, all, ...locks, question: gate.question, error, setError, loading, load, loadMany, remove, clear };
 }
 
-export type PdfSourceState = ReturnType<typeof usePdfSource>;
-
 /** The load error, the question about big files, and a password prompt for each protected file waiting to be opened. */
-export function PdfLoadStatus({ pdf }: { pdf: Pick<PdfSourceState, "error" | "locked" | "unlockError" | "unlocking" | "unlock" | "skipLocked"> & Pick<BigFileGate, "question"> }) {
+export function PdfLoadStatus({ pdf }: { pdf: { error: string | null } & Pick<ReturnType<typeof useLockedPdfs>, "locked" | "unlockError" | "unlocking" | "unlock" | "skipLocked"> & Pick<BigFileGate, "question"> }) {
   const [password, setPassword] = useState("");
   const first = pdf.locked[0];
   const submit = () => {
-    if (!password) return;
+    if (!password || pdf.unlocking) return;
     void pdf.unlock(password).then((opened) => {
       if (opened) setPassword("");
     });
@@ -294,7 +345,7 @@ export function PdfBatchDrop({ onFiles, onReject, loading, more = false }: { onF
 }
 
 /** The batch: one row per file, each removable. */
-export function PdfSourceList({ sources, onRemove }: { sources: PdfSource[]; onRemove: (index: number) => void }) {
+export function PdfSourceList({ sources, onRemove }: { sources: PdfFile[]; onRemove: (index: number) => void }) {
   return (
     <ul aria-label={`${sources.length} PDF${sources.length === 1 ? "" : "s"} to process`} className="flex flex-col gap-2">
       {sources.map((s, i) => (
@@ -331,7 +382,7 @@ export async function runOnAll<S extends { file: File }>(sources: S[], suffix: s
   return { data: createZip(outputs), filename: `${suffix}-pdfs.zip`, mime: "application/zip", note: `${outputs.length} PDFs` };
 }
 
-export function PdfSourceCard({ source, onRemove }: { source: PdfSource; onRemove: () => void }) {
+export function PdfSourceCard({ source, onRemove }: { source: PdfFile; onRemove: () => void }) {
   return (
     <ul>
       <FileListItem name={source.file.name} size={source.file.size} detail={`${source.info.pageCount} page${source.info.pageCount === 1 ? "" : "s"}`} onRemove={onRemove} />
@@ -340,7 +391,7 @@ export function PdfSourceCard({ source, onRemove }: { source: PdfSource; onRemov
 }
 
 /** `continueWith={false}` hides the hand-off row, for results other tools could not open (a password-protected PDF). */
-export function DownloadResult({ data, filename, mime = "application/pdf", note, continueWith = true }: { data: Uint8Array; filename: string; mime?: string; note?: string; continueWith?: boolean }) {
+export function DownloadResult({ data, filename, mime = "application/pdf", note, continueWith = true }: { data: Uint8Array | Blob; filename: string; mime?: string; note?: string; continueWith?: boolean }) {
   return (
     <ResultCard data={data} filename={filename} mime={mime} note={note}>
       {continueWith && mime === "application/pdf" ? <ContinueWith data={data} filename={filename} /> : null}
@@ -354,7 +405,7 @@ const QUICK_TARGETS = 4;
  * Buttons that open the finished PDF in another tool, already loaded. The file moves in memory during a
  * client-side navigation; it is not stored or sent anywhere.
  */
-export function ContinueWith({ data, filename }: { data: Uint8Array; filename: string }) {
+export function ContinueWith({ data, filename }: { data: Uint8Array | Blob; filename: string }) {
   const [ready, setReady] = useState(false);
   // Read after mount: the navigator and the current path only exist in the browser.
   useEffect(() => setReady(canHandOff()), []);

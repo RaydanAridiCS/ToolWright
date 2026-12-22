@@ -22,6 +22,7 @@ export const WORKER_TIMEOUTS = {
   videoSeekMs: 15_000,
   heicMs: 60_000,
   pdfCompressMs: 60_000,
+  pdfPagesMs: 120_000,
   pageScanMs: 60_000,
   wordMs: 120_000,
   ocrMs: 120_000,

@@ -1,8 +1,7 @@
 /** Browser helpers for saving and reading files. Everything stays on the device. */
 
 export function downloadBlob(data: Blob | string | Uint8Array, filename: string, mime = "application/octet-stream"): void {
-  const blob =
-    data instanceof Blob ? data : new Blob([typeof data === "string" ? data : (data.slice().buffer as ArrayBuffer)], { type: mime });
+  const blob = data instanceof Blob ? data : new Blob([data as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

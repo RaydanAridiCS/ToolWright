@@ -13,6 +13,7 @@ import { TEXT_LIMITS, assemblePage, toPieces, type TextOptions } from "@toolwrig
 import { groupTextLines, guessFont, sampleTextColors, type PageTextLine, type Rgb, type TextRunLike } from "@toolwright/core/pdf-edit";
 import { QUALITIES, REDACT_LIMITS, boxPixelRects, matchBoxes, multiplyMatrix, type RasterPage, type RedactBox, type RedactQuality, type SearchSpec, type ShareOfPiece } from "@toolwright/core/redact-pdf";
 import { checkWordFile, groupWordPieces, WORD_LIMITS, type WordImage, type WordPage, type WordPiece } from "@toolwright/core/word-layout";
+import { readInto } from "./read-into";
 
 export interface RasterResult {
   data: Uint8Array;
@@ -42,13 +43,42 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The page could not be encoded."))), type, quality));
 }
 
+/** What PDF.js asks for at a time when it reads only parts of a file. With 64 or 512 KB it needed more memory. */
+const PART_BYTES = 256 * 1024;
+
+/** Lets PDF.js read the parts of a file that it needs, straight from the disk, in place of a copy of the whole file. */
+async function partsOf(file: File, pdfjs: Pdfjs) {
+  const read = async (begin: number, end: number) => new Uint8Array(await file.slice(begin, end).arrayBuffer());
+  class FileParts extends pdfjs.PDFDataRangeTransport {
+    override requestDataRange(begin: number, end: number) {
+      // If the file is gone, the page keeps its placeholder.
+      read(begin, end).then((chunk) => this.onDataRange(begin, chunk), () => this.abort());
+    }
+  }
+  return { range: new FileParts(file.size, await read(0, PART_BYTES)), rangeChunkSize: PART_BYTES, disableAutoFetch: true, disableStream: true };
+}
+
+export interface PreviewOptions {
+  /**
+   * How many pages the file has, for tools that take big files. PDF.js looks at every page once when it opens a file, so
+   * reading in parts saves memory only where pages are much bigger than a part.
+   */
+  pages?: number;
+  /** Stops the opening, which can take seconds. */
+  signal?: AbortSignal;
+}
+
 /** Loads PDF.js (once per page load, cached by the module system) and opens a file in a fresh worker. */
-async function openPdf(file: File): Promise<OpenPdf> {
+async function openPdf(file: File, { pages, signal }: PreviewOptions = {}): Promise<OpenPdf> {
   if (typeof Worker === "undefined") throw new PdfError("This browser cannot draw pages.");
   // Loaded here and nowhere else: this is what keeps ~1.7 MB of PDF.js out of everything that does not need it.
   // The minified build has no type declarations of its own; it exports the same API as the main entry.
   // @ts-expect-error TS7016: no declaration file for the .min.mjs build
   const pdfjs: Pdfjs = await import("pdfjs-dist/build/pdf.min.mjs");
+  const stopIfClosed = () => {
+    if (signal?.aborted) throw new PdfError("The previews were closed.");
+  };
+  stopIfClosed();
 
   // The worker is a plain file served from this site, not bundled: the bundler rewrites worker entries into a
   // classic-script wrapper, and PDF.js's worker never completes its handshake inside that wrapper.
@@ -61,11 +91,15 @@ async function openPdf(file: File): Promise<OpenPdf> {
     await loading?.destroy().catch(() => undefined);
     worker.terminate();
   };
+  signal?.addEventListener("abort", () => void close(), { once: true });
 
   try {
     const origin = window.location.origin;
+    const inParts = pages !== undefined && file.size > pages * PART_BYTES * 2;
+    const content = inParts ? await partsOf(file, pdfjs) : { data: await readInto(file, new Uint8Array(file.size), { signal }) };
+    stopIfClosed();
     loading = pdfjs.getDocument({
-      data: new Uint8Array(await file.arrayBuffer()),
+      ...content,
       // The declared type of `port` is too narrow; PDF.js accepts any Worker here.
       worker: new pdfjs.PDFWorker({ port: worker as never }),
       // The production Content Security Policy has no 'wasm-unsafe-eval', so the JavaScript decoders are used.
@@ -308,8 +342,8 @@ export interface SampledTextLine extends PageTextLine {
 }
 
 /** Opens a PDF for previews. `maxSide` is the longer side of each thumbnail in pixels. */
-export async function createThumbnailer(file: File, maxSide = 160): Promise<PageThumbnailer> {
-  const open = await openPdf(file);
+export async function createThumbnailer(file: File, maxSide = 160, options: PreviewOptions = {}): Promise<PageThumbnailer> {
+  const open = await openPdf(file, options);
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) {

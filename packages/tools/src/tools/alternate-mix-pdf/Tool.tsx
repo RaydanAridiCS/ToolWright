@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { Alert, Button, Field, FileDropzone, Input, SegmentedControl, Toggle, baseName, formatFileSize } from "@toolwright/ui";
 import { isPdf, parsePageRanges } from "@toolwright/core/pdf";
-import { alternatePdfs, alternateSequence, halves, type MixResult, type MixSource } from "@toolwright/core/pdf-insert";
-import { DownloadResult, isLockedPdf, JobError, PdfLoadStatus, readPdfFile, RunButton, useJob, useLockedPdfs, type LockedPdf, type PdfSource } from "../../shared/pdf-ui";
+import { alternateSequence, halves, type MixResult, type MixSource } from "@toolwright/core/pdf-insert";
+import { DownloadResult, isLockedPdf, PdfLoadStatus, useEndSignal, type LockedPdf } from "../../shared/pdf-ui";
+import { readPagePdf, runInPdfWorker, RunPagesJob, useLockedPagePdfs, usePagesJob, type PagePdf } from "../../shared/pdf-pages-ui";
+import type { MadePdf } from "../../shared/pdf-pages-job";
 import { usePdfHandoff } from "../../shared/pdf-handoff";
 import { PageThumb, useThumbStores } from "../../shared/pdf-thumbs";
 import { moveInList } from "../../shared/drag-reorder";
@@ -16,7 +18,6 @@ import { errorMessage } from "../../shared/format";
 interface Item {
   id: number;
   file: File;
-  bytes: Uint8Array;
   pages: number;
   range: string;
   reverse: boolean;
@@ -45,33 +46,39 @@ export default function Tool() {
   const [mode, setMode] = useState<Mode>("files");
   const [reverseBacks, setReverseBacks] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const job = useJob<MixResult>();
+  const [reading, setReading] = useState<string | null>(null);
+  const job = usePagesJob<MixResult<MadePdf>>();
   const { reset } = job;
 
-  const toItem = (s: PdfSource, position: number): Item => ({ id: nextId++, file: s.file, bytes: s.bytes, pages: s.info.pageCount, range: "", reverse: position === 1, take: "1" });
-  const append = (added: PdfSource[]) => setItems((current) => [...current, ...added.map((s, k) => toItem(s, current.length + k))]);
-  const locks = useLockedPdfs((s) => append([s]));
+  const toItem = (s: PagePdf, position: number): Item => ({ id: nextId++, file: s.file, pages: s.info.pageCount, range: "", reverse: position === 1, take: "1" });
+  const append = (added: PagePdf[]) => setItems((current) => [...current, ...added.map((s, k) => toItem(s, current.length + k))]);
+  const locks = useLockedPagePdfs((s) => append([s]));
+  const { signal } = useEndSignal();
 
   const readFiles = async (files: File[]) => {
-    const added: PdfSource[] = [];
+    const wanted = signal();
+    const added: PagePdf[] = [];
     const waiting: LockedPdf[] = [];
     const problems: string[] = [];
     for (const file of files) {
+      setReading(file.name);
       try {
         if (!isPdf(new Uint8Array(await file.slice(0, 5).arrayBuffer()))) throw new Error("not a PDF file.");
-        const read = await readPdfFile(file);
+        const read = await readPagePdf(file, false, wanted);
         if (isLockedPdf(read)) waiting.push(read);
         else added.push(read);
       } catch (err) {
+        if (wanted.aborted) return;
         problems.push(`${file.name}: ${errorMessage(err, "could not be read.")}`);
       }
     }
+    setReading(null);
     if (problems.length) setError((current) => [current, ...problems].filter(Boolean).join(" "));
     if (mode === "one") setItems([]);
     if (added.length) append(added);
     locks.addLocked(waiting);
   };
-  const gate = useBigFileGate();
+  const gate = useBigFileGate("pdfTogether");
   const addFiles = (files: File[]) => {
     const held = mode === "one" ? 0 : items.reduce((sum, it) => sum + it.file.size, 0) + locks.locked.reduce((sum, l) => sum + l.file.size, 0);
     const refused = gate.admit(files, (fitting) => void readFiles(fitting), held);
@@ -99,14 +106,15 @@ export default function Tool() {
   const files = mode === "one" ? (single ? [single] : []) : items;
   const sequence = useMemo(() => alternateSequence(sources), [sources]);
 
-  useEffect(() => reset(), [items, mode, reverseBacks, reset]);
+  // In a layout effect, so that it is done before the next click: otherwise it could end a job that has just started.
+  useLayoutEffect(() => reset(), [items, mode, reverseBacks, reset]);
 
   const counts = sources.map((s) => s.pages?.length ?? s.pageCount);
   const mismatch = counts.length === 2 && counts[0] !== counts[1] && !(mode === "one" && counts[0] === (counts[1] ?? 0) + 1);
   const ready = rangeErrors.length === 0 && sequence.length > 0 && (mode === "one" ? !!single && single.pages >= 2 : items.length >= 2);
 
-  const run = () => job.run(() => alternatePdfs(files.map((f) => ({ bytes: f.bytes, name: f.file.name })), sources));
-  const stores = useThumbStores(files);
+  const run = () => void job.run((task) => runInPdfWorker("mix", { files: files.map((f) => f.file), sources }, task));
+  const stores = useThumbStores(files, { paused: job.busy });
   const storeFor = (file: number) => stores.get(files[file]?.id ?? -1) ?? null;
   const sourceName = (file: number, page: number) => (mode === "one" ? `page ${page + 1}` : `${letter(file)} page ${page + 1}`);
 
@@ -124,7 +132,7 @@ export default function Tool() {
       <FileDropzone
         accept=".pdf,application/pdf"
         multiple={mode === "files"}
-        label={mode === "one" ? (single ? "Replace the PDF" : "Drop the scanned PDF here, or click to browse") : items.length ? "Add more PDFs" : "Drop the PDFs here, or click to browse"}
+        label={reading ? `Reading ${reading}…` : mode === "one" ? (single ? "Replace the PDF" : "Drop the scanned PDF here, or click to browse") : items.length ? "Add more PDFs" : "Drop the PDFs here, or click to browse"}
         hint={mode === "one" ? "One PDF with every front first and every back after them. It never leaves your device." : "For a one-sided scan, add the fronts first, then the backs. They never leave your device."}
         onReject={setError}
         maxSizeMB={Infinity}
@@ -242,12 +250,11 @@ export default function Tool() {
 
       {rangeErrors.length ? <Alert tone="error">Check the pages for {rangeErrors.map((it) => it.file.name).join(", ")}.</Alert> : null}
       {files.length > 0 ? (
-        <RunButton busy={job.busy} disabled={!ready} onClick={run}>
+        <RunPagesJob job={job} disabled={!ready || reading !== null} onRun={run}>
           Mix pages
-        </RunButton>
+        </RunPagesJob>
       ) : null}
-      <JobError error={job.error} />
-      {job.result && files[0] ? <DownloadResult data={job.result.data} filename={`${baseName(files[0].file.name)}-mixed.pdf`} note={plural(job.result.pages, "page")} /> : null}
+      {job.result && files[0] ? <DownloadResult data={job.result.data.blob} filename={`${baseName(files[0].file.name)}-mixed.pdf`} note={plural(job.result.pages, "page")} /> : null}
     </div>
   );
 }

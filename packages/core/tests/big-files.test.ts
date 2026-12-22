@@ -5,6 +5,7 @@ import {
   FILE_LIMITS,
   formatMegabytes,
   isSmallDevice,
+  PDF_PAGE_SIZES,
   PDF_SIZES,
 } from "../src/file-limits";
 import { isOutOfMemory, OUT_OF_MEMORY_MESSAGE } from "../src/out-of-memory";
@@ -58,6 +59,24 @@ describe("checkOpenSize", () => {
     expect(checkOpenSize("pdf", [MB, 301 * MB], DESKTOP).refuse).toContain(
       "301 MB",
     );
+  });
+
+  it("takes up to 500 MB in the tools that move whole pages, with the same questions", () => {
+    expect(PDF_PAGE_SIZES).toEqual({ ...PDF_SIZES, maxBytes: 500 * MB });
+    expect(FILE_LIMITS.pdfPages.maxBytes).toBe(500 * MB);
+    for (const kind of ["pdfPages", "pdfTogether"] as const) {
+      expect(checkOpenSize(kind, [100 * MB], DESKTOP)).toEqual({});
+      expect(checkOpenSize(kind, [500 * MB], DESKTOP)).toEqual({ warn: expect.stringContaining("(500 MB)") });
+      expect(checkOpenSize(kind, [500 * MB + 1], DESKTOP).refuse).toMatch(/^This file is 500\.1 MB\. A PDF can be up to 500 MB here\./);
+    }
+  });
+
+  it("refuses more than 1,000 MB together where all files are needed at once", () => {
+    const four = Array(4).fill(250 * MB);
+    expect(checkOpenSize("pdfTogether", four, DESKTOP)).toEqual({ warn: expect.stringContaining("(1000 MB)") });
+    expect(checkOpenSize("pdfTogether", [...four, MB], DESKTOP)).toEqual({ refuse: "Together these files are 1001 MB. Up to 1000 MB can be open here at once." });
+    expect(checkOpenSize("pdfTogether", [500 * MB], DESKTOP, 501 * MB).refuse).toMatch(/^Together these files are 1001 MB/);
+    expect(checkOpenSize("pdfPages", [...four, MB], DESKTOP).refuse).toBeUndefined();
   });
 
   it("counts files together for the warning, and never refuses a total", () => {

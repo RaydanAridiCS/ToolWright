@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { Field, Input, baseName } from "@toolwright/ui";
-import { deletePages, formatPageRanges, parsePageRanges } from "@toolwright/core/pdf";
-import { DownloadResult, JobError, PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource } from "../../shared/pdf-ui";
+import { formatPageRanges, parsePageRanges } from "@toolwright/core/pdf";
+import { DownloadResult, PdfDrop, PdfLoadStatus, PdfSourceCard } from "../../shared/pdf-ui";
+import { runInPdfWorker, RunPagesJob, usePagePdf, usePagesJob } from "../../shared/pdf-pages-ui";
 import { PdfPageSelector } from "../../shared/pdf-page-selector";
 
 export default function Tool() {
-  const pdf = usePdfSource();
+  const pdf = usePagePdf();
   const [spec, setSpec] = useState("2");
-  const job = useJob<{ data: Uint8Array; kept: number }>();
+  const job = usePagesJob<{ data: Blob; kept: number }>();
   const source = pdf.source;
 
   const selectedIndexes = useMemo(() => {
@@ -44,24 +45,23 @@ export default function Tool() {
               selectedIndexes={selectedIndexes}
               onSelectionChange={handleSelectionChange}
               mode="delete"
+              paused={job.busy}
             />
           </div>
-          <RunButton
-            busy={job.busy}
-            onClick={() =>
-              job.run(async () => {
-                const indexes = parsePageRanges(spec, source.info.pageCount);
-                const data = await deletePages(source.bytes, indexes);
-                return { data, kept: source.info.pageCount - new Set(indexes).size };
+          <RunPagesJob
+            job={job}
+            onRun={() =>
+              void job.run(async (task) => {
+                const pages = parsePageRanges(spec, source.info.pageCount);
+                return { data: (await runInPdfWorker("delete", { file: source.file, pages }, task)).blob, kept: source.info.pageCount - new Set(pages).size };
               })
             }
           >
             Delete pages
-          </RunButton>
+          </RunPagesJob>
         </>
       ) : null}
 
-      <JobError error={job.error} />
       {job.result && source ? <DownloadResult data={job.result.data} filename={`${baseName(source.file.name)}-edited.pdf`} note={`${job.result.kept} page${job.result.kept === 1 ? "" : "s"} left`} /> : null}
     </div>
   );

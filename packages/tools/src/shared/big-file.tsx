@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { BigFileWarning } from "@toolwright/ui";
-import { checkOpenSize, type DeviceHint } from "@toolwright/core/file-limits";
+import { checkOpenSize, type DeviceHint, type OpenKind } from "@toolwright/core/file-limits";
 
 /** Read when a file arrives and used only to place the warning. It is not stored or sent. */
 function deviceHint(): DeviceHint {
@@ -26,7 +26,7 @@ export interface BigFileGate {
 }
 
 /** Every way a PDF can enter a tool goes through this: a drop, "Continue with…" from another tool, and the home page box. */
-export function useBigFileGate(): BigFileGate {
+export function useBigFileGate(kind: OpenKind = "pdf"): BigFileGate {
   const [question, setQuestion] = useState<BigFileGate["question"]>(null);
   const dismiss = useCallback(() => setQuestion(null), []);
 
@@ -34,13 +34,14 @@ export function useBigFileGate(): BigFileGate {
     const device = deviceHint();
     const refused: string[] = [];
     const fitting = files.filter((file) => {
-      const { refuse } = checkOpenSize("pdf", [file.size], device);
+      const { refuse } = checkOpenSize(kind, [file.size], device);
       if (refuse) refused.push(`${file.name}: ${refuse}`);
       return !refuse;
     });
     setQuestion(null);
     if (fitting.length === 0) return refused;
-    const { warn } = checkOpenSize("pdf", fitting.map((file) => file.size), device, openBytes);
+    const { refuse, warn } = checkOpenSize(kind, fitting.map((file) => file.size), device, openBytes);
+    if (refuse) return [...refused, refuse];
     if (!warn) open(fitting);
     else {
       setQuestion({
@@ -53,7 +54,7 @@ export function useBigFileGate(): BigFileGate {
       });
     }
     return refused;
-  }, []);
+  }, [kind]);
 
   return { question, admit, dismiss };
 }

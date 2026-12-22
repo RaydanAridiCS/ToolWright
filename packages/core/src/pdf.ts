@@ -12,9 +12,9 @@ export class PdfError extends Error {
 }
 
 /** `parseSpeed` is how many objects pdf-lib parses before yielding to the event loop; pass `Infinity` inside a worker. */
-export async function loadPdf(bytes: Uint8Array, label = "PDF", parseSpeed?: number): Promise<PDFDocument> {
+export async function loadPdf(bytes: Uint8Array, label = "PDF", parseSpeed?: number, kind?: "pdf" | "pdfPages"): Promise<PDFDocument> {
   try {
-    precheckPdfStructure(bytes, label);
+    precheckPdfStructure(bytes, label, kind);
     const doc = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, ...(parseSpeed === undefined ? {} : { parseSpeed }) });
     checkPdfPageCount(doc.getPageCount());
     return doc;
@@ -27,6 +27,20 @@ export async function loadPdf(bytes: Uint8Array, label = "PDF", parseSpeed?: num
 }
 
 const load = loadPdf;
+
+/**
+ * How a function that moves pages opens its file and saves the result. Without one it takes bytes and gives bytes. The
+ * worker for big files has its own: it takes a `File`, reads it only when it is needed, and saves into a `Blob`.
+ */
+export interface PdfWork<S, T> {
+  open(source: S, label?: string): Promise<PDFDocument>;
+  save(doc: PDFDocument): Promise<T>;
+}
+
+export const IN_MEMORY: PdfWork<Uint8Array, Uint8Array> = {
+  open: (bytes, label) => loadPdf(bytes, label),
+  save: (doc) => doc.save({ useObjectStreams: true }),
+};
 
 export const isPdf = (bytes: Uint8Array) => bytes.length > 4 && String.fromCharCode(bytes[0] as number, bytes[1] as number, bytes[2] as number, bytes[3] as number) === "%PDF";
 
@@ -98,32 +112,36 @@ export async function mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
 }
 
 /** Build a new PDF from the given zero-based page indexes (in order). */
-export async function extractPages(bytes: Uint8Array, pageIndexes: number[]): Promise<Uint8Array> {
-  return extractFromDocument(await load(bytes), pageIndexes);
+export function extractPages(bytes: Uint8Array, pageIndexes: number[]): Promise<Uint8Array>;
+export function extractPages<S, T>(source: S, pageIndexes: number[], work: PdfWork<S, T>): Promise<T>;
+export async function extractPages(source: unknown, pageIndexes: number[], work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<unknown> {
+  return extractFromDocument(await work.open(source), pageIndexes, work);
 }
 
 /** Copy pages out of an already-parsed document, so callers that need several outputs parse the file once. */
-async function extractFromDocument(src: PDFDocument, pageIndexes: number[]): Promise<Uint8Array> {
+async function extractFromDocument<S, T>(src: PDFDocument, pageIndexes: number[], work: PdfWork<S, T>): Promise<T> {
   if (pageIndexes.length === 0) throw new PdfError("No pages selected.");
   const out = await PDFDocument.create();
   const pages = await out.copyPages(src, pageIndexes);
   pages.forEach((p) => out.addPage(p));
-  return out.save({ useObjectStreams: true });
+  return work.save(out);
 }
 
-export async function deletePages(bytes: Uint8Array, pageIndexes: number[]): Promise<Uint8Array> {
-  const src = await load(bytes);
+export function deletePages(bytes: Uint8Array, pageIndexes: number[]): Promise<Uint8Array>;
+export function deletePages<S, T>(source: S, pageIndexes: number[], work: PdfWork<S, T>): Promise<T>;
+export async function deletePages(source: unknown, pageIndexes: number[], work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<unknown> {
+  const src = await work.open(source);
   const remove = new Set(pageIndexes);
   const keep = src.getPageIndices().filter((i) => !remove.has(i));
   if (keep.length === 0) throw new PdfError("You cannot delete every page.");
-  return extractFromDocument(src, keep);
+  return extractFromDocument(src, keep, work);
 }
 
 export type SplitMode = { type: "each" } | { type: "every"; pages: number } | { type: "ranges"; spec: string };
 
-export interface SplitPart {
+export interface SplitPart<T = Uint8Array> {
   name: string;
-  data: Uint8Array;
+  data: T;
   /** One-based page numbers of the original. */
   pages: number[];
   /** What the part is, such as the bookmark it starts at. */
@@ -152,7 +170,7 @@ export async function splitPdf(bytes: Uint8Array, mode: SplitMode, baseName = "s
   const parts: SplitPart[] = [];
   for (let i = 0; i < groups.length; i++) {
     const pages = groups[i] as number[];
-    parts.push({ name: `${baseName}-${String(i + 1).padStart(pad, "0")}.pdf`, data: await extractFromDocument(src, pages), pages: pages.map((p) => p + 1) });
+    parts.push({ name: `${baseName}-${String(i + 1).padStart(pad, "0")}.pdf`, data: await extractFromDocument(src, pages, IN_MEMORY), pages: pages.map((p) => p + 1) });
   }
   return parts;
 }
@@ -172,15 +190,17 @@ export async function rotatePdf(bytes: Uint8Array, angle: 90 | 180 | 270, pageIn
  * Turns each page by its own amount, in place, so links, bookmarks and form fields are kept.
  * `turns[i]` is the extra clockwise rotation for page i (any multiple of 90, negative allowed); missing entries mean no change.
  */
-export async function rotatePagesBy(bytes: Uint8Array, turns: readonly number[]): Promise<Uint8Array> {
-  const doc = await load(bytes);
+export function rotatePagesBy(bytes: Uint8Array, turns: readonly number[]): Promise<Uint8Array>;
+export function rotatePagesBy<S, T>(source: S, turns: readonly number[], work: PdfWork<S, T>): Promise<T>;
+export async function rotatePagesBy(source: unknown, turns: readonly number[], work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<unknown> {
+  const doc = await work.open(source);
   turns.forEach((turn, i) => {
     if (!turn || i >= doc.getPageCount()) return;
     if (turn % 90 !== 0) throw new PdfError(`Page ${i + 1} can only be turned in steps of 90°.`);
     const page = doc.getPage(i);
     page.setRotation(degrees((((page.getRotation().angle + turn) % 360) + 360) % 360));
   });
-  return doc.save({ useObjectStreams: true });
+  return work.save(doc);
 }
 
 export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
@@ -198,9 +218,11 @@ export interface PageOp {
  * Build a new PDF page by page. A source page may appear more than once (duplicated),
  * be left out (removed), and be turned, all in a single pass.
  */
-export async function organizePages(bytes: Uint8Array, ops: PageOp[]): Promise<Uint8Array> {
+export function organizePages(bytes: Uint8Array, ops: PageOp[]): Promise<Uint8Array>;
+export function organizePages<S, T>(source: S, ops: PageOp[], work: PdfWork<S, T>): Promise<T>;
+export async function organizePages(source: unknown, ops: PageOp[], work: PdfWork<unknown, unknown> = IN_MEMORY): Promise<unknown> {
   if (ops.length === 0) throw new PdfError("There are no pages left. Keep at least one page.");
-  const src = await load(bytes);
+  const src = await work.open(source);
   const count = src.getPageCount();
   for (const op of ops) {
     if (!Number.isInteger(op.source) || op.source < 0 || op.source >= count) throw new PdfError(`Page ${op.source + 1} does not exist (this PDF has ${count} pages).`);
@@ -212,7 +234,7 @@ export async function organizePages(bytes: Uint8Array, ops: PageOp[]): Promise<U
     if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
     out.addPage(page);
   });
-  return out.save({ useObjectStreams: true });
+  return work.save(out);
 }
 
 export interface PageSize {
@@ -290,7 +312,10 @@ export interface PdfInfo {
 }
 
 export async function getPdfInfo(bytes: Uint8Array): Promise<PdfInfo> {
-  const doc = await load(bytes);
+  return pdfInfoOf(await load(bytes));
+}
+
+export function pdfInfoOf(doc: PDFDocument): PdfInfo {
   return {
     pageCount: doc.getPageCount(),
     title: doc.getTitle(),
