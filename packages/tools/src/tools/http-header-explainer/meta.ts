@@ -40,5 +40,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "http-status-codes", text: "Looking up a response code too? See what each HTTP status means." },
-  related: ["http-status-codes", "curl-to-fetch", "jwt-decoder", "url-parser", "subnet-calculator", "har-viewer"],
+  related: ["http-status-codes", "curl-to-fetch", "jwt-decoder", "url-parser", "subnet-calculator", "har-viewer", "certificate-decoder"],
 });

@@ -15,6 +15,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "base64-encoder": () => import("./tools/base64-encoder/Tool"),
   "bmi-calculator": () => import("./tools/bmi-calculator/Tool"),
   "case-converter": () => import("./tools/case-converter/Tool"),
+  "certificate-decoder": () => import("./tools/certificate-decoder/Tool"),
   "chmod-calculator": () => import("./tools/chmod-calculator/Tool"),
   "clean-text-for-ai": () => import("./tools/clean-text-for-ai/Tool"),
   "color-converter": () => import("./tools/color-converter/Tool"),

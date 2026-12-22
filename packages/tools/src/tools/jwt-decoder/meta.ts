@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Does the token get saved in the URL?", answer: "No. Tokens and secrets are never written into the address bar, browser history or storage, so you cannot accidentally share one in a link." },
   ],
   nextStep: { slug: "base64-encoder", text: "Want to see what the Base64 parts hold? Decode them by hand." },
-  related: ["jwt-generator", "base64-encoder", "json-formatter", "timestamp-converter", "hash-generator"],
+  related: ["jwt-generator", "base64-encoder", "json-formatter", "timestamp-converter", "hash-generator", "certificate-decoder"],
 });

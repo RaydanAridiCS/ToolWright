@@ -80,6 +80,10 @@ const REAL = new Set(REAL_SEARCHES);
 export const isRealSearch = (phrase: string): boolean => REAL.has(phrase);
 
 export const KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "certificate-decoder": { primary: "certificate decoder", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
+    secondary: ["ssl certificate decoder", "csr decoder", "pem decoder", "x509 decoder", "decode certificate", "certificate chain order", "certificate expiry date"],
+    modifiers: ["online", "free", "no upload"],
+    edge: "Checks the signatures of a chain and puts it in order, matches a request to its certificate, and takes a pasted private key off the page." },
   "compare-env-files": { primary: "compare env files", intent: "do", volume: "low", difficulty: "low", serp: "dev",
     secondary: ["env file diff", "dotenv compare", "env example generator", "missing environment variables", "env to json", "env to docker compose"],
     modifiers: ["online", "free", "no upload"],

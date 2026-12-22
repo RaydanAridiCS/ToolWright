@@ -47,5 +47,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "image-to-base64", text: "Want to embed a picture instead of text? Convert an image to a Base64 data URI." },
-  related: ["image-to-base64", "jwt-decoder", "hex-binary-converter", "url-encoder"],
+  related: ["image-to-base64", "jwt-decoder", "hex-binary-converter", "url-encoder", "certificate-decoder"],
 });

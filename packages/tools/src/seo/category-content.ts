@@ -92,7 +92,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Developer Tools: Format, Decode, Test",
     seoDescription: "Free online developer tools: JSON formatter, JWT decoder, regex tester, subnet calculator, cURL converter and more. Runs in your browser.",
     intro: [
-      "Format and validate JSON, YAML, XML, SQL and GraphQL. Decode a JWT, test a regular expression or a JSONPath, explain a cron schedule or a set of HTTP headers, convert between cURL and fetch, take the cookies out of a HAR file, compare .env files, work out subnets, generate TypeScript from JSON, and sanitize SVG or turn it into React components and data URIs.",
+      "Format and validate JSON, YAML, XML, SQL and GraphQL. Decode a JWT or a certificate, test a regular expression or a JSONPath, explain a cron schedule or a set of HTTP headers, convert between cURL and fetch, take the cookies out of a HAR file, compare .env files, work out subnets, generate TypeScript from JSON, and sanitize SVG or turn it into React components and data URIs.",
       "These are the tools people paste real work into: tokens, queries, configuration, headers. That is why they run in your browser and send nothing anywhere. The page can only talk to its own origin, which the browser enforces, and you can confirm it in the Network tab.",
       "Each tool says what it does not do. The XML formatter checks well-formedness, not schema validity. The JWT decoder verifies HMAC signatures, not RSA ones. The regex tester uses the JavaScript engine, so other flavors can differ in the details.",
     ],

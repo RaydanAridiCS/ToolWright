@@ -11,6 +11,7 @@ import meta_barcode_generator from "./tools/barcode-generator/meta";
 import meta_base64_encoder from "./tools/base64-encoder/meta";
 import meta_bmi_calculator from "./tools/bmi-calculator/meta";
 import meta_case_converter from "./tools/case-converter/meta";
+import meta_certificate_decoder from "./tools/certificate-decoder/meta";
 import meta_chmod_calculator from "./tools/chmod-calculator/meta";
 import meta_clean_text_for_ai from "./tools/clean-text-for-ai/meta";
 import meta_color_converter from "./tools/color-converter/meta";
@@ -199,6 +200,7 @@ export const tools: readonly ToolMeta[] = [
   meta_base64_encoder,
   meta_bmi_calculator,
   meta_case_converter,
+  meta_certificate_decoder,
   meta_chmod_calculator,
   meta_clean_text_for_ai,
   meta_color_converter,

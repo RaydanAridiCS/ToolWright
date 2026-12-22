@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Certificate Decoder
+
+- **New tool: `/tools/certificate-decoder`.** Reads certificates, chains and signing requests in PEM or DER, and shows the
+  names, the days left, the key, the signature, the usage and the SHA-256 fingerprint. It puts a chain in order, says
+  which link is missing or does not fit, and compares the key of a certificate with the key of a request.
+- **A private key** that is pasted or dropped is taken off the page and not read.
+
 ### Added: Compare .env Files
 
 - **New tool: `/tools/compare-env-files`.** Compares two to six files by name and shows what is missing, empty, different
