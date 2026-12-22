@@ -80,6 +80,10 @@ const REAL = new Set(REAL_SEARCHES);
 export const isRealSearch = (phrase: string): boolean => REAL.has(phrase);
 
 export const KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "2fa-code-generator": { primary: "2fa code generator", intent: "do", volume: "medium", difficulty: "medium", serp: "gen",
+    secondary: ["totp generator", "2fa code from setup key", "totp code checker", "authenticator code online", "otpauth qr code", "otp generator"],
+    modifiers: ["online", "free", "no upload"],
+    edge: "The key never leaves the page or enters the address; says how far a clock is off when a code is refused." },
   "certificate-decoder": { primary: "certificate decoder", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
     secondary: ["ssl certificate decoder", "csr decoder", "pem decoder", "x509 decoder", "decode certificate", "certificate chain order", "certificate expiry date"],
     modifiers: ["online", "free", "no upload"],

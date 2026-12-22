@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: 2FA Code Generator
+
+- **New tool: `/tools/2fa-code-generator`.** Makes the current and the next code from a setup key, an `otpauth://` link or
+  a picture of the QR code, with SHA-1, SHA-256 or SHA-512, six to eight digits and any period. For testing it makes a
+  random key with its QR code, and it checks a code and says how far a clock is off. The key is neither stored nor put
+  into the address.
+
 ### Added: Certificate Decoder
 
 - **New tool: `/tools/certificate-decoder`.** Reads certificates, chains and signing requests in PEM or DER, and shows the

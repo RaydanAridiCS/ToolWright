@@ -21,7 +21,7 @@ export const imageNext: Readonly<Record<string, { name: string; next: readonly s
   "image-to-text": { name: "Image to Text (OCR)", next: ["whitespace-cleaner", "ocr-pdf", "pdf-to-text", "image-crop", "word-counter", "pdf-to-images", "hide-part-of-image"] },
   "passport-photo-maker": { name: "Passport Photo Maker", next: ["image-target-size", "image-crop", "image-resizer", "heic-to-jpg", "exif-remover", "images-to-pdf"] },
   "photo-to-scanned-pdf": { name: "Photo to Scanned PDF", next: ["ocr-pdf", "images-to-pdf", "heic-to-jpg", "compress-pdf", "image-crop", "alternate-mix-pdf", "merge-pdf"] },
-  "qr-code-scanner": { name: "QR Code Scanner", next: ["url-parser", "qr-code-generator", "url-cleaner", "barcode-generator"] },
+  "qr-code-scanner": { name: "QR Code Scanner", next: ["url-parser", "qr-code-generator", "url-cleaner", "barcode-generator", "2fa-code-generator"] },
   "svg-data-uri": { name: "SVG to Data URI", next: ["svg-optimizer", "svg-to-react", "image-to-base64", "base64-encoder", "svg-sanitizer"] },
   "svg-editor": { name: "SVG Editor", next: ["svg-optimizer", "svg-path-tools", "svg-recolor", "svg-to-png", "svg-shape-generator", "svg-sanitizer", "image-to-svg", "xml-formatter"] },
   "svg-optimizer": { name: "SVG Optimizer", next: ["svg-to-png", "svg-editor", "svg-sanitizer", "svg-to-react", "svg-data-uri", "svg-path-tools", "image-to-svg", "image-compressor"] },

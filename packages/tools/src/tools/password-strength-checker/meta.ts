@@ -30,5 +30,5 @@ export default defineTool({
     { question: "Does it know words in other languages?", answer: "Only English words, names and countries, plus a list of common passwords. A word in another language, and some names of places and brands, count as unknown characters, so the result can be too good." },
   ],
   nextStep: { slug: "password-generator", text: "Need a better one? Make a random password or passphrase." },
-  related: ["password-generator", "encrypt-file", "protect-pdf", "scam-message-checker", "suspicious-link-checker", "hash-generator"],
+  related: ["password-generator", "encrypt-file", "protect-pdf", "scam-message-checker", "suspicious-link-checker", "hash-generator", "2fa-code-generator"],
 });

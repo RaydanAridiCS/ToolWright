@@ -40,5 +40,5 @@ export default defineTool({
     { question: "Can I exclude ambiguous characters like O and 0?", answer: "Yes. Turn on Avoid look-alike characters in Random password mode to omit O, 0, o, I, l and 1 when you need to read or type a password by hand." },
   ],
   nextStep: { slug: "hash-generator", text: "Need to hash a value? Generate SHA-256, MD5 and more." },
-  related: ["password-strength-checker", "unique-id-generator", "hash-generator", "base64-encoder", "encrypt-file"],
+  related: ["password-strength-checker", "unique-id-generator", "hash-generator", "base64-encoder", "encrypt-file", "2fa-code-generator"],
 });

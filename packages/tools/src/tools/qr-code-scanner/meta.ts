@@ -47,5 +47,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "url-parser", text: "Decoded a link? Check this address in URL Parser before visiting it." },
-  related: ["qr-code-generator", "url-parser", "url-cleaner", "barcode-generator"],
+  related: ["qr-code-generator", "url-parser", "url-cleaner", "barcode-generator", "2fa-code-generator"],
 });

@@ -1,5 +1,6 @@
 {
   "tools": {
+    "2fa-code-generator": "2026-12-22",
     "ai-image-checker": "2026-12-22",
     "ai-text-to-word": "2026-12-17",
     "ai-token-counter": "2026-12-19",
@@ -131,7 +132,7 @@
     "prime-factors": "2026-10-31",
     "protect-pdf": "2026-12-19",
     "qr-code-generator": "2026-12-22",
-    "qr-code-scanner": "2026-12-12",
+    "qr-code-scanner": "2026-12-22",
     "readability-score": "2026-12-19",
     "redact-pdf": "2026-12-22",
     "regex-tester": "2026-12-22",
