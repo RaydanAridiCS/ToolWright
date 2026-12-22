@@ -4,6 +4,14 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Password Strength Checker
+
+- **New tool: `/tools/password-strength-checker`.** Shows how easy a password is to guess and which part is weak: common
+  passwords, names, words, dates, keyboard rows, repeats and swapped letters. Times are ranges with the assumption next
+  to them. The password stays on the page. It cannot tell whether a password has leaked, and the page says so.
+- New dependencies: `@zxcvbn-ts/core`, `@zxcvbn-ts/language-common` and `@zxcvbn-ts/language-en` (MIT), and
+  `wordlist-english` (MIT, words from SCOWL). They load on demand. Lists with other terms are left out.
+
 ### Added: pages for one paper size
 
 - **Five pages for changing the paper size of a PDF:** `/convert/pdf-to-a4`, `/convert/a3-to-a4-pdf`, `/convert/a4-to-a5-pdf`, `/convert/letter-to-a4-pdf` and `/convert/a4-to-letter-pdf`. Each opens Resize PDF Pages with the paper already chosen, and shows the scale, the strip left empty and what each setting cuts off in millimetres.

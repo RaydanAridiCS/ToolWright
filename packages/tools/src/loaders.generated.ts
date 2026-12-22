@@ -108,6 +108,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "palette-generator": () => import("./tools/palette-generator/Tool"),
   "passport-photo-maker": () => import("./tools/passport-photo-maker/Tool"),
   "password-generator": () => import("./tools/password-generator/Tool"),
+  "password-strength-checker": () => import("./tools/password-strength-checker/Tool"),
   "pdf-booklet": () => import("./tools/pdf-booklet/Tool"),
   "pdf-header-footer": () => import("./tools/pdf-header-footer/Tool"),
   "pdf-metadata-editor": () => import("./tools/pdf-metadata-editor/Tool"),

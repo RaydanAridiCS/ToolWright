@@ -123,6 +123,17 @@ describe("PDF.js stays out of shared bundles", () => {
     expect(consumers).toEqual(["packages/tools/src/shared/code-format.worker.ts"]);
   });
 
+  it("loads the password lists only on demand, and leaves out the ones with other licence terms", () => {
+    const only = (needle: RegExp) => FILES.filter((f) => needle.test(f.src)).map((f) => f.rel);
+    expect(only(/["'](?:@zxcvbn-ts|wordlist-english)\//)).toEqual(["packages/core/src/password-lists.ts"]);
+    expect(only(/(?:from\s+|import\(\s*)["'][^"']*\/password-lists["']/)).toEqual(["packages/core/src/password-check.ts"]);
+    expect(FILES.find((f) => f.rel === "packages/core/src/password-check.ts")!.src).toContain('import("./password-lists")');
+    const lists = FILES.find((f) => f.rel === "packages/core/src/password-lists.ts")!.src;
+    // The index files of the language packages pull in every list. These three have terms of their own.
+    expect(lists).not.toMatch(/from\s+["']@zxcvbn-ts\/language-(?:common|en)["']/);
+    expect(lists).not.toMatch(/from\s+["'][^"']*(?:commonWords|wikipedia|diceware)/);
+  });
+
   it("never bundles libheif-js into application code (served separately under /heic/ only)", () => {
     const imports = FILES.filter((f) => /["']libheif-js(\/[^"']*)?["']/.test(f.src)).map((f) => f.rel);
     expect(imports).toEqual([]);

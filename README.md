@@ -4,7 +4,7 @@
 
 **Do the job. Keep the data.** Free, open-source tools that never see your data.
 
-Toolwright is a collection of 179 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
+Toolwright is a collection of 180 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
 
 [Open the site](https://toolwright.com) · [Browse the tools](docs/tools.md) · [How privacy works](docs/privacy-model.md) · [Request a tool](https://toolwright.com/requests) · [Contribute](CONTRIBUTING.md)
 
@@ -30,7 +30,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-179 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+180 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
@@ -45,7 +45,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 | **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |
 | **Data converters** | 4 | JSON to CSV, JSON to YAML, CSV delimiters |
 | **Audio and video** | 3 | Audio trimmer and WAV converter, video to GIF, text-to-speech |
-| **Security** | 8 | Passwords and passphrases, encrypting files and text |
+| **Security** | 9 | Passwords and passphrases, password strength, encrypting files and text |
 
 See the [full catalogue](docs/tools.md). Missing something? [Request a tool](https://toolwright.com/requests) or build it.
 

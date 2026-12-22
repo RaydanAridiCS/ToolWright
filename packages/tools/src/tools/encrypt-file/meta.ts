@@ -57,5 +57,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "password-generator", text: "Need a strong, unguessable password first? Generate one locally." },
-  related: ["protect-pdf", "hash-generator", "password-generator", "base64-encoder"],
+  related: ["protect-pdf", "hash-generator", "password-generator", "password-strength-checker", "base64-encoder"],
 });

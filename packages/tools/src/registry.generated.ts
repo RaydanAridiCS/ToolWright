@@ -104,6 +104,7 @@ import meta_ocr_pdf from "./tools/ocr-pdf/meta";
 import meta_palette_generator from "./tools/palette-generator/meta";
 import meta_passport_photo_maker from "./tools/passport-photo-maker/meta";
 import meta_password_generator from "./tools/password-generator/meta";
+import meta_password_strength_checker from "./tools/password-strength-checker/meta";
 import meta_pdf_booklet from "./tools/pdf-booklet/meta";
 import meta_pdf_header_footer from "./tools/pdf-header-footer/meta";
 import meta_pdf_metadata_editor from "./tools/pdf-metadata-editor/meta";
@@ -285,6 +286,7 @@ export const tools: readonly ToolMeta[] = [
   meta_palette_generator,
   meta_passport_photo_maker,
   meta_password_generator,
+  meta_password_strength_checker,
   meta_pdf_booklet,
   meta_pdf_header_footer,
   meta_pdf_metadata_editor,
