@@ -86,6 +86,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
+      className="tap-area"
       aria-label={mounted ? `${LABELS[theme]}. Switch to ${LABELS[next].toLowerCase()}` : "Change theme"}
       title={mounted ? LABELS[theme] : "Theme"}
       onClick={() => {

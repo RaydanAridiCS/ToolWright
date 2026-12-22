@@ -52,7 +52,7 @@ export default function Tool() {
         </Panel>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border border-border bg-card p-4">
         <SegmentedControl
           label="Compare by"
           value={mode}
@@ -103,7 +103,7 @@ export default function Tool() {
               </table>
             </ScrollArea>
           ) : (
-            <pre tabIndex={0} className="overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-card p-4 font-mono text-[13px] leading-relaxed" aria-label="Inline differences">
+            <pre role="region" tabIndex={0} className="overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-card p-4 font-mono text-[13px] leading-relaxed" aria-label="Inline differences">
               {segments.map((s, i) => (
                 <span
                   key={i}

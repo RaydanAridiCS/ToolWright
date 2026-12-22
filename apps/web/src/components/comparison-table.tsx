@@ -202,7 +202,7 @@ export function ComparisonTable({
                       {col.href ? (
                         <Link
                           href={col.href}
-                          className="underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+                          className="tap-area underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
                         >
                           {col.name}
                         </Link>

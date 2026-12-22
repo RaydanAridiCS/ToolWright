@@ -80,7 +80,7 @@ export function Toggle({ label, checked, onCheckedChange, hint, className, id, .
   const generated = useId();
   const inputId = id ?? generated;
   return (
-    <div className={cn("flex items-start gap-3", className)}>
+    <div className={cn("flex min-h-6 items-start gap-3", className)}>
       <input
         id={inputId}
         type="checkbox"
@@ -88,7 +88,7 @@ export function Toggle({ label, checked, onCheckedChange, hint, className, id, .
         checked={checked}
         onChange={(e) => onCheckedChange(e.target.checked)}
         className={cn(
-          "relative mt-0.5 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-sm border border-foreground/60 bg-muted transition-colors",
+          "relative z-[1] mt-0.5 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-sm border border-foreground/60 bg-muted transition-colors",
           "checked:border-foreground checked:bg-primary disabled:cursor-not-allowed disabled:opacity-50",
           "after:absolute after:left-[3px] after:top-[3px] after:size-3 after:rounded-[1px] after:bg-foreground after:transition-transform after:content-['']",
           "checked:after:translate-x-4 checked:after:bg-primary-foreground",
@@ -96,7 +96,11 @@ export function Toggle({ label, checked, onCheckedChange, hint, className, id, .
         {...props}
       />
       <div className="min-w-0">
-        <label htmlFor={inputId} className="cursor-pointer text-sm leading-5 text-foreground">
+        {/* The invisible area of the label is 40px tall and runs under the switch, so the whole row answers. */}
+        <label
+          htmlFor={inputId}
+          className="relative block cursor-pointer text-sm leading-5 text-foreground before:absolute before:-left-12 before:right-0 before:top-1/2 before:h-full before:min-h-10 before:-translate-y-1/2 before:content-['']"
+        >
           {label}
         </label>
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
@@ -122,12 +126,12 @@ export interface SegmentedControlProps<T extends string> {
 export function SegmentedControl<T extends string>({ value, onValueChange, options, label, className }: SegmentedControlProps<T>) {
   const name = useId();
   return (
-    <div role="radiogroup" aria-label={label} className={cn("inline-flex flex-wrap gap-1", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex flex-wrap gap-x-1 gap-y-2", className)}>
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            "cursor-pointer border px-3 py-1.5 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+            "tap-tall cursor-pointer border px-3 py-1.5 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
             value === option.value
               ? "border-foreground bg-marker text-marker-foreground"
               : "border-transparent text-muted-foreground hover:border-foreground/40 hover:text-foreground",

@@ -6,6 +6,7 @@ export { Plate, StatusLine, type PlateProps } from "./plate";
 export { BigFileWarning } from "./big-file-warning";
 export { REPORT_EVENT, ReportLink, type ReportRequest } from "./report";
 export { ResultSlab } from "./result-slab";
+export { LiveRegion } from "./live-region";
 export { CopyButton, DownloadButton, FileDropzone, FileListItem } from "./actions";
 export { baseName, copyRichText, copyText, downloadBlob, fileExtension, formatFileSize, matchesAccept, readFileBytes, readFileText } from "./files";
 export { useDebounced } from "./hooks/use-debounced";

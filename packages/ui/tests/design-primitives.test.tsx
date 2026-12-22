@@ -38,6 +38,7 @@ describe("ResultSlab", () => {
     expect(screen.getByText("Payment per period")).toBeInTheDocument();
     expect(screen.getByText("Over 30 years")).toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute("aria-live", "polite");
+    expect(container.firstElementChild).toHaveAttribute("aria-atomic", "true");
     expect(screen.getByTestId("payment").className).toContain("text-5xl");
   });
 

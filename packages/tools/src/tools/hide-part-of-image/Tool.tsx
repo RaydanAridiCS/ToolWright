@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Plus, ScanText, Trash2, Undo2 } from "lucide-react";
-import { Alert, Button, Field, FileDropzone, FileListItem, Input, Panel, SegmentedControl, Select, Toggle, baseName, cn } from "@toolwright/ui";
+import { Alert, Button, Field, FileDropzone, FileListItem, Input, LiveRegion, Panel, SegmentedControl, Select, Toggle, baseName, cn } from "@toolwright/ui";
 import { coverPixels, coverShare, drawnBox, HIDE_LIMITS, linesToCover, otherSizes, type Cover, type CoverStyle, type TextLine } from "@toolwright/core/hide-part-of-image";
 import { moveRect, resizeRect, type Handle, type Rect, type Size } from "@toolwright/core/image-crop";
 import { OCR_LANGUAGES, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
@@ -269,7 +269,7 @@ export default function Tool() {
           {(current?.style ?? style) === "pixelate" ? (
             <Alert tone="warning">Large pixels suit faces and backgrounds. For text and numbers use a solid color, because letters can sometimes be worked out from their pixels.</Alert>
           ) : (
-            <Field label="Color of solid covers">{(id) => <Input id={id} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="h-9 w-20 p-1" />}</Field>
+            <Field label="Color of solid covers">{(id) => <Input id={id} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="w-20 p-1" />}</Field>
           )}
 
           {current && box ? (
@@ -595,13 +595,13 @@ function TextFinder({ file, image, covered, onChange, newId }: { file: File; ima
       </div>
       {progress ? <RunProgress label={progress.label} done={progress.percent} total={100} /> : null}
       <JobError error={error} />
-      {lines?.length === 0 ? <p role="status" className="text-sm">No text was found. Draw the covers by hand.</p> : null}
+      {lines?.length === 0 ? <LiveRegion as="p" role="status" className="text-sm">No text was found. Draw the covers by hand.</LiveRegion> : null}
       {lines && lines.length > 0 ? (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <p role="status" className="text-sm">
+            <LiveRegion as="p" role="status" className="text-sm">
               {lines.length} {lines.length === 1 ? "line" : "lines"} found. Turn on the ones to cover.
-            </p>
+            </LiveRegion>
             <Button variant="outline" size="sm" onClick={() => onChange(lines, true)}>
               Cover all
             </Button>

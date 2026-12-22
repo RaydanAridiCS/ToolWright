@@ -16,7 +16,7 @@ export function ConversionList({ items }: { items: readonly ConversionLink[] }) 
             {String(i + 1).padStart(2, "0")}
           </span>
           <div className="min-w-0 flex-1">
-            <Link href={item.href} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+            <Link href={item.href} className="tap-area inline-block text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
               {item.name}
             </Link>
             <p className="mt-1 text-sm text-muted-foreground">{item.tagline}</p>

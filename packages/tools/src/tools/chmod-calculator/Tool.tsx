@@ -60,13 +60,15 @@ export default function Tool() {
                 <th scope="row" className="px-4 py-3 text-left font-medium">{w.label}</th>
                 {BITS.map((b) => (
                   <td key={b.key} className="px-4 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      aria-label={`${w.label} ${b.label.toLowerCase()}`}
-                      className={cn("size-5 cursor-pointer accent-primary")}
-                      checked={perms[w.key][b.key]}
-                      onChange={(e) => apply({ ...perms, [w.key]: { ...perms[w.key], [b.key]: e.target.checked } })}
-                    />
+                    <label className="tap-area inline-flex cursor-pointer align-middle">
+                      <input
+                        type="checkbox"
+                        aria-label={`${w.label} ${b.label.toLowerCase()}`}
+                        className={cn("relative z-[1] size-5 cursor-pointer accent-primary")}
+                        checked={perms[w.key][b.key]}
+                        onChange={(e) => apply({ ...perms, [w.key]: { ...perms[w.key], [b.key]: e.target.checked } })}
+                      />
+                    </label>
                   </td>
                 ))}
               </tr>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, DownloadButton, Field, FileDropzone, FileListItem, SegmentedControl, Select, Toggle, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, Field, FileDropzone, FileListItem, LiveRegion, SegmentedControl, Select, Toggle, formatFileSize } from "@toolwright/ui";
 import { DOCX_MAX_MB } from "@toolwright/core/word-to-markdown";
 import type { MarkdownPdfPageSize } from "@toolwright/core/markdown-to-pdf";
 import { WORD_PDF_MAX_FILES, wordPdfFilename, type WordPdfMarginPreset } from "@toolwright/core/word-to-pdf";
@@ -72,9 +72,9 @@ function FirstPagesPreview({ data, filename, totalPages }: { data: Uint8Array; f
         <span className="font-mono text-xs text-muted-foreground">{filename}</span>
       </div>
       {urls.length === 0 ? (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <LiveRegion as="p" className="text-sm text-muted-foreground">
           Drawing the preview…
-        </p>
+        </LiveRegion>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {urls.map((url, index) => (

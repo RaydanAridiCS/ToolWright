@@ -125,7 +125,7 @@ export default function Tool() {
             <Button size="sm" variant="ghost" onClick={() => setSvg(SAMPLE)}>
               Sample
             </Button>
-            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium hover:bg-muted">
+            <label className="tap-tall inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium hover:bg-muted">
               <FileUp className="size-4" /> Open file
               <input
                 type="file"

@@ -266,7 +266,7 @@ export function ImageWorkbench({ mode, initialFormat, accept, dropLabel, dropHin
 
         <div className="flex items-center gap-3">
           <Toggle label="Fill transparency with color" checked={settings.fillTransparent} onCheckedChange={(fillTransparent) => set({ fillTransparent })} />
-          <input type="color" aria-label="Background color" value={settings.background} onChange={(e) => set({ background: e.target.value })} className="h-8 w-10 cursor-pointer rounded border border-border bg-card p-0.5" />
+          <input type="color" aria-label="Background color" value={settings.background} onChange={(e) => set({ background: e.target.value })} className="size-10 shrink-0 cursor-pointer rounded border border-border bg-card p-0.5" />
         </div>
       </div>
 

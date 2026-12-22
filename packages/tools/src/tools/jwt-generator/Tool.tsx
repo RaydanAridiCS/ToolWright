@@ -102,7 +102,7 @@ export default function Tool() {
                     <button
                       type="button"
                       onClick={generateRandomSecret}
-                      className="text-xs text-foreground underline hover:no-underline"
+                      className="tap-area text-xs text-foreground underline hover:no-underline"
                     >
                       Random
                     </button>
@@ -118,7 +118,7 @@ export default function Tool() {
                       onChange={(e) => setSecret(e.target.value)}
                       placeholder="Enter HMAC secret key"
                     />
-                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                    <label className="flex min-h-10 items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isSecretBase64}
@@ -163,7 +163,7 @@ export default function Tool() {
             onToggle={(e) => setCustomHeaderOpen(e.currentTarget.open)}
             className="rounded-xl border border-border bg-card p-3 text-sm"
           >
-            <summary className="cursor-pointer font-semibold text-muted-foreground hover:text-foreground">
+            <summary className="tap-tall cursor-pointer font-semibold text-muted-foreground hover:text-foreground">
               Advanced: Custom Header
             </summary>
             <div className="mt-3">
@@ -232,11 +232,11 @@ export default function Tool() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end pt-1">
+                <div className="flex items-center justify-end pt-2">
                   {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                   <a
                     href="/tools/jwt-decoder"
-                    className="text-xs text-muted-foreground hover:text-foreground hover:underline inline-flex items-center gap-1"
+                    className="tap-area text-xs text-muted-foreground hover:text-foreground hover:underline inline-flex items-center gap-1"
                   >
                     Open in JWT Decoder →
                   </a>

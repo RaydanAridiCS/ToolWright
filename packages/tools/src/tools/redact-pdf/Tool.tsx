@@ -188,7 +188,7 @@ export default function Tool() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {outcome && source ? (
-        <div className="flex flex-col gap-3" aria-live="polite">
+        <div className="flex flex-col gap-3">
           <DownloadResult data={outcome.data} filename={`${baseName(source.file.name)}-redacted.pdf`} note={`${outcome.rebuilt} ${outcome.rebuilt === 1 ? "page" : "pages"} rebuilt as pictures`} />
           <Alert tone="warning">Open the result and look at every redacted page before you share it. A box that sits a little off can leave part of a word showing.</Alert>
           {outcome.capped > 0 ? <Alert tone="info">{outcome.capped} very large {outcome.capped === 1 ? "page was" : "pages were"} drawn a little smaller than asked, so the browser does not run out of memory.</Alert> : null}

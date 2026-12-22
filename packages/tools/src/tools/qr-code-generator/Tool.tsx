@@ -231,7 +231,7 @@ export default function Tool() {
       </div>
 
       <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-        <div className="flex items-center justify-center rounded-xl border border-border bg-card p-4" aria-label="QR code preview">
+        <div className="flex items-center justify-center rounded-xl border border-border bg-card p-4" role="group" aria-label="QR code preview">
           {svg?.ok ? (
             <SvgPreview svg={svg.markup} label="Generated QR code" backdrop="transparent" className="min-h-0 border-0 p-0" maxHeight={state.size} />
           ) : (

@@ -50,7 +50,7 @@ export default async function GuidePage({ params }: Props) {
         ]}
       />
       <nav aria-label="Breadcrumb" className="label-plate flex flex-wrap items-center gap-2">
-        <Link href="/guides" className="hover:bg-marker hover:text-marker-foreground">
+        <Link href="/guides" className="tap-area hover:bg-marker hover:text-marker-foreground">
           Guides
         </Link>
         <span aria-hidden>/</span>

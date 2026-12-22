@@ -161,7 +161,7 @@ export function FileListItem({ name, size, detail, onRemove, children }: FileLis
       </div>
       {children}
       {onRemove ? (
-        <Button variant="ghost" size="icon" aria-label={`Remove ${name}`} onClick={onRemove} className="size-8">
+        <Button variant="ghost" size="icon" aria-label={`Remove ${name}`} onClick={onRemove} className="tap-area size-8">
           <X />
         </Button>
       ) : null}

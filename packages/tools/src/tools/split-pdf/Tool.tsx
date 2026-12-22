@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Scissors } from "lucide-react";
-import { Alert, Button, DownloadButton, Field, FileListItem, Input, Select, SegmentedControl, Toggle, baseName, cn, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, Field, FileListItem, Input, LiveRegion, Select, SegmentedControl, Toggle, baseName, cn, formatFileSize } from "@toolwright/ui";
 import { formatPageRanges, type SplitPart } from "@toolwright/core/pdf";
 import type { OutlineItem } from "@toolwright/core/pdf-outline";
 import { bookmarkStarts, planSplit, readBookmarks, splitDocument, type PlannedPart, type SplitPlanMode } from "@toolwright/core/pdf-split";
@@ -276,11 +276,11 @@ function Results({ source, outcome, limitMb }: { source: PdfSource; outcome: Out
   const { parts, oversized } = outcome;
   const zip = useMemo(() => createZip(parts.map((p) => ({ name: p.name, data: p.data }))), [parts]);
   return (
-    <div className="flex flex-col gap-3" aria-live="polite">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 border border-l-4 border-foreground border-l-success bg-card p-4 shadow-md">
-        <p className="font-medium">
+        <LiveRegion as="p" className="font-medium">
           Created {parts.length} {parts.length === 1 ? "file" : "files"}.
-        </p>
+        </LiveRegion>
         <DownloadButton data={zip} filename={`${baseName(source.file.name)}-split.zip`} mime="application/zip" label="Download all (ZIP)" variant="primary" size="md" />
       </div>
       {oversized && limitMb ? (

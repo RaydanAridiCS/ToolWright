@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eraser, FileText, FolderOpen } from "lucide-react";
-import { Alert, Button, Field, Input, Panel, SegmentedControl, Select, Textarea, Toggle, readFileText } from "@toolwright/ui";
+import { Alert, Button, Field, Input, LiveRegion, Panel, SegmentedControl, Select, Textarea, Toggle, readFileText } from "@toolwright/ui";
 import type { MdDocumentStats } from "@toolwright/core/markdown-document";
 import { DownloadResult, JobError, RunButton, useJob } from "./pdf-ui";
 import { loadPdfFont } from "./pdf-fonts";
@@ -60,7 +60,7 @@ function PagePreview({ data, name }: { data: Uint8Array; name: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="Preview of the first page of the PDF" className="w-full max-w-xl border border-border bg-white" />
       ) : (
-        <p className="text-sm text-muted-foreground" aria-live="polite">Drawing the preview…</p>
+        <LiveRegion as="p" className="text-sm text-muted-foreground">Drawing the preview…</LiveRegion>
       )}
     </figure>
   );

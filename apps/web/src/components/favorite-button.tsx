@@ -22,7 +22,7 @@ export function FavoriteButton({ slug, name, className, withLabel = false }: { s
       }}
       className={cn(
         "relative z-10 inline-flex items-center justify-center gap-2 text-muted-foreground transition-colors hover:text-foreground",
-        withLabel ? "h-10 border border-foreground/60 bg-card px-4 text-sm font-semibold text-foreground hover:bg-marker hover:text-marker-foreground" : "size-8",
+        withLabel ? "h-10 border border-foreground/60 bg-card px-4 text-sm font-semibold text-foreground hover:bg-marker hover:text-marker-foreground" : "tap-area size-8",
         className,
       )}
     >

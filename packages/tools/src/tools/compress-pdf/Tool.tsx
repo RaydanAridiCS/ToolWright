@@ -408,7 +408,7 @@ export default function Tool() {
                   options={PRESET_OPTIONS}
                 />
                 <details open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)} className="text-sm">
-                  <summary className="cursor-pointer font-semibold">Advanced</summary>
+                  <summary className="tap-tall cursor-pointer font-semibold">Advanced</summary>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <NumberField label="Image quality" value={values.quality} onChange={(quality) => edit({ quality })} min={QUALITY_RANGE.min} max={QUALITY_RANGE.max} step={1} hint={`${QUALITY_RANGE.min} to ${QUALITY_RANGE.max}. Lower is smaller.`} />
                     <NumberField

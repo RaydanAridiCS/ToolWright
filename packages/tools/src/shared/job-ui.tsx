@@ -6,7 +6,7 @@
  */
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
-import { Alert, Button, DownloadButton, ReportLink, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, LiveRegion, ReportLink, formatFileSize } from "@toolwright/ui";
 import { errorMessage } from "./format";
 
 /**
@@ -88,13 +88,13 @@ export function ResultCard({ data, filename, mime, note, children }: { data: Uin
   return (
     <div className="flex flex-col gap-3 border border-l-4 border-foreground border-l-success bg-card p-4 shadow-md">
       <div className="flex flex-wrap items-center gap-4">
-        <div className="min-w-0 flex-1">
+        <LiveRegion className="min-w-0 flex-1">
           <p className="font-medium">Done! Your file is ready.</p>
           <p className="truncate text-sm text-muted-foreground">
             {filename} · {formatFileSize(data.length)}
             {note ? ` · ${note}` : ""}
           </p>
-        </div>
+        </LiveRegion>
         <DownloadButton data={data} filename={filename} mime={mime} variant="primary" size="md" label="Download" />
       </div>
       {children}

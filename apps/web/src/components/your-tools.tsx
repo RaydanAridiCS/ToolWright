@@ -23,17 +23,17 @@ export function YourTools() {
       <p className="label-plate mt-1">Saved in this browser only</p>
       {favorites.length > 0 ? <Ledger tools={favorites} compact showCategory={false} className="mt-5" /> : null}
       {recents.length > 0 ? (
-        <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-5 text-sm">
           {favorites.length > 0 ? <span className="label-plate">Recently used</span> : null}
           {recents.map((t, i) => (
             <span key={t.slug}>
-              <Link href={`/tools/${t.slug}`} className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+              <Link href={`/tools/${t.slug}`} className="tap-area inline-block font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
                 {t.name}
               </Link>
               {i < recents.length - 1 ? <span aria-hidden className="ml-3 text-muted-foreground">/</span> : null}
             </span>
           ))}
-          <button type="button" aria-label="Clear recently used tools" className="text-muted-foreground underline underline-offset-4 hover:bg-marker hover:text-marker-foreground" onClick={() => clearList(RECENTS_KEY)}>
+          <button type="button" aria-label="Clear recently used tools" className="tap-area text-muted-foreground underline underline-offset-4 hover:bg-marker hover:text-marker-foreground" onClick={() => clearList(RECENTS_KEY)}>
             Clear
           </button>
         </p>

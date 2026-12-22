@@ -109,7 +109,7 @@ export default function Tool() {
       <Panel
         title="Path data"
         actions={
-          <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => setText(SAMPLE)}>
+          <button type="button" className="tap-area text-sm font-semibold underline underline-offset-4" onClick={() => setText(SAMPLE)}>
             Sample
           </button>
         }

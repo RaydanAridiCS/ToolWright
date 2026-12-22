@@ -86,19 +86,19 @@ export function ComparisonBlock({ category }: { category: CategoryId }) {
         .
       </p>
 
-      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-5 text-sm">
         {matched.map((comp) => (
           <Link
             key={comp.id}
             href={`/compare/${comp.id}`}
-            className="font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+            className="tap-area font-semibold text-foreground underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
           >
             Full Toolwright vs {comp.name} comparison
           </Link>
         ))}
         <Link
           href="/compare"
-          className="text-muted-foreground underline underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+          className="tap-area text-muted-foreground underline underline-offset-4 hover:bg-marker hover:text-marker-foreground"
         >
           Compare all services
         </Link>

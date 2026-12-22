@@ -79,6 +79,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 - Compound interest, loan, mortgage affordability, salary and tip show amounts in one of 35 currencies, with the right number of decimals: none for the Japanese yen, three for the Kuwaiti dinar. Nothing is converted.
 - The choice is kept for all five in your browser, is listed on the page Your data, and goes along in a shared link.
 
+### Improved: easier to tap, clearer to listen to
+
+- Small buttons, switches, sliders, colour boxes, favourite stars, questions and footer links now answer a tap over at
+  least 40 pixels of height. Most look the same as before: the extra area is invisible.
+- Screen readers get a result or a note once, as a whole, from a place that was already on the page. The count of outside
+  requests is no longer announced twice, and finished files are announced.
+
 ### Improved: working offline
 
 - Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.

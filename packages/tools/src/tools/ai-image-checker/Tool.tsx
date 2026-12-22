@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { VERDICT_TEXT, readImageLabels, type ImageLabel, type ImageLabels, type LabelStep } from "@toolwright/core/image-labels";
-import { Alert, CopyButton, FileDropzone, Panel, ResultSlab, ScrollArea, formatFileSize, readFileBytes } from "@toolwright/ui";
+import { Alert, CopyButton, FileDropzone, LiveRegion, Panel, ResultSlab, ScrollArea, formatFileSize, readFileBytes } from "@toolwright/ui";
 import { errorMessage } from "../../shared/format";
 
 const MAX_MB = 200;
@@ -127,7 +127,7 @@ export default function Tool() {
         onFiles={([file]) => void open(file)}
       />
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {busy ? <p role="status">Reading the file…</p> : null}
+      {busy ? <LiveRegion as="p" role="status">Reading the file…</LiveRegion> : null}
 
       {opened && result ? (
         <>

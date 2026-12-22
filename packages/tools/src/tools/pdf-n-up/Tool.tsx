@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Field, Select, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
+import { Alert, Field, LiveRegion, Select, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
 import { MM, NUP_COUNTS, nUpLayout, nUpPdf, readPageSizes, SHEET_NAMES, type NUpCount, type NUpOrder, type NUpResult, type Orientation, type SheetSizeId, type Size } from "@toolwright/core/pdf-layout";
 import { DownloadResult, JobError, PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource, type PdfSource } from "../../shared/pdf-ui";
 import { useThumbnails } from "../../shared/pdf-thumbs";
@@ -102,9 +102,9 @@ function NUp({ source }: { source: PdfSource }) {
             <div className="grid aspect-[4/3] place-items-center border border-dashed border-border text-sm text-muted-foreground">{plan?.error ?? sizeError ?? "Reading the pages…"}</div>
           )}
           {summary ? (
-            <p className="text-center text-sm text-muted-foreground" role="status">
+            <LiveRegion as="p" className="text-center text-sm text-muted-foreground" role="status">
               {summary}
-            </p>
+            </LiveRegion>
           ) : null}
         </div>
 

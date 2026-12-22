@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "./cn";
+import { LiveRegion } from "./live-region";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("rounded-xl border border-border bg-card text-card-foreground", className)} {...props} />;
@@ -38,14 +39,25 @@ const alertStyles: Record<AlertTone, { bar: string; icon: typeof Info; iconColor
 
 export function Alert({ tone = "info", title, children, className }: { tone?: AlertTone; title?: ReactNode; children?: ReactNode; className?: string }) {
   const { bar, icon: Icon, iconColor } = alertStyles[tone];
-  return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("flex gap-3 border border-l-4 border-border bg-card px-4 py-3 text-sm text-foreground", bar, className)}>
+  const box = cn("flex gap-3 border border-l-4 border-border bg-card px-4 py-3 text-sm text-foreground", bar, className);
+  const content = (
+    <>
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", iconColor)} />
       <div className="min-w-0 break-words">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? <div className={cn(title && "mt-0.5 text-muted-foreground")}>{children}</div> : null}
       </div>
+    </>
+  );
+  // An error interrupts, and browsers announce an inserted role="alert" themselves.
+  return tone === "error" ? (
+    <div role="alert" className={box}>
+      {content}
     </div>
+  ) : (
+    <LiveRegion role="status" className={box}>
+      {content}
+    </LiveRegion>
   );
 }
 
@@ -70,7 +82,7 @@ export function Panel({ title, actions, children, className }: { title?: ReactNo
       {title || actions ? (
         <header className="flex min-h-8 flex-wrap items-center justify-between gap-2">
           {title ? <h3 className="font-display text-[17px] font-bold leading-tight text-foreground">{title}</h3> : <span />}
-          {actions ? <div className="flex flex-wrap items-center gap-1.5">{actions}</div> : null}
+          {actions ? <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">{actions}</div> : null}
         </header>
       ) : null}
       {children}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, ImageIcon } from "lucide-react";
-import { Alert, Button, downloadBlob, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, LiveRegion, downloadBlob, formatFileSize } from "@toolwright/ui";
 import { extractPdfImages, type ExtractedImage, type ExtractPdfImagesResult } from "@toolwright/core/extract-pdf-images";
 import { PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource } from "../../shared/pdf-ui";
 import { createZip } from "../../shared/zip";
@@ -89,7 +89,7 @@ export default function Tool() {
       {zipError ? <Alert tone="error">{zipError}</Alert> : null}
 
       {images ? (
-        <div className="flex flex-col gap-4" aria-live="polite">
+        <div className="flex flex-col gap-4">
           {skippedCount > 0 ? (
             <Alert tone="warning" title={`${pluralize(skippedCount, "embedded image")} skipped`}>
               <p>
@@ -108,9 +108,9 @@ export default function Tool() {
                 Download all as ZIP
               </Button>
             ) : null}
-            <span className="text-sm text-muted-foreground">
+            <LiveRegion as="span" className="text-sm text-muted-foreground">
               {pluralize(images.length, "image")} found · {formatFileSize(totalBytes)}
-            </span>
+            </LiveRegion>
           </div>
 
           <ul aria-label="Extracted images" className="flex max-h-[28rem] flex-col divide-y divide-border overflow-auto border border-border bg-card">

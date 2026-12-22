@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, Panel, ResultSlab, Textarea, Toggle, baseName } from "@toolwright/ui";
+import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, Panel, ResultSlab, Textarea, Toggle, baseName } from "@toolwright/ui";
 import { PPTX_MAX_MB, slidesToMarkdown, type PptxMarkdownOptions } from "@toolwright/core/pptx-markdown";
 import { readPptx, type PptxReadResult } from "../../shared/pptx-reader";
 import { TOKENIZER_NOTE, useTokenCounts } from "../../shared/token-savings";
@@ -56,7 +56,7 @@ export default function Tool() {
         ))}
       </div>
       <p className="text-sm text-muted-foreground">Reads .pptx files from PowerPoint, Google Slides, Keynote and LibreOffice, up to {PPTX_MAX_MB} MB. Each slide becomes a heading with its text, lists and tables below it. Pictures, charts and slide designs are left out. Files stay on your device.</p>
-      {busy ? <p className="text-sm" aria-live="polite">Reading slides…</p> : null}
+      {busy ? <LiveRegion as="p" className="text-sm">Reading slides…</LiveRegion> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {deck && result ? (
         <div className="flex flex-col gap-4">

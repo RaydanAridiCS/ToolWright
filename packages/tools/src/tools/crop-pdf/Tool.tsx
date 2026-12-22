@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Field, Input, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
+import { Alert, Button, Field, Input, LiveRegion, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
 import { parsePageRanges } from "@toolwright/core/pdf";
 import { cropPdf, detectBlankMargins, fromPoints, pageDisplaySizes, toPoints, tooMuchCropped, type CropMargins, type CropUnit } from "@toolwright/core/crop-pdf";
 import { DownloadResult, JobError, PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, useJob, usePdfSource } from "../../shared/pdf-ui";
@@ -153,9 +153,9 @@ export default function Tool() {
               </Button>
             </div>
             {detectNote ? (
-              <p className="text-sm text-muted-foreground" role="status">
+              <LiveRegion as="p" className="text-sm text-muted-foreground" role="status">
                 {detectNote}
-              </p>
+              </LiveRegion>
             ) : null}
             <SegmentedControl
               label="Pages"

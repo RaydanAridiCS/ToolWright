@@ -76,7 +76,7 @@ export default function Tool() {
             </Select>
           )}
         </Field>
-        <div className="flex flex-col justify-end gap-3">
+        <div className="flex flex-col justify-end gap-4">
           <Toggle label="12-hour clock" checked={hour12} onCheckedChange={(v) => setState((s) => ({ ...s, hour12: v }))} />
           <Toggle label="Count weekends as working days" checked={weekends} onCheckedChange={(v) => setState((s) => ({ ...s, weekends: v }))} />
         </div>
@@ -96,7 +96,7 @@ export default function Tool() {
             </Field>
             <Field label={`Person ${i + 1} day starts`}>{(id) => <Input id={id} mono inputMode="decimal" value={p.start} onChange={(e) => setPerson(i, { start: e.target.value })} />}</Field>
             <Field label={`Person ${i + 1} day ends`}>{(id) => <Input id={id} mono inputMode="decimal" value={p.end} onChange={(e) => setPerson(i, { end: e.target.value })} />}</Field>
-            <Button variant="ghost" size="icon" aria-label={`Remove person ${i + 1}`} disabled={people.length <= 1} onClick={() => setState((s) => ({ ...s, people: s.people.filter((_, j) => j !== i) }))}>
+            <Button variant="ghost" size="icon" className="tap-area" aria-label={`Remove person ${i + 1}`} disabled={people.length <= 1} onClick={() => setState((s) => ({ ...s, people: s.people.filter((_, j) => j !== i) }))}>
               <Trash2 />
             </Button>
           </li>

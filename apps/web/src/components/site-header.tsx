@@ -41,7 +41,7 @@ export function SiteHeader() {
             <span className="flex-1 text-left">Search the catalogue</span>
             <Kbd>Ctrl K</Kbd>
           </SearchButton>
-          <SearchButton label="Search tools" className="inline-flex size-9 items-center justify-center text-foreground hover:bg-marker hover:text-marker-foreground lg:hidden">
+          <SearchButton label="Search tools" className="tap-area inline-flex size-9 items-center justify-center text-foreground hover:bg-marker hover:text-marker-foreground lg:hidden">
             <Search aria-hidden className="size-[18px]" />
           </SearchButton>
           <a href={SITE.repo} target="_blank" rel="noopener noreferrer" className={cn(navLink, "hidden sm:inline-block")}>

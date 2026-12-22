@@ -210,7 +210,7 @@ export default function Tool() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {run ? (
-        <div className="flex flex-col gap-4" aria-live="polite">
+        <div className="flex flex-col gap-4">
           <ResultSlab label={run.cancelled ? "Stopped. Pictures finished" : "Pictures made"} value={formatInt(run.images.length)} valueTestId="pictures-count" note={`${formatFileSize(totalBytes)} in total, ${runExt.toUpperCase()}`} />
           <StatGrid>
             <Stat label="Pages in the PDF" value={formatInt(run.pageCount)} />

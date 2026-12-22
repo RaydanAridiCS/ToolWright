@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Toggle } from "@toolwright/ui";
+import { Alert, LiveRegion, Toggle } from "@toolwright/ui";
 import { inspectSanitize, sanitizePdf, type SanitizeFindings, type SanitizeOptions } from "@toolwright/core/pdf-sanitize";
 import { DownloadResult, JobError, PdfBatchDrop, PdfLoadStatus, PdfSourceList, RunButton, runOnAll, useJob, usePdfSource, type BatchOutput, type PdfSource } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
@@ -115,7 +115,8 @@ export default function Tool() {
                 return (
                   <li key={row.key} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <Toggle label={row.label} hint={row.hint} checked={choice[row.key]} onCheckedChange={(v) => (setChoice((c) => ({ ...c, [row.key]: v })), job.reset())} className="min-w-0 flex-1 basis-64" />
-                    <p className="ml-12 font-mono text-xs sm:ml-0 sm:text-right" aria-label={`${row.label}: ${count === null ? "checking" : count ? `${count} found` : "none found"}`}>
+                    <p className="ml-12 font-mono text-xs sm:ml-0 sm:text-right">
+                      <span className="sr-only">{row.label}: </span>
                       {count === null ? (
                         <span className="text-muted-foreground">Checking…</span>
                       ) : count ? (
@@ -147,10 +148,10 @@ export default function Tool() {
         <div className="flex flex-col gap-3">
           <DownloadResult data={result.data} filename={result.filename} mime={result.mime} note={result.note ?? (result.earlierVersions ? `${plural(result.earlierVersions, "earlier version")} left out` : undefined)} />
           {result.after ? (
-            <p className="text-sm" aria-live="polite">
+            <LiveRegion as="p" className="text-sm">
               {left.length === 0 ? "Checked the new file: nothing you chose to remove is left." : `Checked the new file: still found ${left.map((r) => r.label.toLowerCase()).join(", ")}.`}
               {result.hiddenContent ? ` ${plural(result.hiddenContent, "drawing step")} on hidden layers taken out.` : ""}
-            </p>
+            </LiveRegion>
           ) : null}
         </div>
       ) : null}

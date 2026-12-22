@@ -26,7 +26,7 @@ interface Props {
   others: readonly ConversionLink[];
 }
 
-const crumb = "hover:bg-marker hover:text-marker-foreground";
+const crumb = "tap-area hover:bg-marker hover:text-marker-foreground";
 export const convertHeading = "font-display text-3xl font-extrabold tracking-tight";
 
 /** The layout of every /convert page: the answer, the working tool, the steps, the questions and the sibling pages. */

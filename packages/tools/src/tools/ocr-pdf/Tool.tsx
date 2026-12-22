@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, DownloadButton, Field, Select, Toggle, baseName, formatFileSize } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, Field, LiveRegion, Select, Toggle, baseName, formatFileSize } from "@toolwright/ui";
 import { checkOcrFile, OCR_LANGUAGES, type OcrLanguage } from "@toolwright/core/ocr";
 import { recognizeDocument, type OcrProgress } from "../../shared/ocr-client";
 import { ContinueWith, PdfDrop, PdfLoadStatus, PdfSourceCard, RunProgress, usePdfSource } from "../../shared/pdf-ui";
@@ -54,7 +54,7 @@ export default function Tool() {
     {progress ? <RunProgress label={progress.label} done={progress.percent} total={100} /> : null}
     {error ? <Alert tone="error">{error}</Alert> : null}
     {result ? <div className="flex flex-col gap-4">
-      <p role="status" className="text-sm">{result.skipped === result.pages ? "Every page already contains text. Your original PDF is ready to download." : `Added searchable text to ${result.recognized} of ${pluralize(result.pages, "page")}. Skipped ${pluralize(result.skipped, "page")} with existing text.`}</p>
+      <LiveRegion as="p" role="status" className="text-sm">{result.skipped === result.pages ? "Every page already contains text. Your original PDF is ready to download." : `Added searchable text to ${result.recognized} of ${pluralize(result.pages, "page")}. Skipped ${pluralize(result.skipped, "page")} with existing text.`}</LiveRegion>
       {result.empty ? <Alert tone="warning">No words were recognized on {pluralize(result.empty, "page")}. Those pages may be blank, unclear or in another language. Pages with no recognized words were kept as they were.</Alert> : null}
       <p className="text-sm text-muted-foreground">Original: {formatFileSize(source?.file.size ?? 0)}. Result: {formatFileSize(result.data.length)}. Adding text usually makes a PDF larger.</p>
       <DownloadButton data={result.data} filename={filename} mime="application/pdf" label="Download searchable PDF" />

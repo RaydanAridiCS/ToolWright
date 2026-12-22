@@ -143,7 +143,7 @@ describe("BigFileWarning", () => {
     );
     const clicked: string[] = [];
     for (const id of ["first", "second", "third"]) screen.getByTestId(id).addEventListener("click", () => clicked.push(id));
-    await user.click(screen.getByRole("button", { name: "Choose another file" }));
+    await user.click(await screen.findByRole("button", { name: "Choose another file" }));
     expect(clicked).toEqual(["second"]);
     expect(cancel).toHaveBeenCalledOnce();
   });

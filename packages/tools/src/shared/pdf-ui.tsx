@@ -374,7 +374,7 @@ export function ContinueWith({ data, filename }: { data: Uint8Array; filename: s
       ))}
       <Select
         aria-label="More tools to continue with"
-        className="h-8 w-auto text-[13px]"
+        className="w-auto text-[13px]"
         value=""
         onChange={(e) => {
           if (e.target.value) go(e.target.value);

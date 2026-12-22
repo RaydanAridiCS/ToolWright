@@ -332,13 +332,13 @@ export function HeroBench() {
             </div>
 
             {!detected ? (
-              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-3.5 border-t border-border pt-3">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Quick start:</span>
                 {QUICK_STARTS.map((item) => (
                   <Link
                     key={item.slug}
                     href={`/tools/${item.slug}`}
-                    className="border border-border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-marker hover:text-marker-foreground"
+                    className="tap-tall border border-border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-marker hover:text-marker-foreground"
                   >
                     {item.label}
                   </Link>
@@ -445,7 +445,7 @@ export function HeroBench() {
               ) : null}
               <Link
                 href="/tools"
-                className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+                className="tap-area font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
               >
                 Browse all tools →
               </Link>

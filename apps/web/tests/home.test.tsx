@@ -363,7 +363,7 @@ describe("Ticket", () => {
     await userEvent.type(screen.getByLabelText("What should we build?"), "Compare JSON & YAML");
     await userEvent.click(screen.getByRole("button", { name: "Add to the board" }));
     expect(await screen.findByText(/Added .Compare JSON & YAML. to the board/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See the board" })).toHaveAttribute("href", "/requests");
+    expect(await screen.findByRole("link", { name: "See the board" })).toHaveAttribute("href", "/requests");
     expect(screen.getByLabelText("What should we build?")).toHaveValue("");
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/requests");

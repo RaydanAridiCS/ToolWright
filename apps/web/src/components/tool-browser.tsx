@@ -63,7 +63,7 @@ export function ToolBrowser() {
           className="h-16 w-full bg-transparent pl-10 pr-12 font-display text-2xl font-bold tracking-tight placeholder:font-semibold placeholder:text-muted-foreground focus-visible:outline-offset-8 sm:text-3xl [&::-webkit-search-cancel-button]:hidden"
         />
         {q ? (
-          <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => update({ q: null })}>
+          <Button variant="ghost" size="icon" aria-label="Clear search" className="tap-area absolute right-0 top-1/2 -translate-y-1/2" onClick={() => update({ q: null })}>
             <X />
           </Button>
         ) : null}

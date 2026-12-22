@@ -20,10 +20,11 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 px-3 text-[13px]",
+  // Drawn smaller than 40px, but .tap-tall answers a tap over 40px of height.
+  sm: "tap-tall h-8 gap-1.5 px-3 text-[13px]",
   md: "h-10 gap-2 px-4 text-sm",
   lg: "h-12 gap-2 px-6 text-[15px]",
-  icon: "size-9 justify-center",
+  icon: "tap-tall size-9 justify-center",
 };
 
 export function buttonClasses(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string): string {

@@ -43,7 +43,7 @@ export function MobileMenu({ links }: { links: readonly MenuLink[] }) {
 
   return (
     <div className="md:hidden">
-      <Button ref={button} variant="ghost" size="icon" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+      <Button ref={button} variant="ghost" size="icon" className="tap-area" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
         {open ? <X aria-hidden /> : <Menu aria-hidden />}
       </Button>
       {open ? (

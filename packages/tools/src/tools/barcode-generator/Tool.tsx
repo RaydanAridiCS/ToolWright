@@ -146,8 +146,8 @@ export default function Tool() {
         </div>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <Toggle label="Print the number under the bars" checked={showText} onCheckedChange={setShowText} />
-          <Field label="Bar colour">{(id) => <Input id={id} type="color" value={foreground} onChange={(e) => setForeground(e.target.value)} className="h-9 w-20 p-1" />}</Field>
-          <Field label="Background colour">{(id) => <Input id={id} type="color" value={background} onChange={(e) => setBackground(e.target.value)} className="h-9 w-20 p-1" />}</Field>
+          <Field label="Bar colour">{(id) => <Input id={id} type="color" value={foreground} onChange={(e) => setForeground(e.target.value)} className="w-20 p-1" />}</Field>
+          <Field label="Background colour">{(id) => <Input id={id} type="color" value={background} onChange={(e) => setBackground(e.target.value)} className="w-20 p-1" />}</Field>
         </div>
         {warning ? <Alert tone="warning">{warning}</Alert> : null}
         <p className="text-xs text-muted-foreground">Print a sample and try it with your real scanner before you print a large run.</p>

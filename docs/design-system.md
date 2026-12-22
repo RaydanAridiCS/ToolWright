@@ -95,6 +95,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `BigFileWarning` | Asks before a big file is read into memory: an `Alert` with "Continue anyway" and "Choose another file". The text and the sizes come from `checkOpenSize` in `packages/core/src/file-limits.ts`. Render it through `BigFileQuestion` (`packages/tools/src/shared/big-file.tsx`) under the drop zone. |
 | `Panel` | Section with a display-font title and an actions row. |
 | `Stat` / `StatGrid` | Ledger cells that share borders; mono label above, display numerals below. |
+| `LiveRegion` | A sentence that a screen reader announces once, as a whole, when it appears and when it changes. After an action it is visible at once, and enters the live region 150 ms later, because a region that arrives together with its text is often missed. `ResultSlab` and `Alert` use it. |
 | `ResultSlab` | The headline answer of a calculator: raised slip, large display numerals. `size="md"` for sentences. Pass `valueTestId` for tests. |
 | `Plate` + `StatusLine` | The tool frame: ruled caption strip, content, crop marks, footer strip. |
 | `ScrollArea` | Scrollable, keyboard-focusable, labelled region (required for any scrolling box). |
@@ -137,7 +138,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `Ruler` | Decorative tick-mark divider with an optional scale label. |
 | `ConvertPage` | The layout of every `/convert` page: breadcrumb, answer, the working tool in a `Plate`, steps, optional sections, questions and sibling pages. |
 | `ConversionList` | Numbered ledger rows that link to conversion pages, each with one line about it. On `/convert`, Image Converter, Resize PDF and the Image and PDF drawers. |
-| `NetworkLedger` + `useOutsideRequests()` | Live count of outside requests from Resource Timing; "…" until measured; red if non-zero. |
+| `NetworkLedger` + `useOutsideRequests()` | Live count of outside requests from Resource Timing; "…" until measured; red if non-zero. Announced to screen readers, except where it also counts the files of this site. |
 | `home/HeroBench` | The real Merge PDF, Compress PDF, PDF Page Organizer, Images to PDF and Image Compressor tools, lazy-loaded into tabs on the home page (through `ToolLoader` with `track={false}`). |
 | `home/ProofLog` | The page's real request log plus the "Try to make it leak" demo. |
 | `home/Ticket` | "Tool N is yours to name" (N = tool count + 1): the request-board entry point; prefills `/requests?title=`. |
@@ -154,6 +155,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | --- | --- |
 | `.marker` | Lime highlighter swipe behind a phrase (animated; ink text) |
 | `.label-plate` | 11px mono uppercase caption |
+| `.tap-area`, `.tap-tall` | An invisible area of at least 40px around a control that is drawn smaller: in both directions for one that stands alone, in height only for one with others beside it. Leave 8px between rows of 32px controls |
 | `.ledger-row`, `.ledger-muted`, `.ledger-shift` | Row hover marker sweep; muted text darkens; name nudges right |
 | `.rise` (with `--i`) | Staggered entrance |
 | `.tick` | Digit tick animation |
@@ -178,9 +180,17 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 - **State is never color alone**: pair with an icon, text or the left bar.
 - **Scrolling regions** use `ScrollArea`.
 - **Focus**: `:focus-visible` is a 3px `--ring` outline, offset 2px; `forced-colors` uses `Highlight`.
-- **Targets**: controls are ≥ 40px tall; the mobile menu rows are ≥ 64px.
+- **Targets**: a control answers a tap over at least 40 × 40px, also where it is drawn smaller; the mobile menu rows are
+  ≥ 64px. Small buttons are drawn 32px tall and icon buttons 36px (28 or 32px in some lists): the rest is an invisible
+  area, `.tap-area` or `.tap-tall`. Sliders and colour boxes are 40px themselves. `e2e/tap-targets.spec.ts` measures the
+  area that really answers on five pages in both themes. Exceptions: links that run along in a line of text; and icon
+  buttons side by side in one row (move up, move down, remove), which are 40px tall but only as wide as drawn, because
+  extra width would take taps from the neighbour.
 - **Decoration** (crop marks, ruler, glyphs, brackets) is `aria-hidden`.
-- **Live regions**: results use `aria-live="polite"` sparingly; errors use `role="alert"`.
+- **Live regions**: results use `LiveRegion` sparingly, around the sentence that matters and never around a panel with
+  buttons or lists; errors use `role="alert"`. One fact has one live region on a page.
+- **No `aria-label` on plain text** (`p`, `span`, `div` and `pre` without a role): it may be ignored. Use visible text, or an
+  `sr-only` span beside an `aria-hidden` one.
 
 ## Enforcement
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Badge, Button, CopyButton, SegmentedControl, Stat, StatGrid, Toggle, cn } from "@toolwright/ui";
+import { Alert, Badge, Button, CopyButton, LiveRegion, SegmentedControl, Stat, StatGrid, Toggle, cn } from "@toolwright/ui";
 import { diffPixels } from "@toolwright/core/image-compare";
 import { PdfCancelled } from "@toolwright/core/pdf-to-images";
 import { TEXT_LIMITS, checkTextRun } from "@toolwright/core/pdf-to-text";
@@ -324,9 +324,9 @@ function PicturesTab({ a, b }: { a: PdfSource; b: PdfSource }) {
 
       {overview.changes.length > 0 ? (
         <>
-          <p className="text-sm" aria-live="polite">
+          <LiveRegion as="p" className="text-sm">
             <strong>{changedCount}</strong> of {overview.changes.length} compared page{overview.changes.length === 1 ? "" : "s"} look different.
-          </p>
+          </LiveRegion>
           <div className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto border border-border bg-muted/20 p-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8" role="group" aria-label="Pages">
             {overview.changes.map((c) => (
               <button
@@ -351,10 +351,10 @@ function PicturesTab({ a, b }: { a: PdfSource; b: PdfSource }) {
       {selected !== null && overview.changes.length > 0 ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-medium" aria-live="polite">
+            <LiveRegion as="p" className="font-medium">
               Page {selected}
               {view ? ` · ${percentText(view.percent)} differs` : ""}
-            </p>
+            </LiveRegion>
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" variant="outline" size="sm" disabled={changedCount === 0} onClick={() => go(-1)}>
                 Previous change

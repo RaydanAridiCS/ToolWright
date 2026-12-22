@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Alert, SegmentedControl } from "@toolwright/ui";
+import { Alert, LiveRegion, SegmentedControl } from "@toolwright/ui";
 import { grayscalePdf, type GrayImageCodec, type GrayMode, type GrayscaleReport } from "@toolwright/core/pdf-grayscale";
 import { DownloadResult, JobError, PdfBatchDrop, PdfLoadStatus, PdfSourceList, RunButton, RunProgress, runOnAll, useJob, usePdfSource, type BatchOutput } from "../../shared/pdf-ui";
 import { usePagePreview } from "../../shared/pdf-page-preview";
@@ -122,9 +122,9 @@ export default function Tool() {
       {result ? (
         <div className="flex flex-col gap-3">
           <DownloadResult data={result.data} filename={result.filename} mime={result.mime} note={result.note ?? `${plural(result.report.colors, "colour")}, ${plural(result.report.images, "picture")}`} />
-          <p className="text-sm" aria-live="polite">
+          <LiveRegion as="p" className="text-sm">
             Changed {plural(result.report.colors, "colour setting")}, {plural(result.report.images, "picture")} and {plural(result.report.shadings, "colour blend")}.
-          </p>
+          </LiveRegion>
           {kept && keptTotal > 0 ? (
             <Alert tone="warning" title={`${plural(keptTotal, "item")} kept ${keptTotal === 1 ? "its" : "their"} colour`}>
               {[

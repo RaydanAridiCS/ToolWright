@@ -208,7 +208,7 @@ export function ContinueWithImage({
       {more.length > 0 ? (
         <Select
           aria-label="More tools to continue with"
-          className="h-8 w-auto text-[13px]"
+          className="w-auto text-[13px]"
           value=""
           disabled={busySlug !== null}
           onChange={(e) => {

@@ -112,7 +112,7 @@ export default function Tool() {
         <Field label="Colour">
           {(id) => (
             <div className="flex items-center gap-2">
-              <input type="color" aria-label="Colour picker" className="size-9 shrink-0 cursor-pointer border border-border bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(fill) ? fill : "#000000"} onChange={(e) => setFill(e.target.value)} />
+              <input type="color" aria-label="Colour picker" className="size-10 shrink-0 cursor-pointer border border-border bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(fill) ? fill : "#000000"} onChange={(e) => setFill(e.target.value)} />
               <Input id={id} mono value={fill} onChange={(e) => setFill(e.target.value)} />
             </div>
           )}
@@ -122,7 +122,7 @@ export default function Tool() {
           <Field label="Background colour">
             {(id) => (
               <div className="flex items-center gap-2">
-                <input type="color" aria-label="Background colour picker" className="size-9 shrink-0 cursor-pointer border border-border bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(background) ? background : "#ffffff"} onChange={(e) => setBackground(e.target.value)} />
+                <input type="color" aria-label="Background colour picker" className="size-10 shrink-0 cursor-pointer border border-border bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(background) ? background : "#ffffff"} onChange={(e) => setBackground(e.target.value)} />
                 <Input id={id} mono value={background} onChange={(e) => setBackground(e.target.value)} />
               </div>
             )}

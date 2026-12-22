@@ -118,7 +118,7 @@ export function ColorPicker({ label, value, onChange, swatches = INK_SWATCHES, a
           />
         ))}
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <input type="color" aria-label={`${label}: any colour`} value={current ?? "#000000"} onChange={(e) => onChange(hex(e.target.value))} className="h-7 w-9 cursor-pointer border border-border bg-card p-0.5" />
+          <input type="color" aria-label={`${label}: any colour`} value={current ?? "#000000"} onChange={(e) => onChange(hex(e.target.value))} className="size-10 cursor-pointer border border-border bg-card p-0.5" />
           Other
         </label>
       </div>

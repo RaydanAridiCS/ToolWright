@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const crumb = "hover:bg-marker hover:text-marker-foreground";
+const crumb = "tap-area hover:bg-marker hover:text-marker-foreground";
 
 export default async function ToolPage({ params }: Props) {
   const { slug } = await params;
@@ -205,7 +205,7 @@ export default async function ToolPage({ params }: Props) {
               <div className="mt-6 border-t border-foreground">
                 {tool.faq.map((f) => (
                   <details key={f.question} className="group border-b border-border py-4">
-                    <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 text-lg font-semibold hover:bg-marker hover:text-marker-foreground [&::-webkit-details-marker]:hidden">
+                    <summary className="tap-area flex cursor-pointer list-none items-baseline justify-between gap-6 text-lg font-semibold hover:bg-marker hover:text-marker-foreground [&::-webkit-details-marker]:hidden">
                       {f.question}
                       <span aria-hidden className="font-mono text-xl font-medium">
                         <span className="group-open:hidden">+</span>
@@ -229,7 +229,7 @@ export default async function ToolPage({ params }: Props) {
               <ul className="mt-4 border-t border-foreground">
                 {guides.map((g) => (
                   <li key={g.slug} className="border-b border-border py-3">
-                    <Link href={`/guides/${g.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                    <Link href={`/guides/${g.slug}`} className="tap-area inline-block text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
                       {g.h1}
                     </Link>
                   </li>

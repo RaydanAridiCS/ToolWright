@@ -61,14 +61,14 @@ export default function Tool() {
             </Select>
           )}
         </Field>
-        <fieldset className="flex flex-wrap gap-2 lg:col-span-2">
+        <fieldset className="flex flex-wrap gap-x-2 gap-y-3.5 lg:col-span-2">
           <legend className="sr-only">Flags</legend>
           {REGEX_FLAGS.map((f) => (
             <label
               key={f.flag}
               title={f.description}
               className={cn(
-                "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+                "tap-tall cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
                 state.flags.includes(f.flag) ? "border-foreground bg-marker text-marker-foreground" : "border-border text-muted-foreground hover:text-foreground",
               )}
             >
@@ -92,7 +92,7 @@ export default function Tool() {
             </span>
           }
         >
-          <pre aria-label="Highlighted matches" tabIndex={0} className="min-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed">
+          <pre role="region" aria-label="Highlighted matches" tabIndex={0} className="min-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed">
             {highlighted
               ? highlighted.map((p, i) => (p.match ? <mark key={i} className="bg-marker px-0.5 text-marker-foreground">{p.text}</mark> : <Fragment key={i}>{p.text}</Fragment>))
               : dText || <span className="text-muted-foreground">Highlights appear here.</span>}

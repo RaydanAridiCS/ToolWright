@@ -4,7 +4,7 @@ export function FaqList({ items }: { items: readonly { question: string; answer:
     <div className="border-t border-foreground">
       {items.map((f) => (
         <details key={f.question} className="group border-b border-border py-4">
-          <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 text-lg font-semibold hover:bg-marker hover:text-marker-foreground [&::-webkit-details-marker]:hidden">
+          <summary className="tap-area flex cursor-pointer list-none items-baseline justify-between gap-6 text-lg font-semibold hover:bg-marker hover:text-marker-foreground [&::-webkit-details-marker]:hidden">
             {f.question}
             <span aria-hidden className="font-mono text-xl font-medium">
               <span className="group-open:hidden">+</span>

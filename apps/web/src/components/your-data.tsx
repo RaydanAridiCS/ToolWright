@@ -74,7 +74,7 @@ function Content({ id, values, raw, stored, toolNames }: { id: ItemId; values: V
   if (id === "theme" && values.theme) return <p className={box}>{THEMES[values.theme]}</p>;
   const value = values[id as ValueId];
   return (
-    <pre className={`${box} whitespace-pre-wrap break-words font-mono text-[13px]`} tabIndex={0} aria-label={nameOf(id)}>
+    <pre className={`${box} whitespace-pre-wrap break-words font-mono text-[13px]`} tabIndex={0} role="region" aria-label={nameOf(id)}>
       {value === undefined ? raw : typeof value === "string" ? value : JSON.stringify(value, null, 2)}
     </pre>
   );
@@ -426,7 +426,7 @@ function OpenFile({ stored, toolNames, onDone }: { stored: Stored; toolNames: To
             {inFile.map(({ id, name }) => (
               <li key={id}>
                 <details>
-                  <summary className="cursor-pointer text-sm">
+                  <summary className="tap-tall cursor-pointer text-sm">
                     {name}: <strong>{amountOf(id, file.values)}</strong>
                   </summary>
                   <div className="mt-2">

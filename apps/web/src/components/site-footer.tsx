@@ -67,7 +67,7 @@ export function SiteFooter() {
           <ul className="mt-4 flex flex-col text-sm">
             {categories.map((c) => (
               <li key={c.id} className="border-b border-border">
-                <Link href={`/category/${c.id}`} className={`flex items-baseline justify-between py-2 ${link}`}>
+                <Link href={`/category/${c.id}`} className={`flex items-baseline justify-between py-2.5 ${link}`}>
                   {c.name}
                   <span className="font-mono text-xs text-muted-foreground">{String(c.count).padStart(2, "0")}</span>
                 </Link>
@@ -81,7 +81,7 @@ export function SiteFooter() {
           <ul className="mt-4 flex flex-col text-sm">
             {PROJECT_LINKS.map((l) => (
               <li key={l.href} className="border-b border-border">
-                <Link href={l.href} className={`block py-2 ${link}`}>
+                <Link href={l.href} className={`block py-2.5 ${link}`}>
                   {l.label}
                 </Link>
               </li>

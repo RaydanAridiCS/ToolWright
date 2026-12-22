@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Toggle } from "@toolwright/ui";
+import { Alert, LiveRegion, Toggle } from "@toolwright/ui";
 import { COMMENT_KINDS, flattenPdf, inspectFlatten, type FlattenReport } from "@toolwright/core/pdf-flatten";
 import { DownloadResult, JobError, PdfBatchDrop, PdfLoadStatus, PdfSourceList, RunButton, runOnAll, useJob, usePdfSource, type BatchOutput, type PdfSource } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
@@ -161,9 +161,9 @@ export default function Tool() {
             note={[result.fields ? plural(result.fields, "field") : null, result.comments ? plural(result.comments, "comment") : null, result.links ? `${plural(result.links, "link")} removed` : null].filter(Boolean).join(", ") || "Nothing needed flattening"}
           />
           {result.after ? (
-            <p className="text-sm" aria-live="polite">
+            <LiveRegion as="p" className="text-sm">
               Checked the new file: {plural(result.after.fields, "fillable field")}, {plural(result.after.commentTotal, "comment")} and {plural(result.after.links, "link")} left.
-            </p>
+            </LiveRegion>
           ) : null}
           {result.withoutPicture ? (
             <Alert tone="info">

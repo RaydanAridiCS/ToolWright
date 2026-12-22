@@ -40,7 +40,7 @@ export default function ComparePage() {
       />
 
       <nav aria-label="Breadcrumb" className="label-plate flex items-center gap-2">
-        <Link href="/" className="hover:bg-marker hover:text-marker-foreground">
+        <Link href="/" className="tap-area hover:bg-marker hover:text-marker-foreground">
           Home
         </Link>
         <span aria-hidden>/</span>

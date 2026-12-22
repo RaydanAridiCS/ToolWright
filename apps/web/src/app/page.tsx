@@ -51,7 +51,7 @@ export default function HomePage() {
             <Link href="/tools" className={buttonClasses("primary", "lg")}>
               Open the toolbox <ArrowRight aria-hidden />
             </Link>
-            <a href="#proof" className="text-[15px] font-semibold underline decoration-2 underline-offset-[6px] hover:bg-marker hover:text-marker-foreground">
+            <a href="#proof" className="tap-area text-[15px] font-semibold underline decoration-2 underline-offset-[6px] hover:bg-marker hover:text-marker-foreground">
               How we prove it
             </a>
           </div>
@@ -78,7 +78,7 @@ export default function HomePage() {
               The toolbox
             </h2>
           </div>
-          <Link href="/tools" className="text-sm font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+          <Link href="/tools" className="tap-area text-sm font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
             All {tools.length} tools →
           </Link>
         </div>
@@ -103,9 +103,10 @@ export default function HomePage() {
                   </h3>
                   <p className="ledger-muted mt-1.5 text-sm text-muted-foreground">{c.description}</p>
                 </div>
-                <span className="ledger-muted font-display text-3xl font-extrabold tabular-nums text-muted-foreground" aria-label={`${c.count} tools`}>
+                <span aria-hidden className="ledger-muted font-display text-3xl font-extrabold tabular-nums text-muted-foreground">
                   {String(c.count).padStart(2, "0")}
                 </span>
+                <span className="sr-only">{c.count} tools</span>
               </div>
             </li>
           ))}
@@ -132,7 +133,7 @@ export default function HomePage() {
               ))}
             </ol>
             <p className="mt-5 text-sm">
-              <Link href="/privacy" className="font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+              <Link href="/privacy" className="tap-area inline-block font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
                 The full privacy model →
               </Link>
             </p>

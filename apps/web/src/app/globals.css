@@ -104,7 +104,38 @@
   --shadow-2xl: 8px 8px 0 0 var(--shadow-ink);
 }
 
+@layer components {
+  /*
+   * At least 40px to tap around a control that is drawn smaller. The extra area is invisible.
+   * .tap-area grows in both directions, for a control that stands alone. .tap-tall grows in height only, for a control
+   * that has others right beside it: there, extra width would take taps from the neighbour.
+   */
+  .tap-area,
+  .tap-tall {
+    position: relative;
+  }
+  .tap-area::before,
+  .tap-tall::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    height: 100%;
+    min-height: 40px;
+    transform: translate(-50%, -50%);
+  }
+  .tap-area::before {
+    min-width: 40px;
+  }
+}
+
 @layer base {
+  /* A slider answers over its whole box. The box is 40px tall and takes 28px of the page. */
+  input[type="range"] {
+    height: 40px;
+    margin-block: -6px;
+  }
   * {
     border-color: var(--border);
   }

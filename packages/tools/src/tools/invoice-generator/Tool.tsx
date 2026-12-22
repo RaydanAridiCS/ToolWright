@@ -374,7 +374,7 @@ export default function Tool() {
             </Field>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-[18px]">
             <span className="font-mono text-xs text-muted-foreground">Presets:</span>
             {CURRENCY_PRESETS.map((preset) => (
               <button
@@ -386,7 +386,7 @@ export default function Tool() {
                     currency: { symbol: preset.symbol, position: preset.position, decimals: preset.decimals },
                   }))
                 }
-                className="border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground hover:bg-muted"
+                className="tap-tall border border-border bg-background px-2 py-0.5 font-mono text-xs text-foreground hover:bg-muted"
               >
                 {preset.label}
               </button>
@@ -544,6 +544,7 @@ export default function Tool() {
                   <Button
                     variant="ghost"
                     size="sm"
+                    className="tap-area"
                     disabled={invoice.items.length <= 1}
                     aria-label={`Remove line item ${idx + 1}`}
                     onClick={() => removeLineItem(item.id)}
@@ -619,6 +620,7 @@ export default function Tool() {
         {/* Live preview column */}
         <div className="flex flex-col gap-4">
           <div
+            role="group"
             aria-label="Live invoice preview"
             className="flex flex-col gap-5 border border-foreground bg-card p-6 text-card-foreground"
           >

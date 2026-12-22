@@ -83,7 +83,7 @@ export default function Tool() {
               )}
             </Field>
             <Field label={`Product ${i + 1} items in the pack`}>{(id) => <Input id={id} mono inputMode="numeric" value={row.packs} onChange={(e) => setRow(i, { packs: e.target.value })} />}</Field>
-            <Button variant="ghost" size="icon" aria-label={`Remove product ${i + 1}`} disabled={rows.length <= 2} onClick={() => setState((s) => ({ ...s, rows: s.rows.filter((_, j) => j !== i) }))}>
+            <Button variant="ghost" size="icon" className="tap-area" aria-label={`Remove product ${i + 1}`} disabled={rows.length <= 2} onClick={() => setState((s) => ({ ...s, rows: s.rows.filter((_, j) => j !== i) }))}>
               <Trash2 />
             </Button>
           </li>

@@ -225,7 +225,7 @@ export default function Tool() {
           {!match || layout === "grid" ? (
             <SegmentedControl<Align> label="Line up" value={align} onValueChange={setAlign} options={(["start", "center", "end"] as const).map((value) => ({ value, label: ALIGN_LABELS[layout][value] }))} />
           ) : null}
-          {background !== null ? <Field label="Background color">{(id) => <Input id={id} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="h-9 w-20 p-1" />}</Field> : null}
+          {background !== null ? <Field label="Background color">{(id) => <Input id={id} type="color" value={colour} onChange={(e) => setColour(e.target.value)} className="w-20 p-1" />}</Field> : null}
           {format !== "image/jpeg" ? <Toggle label="Transparent background" checked={clear} onCheckedChange={setClear} /> : null}
         </div>
       </div>

@@ -37,10 +37,10 @@ test.describe("Sanitize PDF", () => {
     await page.goto("/tools/sanitize-pdf");
     await page.locator('input[type="file"]').setInputFiles(await dirty("report.pdf"));
     const panel = page.getByRole("region", { name: "What to remove" });
-    await expect(panel.getByLabel("Scripts: 1 found")).toBeVisible();
-    await expect(panel.getByLabel("Attached files: 1 found")).toBeVisible();
+    await expect(panel.locator("p", { hasText: "Scripts: 1 found" })).toBeVisible();
+    await expect(panel.locator("p", { hasText: "Attached files: 1 found" })).toBeVisible();
     await expect(panel.getByText("budget.xlsx")).toBeVisible();
-    await expect(panel.getByLabel("Content on hidden layers: 1 found")).toBeVisible();
+    await expect(panel.locator("p", { hasText: "Content on hidden layers: 1 found" })).toBeVisible();
     await expect(panel.getByText(/author/)).toBeVisible();
     await page.getByRole("button", { name: "Clean PDF" }).click();
     await expect(page.getByText(/^Checked the new file: nothing you chose to remove is left\./)).toBeVisible();
@@ -56,7 +56,7 @@ test.describe("Sanitize PDF", () => {
   test("cleans several PDFs into a ZIP", async ({ page }) => {
     await page.goto("/tools/sanitize-pdf");
     await page.locator('input[type="file"]').setInputFiles([await dirty("a.pdf"), await dirty("b.pdf")]);
-    await expect(page.getByRole("region", { name: "What to remove" }).getByLabel("Scripts: 2 found")).toBeVisible();
+    await expect(page.getByRole("region", { name: "What to remove" }).locator("p", { hasText: "Scripts: 2 found" })).toBeVisible();
     await page.getByRole("button", { name: "Clean 2 PDFs" }).click();
     expect((await download(page)).name).toBe("clean-pdfs.zip");
   });
@@ -64,7 +64,7 @@ test.describe("Sanitize PDF", () => {
   test("has no WCAG A/AA violations", async ({ page }) => {
     await page.goto("/tools/sanitize-pdf");
     await page.locator('input[type="file"]').setInputFiles(await dirty("report.pdf"));
-    await expect(page.getByLabel("Scripts: 1 found")).toBeVisible();
+    await expect(page.locator("p", { hasText: "Scripts: 1 found" })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, DownloadButton, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
+import { Alert, Button, DownloadButton, LiveRegion, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
 import { checkWordFile } from "@toolwright/core/word-layout";
 import {
   buildXlsxEntries,
@@ -329,9 +329,9 @@ export default function Tool() {
       ) : null}
 
       {scanning && !progress ? (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <LiveRegion as="p" className="text-sm text-muted-foreground">
           Reading PDF text positions…
-        </p>
+        </LiveRegion>
       ) : null}
 
       {scanError ? <Alert tone="error">{scanError}</Alert> : null}

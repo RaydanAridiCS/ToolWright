@@ -458,7 +458,7 @@ export default function Tool() {
           <div className="flex flex-col gap-2">
             <Toggle label="Fill empty areas with a colour" checked={fillCorners} onCheckedChange={setFillCorners} hint="Otherwise they stay transparent (white in a JPEG)." />
             {fillCorners || format === "image/jpeg" || (format === "same" && file.type === "image/jpeg") ? (
-              <Input type="color" aria-label="Colour for empty areas" value={fillColour} onChange={(e) => setFillColour(e.target.value)} className="h-9 w-20 p-1" />
+              <Input type="color" aria-label="Colour for empty areas" value={fillColour} onChange={(e) => setFillColour(e.target.value)} className="w-20 p-1" />
             ) : null}
           </div>
         </div>

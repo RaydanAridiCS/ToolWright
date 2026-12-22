@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, CopyButton, DownloadButton, Field, FileDropzone, FileListItem, Select, Textarea, baseName } from "@toolwright/ui";
+import { Alert, Button, CopyButton, DownloadButton, Field, FileDropzone, FileListItem, LiveRegion, Select, Textarea, baseName } from "@toolwright/ui";
 import { assembleOcrText, checkOcrFile, OCR_LANGUAGES, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
 import { recognizeDocument, type OcrProgress } from "../../shared/ocr-client";
 import { PdfLoadStatus, PdfSourceCard, RunProgress, usePdfSource } from "../../shared/pdf-ui";
@@ -88,7 +88,7 @@ export default function Tool() {
         : image ? <ul><FileListItem name={image.name} size={image.size} onRemove={remove} /></ul>
           : pdf.source ? <PdfSourceCard source={pdf.source} onRemove={remove} /> : null}
       <PdfLoadStatus pdf={pdf} />
-      {opening || pdf.loading ? <p role="status" className="text-sm text-muted-foreground">Opening your document...</p> : null}
+      {opening || pdf.loading ? <LiveRegion as="p" role="status" className="text-sm text-muted-foreground">Opening your document...</LiveRegion> : null}
       <Field label="Document language" hint="Choose the language printed in your document.">
         {(id) => <Select id={id} value={language} disabled={busy} onChange={(e) => { reset(); setLanguage(e.target.value as OcrLanguage); }}>{OCR_LANGUAGES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</Select>}
       </Field>

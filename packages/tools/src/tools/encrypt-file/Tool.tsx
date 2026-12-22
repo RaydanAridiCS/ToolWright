@@ -292,7 +292,7 @@ export default function Tool() {
               <span className="text-muted-foreground">{strength.hint}</span>
             </div>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/tools/password-generator" className="font-mono text-primary underline underline-offset-2">
+            <a href="/tools/password-generator" className="tap-area font-mono text-primary underline underline-offset-2">
               Generate a strong password
             </a>
           </div>

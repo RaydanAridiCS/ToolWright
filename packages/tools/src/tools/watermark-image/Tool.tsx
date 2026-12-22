@@ -534,7 +534,7 @@ export default function Tool() {
                                 clearExports();
                                 setWatermark((w) => ({ ...w, color: e.target.value }));
                               }}
-                              className="h-9 w-11 cursor-pointer border border-border bg-background p-0.5"
+                              className="h-10 w-11 cursor-pointer border border-border bg-background p-0.5"
                             />
                             <div className="flex flex-wrap gap-1">
                               {SWATCHES.map((s) => (
@@ -860,7 +860,7 @@ export default function Tool() {
                           type="color"
                           value={selectedBox.color}
                           onChange={(e) => updateSelectedBox({ color: e.target.value })}
-                          className="h-9 w-11 cursor-pointer border border-border bg-background p-0.5"
+                          className="h-10 w-11 cursor-pointer border border-border bg-background p-0.5"
                         />
                         <div className="flex flex-wrap gap-1">
                           {SWATCHES.map((s) => (
@@ -885,7 +885,7 @@ export default function Tool() {
                         value={selectedBox.outlineColor}
                         disabled={!selectedBox.outline}
                         onChange={(e) => updateSelectedBox({ outlineColor: e.target.value })}
-                        className="h-9 w-11 cursor-pointer border border-border bg-background p-0.5 disabled:opacity-40"
+                        className="h-10 w-11 cursor-pointer border border-border bg-background p-0.5 disabled:opacity-40"
                       />
                     )}
                   </Field>

@@ -101,13 +101,13 @@ export default function Tool() {
               {grid.header.map((_, c) => (
                 <th key={c} scope="col" className="min-w-36 align-bottom font-normal">
                   <div className="flex items-center gap-1">
-                    <Select aria-label={`Alignment of column ${c + 1}`} className="h-8 text-[13px]" value={grid.align[c] ?? "none"} onChange={(e) => setAlign(c, e.target.value as ColumnAlign)}>
+                    <Select aria-label={`Alignment of column ${c + 1}`} className="text-[13px]" value={grid.align[c] ?? "none"} onChange={(e) => setAlign(c, e.target.value as ColumnAlign)}>
                       <option value="none">Default</option>
                       <option value="left">Left</option>
                       <option value="center">Center</option>
                       <option value="right">Right</option>
                     </Select>
-                    <Button size="icon" variant="ghost" className="size-8 shrink-0" aria-label={`Remove column ${c + 1}`} disabled={columns <= 1} onClick={() => removeColumn(c)}>
+                    <Button size="icon" variant="ghost" className="tap-area size-8 shrink-0" aria-label={`Remove column ${c + 1}`} disabled={columns <= 1} onClick={() => removeColumn(c)}>
                       <X />
                     </Button>
                   </div>
@@ -133,7 +133,7 @@ export default function Tool() {
                   </td>
                 ))}
                 <td>
-                  <Button size="icon" variant="ghost" className="size-8" aria-label={`Remove row ${r + 1}`} onClick={() => removeRow(r)}>
+                  <Button size="icon" variant="ghost" className="tap-area size-8" aria-label={`Remove row ${r + 1}`} onClick={() => removeRow(r)}>
                     <X />
                   </Button>
                 </td>

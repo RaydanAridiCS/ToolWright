@@ -79,7 +79,7 @@ export default function Tool() {
           <Panel
             title="Harmony"
             actions={
-              <Select aria-label="Harmony type" value={state.harmony} onChange={(e) => set({ harmony: e.target.value as Harmony })} className="h-8 w-48 text-[13px]">
+              <Select aria-label="Harmony type" value={state.harmony} onChange={(e) => set({ harmony: e.target.value as Harmony })} className="w-48 text-[13px]">
                 {HARMONIES.map((h) => (
                   <option key={h.value} value={h.value}>
                     {h.label}

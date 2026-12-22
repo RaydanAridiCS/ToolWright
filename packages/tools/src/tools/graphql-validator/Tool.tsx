@@ -81,14 +81,14 @@ export default function Tool() {
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          className="text-sm font-semibold text-primary hover:underline"
+          className="tap-area text-sm font-semibold text-primary hover:underline"
           onClick={() => setState({ query: SAMPLE_QUERY, schema: SAMPLE_SCHEMA })}
         >
           Load sample
         </button>
         <button
           type="button"
-          className="text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline"
+          className="tap-area text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline"
           onClick={() => setState({ query: "", schema: "" })}
         >
           Clear

@@ -24,6 +24,7 @@ export default function Tool() {
         <div
           className="flex min-h-40 items-end border border-foreground p-4 font-mono text-sm"
           style={{ background: parsed ? `${formats?.hex}` : "transparent", color: parsed ? readableTextColor(parsed) : undefined }}
+          role="group"
           aria-label="Color preview"
         >
           {formats?.hex ?? "Invalid color"}

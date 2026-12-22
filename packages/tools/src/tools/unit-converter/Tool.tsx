@@ -85,7 +85,7 @@ export default function Tool() {
             </Select>
           )}
         </Field>
-        <Button variant="outline" size="icon" aria-label="Swap units" className="mb-0.5 justify-self-center" onClick={() => setState((s) => ({ ...s, from: s.to, to: s.from }))}>
+        <Button variant="outline" size="icon" aria-label="Swap units" className="tap-area mb-0.5 justify-self-center" onClick={() => setState((s) => ({ ...s, from: s.to, to: s.from }))}>
           <ArrowLeftRight />
         </Button>
         <Field label="To">

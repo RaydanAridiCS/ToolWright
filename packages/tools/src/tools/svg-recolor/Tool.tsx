@@ -145,7 +145,7 @@ export default function Tool() {
                       <input
                         type="color"
                         aria-label={`Pick a new colour for ${c.hex}`}
-                        className="size-9 shrink-0 cursor-pointer border border-border bg-transparent p-0"
+                        className="size-10 shrink-0 cursor-pointer border border-border bg-transparent p-0"
                         value={c.hex}
                         onChange={(e) => change((s) => replaceColors(s, { [c.hex]: e.target.value }), `Replaced ${c.hex}`)}
                       />
@@ -173,7 +173,7 @@ export default function Tool() {
               </Button>
               <label className="flex items-center gap-2 text-sm">
                 One colour for fills and strokes
-                <input type="color" aria-label="One colour for all fills and strokes" className="size-9 cursor-pointer border border-border bg-transparent p-0" value={single} onChange={(e) => setSingle(e.target.value)} />
+                <input type="color" aria-label="One colour for all fills and strokes" className="size-10 cursor-pointer border border-border bg-transparent p-0" value={single} onChange={(e) => setSingle(e.target.value)} />
               </label>
               <Button variant="ghost" onClick={() => change((s) => setSingleColor(s, single), `Set to ${single}`)}>
                 Apply

@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }: Props) {
         ]}
       />
       <nav aria-label="Breadcrumb" className="label-plate flex items-center gap-2">
-        <Link href="/tools" className="hover:bg-marker hover:text-marker-foreground">
+        <Link href="/tools" className="tap-area hover:bg-marker hover:text-marker-foreground">
           Tools
         </Link>
         <span aria-hidden>/</span>
@@ -77,8 +77,9 @@ export default async function CategoryPage({ params }: Props) {
             ))}
           </div>
         </div>
-        <p className="font-display text-[clamp(4rem,10vw,8rem)] font-extrabold leading-none tabular-nums text-primary" aria-label={`${list.length} tools`}>
-          {String(list.length).padStart(2, "0")}
+        <p className="font-display text-[clamp(4rem,10vw,8rem)] font-extrabold leading-none tabular-nums text-primary">
+          <span aria-hidden>{String(list.length).padStart(2, "0")}</span>
+          <span className="sr-only">{list.length} tools</span>
         </p>
       </header>
 
@@ -129,7 +130,7 @@ export default async function CategoryPage({ params }: Props) {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/guides/${g.slug}`} className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
+                  <Link href={`/guides/${g.slug}`} className="tap-area inline-block text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground">
                     {g.h1}
                   </Link>
                   <p className="mt-1 text-sm text-muted-foreground">{g.seoDescription}</p>
@@ -178,7 +179,7 @@ export default async function CategoryPage({ params }: Props) {
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/compare/${comp.id}`}
-                    className="text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
+                    className="tap-area inline-block text-lg font-semibold underline decoration-2 underline-offset-4 hover:bg-marker hover:text-marker-foreground"
                   >
                     Toolwright vs {comp.name}
                   </Link>

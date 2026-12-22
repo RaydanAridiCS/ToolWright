@@ -52,7 +52,7 @@ export default function Tool() {
               aria-label="Add a time zone"
               value=""
               onChange={(e) => e.target.value && setState((s) => ({ ...s, targets: [...s.targets, e.target.value] }))}
-              className="h-8 w-52 text-[13px]"
+              className="w-52 text-[13px]"
             >
               <option value="">+ Add a zone…</option>
               {available.map((z) => (
@@ -79,7 +79,7 @@ export default function Tool() {
                       {days !== 0 ? ` · ${days > 0 ? "+" : ""}${days} day${Math.abs(days) === 1 ? "" : "s"}` : ""}
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label={`Remove ${zone}`} className="size-8" onClick={() => setState((s) => ({ ...s, targets: s.targets.filter((z) => z !== zone) }))}>
+                  <Button variant="ghost" size="icon" aria-label={`Remove ${zone}`} className="tap-area size-8" onClick={() => setState((s) => ({ ...s, targets: s.targets.filter((z) => z !== zone) }))}>
                     <X />
                   </Button>
                 </li>

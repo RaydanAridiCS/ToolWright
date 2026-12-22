@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, Panel, Textarea, Toggle, baseName } from "@toolwright/ui";
+import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, Panel, Textarea, Toggle, baseName } from "@toolwright/ui";
 import { DOCX_MAX_MB } from "@toolwright/core/word-to-markdown";
 import { docxToMarkdown, type DocxMarkdownResult } from "../../shared/docx-markdown";
 import { TokenSavings } from "../../shared/token-savings";
@@ -33,7 +33,7 @@ export default function Tool() {
       : <ul><FileListItem name={file.name} size={file.size} onRemove={clear} /></ul>}
     <Toggle label="Keep links" hint="Writes links as [text](address). Turn off to keep only the link text, which uses fewer tokens." checked={links} disabled={busy} onCheckedChange={setLinks} />
     <p className="text-sm text-muted-foreground">Reads .docx files from Word, Google Docs and LibreOffice, up to {DOCX_MAX_MB} MB. Headings, lists, tables, links, bold and italic are kept; pictures are left out. Files stay on your device.</p>
-    {busy ? <p className="text-sm" aria-live="polite">Converting…</p> : null}
+    {busy ? <LiveRegion as="p" className="text-sm">Converting…</LiveRegion> : null}
     {error ? <Alert tone="error">{error}</Alert> : null}
     {result ? <div className="flex flex-col gap-4">
       <TokenSavings before={result.html} after={result.markdown} beforeLabel="Word as HTML" afterLabel="Markdown" />

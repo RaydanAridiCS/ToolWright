@@ -48,7 +48,7 @@ export default function Tool() {
     <div className="flex flex-col gap-5">
       <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto_1fr]">
         <ColorField label="Text color" value={state.fg} onChange={(fgValue) => setState((s) => ({ ...s, fg: fgValue }))} />
-        <Button variant="outline" size="icon" aria-label="Swap colors" onClick={() => setState((s) => ({ fg: s.bg, bg: s.fg }))} className="mb-0.5 justify-self-center">
+        <Button variant="outline" size="icon" aria-label="Swap colors" onClick={() => setState((s) => ({ fg: s.bg, bg: s.fg }))} className="tap-area mb-0.5 justify-self-center">
           <ArrowLeftRight />
         </Button>
         <ColorField label="Background color" value={state.bg} onChange={(bgValue) => setState((s) => ({ ...s, bg: bgValue }))} />
@@ -58,16 +58,17 @@ export default function Tool() {
 
       {result && fg && bg ? (
         <>
-          <div className="rounded-xl border border-border p-6" style={{ background: rgbToHex({ ...bg, a: 1 }), color: rgbToHex({ ...fg, a: 1 }) }} aria-label="Preview">
+          <div className="rounded-xl border border-border p-6" style={{ background: rgbToHex({ ...bg, a: 1 }), color: rgbToHex({ ...fg, a: 1 }) }} role="group" aria-label="Preview">
             <p className="text-3xl font-bold">Large text sample</p>
             <p className="mt-2 text-base">Normal text sample: The quick brown fox jumps over the lazy dog.</p>
             <p className="mt-1 text-xs">Small text sample for checking legibility.</p>
           </div>
           <div className="flex items-baseline gap-3">
-            <p className="font-mono text-5xl font-bold tabular-nums" aria-label={`Contrast ratio ${result.ratio.toFixed(2)} to 1`}>
-              {result.ratio.toFixed(2)}
+            <p className="font-mono text-5xl font-bold tabular-nums">
+              <span aria-hidden>{result.ratio.toFixed(2)}</span>
+              <span className="sr-only">Contrast ratio {result.ratio.toFixed(2)} to 1</span>
             </p>
-            <span className="text-lg text-muted-foreground">: 1</span>
+            <span aria-hidden className="text-lg text-muted-foreground">: 1</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Check_ pass={result.aaNormal} label="AA · normal text (4.5:1)" />

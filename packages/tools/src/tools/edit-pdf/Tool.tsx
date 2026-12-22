@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Plus, Redo2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
-import { Alert, Button, Toggle, baseName, cn } from "@toolwright/ui";
+import { Alert, Button, LiveRegion, Toggle, baseName, cn } from "@toolwright/ui";
 import { createStandardMeasurer, editPdf, topForBaseline, EDIT_LIMITS, type Measure } from "@toolwright/core/pdf-edit";
 import { displaySize, looksDigitallySigned, readPageGeometry, type PageGeometry } from "@toolwright/core/pdf-sign";
 import { hasRtl } from "@toolwright/core/rtl-script";
@@ -652,9 +652,9 @@ function Editor({ source }: { source: PdfSource }) {
           ) : null}
           {tool === "edit-text" ? (
             pageLines === "loading" || pageLines === undefined ? (
-              <p className="border border-border bg-card p-4 text-sm text-muted-foreground" aria-live="polite">
+              <LiveRegion as="p" className="border border-border bg-card p-4 text-sm text-muted-foreground">
                 Finding the text on this page…
-              </p>
+              </LiveRegion>
             ) : pageLines === "failed" ? (
               <Alert tone="error">The text on this page could not be read. Use Whiteout and Add text instead.</Alert>
             ) : lineList && lineList.length === 0 ? (
