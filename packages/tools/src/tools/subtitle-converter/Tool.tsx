@@ -212,7 +212,7 @@ export default function Tool() {
     setPasted(text);
     load(text, text ? { name: null, size: 0, bytes: null, encoding: null } : null);
   }
-  useIncomingFileHandoff((files) => files[0] && void open(files[0]));
+  useIncomingFileHandoff((files) => files[0] && void open(files[0]), { maxMB: MAX_MB, onReject: setRejected });
   const carried = useTextHandoff("subtitle-converter");
   const pasteRef = useRef(paste);
   useEffect(() => {

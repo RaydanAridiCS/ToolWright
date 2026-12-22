@@ -18,7 +18,7 @@ export default defineTool({
   icon: FileJson,
   popular: true,
   goodToKnow: [
-    { label: "Input", text: "Paste JSON or open a .json or .txt file of up to 20 MB." },
+    { label: "Input", text: "Paste JSON or open a .json or .txt file of up to 50 MB." },
     { label: "Options", text: "Root type name (default Root), interface or type alias, export (on by default) and readonly (off by default)." },
     { label: "Arrays", text: "Array items merge into one shape. A key missing from some items becomes optional, conflicting types become a union, and an empty array becomes unknown[]." },
     { label: "Not inferred", text: "A null value stays null. Integers and decimals are not told apart, and dates and enums are not detected." },

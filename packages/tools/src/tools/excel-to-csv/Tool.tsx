@@ -99,7 +99,7 @@ export default function Tool() {
     }
   }
 
-  useIncomingFileHandoff(([first]) => { if (first) void open(first); });
+  useIncomingFileHandoff(([first]) => { if (first) void open(first); }, { maxMB: MAX_MB, onReject: setError });
 
   function change(patch: Partial<SheetExportOptions>) {
     const next = { ...options, ...patch };

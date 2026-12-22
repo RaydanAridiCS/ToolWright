@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, Check, Copy, Download, FileUp, X } from "lucide-react";
 import { Button, type ButtonProps } from "./button";
 import { cn } from "./cn";
-import { copyText, downloadBlob, formatFileSize, matchesAccept } from "./files";
+import { DEFAULT_MAX_FILE_MB, copyText, downloadBlob, formatFileSize, matchesAccept, tooLarge } from "./files";
 
 export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "children"> {
-  text: string;
+  /** A `Blob` for a text that is too long to keep in the page. */
+  text: string | Blob;
   label?: string;
   copiedLabel?: string;
 }
@@ -26,7 +27,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", varia
   };
 
   return (
-    <Button variant={variant} size={size} disabled={disabled || !text} onClick={onClick} {...props}>
+    <Button variant={variant} size={size} disabled={disabled || !(text instanceof Blob ? text.size : text)} onClick={onClick} {...props}>
       {copied ? <Check className="text-success" /> : <Copy />}
       <span aria-live="polite">{copied ? copiedLabel : label}</span>
     </Button>
@@ -70,7 +71,7 @@ export function FileDropzone({
   multiple = false,
   label = "Drop a file here, or click to browse",
   hint,
-  maxSizeMB = 200,
+  maxSizeMB = DEFAULT_MAX_FILE_MB,
   className,
   disabled,
   onReject,
@@ -84,8 +85,8 @@ export function FileDropzone({
       const accepted: File[] = [];
       const rejected: string[] = [];
       for (const file of Array.from(list)) {
-        if (!matchesAccept(file, accept)) rejected.push(`${file.name} is not a supported file type.`);
-        else if (file.size > maxSizeMB * 1024 * 1024) rejected.push(`${file.name} is larger than ${maxSizeMB} MB (${formatFileSize(file.size)}).`);
+        const problem = matchesAccept(file, accept) ? tooLarge(file, maxSizeMB) : `${file.name} is not a supported file type.`;
+        if (problem) rejected.push(problem);
         else accepted.push(file);
       }
       if (rejected.length) onReject?.(rejected.join(" "));

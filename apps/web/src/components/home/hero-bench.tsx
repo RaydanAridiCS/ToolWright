@@ -8,7 +8,6 @@ import { Alert, Badge, Button, Plate, StatusLine, Textarea, cn, formatFileSize }
 import { sniffFileKind } from "@toolwright/core/file-signatures";
 import { readZipNames } from "@toolwright/core/file-type";
 import {
-  MAX_HANDOFF_BYTES,
   detectDroppedFiles,
   detectPastedText,
   textForTool,
@@ -29,7 +28,7 @@ const QUICK_STARTS = [
 
 /** How long typing has to stop before the suggestions change, so the list does not move on every key. */
 const TYPING_PAUSE_MS = 250;
-const MAX_INTAKE_FILES = 25;
+const MAX_INTAKE_FILES = 50;
 /** Enough of a file to tell every type apart: an MP3 without a tag is known by its second frame. */
 const HEAD_BYTES = 4096;
 
@@ -174,39 +173,16 @@ export function HeroBench() {
   }, []);
 
   const openSuggestion = useCallback(
-    async (suggestion: SuggestedTool) => {
+    (suggestion: SuggestedTool) => {
       if (!suggestion.handoff || files.length === 0) {
         router.push(`/tools/${suggestion.slug}`);
         return;
       }
-
-      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
-      if (totalBytes > MAX_HANDOFF_BYTES) {
-        setError("These files are too large to carry in memory at once. Open the tool directly and drop them there.");
-        return;
-      }
-
       setOpeningSlug(suggestion.slug);
       setError(null);
-      try {
-        const payload: HandoffFile[] = await Promise.all(
-          files.map(async (file) => ({
-            name: file.name,
-            mime: inferredMime(file, detected?.kind ?? "unknown-file"),
-            bytes: new Uint8Array(await file.arrayBuffer()),
-          })),
-        );
-        const navigated = handOffFiles(suggestion.slug, payload, {
-          fromSlug: null,
-          fromName: "Home intake",
-        });
-        if (!navigated) {
-          router.push(`/tools/${suggestion.slug}`);
-        }
-      } catch {
-        setOpeningSlug(null);
-        setError("Could not read the selected file. Try opening the tool directly.");
-      }
+      // The files themselves, not a copy of what is in them. The tool reads them, and says so when one is too large.
+      const payload = files.map((file): HandoffFile => ({ name: file.name, mime: inferredMime(file, detected?.kind ?? "unknown-file"), bytes: file }));
+      if (!handOffFiles(suggestion.slug, payload, { fromSlug: null, fromName: "Home intake" })) router.push(`/tools/${suggestion.slug}`);
     },
     [files, detected, router],
   );
@@ -386,7 +362,7 @@ export function HeroBench() {
                       <button
                         type="button"
                         disabled={openingSlug !== null}
-                        onClick={() => void openSuggestion(suggestion)}
+                        onClick={() => openSuggestion(suggestion)}
                         className={cn(
                           "group flex w-full items-center gap-3 px-2 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                           isPrimary ? "bg-marker/25 hover:bg-marker hover:text-marker-foreground" : "hover:bg-marker hover:text-marker-foreground",

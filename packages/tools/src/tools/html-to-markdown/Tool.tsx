@@ -1,10 +1,11 @@
 "use client";
 
-import { TransformTool } from "@toolwright/ui";
-import { htmlToMarkdown } from "@toolwright/core/html-to-markdown";
+import { TransformTool, type BackgroundTransform } from "@toolwright/ui";
 import { ContinueWithText } from "../../shared/continue-with-text";
-import { TokenSavings } from "../../shared/token-savings";
+import { NoTokenCount, TokenSavings } from "../../shared/token-savings";
+import { doTextWork } from "../../shared/text-work";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 const SAMPLE = `<h1>Release notes</h1>
 <p>Version <strong>2.0</strong> is out. Read the <a href="https://example.com/changelog">full changelog</a> or <em>skim</em> the list:</p>
@@ -19,6 +20,9 @@ const SAMPLE = `<h1>Release notes</h1>
   <tbody><tr><td>Free</td><td>$0</td></tr><tr><td>Team</td><td>$12</td></tr></tbody>
 </table>
 <pre><code class="language-bash">npm install toolwright</code></pre>`;
+
+/** HTML is parsed by the browser, and a worker has no parser for it. So a long text is converted on the page. */
+const background: BackgroundTransform = (input, options) => doTextWork({ transform }, input, options);
 
 export default function Tool() {
   const carried = useTextHandoff("html-to-markdown");
@@ -47,19 +51,15 @@ export default function Tool() {
         { type: "toggle", key: "links", label: "Keep links", default: true },
         { type: "toggle", key: "images", label: "Keep images", default: true },
       ]}
-      renderExtra={({ input, output }) => (
+      renderExtra={({ input, output, long }) => (
         <>
-          <TokenSavings before={input} after={output} beforeLabel="HTML" afterLabel="Markdown" />
-          <ContinueWithText from="html-to-markdown" text={output} kind="markdown" />
+          {long ? <NoTokenCount /> : <TokenSavings before={input} after={output} beforeLabel="HTML" afterLabel="Markdown" />}
+          <ContinueWithText from="html-to-markdown" text={long?.output ?? output} kind="markdown" />
         </>
       )}
-      transform={(input, o) =>
-        htmlToMarkdown(input, {
-          bullet: o.bullet as "-" | "*" | "+",
-          links: Boolean(o.links),
-          images: Boolean(o.images),
-        })
-      }
+      transform={transform}
+      background={background}
+      maxFileMB={20}
     />
   );
 }

@@ -29,12 +29,12 @@ const MB = 1024 * 1024;
 export const PAGE_IMAGE_LIMITS = {
   maxFileBytes: PDF_SIZES.maxBytes,
   /** Pages drawn in one run. */
-  maxPages: 500,
+  maxPages: 1000,
   warnPages: 100,
   /** A page is drawn at a lower resolution than asked if it would pass this many pixels (the iOS Safari canvas ceiling is about 16.7 million). */
   maxPagePixels: 16_000_000,
   /** The run stops, keeping what is finished, when the pictures together pass this many bytes. */
-  maxTotalBytes: 400 * MB,
+  maxTotalBytes: 800 * MB,
 } as const;
 
 export const QUALITY_CHOICES = { min: 40, max: 100, default: 90 } as const;

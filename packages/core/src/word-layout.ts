@@ -1,6 +1,8 @@
+import { OCR_LIMITS } from "./ocr";
 import { cleanText } from "./pdf-to-text";
 
-export const WORD_LIMITS = { maxFileMB: 30, maxPages: 100, maxOcrPages: 30, maxCharacters: 2_000_000, maxPieces: 100_000, maxImages: 40, maxImagePixels: 10_000_000 } as const;
+/** The caps on text and pictures are for the whole document: 20,000 characters and 1,000 pieces for each page, and two pictures on five. */
+export const WORD_LIMITS = { maxFileMB: 100, maxPages: 300, warnPages: 100, maxOcrPages: OCR_LIMITS.maxPages, maxCharacters: 6_000_000, maxPieces: 300_000, maxImages: 120, maxImageBytes: 72 * 1024 * 1024, maxImagePixels: 10_000_000 } as const;
 export type WordFamily = "sans" | "serif" | "mono";
 export interface WordSpan { text: string; size: number; bold?: boolean; italic?: boolean; family?: WordFamily }
 export interface WordPiece extends WordSpan { left: number; baseline: number; width: number }

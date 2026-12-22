@@ -43,8 +43,9 @@ describe("Word layout from PDF text", () => {
   });
   it("bounds input and drops unusable text coordinates", () => {
     expect(() => checkWordFile(0)).toThrow();
-    expect(() => checkWordFile(31 * 1024 * 1024)).toThrow("smaller");
-    expect(() => checkWordFile(1000, 101)).toThrow("100");
+    expect(() => checkWordFile(101 * 1024 * 1024)).toThrow("smaller than 100 MB");
+    expect(() => checkWordFile(1000, 300)).not.toThrow();
+    expect(() => checkWordFile(1000, 301)).toThrow("300");
     expect(groupWordPieces([{ ...piece("bad", 10, 10), baseline: NaN }, piece("good", 10, 20)])).toHaveLength(1);
   });
 });

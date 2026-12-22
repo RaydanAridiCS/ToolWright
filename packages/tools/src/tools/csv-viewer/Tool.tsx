@@ -137,7 +137,7 @@ export default function Tool() {
     }
   }
 
-  useIncomingFileHandoff((files) => files[0] && void read({ kind: "file", file: files[0] }, {}, false));
+  useIncomingFileHandoff((files) => files[0] && void read({ kind: "file", file: files[0] }, {}, false), { maxMB: MAX_MB, onReject: (error) => setFile((f) => ({ ...f, error })) });
   const carried = useTextHandoff("csv-viewer");
   const readRef = useRef(read);
   useEffect(() => {

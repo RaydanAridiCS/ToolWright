@@ -4,12 +4,13 @@
  * and currencies as exact text so Excel, LibreOffice and Google Sheets never silently mangle them.
  */
 import { strToU8, zipSync } from "fflate";
-import { cellText, detectPageTables, type WordPage, type WordRow } from "./word-layout";
+import { cellText, detectPageTables, WORD_LIMITS, type WordPage, type WordRow } from "./word-layout";
 
 export const PDF_TABLES_LIMITS = {
-  maxFileMB: 30,
-  maxPages: 100,
-  maxTables: 100,
+  maxFileMB: WORD_LIMITS.maxFileMB,
+  maxPages: WORD_LIMITS.maxPages,
+  /** As many as pages, so that a long report with a table on each page fits. */
+  maxTables: WORD_LIMITS.maxPages,
   maxColumns: 24,
   maxRowsPerSheet: 50_000,
 } as const;

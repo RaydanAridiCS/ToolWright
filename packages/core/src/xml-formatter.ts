@@ -67,7 +67,7 @@ export interface XmlDocument {
 }
 
 export const XML_LIMITS = {
-  maxChars: 20_000_000,
+  maxChars: 55_000_000,
   /** Converting to or from JSON nests objects, which stops being safe far below what the reader itself can handle. */
   maxConvertDepth: 1000,
   /** Formatted output larger than this is refused. A very deep file would otherwise need quadratic indentation. */

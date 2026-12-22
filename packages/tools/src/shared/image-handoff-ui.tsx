@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Select } from "@toolwright/ui";
+import { Alert, Button, Select, DEFAULT_MAX_FILE_MB, tooLarge } from "@toolwright/ui";
 import {
   canHandOff,
   currentToolSlug,
@@ -57,17 +57,23 @@ export function useImageHandoff(
     const fromName = payload.fromName ?? payload.fromSlug ?? "previous tool";
 
     const accepted: File[] = [];
+    const large: string[] = [];
     const rejectedNames: string[] = [];
     for (const item of payload.files) {
       const mime = normalizeImageMime(item.mime, item.name);
       if (!target || targetAcceptsMime(target, mime, item.name)) {
-        accepted.push(new File([item.bytes as Uint8Array<ArrayBuffer>], item.name, { type: mime }));
+        const file = new File([item.bytes as BlobPart], item.name, { type: mime });
+        const problem = tooLarge(file, target?.maxMB ?? DEFAULT_MAX_FILE_MB);
+        if (problem) large.push(problem);
+        else accepted.push(file);
       } else {
         rejectedNames.push(`${item.name} (${mime})`);
       }
     }
 
+    if (large.length > 0) setUnsupported(large.join(" "));
     if (accepted.length === 0) {
+      if (rejectedNames.length === 0) return;
       const expected = target?.acceptedLabel ?? "compatible image files";
       setUnsupported(
         `Could not open ${rejectedNames.join(", ")} from ${fromName}: this tool accepts ${expected}.`,
@@ -109,7 +115,7 @@ export function ImageHandoffBanner({
 }) {
   if (state.unsupported) {
     return (
-      <Alert tone="warning" title="Unsupported file from hand-off">
+      <Alert tone="warning" title="Not opened">
         {state.unsupported}
       </Alert>
     );
@@ -160,7 +166,6 @@ export function ContinueWithImage({
   fromSlug?: string;
 }) {
   const [ready, setReady] = useState(false);
-  const [busySlug, setBusySlug] = useState<string | null>(null);
   useEffect(() => setReady(canHandOff()), []);
 
   if (!ready || items.length === 0) return null;
@@ -170,23 +175,9 @@ export function ContinueWithImage({
   const { primary, more } = resolveImageHandoffTargets(here, mimes, items.length);
   if (primary.length === 0 && more.length === 0) return null;
 
-  const go = async (targetSlug: string) => {
-    setBusySlug(targetSlug);
-    try {
-      const prepared: HandoffFile[] = [];
-      for (const item of items) {
-        const mime = normalizeImageMime(item.mime ?? item.blob?.type ?? "", item.name);
-        const bytes = item.bytes
-          ? item.bytes
-          : item.blob
-            ? new Uint8Array(await item.blob.arrayBuffer())
-            : new Uint8Array();
-        prepared.push({ name: item.name, mime, bytes });
-      }
-      handOffImages(targetSlug, prepared, here);
-    } finally {
-      setBusySlug(null);
-    }
+  const go = (targetSlug: string) => {
+    const files = items.map((item): HandoffFile => ({ name: item.name, mime: normalizeImageMime(item.mime ?? item.blob?.type ?? "", item.name), bytes: item.bytes ?? item.blob ?? new Uint8Array() }));
+    handOffImages(targetSlug, files, here);
   };
 
   return (
@@ -199,8 +190,7 @@ export function ContinueWithImage({
           key={t.slug}
           variant="outline"
           size="sm"
-          disabled={busySlug !== null}
-          onClick={() => void go(t.slug)}
+          onClick={() => go(t.slug)}
         >
           {t.label}
         </Button>
@@ -210,9 +200,8 @@ export function ContinueWithImage({
           aria-label="More tools to continue with"
           className="w-auto text-[13px]"
           value=""
-          disabled={busySlug !== null}
           onChange={(e) => {
-            if (e.target.value) void go(e.target.value);
+            if (e.target.value) go(e.target.value);
           }}
         >
           <option value="">More tools…</option>

@@ -35,7 +35,7 @@ export default defineTool({
     { label: "What it finds", text: "Zero-width characters, 17 kinds of unusual spaces, direction controls, tag characters, loose variation selectors, control and private-use characters, and Cyrillic, Greek or Armenian look-alikes inside a Latin word, or the other way round." },
     { label: "What it leaves", text: "Joiners inside emoji, flag emoji, joiners in Arabic, Persian and Indic words, direction marks in right-to-left lines, French spacing around punctuation, and the wide space in Chinese and Japanese. They are listed with the reason." },
     { label: "Cleaning", text: "An unusual space becomes a normal space and is never deleted, because that would join two words. A look-alike letter becomes the letter it looks like." },
-    { label: "Limits", text: "Opens text files up to 5 MB. A look-alike is found only in a word that mixes alphabets, so a word written completely in another alphabet is not marked." },
+    { label: "Limits", text: "Opens text files up to 20 MB. A look-alike is found only in a word that mixes alphabets, so a word written completely in another alphabet is not marked." },
   ],
   uses: [
     "Find out why a search, a form or a script does not accept a text that looks right.",

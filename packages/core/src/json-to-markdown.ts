@@ -62,7 +62,7 @@ export function jsonToMarkdownTable(text: string, options: JsonTableOptions = {}
   if (list.every(Array.isArray)) {
     // Array of arrays: the first row is the header.
     const [first, ...rest] = list as unknown[][];
-    const width = Math.max(...list.map((row) => (row as unknown[]).length));
+    const width = list.reduce<number>((most, row) => Math.max(most, (row as unknown[]).length), 0);
     header = Array.from({ length: width }, (_, i) => (first![i] === undefined ? `Column ${i + 1}` : String(first![i])));
     rows = rest;
   } else if (list.every(isRecord)) {

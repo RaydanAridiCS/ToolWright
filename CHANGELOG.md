@@ -4,6 +4,23 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Improved: longer scans, documents and texts
+
+- **Image to Text and Searchable PDF read up to 100 pages and 100 MB** (30 and 30 before). The time left is shown after
+  the first pages, and you can stop at any time and keep the finished pages. This also works for scans in PDF to Word and
+  PDF to Markdown. When only some pages of a PDF are scans, only those count.
+- **PDF to Word, PDF to Markdown and PDF to Excel** take 300 pages and 100 MB (100 and 30 before). **PDF to Images** makes
+  1,000 pictures in one run (500 before) and **PDF to Text** reads 5,000 pages (2,000 before).
+- **Word to PDF, Word to Markdown and PowerPoint to Markdown** take files of up to 100 MB (30, 30 and 50 before).
+- **Text tools open files of up to 50 MB** (20 before): JSON, CSV, YAML, XML, GraphQL, Base64, Clean Text for AI and the
+  Markdown tables. A text over 1 million characters is worked on beside the page, which shows its beginning; copying and
+  downloading use all of it. Until now such a text stopped the page for seconds.
+- **Word Counter, Hidden Character Finder, Hide Private Data, AI Writing Signs and Suspicious Link Checker** open text
+  files of up to 20 MB (5 before).
+- **The box on the home page** takes 50 files at a time (25 before) and hands on files of any size without copying them.
+- Fixed: a recognized text or a Markdown result with many short lines could stop Chromium browsers for many seconds.
+  Very long CSV and JSON files failed as Markdown tables.
+
 ### Improved: bigger pictures, GIFs, videos, sound files and archives
 
 - **Encrypt File** takes files of up to 1 GB (250 MB before), **Hash Generator** 500 MB (200 MB before), **Zip Files** and

@@ -66,6 +66,26 @@ test.describe("Image to Text OCR", () => {
     await expect(page.getByRole("textbox", { name: "Recognized text", exact: true })).toHaveValue(/Page 1[\s\S]*FIRST PAGE 12345[\s\S]*Page 2[\s\S]*SECOND PAGE 67890/, { timeout: 90_000 });
   });
 
+  test("a long scan can be stopped, and the finished pages are kept", async ({ page }) => {
+    await page.goto("/tools/image-to-text");
+    const doc = await PDFDocument.create();
+    const picture = await doc.embedPng(await printedImage(page, "MADE UP PAGE 24680"));
+    for (let i = 0; i < 40; i++) doc.addPage([700, 150]).drawImage(picture, { x: 0, y: 0, width: 700, height: 150 });
+    await page.locator('input[type="file"]').setInputFiles({ name: "long-scan.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+    await expect(page.getByText(/^Reading 40 pages takes a while\./)).toBeVisible();
+    await page.getByRole("button", { name: "Extract text", exact: true }).click();
+    const stop = page.getByRole("button", { name: /^Stop and keep \d+ pages?$/ });
+    await expect(page.getByText(/^Reading page \d+ of 40, (about \d+ minutes?|less than a minute) left$/).first()).toBeVisible({ timeout: 90_000 });
+    await stop.click();
+    const note = page.getByText(/^Stopped after page \d+ of 40\. The finished pages are kept below\.$/);
+    await expect(note).toBeVisible({ timeout: 10_000 });
+    const pages = Number(/page (\d+) of/.exec(await note.innerText())![1]);
+    expect(pages).toBeLessThan(40);
+    const text = await page.getByRole("textbox", { name: "Recognized text", exact: true }).inputValue();
+    expect(text.match(/MADE UP PAGE 24680/g)).toHaveLength(pages);
+    await expect(page.getByRole("button", { name: "Download .txt", exact: true })).toBeEnabled();
+  });
+
   test("reports a failed language download and allows a retry", async ({ page }) => {
     await page.goto("/tools/image-to-text");
     const png = await printedImage(page);

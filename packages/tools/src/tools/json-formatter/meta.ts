@@ -18,7 +18,7 @@ export default defineTool({
   icon: Braces,
   popular: true,
   goodToKnow: [
-    { label: "Input", text: "Paste JSON or open a .json or .txt file of up to 20 MB." },
+    { label: "Input", text: "Paste JSON or open a .json or .txt file of up to 50 MB." },
     { label: "Actions", text: "Format with 2 spaces (the default), 4 spaces or a tab, minify, sort keys, or repair and then format. Sorting goes through nested objects and leaves arrays in order." },
     { label: "Repair", text: "Repair handles a code fence and text around the JSON, comments, missing and trailing commas, single and curly quotes, unquoted keys, True, False and None, and text that stops in the middle. undefined, NaN and Infinity become null. Every change is listed with its line." },
     { label: "Not repaired", text: "Where the text could mean two things, such as a quote inside a text without a backslash, Repair stops and says where. It never makes up a value: a key or number that the text stops in is dropped, and the list says so." },

@@ -1,41 +1,22 @@
 "use client";
 
-import { Stat, StatGrid, TransformTool, formatFileSize } from "@toolwright/ui";
-import { describeValidation, formatXml, jsonToXml, minifyXml, validateXml, xmlToJson, type IndentChoice } from "@toolwright/core/xml-formatter";
+import { Stat, StatGrid, TransformTool, formatFileSize, textBytes } from "@toolwright/ui";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <!-- A small catalogue -->
 <catalog xmlns:dc="http://purl.org/dc/elements/1.1/"><book id="bk101" lang="en"><dc:title>XML Developer's Guide</dc:title><author>Gambardella, Matthew</author><price currency="USD">44.95</price><description><![CDATA[An in-depth look at creating <applications> with XML.]]></description></book><book id="bk102"><dc:title>Midnight Rain</dc:title><author>Ralls, Kim</author><price currency="USD">5.95</price><description>A former architect battles corporate zombies &amp; an evil sorceress.</description></book></catalog>
 `;
 
-type Mode = "format" | "minify" | "check" | "to-json" | "from-json";
-
-function indentOf(value: unknown): IndentChoice {
-  return value === "4" ? 4 : value === "tab" ? "tab" : 2;
-}
-
 export default function Tool() {
   const carried = useTextHandoff("xml-formatter");
   return (
     <TransformTool
       initialInput={carried?.text}
-      transform={(input, o) => {
-        const mode = o.mode as Mode;
-        const indent = indentOf(o.indent);
-        switch (mode) {
-          case "format":
-            return formatXml(input, indent);
-          case "minify":
-            return minifyXml(input, { keepComments: Boolean(o.keepComments) });
-          case "check":
-            return describeValidation(validateXml(input));
-          case "to-json":
-            return xmlToJson(input, { indent });
-          case "from-json":
-            return jsonToXml(input, { indent, rootName: String(o.rootName ?? ""), declaration: Boolean(o.declaration) });
-        }
-      }}
+      transform={transform}
+      background={inBackground("xml-formatter", { transform })}
       options={[
         {
           key: "mode",
@@ -77,11 +58,11 @@ export default function Tool() {
       shareable={false}
       inputMono
       outputMono
-      renderExtra={({ input, output }) =>
-        input.trim() && output ? (
+      renderExtra={({ input, output, long }) =>
+        long || (input.trim() && output) ? (
           <StatGrid>
-            <Stat label="Input" value={formatFileSize(new Blob([input]).size)} />
-            <Stat label="Result" value={formatFileSize(new Blob([output]).size)} />
+            <Stat label="Input" value={formatFileSize(textBytes(long?.input ?? input))} />
+            <Stat label="Result" value={formatFileSize(textBytes(long?.output ?? output))} />
           </StatGrid>
         ) : null
       }

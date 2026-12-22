@@ -91,20 +91,24 @@ export function cleanTextForAi(input: string, options: CleanTextOptions = {}): C
   const typical = lengths.length >= 2 ? lengths[Math.floor(lengths.length * 0.8)]! : Infinity;
   const out: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    let line = lines[i]!;
-    let last = line.trim().length;
+    // The pieces of the line that is being put together. Only the newest is looked at, so a long paragraph stays quick.
+    let end = lines[i]!;
+    const pieces = [end];
+    let last = end.trim().length;
+    const code = /^\s*```/.test(end);
     while (i + 1 < lines.length) {
       const next = lines[i + 1]!;
-      if (!line.trim() || !next.trim()) break;
-      if (o.joinHyphenated && /\p{L}-$/u.test(line) && /^\s*\p{Ll}/u.test(next)) {
-        line = line.slice(0, -1) + next.trimStart();
+      if (!end.trim() || !next.trim()) break;
+      if (o.joinHyphenated && /\p{L}-$/u.test(end) && /^\s*\p{Ll}/u.test(next)) {
+        pieces[pieces.length - 1] = end.slice(0, -1);
+        pieces.push((end = next.trimStart()));
         last = next.trim().length;
         stats.hyphenated++;
         i++;
         continue;
       }
-      if (o.joinLines && last >= typical * 0.6 && !LIST_START.test(next) && !(SENTENCE_END.test(line) && SENTENCE_START.test(next)) && !/^\s*```/.test(line) && !/^\s*```/.test(next)) {
-        line = `${line} ${next.trimStart()}`;
+      if (o.joinLines && last >= typical * 0.6 && !LIST_START.test(next) && !(SENTENCE_END.test(end) && SENTENCE_START.test(next)) && !code && !/^\s*```/.test(next)) {
+        pieces.push((end = ` ${next.trimStart()}`));
         last = next.trim().length;
         stats.joined++;
         i++;
@@ -112,7 +116,7 @@ export function cleanTextForAi(input: string, options: CleanTextOptions = {}): C
       }
       break;
     }
-    out.push(line);
+    out.push(pieces.join(""));
   }
   text = out.join("\n");
 

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ClipboardEvent, type ReactNode, type Ref } from "react";
 import { ClipboardPaste, Eraser, FileUp, Sparkles } from "lucide-react";
-import { Alert, Button, Panel, Textarea, formatFileSize, readFileText } from "@toolwright/ui";
+import { Alert, Button, LiveRegion, LongTextView, Panel, Textarea, formatFileSize, isLongText, readFileText } from "@toolwright/ui";
 
 export interface TextSourceProps {
   /** Heading of the panel and accessible name of the text box. */
@@ -30,7 +30,7 @@ export interface TextSourceProps {
  * The text box of a tool that does more than "text in, text out": with Sample, Paste, Open file and Clear.
  * It never touches the page address, so it suits private text.
  */
-export function TextSource({ label, value, onChange, sample, accept, readFile, maxFileMB = 5, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef, fromClipboard }: TextSourceProps) {
+export function TextSource({ label, value, onChange, sample, accept, readFile, maxFileMB = 20, rows = 10, mono = false, placeholder = "Type or paste here…", actions, textareaRef, fromClipboard }: TextSourceProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -46,8 +46,17 @@ export function TextSource({ label, value, onChange, sample, accept, readFile, m
     }
   };
   const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const plain = e.clipboardData.getData("text/plain");
     const html = fromClipboard ? e.clipboardData.getData("text/html") : "";
-    const converted = html && fromClipboard ? fromClipboard(html, e.clipboardData.getData("text/plain")) : null;
+    const converted = html && fromClipboard ? fromClipboard(html, plain) : null;
+    const { value: before, selectionStart, selectionEnd } = e.currentTarget;
+    const whole = before.slice(0, selectionStart) + (converted ?? plain) + before.slice(selectionEnd);
+    // A long text does not pass through the box, which would take seconds to lay it out.
+    if (isLongText(whole)) {
+      e.preventDefault();
+      set(whole);
+      return;
+    }
     if (converted === null) return;
     e.preventDefault();
     // insertText keeps the browser's undo. Where it is missing, the text goes in directly.
@@ -110,10 +119,20 @@ export function TextSource({ label, value, onChange, sample, accept, readFile, m
         </>
       }
     >
-      <Textarea ref={textareaRef} aria-label={label} value={value} onChange={(e) => set(e.target.value)} onPaste={onPaste} placeholder={placeholder} rows={rows} mono={mono} className="min-h-40" />
+      {isLongText(value) ? (
+        <LongTextView ref={textareaRef} aria-label={label} value={value} note="It is too long to edit here. The page works on all of it." rows={rows} mono={mono} className="min-h-40" />
+      ) : (
+        <Textarea ref={textareaRef} aria-label={label} value={value} onChange={(e) => set(e.target.value)} onPaste={onPaste} placeholder={placeholder} rows={rows} mono={mono} className="min-h-40" />
+      )}
       {problem ? <Alert tone="warning">{problem}</Alert> : null}
     </Panel>
   );
+}
+
+/** Under the text box while a long text is worked on in the background, and when that failed. */
+export function TextWorkState({ working, error }: { working: boolean; error: string | null }) {
+  if (error) return <Alert tone="error">{error}</Alert>;
+  return working ? <LiveRegion as="p" className="text-sm">Working on the whole text…</LiveRegion> : null;
 }
 
 /** The formatted clipboard, converted, or null when there is none or the plain form is the better one. */

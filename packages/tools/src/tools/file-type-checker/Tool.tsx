@@ -13,8 +13,6 @@ const MB = 1024 * 1024;
 const MAX_FILES = 100;
 /** Above this size the whole file is only read when asked. */
 const AUTO_HASH_BYTES = 100 * MB;
-/** Files travel to the next tool in memory. */
-const MAX_HANDOFF_BYTES = 150 * MB;
 const PIECE = 2 * MB;
 const SHOWN_BYTES = 32;
 
@@ -216,30 +214,24 @@ function FileRow({ entry, number, onHash, onRemove }: { entry: Entry; number: nu
 }
 
 function OpenTool({ file, report, tool }: { file: File; report: FileReport; tool: NonNullable<FileReport["tool"]> }) {
-  const [busy, setBusy] = useState(false);
   const mime = MIME[report.kind?.id ?? ""];
   const label = `Open ${tool.label}`;
   // The names of some tools are longer than a phone is wide.
   const wraps = "h-auto min-h-8 max-w-full whitespace-normal py-1.5 text-left";
-  if (!tool.handoff || !mime || file.size > MAX_HANDOFF_BYTES || !canHandOff()) {
+  if (!tool.handoff || !mime || !canHandOff()) {
     return (
       <a href={`/tools/${tool.slug}`} className={buttonClasses("outline", "sm", wraps)}>
         {label} <ArrowRight />
       </a>
     );
   }
-  const open = async () => {
-    setBusy(true);
-    try {
-      // The next tool goes by the ending, so a wrong or missing one is corrected on the way.
-      const right = report.fit === "match" ? file.name : `${file.name.replace(/\.[^.]*$/u, "") || "file"}.${report.kind!.ext[0]}`;
-      handOffFiles(tool.slug, [{ name: right, mime, bytes: new Uint8Array(await file.arrayBuffer()) }], { fromName: "File Type Checker" });
-    } finally {
-      setBusy(false);
-    }
+  const open = () => {
+    // The next tool goes by the ending, so a wrong or missing one is corrected on the way.
+    const right = report.fit === "match" ? file.name : `${file.name.replace(/\.[^.]*$/u, "") || "file"}.${report.kind!.ext[0]}`;
+    handOffFiles(tool.slug, [{ name: right, mime, bytes: file }], { fromName: "File Type Checker" });
   };
   return (
-    <Button size="sm" variant="outline" className={wraps} disabled={busy} onClick={open}>
+    <Button size="sm" variant="outline" className={wraps} onClick={open}>
       {label} with this file <ArrowRight />
     </Button>
   );

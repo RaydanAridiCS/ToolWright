@@ -35,7 +35,7 @@ export default defineTool({
     { label: "The domain", text: "Only the last part before the first slash decides where a link goes. In paypal.com.login.example the domain is login.example, and the rest is free text that the owner of it can choose." },
     { label: "HTML", text: "In HTML the text of a link can say anything. The page compares an address in the text with the real target and tells you when they differ." },
     { label: "Our own lists", text: "The endings, the well-known names and the link shorteners come from short lists of our own. With a rare ending the domain can be cut in the wrong place, and a name that is not on the list is not noticed." },
-    { label: "Limits", text: "The page does not open the link, ask a blocklist or look up who owns the domain. It checks the first 200 links in a text and opens text and HTML files up to 5 MB." },
+    { label: "Limits", text: "The page does not open the link, ask a blocklist or look up who owns the domain. It checks the first 200 links in a text and opens text and HTML files up to 20 MB." },
   ],
   uses: [
     "Check the link in a parcel or bank message before you tap it.",

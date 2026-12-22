@@ -18,6 +18,7 @@ export const WORKER_TIMEOUTS = {
   excelMs: 120_000,
   csvMs: 120_000,
   harMs: 120_000,
+  textWorkMs: 120_000,
   gifMs: 60_000,
   /** Not a worker: how long a video may go without producing the next frame before Video to GIF gives up. */
   videoSeekMs: 15_000,

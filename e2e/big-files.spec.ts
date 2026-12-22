@@ -51,6 +51,20 @@ test.describe("Big files", () => {
     await expect(proceed(page)).toHaveCount(0);
   });
 
+  test("the home page box hands a 200 MB video on without reading it, and the tool answers", async ({ page }) => {
+    const path = join(folder, "made-up.mp4");
+    const file = await open(path, "w");
+    await file.write(Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.from([0, 0, 2, 0]), Buffer.from("isomiso2")]));
+    await file.truncate(200 * MB);
+    await file.close();
+    await page.goto("/");
+    await input(page).setInputFiles(path);
+    await page.getByRole("button", { name: /Video to GIF/ }).first().click();
+    await expect(page).toHaveURL(/\/tools\/video-to-gif$/);
+    // Only its first bytes are a video.
+    await expect(page.getByText(/could not read “made-up\.mp4” as a video/)).toBeVisible({ timeout: 30_000 });
+  });
+
   for (const [limit, slugs] of [
     [300, ["pdf-organizer", "insert-pdf-pages", "unlock-pdf"]],
     [500, ["rotate-pdf", "merge-pdf", "alternate-mix-pdf"]],

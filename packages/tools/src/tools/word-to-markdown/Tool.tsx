@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, Panel, Textarea, Toggle, baseName } from "@toolwright/ui";
+import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, LongTextView, Panel, Toggle, baseName } from "@toolwright/ui";
 import { DOCX_MAX_MB } from "@toolwright/core/word-to-markdown";
 import { docxToMarkdown, type DocxMarkdownResult } from "../../shared/docx-markdown";
 import { TokenSavings } from "../../shared/token-savings";
@@ -43,7 +43,7 @@ export default function Tool() {
         <CopyButton text={result.markdown} label="Copy Markdown" />
         <DownloadButton data={result.markdown} filename={`${baseName(file?.name ?? "document")}.md`} mime="text/markdown" label="Download .md" />
       </>}>
-        <Textarea aria-label="Markdown" readOnly rows={18} value={result.markdown} />
+        <LongTextView aria-label="Markdown" rows={18} value={result.markdown} />
       </Panel>}
     </div> : null}
   </div>;

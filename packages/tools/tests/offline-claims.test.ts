@@ -13,6 +13,8 @@ import { offlineSupport, tools } from "../src";
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const TOOLS = join(ROOT, "packages/tools/src/tools");
 const IMPORT = /(?:^|\n)\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\sfrom\s+)?["']([^"']+)["']/g;
+/** Its worker is only for long texts, and without it the page does the work itself (`text-work.test.tsx`). */
+const HAS_A_WAY_WITHOUT = ["packages/tools/src/shared/text-work-client.ts"];
 const LATER = /(?<!typeof )\bimport\(\s*["']|new Worker\(|fetch\(\s*(?:path|["'`]\/)/;
 
 function resolveImport(from: string, spec: string): string | null {
@@ -21,6 +23,7 @@ function resolveImport(from: string, spec: string): string | null {
   else if (spec.startsWith("@toolwright/core/")) base = join(ROOT, "packages/core/src", spec.slice("@toolwright/core/".length));
   else if (spec === "@toolwright/core") base = join(ROOT, "packages/core/src/index");
   else if (spec === "@toolwright/ui") base = join(ROOT, "packages/ui/src/index");
+  else if (spec.startsWith("@toolwright/ui/")) base = join(ROOT, "packages/ui/src", spec.slice("@toolwright/ui/".length));
   if (!base) return null;
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts")]) if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
   return null;
@@ -50,7 +53,8 @@ function loadsLater(slug: string): string[] {
     if (seen.has(file)) continue;
     seen.add(file);
     const { later, imports } = inspect(file);
-    if (later) hits.push(relative(ROOT, file).replaceAll("\\", "/"));
+    const name = relative(ROOT, file).replaceAll("\\", "/");
+    if (later && !HAS_A_WAY_WITHOUT.includes(name)) hits.push(name);
     queue.push(...imports);
   }
   return hits.sort();

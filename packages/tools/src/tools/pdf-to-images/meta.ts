@@ -44,7 +44,7 @@ export default defineTool({
     },
     {
       question: "How many pages can it do at once?",
-      answer: "Up to 500 pages in one run, and it stops with what is finished if the pictures together grow past 400 MB. For long documents choose a page range or a lower resolution.",
+      answer: "Up to 1,000 pages in one run, and it stops with what is finished if the pictures together grow past 800 MB. For long documents choose a page range or a lower resolution.",
     },
   ],
   nextStep: { slug: "images-to-pdf", text: "Going the other way? Combine pictures into a PDF." },

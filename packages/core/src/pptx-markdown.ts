@@ -5,7 +5,7 @@
  */
 import { escapeMarkdown } from "./pdf-to-markdown";
 
-export const PPTX_MAX_MB = 50;
+export const PPTX_MAX_MB = 100;
 
 export interface PptxRun { text: string; bold?: boolean; italic?: boolean; href?: string; br?: boolean }
 export type PptxBlock =

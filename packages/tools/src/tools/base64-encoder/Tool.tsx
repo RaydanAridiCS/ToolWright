@@ -1,8 +1,9 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { base64Decode, base64Encode } from "@toolwright/core/encoding";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 export default function Tool() {
   const carried = useTextHandoff("base64-encoder");
@@ -17,7 +18,8 @@ export default function Tool() {
         { type: "toggle", key: "urlSafe", label: "URL-safe alphabet (- and _)", default: false },
         { type: "toggle", key: "padding", label: "Keep = padding", default: true },
       ]}
-      transform={(input, o) => (o.direction === "decode" ? base64Decode(input) : base64Encode(input, { urlSafe: Boolean(o.urlSafe), padding: Boolean(o.padding) }))}
+      transform={transform}
+      background={inBackground("base64-encoder", { transform })}
     />
   );
 }

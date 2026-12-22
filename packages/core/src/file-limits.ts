@@ -6,6 +6,7 @@
 import { inspectZip, ZIP_LIMITS, type ZipArchiveIndex } from "./zip-files";
 import { ENCRYPT_LIMITS } from "./encrypt-file";
 import { GIF_LIMITS } from "./gif-limits";
+import { OCR_LIMITS } from "./ocr";
 import { QR_SCAN_LIMITS } from "./qr-code-scanner";
 
 const MB = 1024 * 1024;
@@ -97,9 +98,9 @@ export const FILE_LIMITS = {
     maxDecodeDimension: QR_SCAN_LIMITS.maxDecodeDimension,
   },
   ocr: {
-    maxBytes: 30 * MB,
-    maxPages: 30,
-    maxImagePixels: 24_000_000,
+    maxBytes: OCR_LIMITS.maxFileMB * MB,
+    maxPages: OCR_LIMITS.maxPages,
+    maxImagePixels: OCR_LIMITS.maxImagePixels,
   },
 } as const;
 

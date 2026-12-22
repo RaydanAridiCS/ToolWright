@@ -23,6 +23,11 @@ export function useTokenCounts(texts: string[], delayMs = 300): { counts: number
   return result.key === key ? { counts: result.counts, error: result.error } : { counts: null, error: null };
 }
 
+/** In place of the counts for a text that was worked on in the background. */
+export function NoTokenCount() {
+  return <p className="text-sm text-muted-foreground">Tokens are not counted for a text this long.</p>;
+}
+
 /**
  * Before and after token counts for a conversion, measured on the user's own text. When the result is larger,
  * it says so: the saving is shown, never assumed.

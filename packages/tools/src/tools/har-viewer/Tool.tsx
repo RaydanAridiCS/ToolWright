@@ -89,7 +89,7 @@ export default function Tool() {
       if (reads.current === mine) setError(errorMessage(err, "This file could not be read."));
     }
   }
-  useIncomingFileHandoff((files) => files[0] && void open(files[0]));
+  useIncomingFileHandoff((files) => files[0] && void open(files[0]), { maxMB: MAX_MB, onReject: setError });
 
   // The requests to show. A search waits until the typing stops.
   useEffect(() => {

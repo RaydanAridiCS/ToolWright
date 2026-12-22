@@ -115,6 +115,13 @@ describe("patterns", () => {
     none(`${many} ${"The rest of this long letter has no dash in it at all. Nor here, I think. ".repeat(20)}`.replace(/(Nor here)/g, (m, _w, i: number) => (i % 2 ? m : "None")));
   });
 
+  it("lists of three in a long text, each at its place", () => {
+    const line = "They sell apples, pears, and nuts here (or do they?)\n";
+    const { signs } = findWritingSigns(line.repeat(150_000));
+    const lists = signs.filter((s) => s.rule === "threes");
+    expect(lists).toHaveLength(150_000);
+    expect(lists[149_999]).toMatchObject({ index: line.length * 149_999, length: "They sell apples, pears, and nuts".length });
+  });
   it("many lists of three, but not one, and not a list of four", () => {
     expect(found("It is fast, simple, and cheap. You get calm, clear, and honest advice. Plan, build, and test with us.", "threes")).toEqual(["It is fast, simple, and cheap", "You get calm, clear, and honest", "Plan, build, and test"]);
     none("It is fast, simple, and cheap. Bring bread, milk, eggs, and tea. Pack socks, shirts, shoes, and a coat. Ann, Bob, Cem, and Dee came.");

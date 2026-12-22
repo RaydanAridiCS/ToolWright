@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Button, CopyButton, DownloadButton, Field, FileDropzone, FileListItem, LiveRegion, Select, Textarea, baseName } from "@toolwright/ui";
 import { assembleOcrText, checkOcrFile, OCR_LANGUAGES, OCR_LIMITS, type OcrLanguage } from "@toolwright/core/ocr";
 import { recognizeDocument, type OcrProgress } from "../../shared/ocr-client";
+import { LongOcrNote, OcrStopButtons, StoppedNote } from "../../shared/ocr-ui";
 import { PdfLoadStatus, PdfSourceCard, RunProgress, usePdfSource } from "../../shared/pdf-ui";
 import { errorMessage } from "../../shared/format";
 import { ImageHandoffBanner, useImageHandoff } from "../../shared/image-handoff-ui";
@@ -15,11 +16,13 @@ export default function Tool() {
   const [text, setText] = useState("");
   const [complete, setComplete] = useState(false);
   const [emptyPages, setEmptyPages] = useState(0);
+  const [reached, setReached] = useState<{ done: number; total: number; problem?: string }>({ done: 1, total: 1 });
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<OcrProgress | null>(null);
   const [opening, setOpening] = useState(false);
   const selection = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const finish = useRef<AbortController | null>(null);
   const handoff = useImageHandoff(([incoming]) => {
     if (incoming) void choose(incoming);
   });
@@ -66,12 +69,14 @@ export default function Tool() {
     reset();
     const stop = new AbortController();
     controller.current = stop;
+    const reading = (finish.current = new AbortController());
     setProgress({ label: "Preparing your document", percent: 0 });
     try {
       if (pdf.source) checkOcrFile(file.size, pdf.source.info.pageCount);
-      const result = await recognizeDocument(file, language, !!pdf.source, stop.signal, setProgress);
+      const result = await recognizeDocument(file, language, !!pdf.source, stop.signal, setProgress, { finish: reading.signal });
       if (stop.signal.aborted) return;
       setText(assembleOcrText(result.pages));
+      setReached({ done: result.pages.length, total: result.pageCount, problem: result.problem });
       setEmptyPages(result.pages.filter((page) => !page.trim()).length);
       setComplete(true);
     } catch (err) {
@@ -84,7 +89,7 @@ export default function Tool() {
   return (
     <div className="flex flex-col gap-6">
       <ImageHandoffBanner state={handoff} onClear={remove} />
-      {!file ? <FileDropzone accept=".png,.jpg,.jpeg,.webp,.pdf" maxSizeMB={OCR_LIMITS.maxFileMB} label="Drop an image or scanned PDF" hint="PNG, JPG, WebP or PDF. Up to 30 MB and 30 PDF pages. Files stay on your device." disabled={opening || pdf.loading} onFiles={(files) => { handoff.dismiss(); if (files[0]) void choose(files[0]); }} onReject={setError} />
+      {!file ? <FileDropzone accept=".png,.jpg,.jpeg,.webp,.pdf" maxSizeMB={OCR_LIMITS.maxFileMB} label="Drop an image or scanned PDF" hint="PNG, JPG, WebP or PDF. Up to 100 MB and 100 PDF pages. Files stay on your device." disabled={opening || pdf.loading} onFiles={(files) => { handoff.dismiss(); if (files[0]) void choose(files[0]); }} onReject={setError} />
         : image ? <ul><FileListItem name={image.name} size={image.size} onRemove={remove} /></ul>
           : pdf.source ? <PdfSourceCard source={pdf.source} onRemove={remove} /> : null}
       <PdfLoadStatus pdf={pdf} />
@@ -95,11 +100,13 @@ export default function Tool() {
       <p className="text-sm text-muted-foreground">The first run downloads the recognition engine and selected language from this site. Clear, upright printed text works best; review the result for mistakes.</p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => void run()} disabled={!file || busy || pdf.loading}>Extract text</Button>
-        {busy ? <Button variant="outline" onClick={reset}>Cancel</Button> : null}
+        <OcrStopButtons progress={progress} onCancel={reset} onFinish={() => finish.current?.abort()} />
       </div>
+      {!complete ? <LongOcrNote pages={pdf.source?.info.pageCount} /> : null}
       {progress ? <RunProgress label={progress.label} done={progress.percent} total={100} /> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {complete ? <div className="flex flex-col gap-4">
+        <StoppedNote {...reached} />
         {emptyPages > 0 ? <Alert tone="warning">No text was found on {emptyPages} {emptyPages === 1 ? "page" : "pages"}. Try a clearer image and check the selected language.</Alert> : null}
         <Field label="Recognized text" hint="You can correct mistakes before copying or downloading.">{(id) => <Textarea id={id} dir="auto" rows={16} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
         <div className="flex flex-wrap gap-2"><CopyButton text={text} label="Copy text" /><DownloadButton data={text} filename={`${baseName(file?.name ?? "document")}.txt`} mime="text/plain;charset=utf-8" label="Download .txt" /></div>

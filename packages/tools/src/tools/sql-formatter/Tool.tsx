@@ -1,8 +1,10 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { formatSql, minifySql, SQL_DIALECTS, type SqlLanguage } from "@toolwright/core/sql";
+import { SQL_DIALECTS } from "@toolwright/core/sql";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 export default function Tool() {
   const carried = useTextHandoff("sql-formatter");
@@ -21,19 +23,9 @@ export default function Tool() {
         { type: "select", key: "keywordCase", label: "Keywords", default: "upper", options: [{ value: "upper", label: "UPPER CASE" }, { value: "lower", label: "lower case" }, { value: "preserve", label: "Keep as typed" }] },
         { type: "select", key: "indent", label: "Indent", default: "2", options: [{ value: "2", label: "2 spaces" }, { value: "4", label: "4 spaces" }, { value: "tab", label: "Tab" }] },
       ]}
-      transform={(input, o) => {
-        if (o.action === "minify") return minifySql(input);
-        try {
-          return formatSql(input, {
-            language: o.language as SqlLanguage,
-            keywordCase: o.keywordCase as "upper" | "lower" | "preserve",
-            tabWidth: o.indent === "tab" ? 2 : Number(o.indent),
-            useTabs: o.indent === "tab",
-          });
-        } catch (err) {
-          throw new Error(`Could not parse this SQL: ${err instanceof Error ? err.message.split("\n")[0] : "unknown error"}`);
-        }
-      }}
+      transform={transform}
+      background={inBackground("sql-formatter", { transform })}
+      maxFileMB={20}
     />
   );
 }

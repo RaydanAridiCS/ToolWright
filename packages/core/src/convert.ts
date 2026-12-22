@@ -134,7 +134,7 @@ export function csvToMarkdownTable(text: string, delimiter: Delimiter | "auto" =
   const parsed = Papa.parse<string[]>(text.trim(), { delimiter: delimiter === "auto" ? "" : delimiter, skipEmptyLines: "greedy" });
   const rows = parsed.data;
   if (rows.length === 0) return "";
-  const width = Math.max(...rows.map((r) => r.length));
+  const width = rows.reduce((most, r) => Math.max(most, r.length), 0);
   const cell = (v: string | undefined) => (v ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
   const pad = (r: string[]) => Array.from({ length: width }, (_, i) => cell(r[i]));
   const [head, ...body] = rows as [string[], ...string[][]];

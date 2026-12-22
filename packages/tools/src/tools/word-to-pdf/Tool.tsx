@@ -136,7 +136,7 @@ export default function Tool() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  useIncomingFileHandoff((incoming) => addFiles(incoming));
+  useIncomingFileHandoff((incoming) => addFiles(incoming), { maxMB: DOCX_MAX_MB, onReject: setDropError });
 
   function addFiles(incoming: File[]) {
     setDropError(null);

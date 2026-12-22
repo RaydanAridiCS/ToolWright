@@ -59,6 +59,14 @@ describe("cleanTextForAi", () => {
     expect(result.stats.invisible).toBe(4);
   });
 
+  it("joins one paragraph of 50,000 lines without slowing down", () => {
+    const line = "The river runs past the old garden and the stone bridge near the mar-\nket and then goes on below the hill towards the sea, where it is";
+    const text = Array(25_000).fill(line).join("\n");
+    const { text: cleaned } = cleanTextForAi(text, { removeRepeated: false });
+    expect(cleaned.split("\n")).toHaveLength(1);
+    expect(cleaned.match(/near the market/g)).toHaveLength(25_000);
+  });
+
   it("straightens punctuation only when asked", () => {
     const text = "“Quoted” – it’s… done";
     expect(cleanTextForAi(text).text).toBe(text);

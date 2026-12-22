@@ -101,7 +101,9 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `ScrollArea` | Scrollable, keyboard-focusable, labelled region (required for any scrolling box). |
 | `Kbd` | Keycap with a 1px hard shadow. |
 | `CopyButton`, `DownloadButton`, `FileDropzone`, `FileListItem` | Standard actions. The drop zone is a real `<input type="file">` with registration brackets in the corners; dragging fills it with the marker. |
-| `TransformTool` | Input → options → output tool. |
+| `TransformTool` | Input → options → output tool. A text over 1 million characters is not put into the boxes: with `background` the work runs in a worker and both boxes become a `LongTextView`. |
+| `LongTextView` | A read-only text box for a result of any length. Over 1 million characters it shows the first 100,000 and one muted line below says so: "The first 100,000 of 2,400,000 characters are shown. Copy and Download use all of it." |
+| `Textarea` | With `dir="auto"` and a `value` it works out the direction itself, because the browser's own `dir="auto"` stops Chromium for many seconds on a long text. |
 | `DataTable` (`packages/tools/src/shared`) | A table for thousands of rows: only the rows on screen are in the page. Rows are 40px tall and one line high, so show a whole value in a panel below the table. The first cell names the row. |
 | `useShareableState` | State mirrored into the URL hash; supports `exclude` for secrets. |
 
@@ -119,6 +121,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `PasswordField` | `Field` + password `Input` + an outline icon button "Show …" with `aria-pressed`. |
 | Edit PDF editor (`tools/edit-pdf`) | A `role="toolbar"` of icon buttons (`aria-pressed`, the active one `primary`), a fixed-height hint line so the page never moves when the tool changes, the page in a `bg-muted` frame with an SVG overlay (selection: dashed `--ring` outline and square handles in `--card`), and a side panel with the properties of the selected edit and the list of edits on the page (the selected row in `marker`). Tool messages go in the side panel, not above the page. |
 | `SheetSidePreview` + `SheetPager` | A sheet of paper (`bg-white`, `border-foreground`, the sheet's aspect ratio) with page pictures placed and turned exactly where the PDF puts them, an optional thin border round each page, and a caption; below it, outline chevron buttons round a mono "Sheet 2 of 7". Used by N-up PDF and the Booklet Maker (front and back side by side). |
+| `LongOcrNote`, `OcrStopButtons`, `StoppedNote` (`shared/ocr-ui.tsx`) | For tools that read scanned pages. Over 30 pages a note says before the run that it takes a while. During it "Cancel" throws everything away and, once a page is finished, "Stop and keep 12 pages" makes a result of what there is. The time left is worked out from the finished pages. A result that stops early says so above it. |
 | `PdfPageSelector`, `PageThumb` / `useThumbnails` | Page grids with lazy PDF.js previews; selected-to-delete pages use the `danger` frame. |
 
 ### `packages/tools/src/shared` (text tools)
@@ -127,6 +130,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | --- | --- |
 | `CurrencyField`, `useCurrency`, `Money` | The currency of a money calculator, in `packages/tools/src/shared/currency.tsx`. The choice is in the tool’s shared state and is remembered for the other calculators; a link keeps its own. It changes the symbol and the decimals only, and says so. `Money` prints an amount in large type that never breaks inside the number. |
 | `TextSource` | A labelled text box with ghost buttons for Sample, Paste, Open file and Clear. Never touches the page address, so it suits private text. `fromClipboard` lets a tool read formatted text on paste, and `readFile` lets it take only part of a file. Problems (a refused clipboard, a file over the limit) appear in a warning note below it. |
+| `TextWorkState` | Under a `TextSource` whose long text is worked on in the background: "Working on the whole text…", or the problem as an `Alert`. Results stay away until they belong to the text and the options on the page. |
 | `MarkedText` | A read-only text with its findings marked in place, as plain text, never HTML. `strong` marks use the marker colour, `weak` ones a dashed line; a character nobody can see is shown as a bordered mono label ("ZWSP"). Previous and Next move a `--ring` outline from mark to mark inside the box, and a line with a marker left bar names the current one. A text over 30,000 characters is shown in a window around the current mark. `hiddenMark` turns a finding of the Hidden Character Finder into such a mark. |
 | `LinkFindings` | Checked links as numbered rows: the domain that decides in display type, the whole address below it dimmed with the domain in bold, then the signs, with a marker bar for strong ones and a dashed bar for weak ones. Addresses are plain text and never a link. |
 

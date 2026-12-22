@@ -1,8 +1,9 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { jsonToYaml, yamlToJson } from "@toolwright/core/convert";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 export default function Tool() {
   const carried = useTextHandoff("json-yaml-converter");
@@ -21,9 +22,8 @@ export default function Tool() {
         { type: "select", key: "indent", label: "Indentation", default: "2", options: [{ value: "2", label: "2 spaces" }, { value: "4", label: "4 spaces" }] },
         { type: "toggle", key: "sortKeys", label: "Sort keys (JSON → YAML)", default: false },
       ]}
-      transform={(input, o) =>
-        o.direction === "yaml-json" ? yamlToJson(input, Number(o.indent)) : jsonToYaml(input, { indent: Number(o.indent), sortKeys: Boolean(o.sortKeys) })
-      }
+      transform={transform}
+      background={inBackground("json-yaml-converter", { transform })}
     />
   );
 }

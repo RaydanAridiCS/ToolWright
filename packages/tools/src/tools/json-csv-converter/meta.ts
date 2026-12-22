@@ -18,7 +18,7 @@ export default defineTool({
   icon: FileSpreadsheet,
   popular: true,
   goodToKnow: [
-    { label: "Files", text: "Opens .json, .csv, .tsv and .txt files up to 20 MB, or take pasted text. Output can use a comma, tab, semicolon or pipe." },
+    { label: "Files", text: "Opens .json, .csv, .tsv and .txt files up to 50 MB, or take pasted text. Output can use a comma, tab, semicolon or pipe." },
     { label: "JSON to CSV", text: "Columns are the union of all keys, in the order first seen. A single object becomes one row, and values that are not objects go into a column called value." },
     { label: "Nesting", text: "Flatten is on by default: nested keys become dotted names such as a.b, and array items use numbers, as in a.0. With flatten off, nested values are written as JSON text." },
     { label: "CSV to JSON", text: "The delimiter is detected automatically. Convert numbers and booleans is on by default, and Rebuild nested objects from a.b headers is off." },

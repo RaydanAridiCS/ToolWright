@@ -177,7 +177,8 @@ describe("checkTextRun", () => {
   it("accepts, warns and refuses", () => {
     expect(checkTextRun(1000, 10)).toEqual({});
     expect(checkTextRun(1000, 600).warn).toMatch(/600 pages/);
-    expect(checkTextRun(1000, 5000).refuse).toMatch(/5000 pages/);
+    expect(checkTextRun(1000, 5000).refuse).toBeUndefined();
+    expect(checkTextRun(1000, 5001).refuse).toMatch(/5001 pages/);
     expect(checkTextRun(500 * 1024 * 1024, 1).refuse).toMatch(/500 MB/);
   });
 });

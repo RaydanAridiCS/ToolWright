@@ -1,7 +1,8 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { jsonToSchema, type SchemaDraft } from "@toolwright/core/json-schema-generator";
+import { inBackground } from "../../shared/text-work-client";
+import { transform } from "./work";
 
 const SAMPLE = JSON.stringify(
   [
@@ -38,14 +39,8 @@ export default function Tool() {
         { type: "toggle", key: "detectFormats", label: "Detect formats (date, email, uuid…)", default: true },
         { type: "toggle", key: "noAdditionalProperties", label: "Disallow extra keys", default: false },
       ]}
-      transform={(input, o) =>
-        jsonToSchema(input, {
-          draft: o.draft as SchemaDraft,
-          markRequired: Boolean(o.markRequired),
-          detectFormats: Boolean(o.detectFormats),
-          noAdditionalProperties: Boolean(o.noAdditionalProperties),
-        })
-      }
+      transform={transform}
+      background={inBackground("json-schema-generator", { transform })}
     />
   );
 }

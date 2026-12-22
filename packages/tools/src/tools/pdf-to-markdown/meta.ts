@@ -17,7 +17,7 @@ export default defineTool({
   keywords: ["pdf to markdown", "pdf to md", "convert pdf to markdown", "pdf to markdown for ai", "pdf to markdown for chatgpt", "pdf to llm", "scanned pdf to markdown", "markitdown alternative"],
   icon: ScrollText,
   howTo: [
-    "Drop a PDF up to 30 MB. Existing text works up to 100 pages; OCR works up to 30.",
+    "Drop a PDF up to 100 MB. Existing text works up to 300 pages; OCR works up to 100.",
     "Choose how to read the PDF, and whether to detect tables, drop repeated headers and footers, and mark pages.",
     "Press Convert to Markdown, check the result, then copy it or download the .md file.",
   ],

@@ -8,9 +8,6 @@ import { fileKind, kindOfZipEntries, sniffFileKind } from "./file-signatures";
 import { scanHiddenCharacters } from "./hidden-character-finder";
 import { isDockerfile, isEmailHeaders, isHttpHeaders, readChecksum, readDataUrl, readGraphqlKind, readIpText, readMermaidKind, readUnixTimestamp, readUuid, type DataUrl } from "./text-kinds";
 
-/** The most that is carried to a tool in tab memory. A bigger file is opened in the tool itself. */
-export const MAX_HANDOFF_BYTES = 150 * 1024 * 1024;
-
 export type DetectedInputKind =
   | "pdf"
   | "image-raster"
@@ -507,8 +504,7 @@ export function detectDroppedFiles(files: readonly DroppedFileProbe[]): Detected
   // Files that no tool opens have nothing in common but that.
   const allSameKind = classified.every((c) => c.kind === first.kind) && (first.kind !== "no-tool-file" || sameLabel);
   const label = sameLabel ? first.label : (SHARED_LABEL[first.kind] ?? first.label);
-  const tooBig = (first.kind === "audio" || first.kind === "video") && files.reduce((sum, f) => sum + f.size, 0) > MAX_HANDOFF_BYTES;
-  const suggest = (kind: DetectedInputKind) => suggestionsForFileKind(kind, files.length).map((s) => (tooBig ? { ...s, handoff: false } : s));
+  const suggest = (kind: DetectedInputKind) => suggestionsForFileKind(kind, files.length);
 
   if (files.length === 1) {
     const suggestions = first.suggestions ?? suggest(first.kind);

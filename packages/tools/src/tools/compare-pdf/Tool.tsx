@@ -53,6 +53,7 @@ function useDocumentText(source: PdfSource | null): TextRead {
     const stop = new AbortController();
     setRead({ ...NO_TEXT, status: "reading", total: source.info.pageCount });
     extractPdfText(source.file, {
+      maxPages: TEXT_LIMITS.maxPagesToCompare,
       joinHyphens: true,
       signal: stop.signal,
       onProgress: (p) => !stop.signal.aborted && setRead((r) => (r.status === "reading" ? { ...r, done: p.done, total: p.total } : r)),
@@ -534,7 +535,7 @@ export default function Tool() {
             {tab === "text" && readA.status === "done" && readB.status === "done" ? <Badge tone="neutral">{formatInt(a.info.pageCount)} and {formatInt(b.info.pageCount)} pages</Badge> : null}
           </div>
           {tab === "text" ? <TextTab a={a} b={b} readA={readA} readB={readB} /> : <PicturesTab key={`${a.file.name}-${a.file.size}-${b.file.name}-${b.file.size}`} a={a} b={b} />}
-          <p className="text-xs text-muted-foreground">Text is read up to {formatInt(TEXT_LIMITS.maxPages)} pages per file. Both files stay in this tab; nothing is uploaded.</p>
+          <p className="text-xs text-muted-foreground">Text is read up to {formatInt(TEXT_LIMITS.maxPagesToCompare)} pages per file. Both files stay in this tab; nothing is uploaded.</p>
         </>
       ) : (
         <Alert tone="info">Drop the original PDF in A and the new version in B to see what changed.</Alert>

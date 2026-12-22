@@ -6,7 +6,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./long-text": "./src/long-text.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

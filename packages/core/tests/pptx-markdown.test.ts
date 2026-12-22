@@ -38,7 +38,7 @@ describe("checkPptxFile", () => {
   it("accepts a zip and refuses empty, huge, old and unrelated files", () => {
     expect(() => checkPptxFile("deck.pptx", 1000, zip)).not.toThrow();
     expect(() => checkPptxFile("deck.pptx", 0, zip)).toThrow(/empty/);
-    expect(() => checkPptxFile("deck.pptx", 51 * 1024 * 1024, zip)).toThrow(/50 MB/);
+    expect(() => checkPptxFile("deck.pptx", 101 * 1024 * 1024, zip)).toThrow(/100 MB/);
     expect(() => checkPptxFile("deck.ppt", 1000, new Uint8Array([1, 2, 3, 4]))).toThrow(/old \.ppt/);
     expect(() => checkPptxFile("deck.pdf", 1000, new Uint8Array([0x25, 0x50, 0x44, 0x46]))).toThrow(/not a PowerPoint/);
   });

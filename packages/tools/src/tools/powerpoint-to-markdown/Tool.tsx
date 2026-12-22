@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, Panel, ResultSlab, Textarea, Toggle, baseName } from "@toolwright/ui";
+import { Alert, CopyButton, DownloadButton, FileDropzone, FileListItem, LiveRegion, LongTextView, Panel, ResultSlab, Toggle, baseName } from "@toolwright/ui";
 import { PPTX_MAX_MB, slidesToMarkdown, type PptxMarkdownOptions } from "@toolwright/core/pptx-markdown";
 import { readPptx, type PptxReadResult } from "../../shared/pptx-reader";
 import { TOKENIZER_NOTE, useTokenCounts } from "../../shared/token-savings";
@@ -39,7 +39,7 @@ export default function Tool() {
     }
   }
 
-  useIncomingFileHandoff(([first]) => { if (first) void open(first); });
+  useIncomingFileHandoff(([first]) => { if (first) void open(first); }, { maxMB: PPTX_MAX_MB, onReject: setError });
 
   function clear() { opened.current++; setFile(null); setDeck(null); setError(null); setBusy(false); }
 
@@ -76,7 +76,7 @@ export default function Tool() {
                 </>
               }
             >
-              <Textarea aria-label="Markdown" readOnly dir="auto" rows={18} value={result.markdown} />
+              <LongTextView aria-label="Markdown" dir="auto" rows={18} value={result.markdown} />
             </Panel>
           )}
         </div>

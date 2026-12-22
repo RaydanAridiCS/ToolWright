@@ -58,7 +58,7 @@ These are the most numerous and the cheapest. Principles:
 
 ## Layer 3: UI tests
 
-- `packages/ui/tests` — primitives and `TransformTool` (typing, async transforms, errors, options, share links, file input, generators); `design-primitives.test.tsx` covers `Plate`, `StatusLine`, `ResultSlab`, `Alert`, `Badge`, `Stat` and the marker states.
+- `packages/ui/tests` — primitives and `TransformTool` (typing, async transforms, errors, options, share links, file input, generators); `design-primitives.test.tsx` covers `Plate`, `StatusLine`, `ResultSlab`, `Alert`, `Badge`, `Stat` and the marker states, and `long-text.test.tsx` covers texts that are too long for a box.
 - `apps/web/tests/design-rules.test.ts` — the "no slop" scan: no gradients, blur or glow, gradient text, oversized radius, padded pills, purple/indigo/violet or orange, or marketing filler anywhere in source, and the home hero keeps its structure (no eyebrow chip above the headline).
 - `apps/web/tests/tokens.test.ts` — parses `globals.css` and checks every text pair against WCAG AA in both themes (ink on marker ≥ 7:1, control borders and focus ring ≥ 3:1), warm paper, sharp radius and visible hard shadows.
 - `apps/web/tests/home.test.tsx` — `HeroBench` lists the PDF and image tools, loads the real tool for a tab, keeps visited tabs mounted and links to the full page; `use-outside-requests` classifies same-origin, cross-origin and `data:`/`blob:` entries correctly and reports "…" before measuring.

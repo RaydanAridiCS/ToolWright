@@ -6,7 +6,9 @@ import { Alert, Panel, ResultSlab, Stat, StatGrid, useDebounced } from "@toolwri
 import { formatInt } from "../../shared/format";
 import { hiddenMark } from "../../shared/hidden-mark";
 import { MarkedText, type TextMark } from "../../shared/marked-text";
-import { TextSource } from "../../shared/text-source";
+import { TextSource, TextWorkState } from "../../shared/text-source";
+import { useTextWork } from "../../shared/text-work-client";
+import { details } from "./work";
 
 const SAMPLE = `Dear [Recipient Name],
 
@@ -37,10 +39,14 @@ function Source({ href, children }: { href: string; children: string }) {
   );
 }
 
+/** Stands in while a long text is read. */
+const NOTHING = findWritingSigns("");
+
 export default function Tool() {
   const [text, setText] = useState("");
   const input = useDebounced(text, 200);
-  const { signs, counts, english } = useMemo(() => findWritingSigns(input), [input]);
+  const { result, error } = useTextWork("ai-writing-signs", details, input, null);
+  const { signs, counts, english } = result ?? NOTHING;
   const marks = useMemo(() => signs.map(toMark), [signs]);
 
   return (
@@ -51,7 +57,8 @@ export default function Tool() {
 
       <TextSource label="English text to check" value={text} onChange={setText} sample={SAMPLE} accept=".txt,.md,text/plain,text/markdown" />
 
-      {input.trim() ? (
+      <TextWorkState working={!result && !error} error={error} />
+      {result && input.trim() ? (
         <>
           {english ? null : (
             <Alert tone="warning" title="This does not look like an English text.">

@@ -1,6 +1,6 @@
 /** Checks and clean-up for Word (.docx) to Markdown. The conversion itself runs in the tools package. */
 
-export const DOCX_MAX_MB = 30;
+export const DOCX_MAX_MB = 100;
 
 /** Throws a message a person can act on when the file is not a .docx this tool can read. `head` is the first bytes. */
 export function checkDocxFile(name: string, bytes: number, head: Uint8Array): void {

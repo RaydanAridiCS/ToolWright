@@ -26,11 +26,22 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   ref?: Ref<HTMLTextAreaElement>;
 }
 
-export function Textarea({ className, mono = true, spellCheck = false, ...props }: TextareaProps) {
+// The first letter decides, as with dir="auto". Hebrew, Arabic and the other scripts written from right to left.
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+export const textDirection = (text: string): "ltr" | "rtl" => (RIGHT_TO_LEFT.test(/\p{L}/u.exec(text)?.[0] ?? "") ? "rtl" : "ltr");
+
+/**
+ * With `dir="auto"` and a `value`, the direction is worked out here and every paragraph still follows its own. The
+ * browser's own `dir="auto"` gives the same picture, but Chromium goes through the whole text again for each line that is
+ * put in: 950,000 characters in short lines stopped the page for 40 seconds.
+ */
+export function Textarea({ className, mono = true, spellCheck = false, dir, ...props }: TextareaProps) {
+  const own = dir === "auto" && typeof props.value === "string";
   return (
     <textarea
       spellCheck={spellCheck}
-      className={cn(control, "min-h-32 resize-y py-2.5 leading-relaxed", mono && "font-mono text-[13px]", className)}
+      dir={own ? textDirection(props.value as string) : dir}
+      className={cn(control, "min-h-32 resize-y py-2.5 leading-relaxed", mono && "font-mono text-[13px]", own && "[unicode-bidi:plaintext]", className)}
       {...props}
     />
   );

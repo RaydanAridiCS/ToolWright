@@ -1,8 +1,9 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { jsonToTypeScript } from "@toolwright/core/json";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 const SAMPLE = JSON.stringify(
   {
@@ -38,14 +39,8 @@ export default function Tool() {
         { type: "toggle", key: "exportTypes", label: "Add export", default: true },
         { type: "toggle", key: "readonly", label: "Readonly properties", default: false },
       ]}
-      transform={(input, o) =>
-        jsonToTypeScript(input, {
-          rootName: String(o.rootName).trim() || "Root",
-          useType: o.style === "type",
-          exportTypes: Boolean(o.exportTypes),
-          readonly: Boolean(o.readonly),
-        })
-      }
+      transform={transform}
+      background={inBackground("json-to-typescript", { transform })}
     />
   );
 }

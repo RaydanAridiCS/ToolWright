@@ -1,11 +1,13 @@
 "use client";
 
-import { TransformTool, type OptionValues } from "@toolwright/ui";
-import { CLEAN_TEXT_DEFAULTS, cleanTextForAi, type CleanTextOptions } from "@toolwright/core/clean-text";
+import { TransformTool } from "@toolwright/ui";
+import { CLEAN_TEXT_DEFAULTS } from "@toolwright/core/clean-text";
 import { ContinueWithText } from "../../shared/continue-with-text";
-import { TokenSavings } from "../../shared/token-savings";
+import { NoTokenCount, TokenSavings } from "../../shared/token-savings";
 import { pluralize } from "../../shared/format";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { details, transform, type Removed } from "./work";
 
 const SAMPLE = [
   "Northwind Quarterly Review",
@@ -23,11 +25,7 @@ const SAMPLE = [
   "Northwind Quarterly Review",
 ].join("\n");
 
-const OPTION_KEYS = ["joinLines", "joinHyphenated", "removeRepeated", "removePageNumbers", "removeInvisible", "collapseSpace", "plainPunctuation"] as const;
-const toOptions = (o: OptionValues): CleanTextOptions => Object.fromEntries(OPTION_KEYS.map((key) => [key, Boolean(o[key])]));
-
-function Removed({ input, options }: { input: string; options: CleanTextOptions }) {
-  const { stats, repeatedLines } = cleanTextForAi(input, options);
+function WhatWasRemoved({ stats, repeatedLines }: Removed) {
   const parts = [
     stats.joined && `${pluralize(stats.joined, "line")} joined`,
     stats.hyphenated && `${pluralize(stats.hyphenated, "hyphenated word")} mended`,
@@ -42,7 +40,7 @@ function Removed({ input, options }: { input: string; options: CleanTextOptions 
         <div>
           <p className="text-muted-foreground">Removed as headers or footers:</p>
           <ul className="mt-1 list-disc pl-5">
-            {repeatedLines.slice(0, 8).map((line) => <li key={line} className="break-words">{line}</li>)}
+            {repeatedLines.map((line) => <li key={line} className="break-words">{line}</li>)}
           </ul>
         </div>
       ) : null}
@@ -72,13 +70,14 @@ export default function Tool() {
         { type: "toggle", key: "collapseSpace", label: "Collapse extra spaces and blank lines", default: CLEAN_TEXT_DEFAULTS.collapseSpace },
         { type: "toggle", key: "plainPunctuation", label: "Plain quotes and dashes", hint: "Curly quotes, long dashes and … become ASCII.", default: CLEAN_TEXT_DEFAULTS.plainPunctuation },
       ]}
-      transform={(input, o) => cleanTextForAi(input, toOptions(o)).text}
-      renderExtra={({ input, output, options }) =>
-        input.trim() ? (
+      transform={transform}
+      background={inBackground("clean-text-for-ai", { transform, details })}
+      renderExtra={({ input, output, long, options }) =>
+        long || input.trim() ? (
           <div className="flex flex-col gap-3">
-            <Removed input={input} options={toOptions(options)} />
-            <TokenSavings before={input} after={output} beforeLabel="Original" afterLabel="Cleaned" />
-            <ContinueWithText from="clean-text-for-ai" text={output} />
+            <WhatWasRemoved {...(long ? (long.details as Removed) : details(input, options))} />
+            {long ? <NoTokenCount /> : <TokenSavings before={input} after={output} beforeLabel="Original" afterLabel="Cleaned" />}
+            <ContinueWithText from="clean-text-for-ai" text={long?.output ?? output} />
           </div>
         ) : null
       }

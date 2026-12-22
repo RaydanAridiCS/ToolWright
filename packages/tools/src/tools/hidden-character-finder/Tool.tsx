@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, CopyButton, DownloadButton, Panel, ResultSlab, Textarea, Toggle, useDebounced } from "@toolwright/ui";
-import { HIDDEN_GROUPS, cleanHiddenCharacters, scanHiddenCharacters, type HiddenGroup } from "@toolwright/core/hidden-character-finder";
+import { Alert, CopyButton, DownloadButton, LongTextView, Panel, ResultSlab, Toggle, useDebounced } from "@toolwright/ui";
+import { HIDDEN_GROUPS, type HiddenGroup } from "@toolwright/core/hidden-character-finder";
 import { formatInt, pluralize } from "../../shared/format";
 import { hiddenMark } from "../../shared/hidden-mark";
 import { MarkedText } from "../../shared/marked-text";
-import { TextSource } from "../../shared/text-source";
+import { TextSource, TextWorkState } from "../../shared/text-source";
+import { useTextWork } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { details } from "./work";
 
 const tags = (message: string) => Array.from(message, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("");
 
@@ -16,6 +18,9 @@ const SAMPLE = [
   "Log in to your p\u0430yp\u0430l account, or open the file \u202Efdp.exe\u202C.",
   "A family \u{1F468}\u200D\u{1F469}\u200D\u{1F467} and a word in Persian (\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645) keep their joiners.",
 ].join("\n");
+
+/** Stands in while a long text is read. */
+const NOTHING = details("", { groups: [], alsoLeftAlone: false });
 
 export default function Tool() {
   const [text, setText] = useState("");
@@ -27,13 +32,11 @@ export default function Tool() {
   const [alsoLeftAlone, setAlsoLeftAlone] = useState(false);
   const input = useDebounced(text, 150);
 
-  const scan = useMemo(() => scanHiddenCharacters(input), [input]);
+  const options = useMemo(() => ({ groups: HIDDEN_GROUPS.map((g) => g.id).filter((id) => !skipped.has(id)), alsoLeftAlone }), [skipped, alsoLeftAlone]);
+  const { result, error } = useTextWork("hidden-character-finder", details, input, options);
+  const { scan, cleaned } = result ?? NOTHING;
   const marks = useMemo(() => scan.findings.map(hiddenMark), [scan]);
   const groups = HIDDEN_GROUPS.filter((g) => scan.counts[g.id] > 0);
-  const cleaned = useMemo(
-    () => cleanHiddenCharacters(input, { groups: HIDDEN_GROUPS.map((g) => g.id).filter((id) => !skipped.has(id)), alsoLeftAlone }),
-    [input, skipped, alsoLeftAlone],
-  );
   const messages = scan.findings.filter((f) => f.message);
   const reasons = new Map<string, number>();
   for (const f of scan.leftAlone) reasons.set(f.belongs!, (reasons.get(f.belongs!) ?? 0) + f.count);
@@ -50,7 +53,8 @@ export default function Tool() {
     <div className="flex flex-col gap-6">
       <TextSource label="Text to check" value={text} onChange={setText} sample={SAMPLE} accept=".txt,.md,.csv,.json,.html,.xml,.srt,.js,.ts,.py,.css,text/*" />
 
-      {input ? (
+      <TextWorkState working={!result && !error} error={error} />
+      {result && input ? (
         <>
           <ResultSlab
             label="Found"
@@ -85,7 +89,7 @@ export default function Tool() {
                   <Toggle label={`Also the ones that belong there: ${formatInt(leftAlone)}`} hint="Off is better: without them an emoji falls apart or a word is spelled wrong." checked={alsoLeftAlone} onCheckedChange={setAlsoLeftAlone} />
                 ) : null}
               </div>
-              <Textarea aria-label="Cleaned text" value={cleaned.text} readOnly rows={8} className="min-h-40 bg-muted/40" />
+              <LongTextView aria-label="Cleaned text" value={cleaned.text} rows={8} className="min-h-40 bg-muted/40" />
               <p className="text-sm text-muted-foreground">
                 {pluralize(cleaned.changed, "character")} changed. Unusual spaces and line breaks become normal ones, a look-alike letter becomes the letter it looks like, and the rest is removed.
               </p>

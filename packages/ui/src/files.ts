@@ -18,7 +18,18 @@ export async function readFileBytes(file: Blob): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());
 }
 
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string | Blob): Promise<boolean> {
+  if (text instanceof Blob) {
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([text], { type: "text/plain" }) })]);
+        return true;
+      }
+    } catch {
+      // fall through to the text itself
+    }
+    return copyText(await readFileText(text));
+  }
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -83,6 +94,14 @@ export function matchesAccept(file: { name: string; type: string }, accept?: str
     if (rule.endsWith("/*")) return type.startsWith(rule.slice(0, -1));
     return type === rule;
   });
+}
+
+/** The size a `FileDropzone` takes when a tool names no other, in megabytes. */
+export const DEFAULT_MAX_FILE_MB = 200;
+
+/** Why a file is too large for a tool, or null when it fits. */
+export function tooLarge(file: File, maxMB: number): string | null {
+  return file.size > maxMB * 1024 * 1024 ? `${file.name} is larger than ${maxMB} MB (${formatFileSize(file.size)}).` : null;
 }
 
 export function formatFileSize(bytes: number): string {

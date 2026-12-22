@@ -7,6 +7,7 @@
  * anywhere. A full page reload drops it, which is the point.
  */
 import { useEffect, useRef } from "react";
+import { tooLarge } from "@toolwright/ui";
 import { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff, type HandoffFile } from "./file-handoff";
 
 export { canHandOff, currentToolSlug, handOffFiles, registerToolNavigator, takeFileHandoff, type HandoffFile };
@@ -109,22 +110,23 @@ export function useMultiPdfHandoff(receive: (files: File[]) => void, enabled = t
 }
 
 /**
- * Calls `receive` once with any handed-off files waiting for the current tool (used by Word, ZIP and HEIC tools).
+ * Calls `receive` once with any handed-off files waiting for the current tool (used by Word, ZIP and HEIC tools). They do
+ * not come through the drop box, so its limit is given here again: larger ones are named to `onReject`.
  */
-export function useIncomingFileHandoff(receive: (files: File[]) => void, enabled = true): void {
-  const receiveRef = useRef(receive);
+export function useIncomingFileHandoff(receive: (files: File[]) => void, { maxMB, onReject }: { maxMB: number; onReject: (message: string) => void }): void {
+  const receiveRef = useRef({ receive, onReject });
   useEffect(() => {
-    receiveRef.current = receive;
+    receiveRef.current = { receive, onReject };
   });
   useEffect(() => {
-    if (!enabled) return;
     const slug = currentToolSlug();
     const taken = slug ? takeFileHandoff(slug) : null;
-    if (taken && taken.files.length > 0) {
-      receiveRef.current(
-        taken.files.map((f) => new File([f.bytes as BlobPart], f.name, { type: f.mime || "application/octet-stream" })),
-      );
-    }
+    if (!taken) return;
+    const files = taken.files.map((f) => new File([f.bytes as BlobPart], f.name, { type: f.mime || "application/octet-stream" }));
+    const problems = files.flatMap((f) => tooLarge(f, maxMB) ?? []);
+    const fitting = files.filter((f) => !tooLarge(f, maxMB));
+    if (fitting.length > 0) receiveRef.current.receive(fitting);
+    if (problems.length > 0) receiveRef.current.onReject(problems.join(" "));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount
   }, []);
 }

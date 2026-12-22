@@ -151,7 +151,7 @@ export default function Tool() {
     const refused = gate.admit(incoming, addFiles, totalInputBytes);
     if (refused.length > 0) setRejectError(refused.join(" "));
   };
-  useIncomingFileHandoff(offerFiles);
+  useIncomingFileHandoff(offerFiles, { maxMB: MAX_MB, onReject: setRejectError });
 
   const overLimit = totalInputBytes > ZIP_LIMITS.maxArchiveBytes || items.length > ZIP_LIMITS.maxEntries;
 

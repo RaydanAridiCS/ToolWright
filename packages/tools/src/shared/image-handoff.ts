@@ -5,6 +5,8 @@
  * and `related` metadata in `meta.ts`. That order comes from a small generated file: the catalogue itself is about
  * 150 KB and must not be part of an image tool's first load.
  */
+import { FILE_LIMITS } from "@toolwright/core/file-limits";
+import { OCR_LIMITS } from "@toolwright/core/ocr";
 import { imageNext } from "../image-next.generated";
 import { canHandOff, currentToolSlug, handOffFiles, takeFileHandoff, type HandoffFile } from "./file-handoff";
 
@@ -19,12 +21,15 @@ export interface ImageHandoffTarget {
   acceptedLabel: string;
   /** Whether the tool accepts multiple images in one hand-off. */
   multiple: boolean;
+  /** Largest file it takes, in megabytes. The same number as in its drop box, 200 when that names none. */
+  maxMB?: number;
 }
 
 const RASTER_ALL = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"] as const;
 const RASTER_PHOTO = ["image/jpeg", "image/png", "image/webp"] as const;
 const RASTER_AND_SVG = [...RASTER_ALL, "image/svg+xml"] as const;
 const SVG_ONLY = ["image/svg+xml"] as const;
+const PICTURE_MB = FILE_LIMITS.image.maxBytes / 1048576;
 
 export const IMAGE_HANDOFF_TARGETS: readonly ImageHandoffTarget[] = [
   { slug: "image-crop", label: "Crop & rotate", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF, BMP or AVIF", multiple: false },
@@ -40,23 +45,23 @@ export const IMAGE_HANDOFF_TARGETS: readonly ImageHandoffTarget[] = [
   { slug: "exif-remover", label: "Remove EXIF", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: true },
   { slug: "exif-viewer", label: "Inspect EXIF", acceptedMimes: RASTER_PHOTO, acceptedLabel: "JPG, PNG or WebP", multiple: false },
   { slug: "image-to-base64", label: "To Base64", acceptedMimes: RASTER_AND_SVG, acceptedLabel: "raster images or SVG", multiple: false },
-  { slug: "image-to-svg", label: "Trace to SVG", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false },
-  { slug: "image-to-text", label: "Read text (OCR)", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false },
+  { slug: "image-to-svg", label: "Trace to SVG", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false, maxMB: PICTURE_MB },
+  { slug: "image-to-text", label: "Read text (OCR)", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false, maxMB: OCR_LIMITS.maxFileMB },
   { slug: "image-compare", label: "Compare images", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: true },
-  { slug: "gif-maker", label: "Make GIF", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: true },
+  { slug: "gif-maker", label: "Make GIF", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: true, maxMB: PICTURE_MB },
   { slug: "gif-editor", label: "Edit GIF", acceptedMimes: ["image/gif"], acceptedLabel: "GIF", multiple: false },
   { slug: "apng-maker", label: "Make APNG", acceptedMimes: ["image/png"], acceptedLabel: "PNG", multiple: true },
-  { slug: "qr-code-scanner", label: "Scan QR code", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false },
+  { slug: "qr-code-scanner", label: "Scan QR code", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false, maxMB: PICTURE_MB },
   { slug: "favicon-generator", label: "Make favicons", acceptedMimes: RASTER_AND_SVG, acceptedLabel: "raster images or SVG", multiple: false },
   { slug: "image-color-picker", label: "Pick colors", acceptedMimes: RASTER_ALL, acceptedLabel: "JPG, PNG, WebP, GIF or BMP", multiple: false },
-  { slug: "svg-optimizer", label: "Optimize SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: true },
-  { slug: "svg-editor", label: "Edit SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
-  { slug: "svg-sanitizer", label: "Sanitize SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
+  { slug: "svg-optimizer", label: "Optimize SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: true, maxMB: 20 },
+  { slug: "svg-editor", label: "Edit SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false, maxMB: 10 },
+  { slug: "svg-sanitizer", label: "Sanitize SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false, maxMB: 20 },
   { slug: "svg-to-png", label: "SVG to PNG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
-  { slug: "svg-data-uri", label: "SVG to Data URI", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
-  { slug: "svg-to-react", label: "SVG to React", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
+  { slug: "svg-data-uri", label: "SVG to Data URI", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false, maxMB: 20 },
+  { slug: "svg-to-react", label: "SVG to React", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false, maxMB: 20 },
   { slug: "svg-path-tools", label: "SVG path tools", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
-  { slug: "svg-recolor", label: "Recolor SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false },
+  { slug: "svg-recolor", label: "Recolor SVG", acceptedMimes: SVG_ONLY, acceptedLabel: "SVG", multiple: false, maxMB: 10 },
 ] as const;
 
 const TARGET_BY_SLUG = new Map(IMAGE_HANDOFF_TARGETS.map((t) => [t.slug, t]));

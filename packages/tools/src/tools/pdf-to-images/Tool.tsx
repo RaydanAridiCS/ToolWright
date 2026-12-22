@@ -18,7 +18,7 @@ import {
 } from "@toolwright/core/pdf-to-images";
 import { renderPagesToImages, type PageImage } from "../../shared/pdf-raster";
 import { PdfDrop, PdfLoadStatus, PdfSourceCard, RunButton, RunProgress, usePdfSource } from "../../shared/pdf-ui";
-import { createZip } from "../../shared/zip";
+import { zipResults } from "../../shared/zip";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
 
 /** Pictures shown as small previews. More than this and the list shows names only, so the tab stays light. */
@@ -127,13 +127,9 @@ export default function Tool() {
     if (!run) return;
     setZipping(true);
     try {
-      const entries = await Promise.all(
-        run.images.map(async (image) => ({
-          name: pageImageName(run.base, image.pageIndex, run.pageCount, formatInfo(run.format).extension),
-          data: new Uint8Array(await image.blob.arrayBuffer()),
-        })),
-      );
-      downloadBlob(createZip(entries), zipFileName(run.base), "application/zip");
+      const { extension } = formatInfo(run.format);
+      const zip = await zipResults(run.images.map(({ pageIndex, blob }) => ({ name: pageImageName(run.base, pageIndex, run.pageCount, extension), blob })));
+      downloadBlob(zip, zipFileName(run.base));
     } catch (err) {
       setError(errorMessage(err, "The ZIP file could not be made."));
     } finally {

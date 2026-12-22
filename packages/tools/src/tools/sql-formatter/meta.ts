@@ -20,7 +20,7 @@ export default defineTool({
   goodToKnow: [
     { label: "Dialects", text: "Nine: Standard SQL, PostgreSQL, MySQL, MariaDB, SQLite, T-SQL, Oracle PL/SQL, BigQuery and Snowflake, formatted with sql-formatter 15.9.0." },
     { label: "Options", text: "Keywords in upper case (the default), lower case or as written. Indent with 2 spaces (the default), 4 spaces or a tab, and put one blank line between queries." },
-    { label: "Input", text: "Paste SQL or open a .sql or .txt file of up to 20 MB." },
+    { label: "Input", text: "Paste SQL or open a .sql or .txt file of up to 20 MB. Minify takes all of it, and Format up to 3 MB at once." },
     { label: "Minify", text: "Minify removes -- and /* */ comments and collapses whitespace. It protects '...', \"...\" and `...` strings and does not check that the SQL is valid." },
     { label: "Errors", text: "If the SQL cannot be parsed, the tool shows Could not parse this SQL and the first line of the error." },
   ],

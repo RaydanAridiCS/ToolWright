@@ -38,6 +38,10 @@ describe("jsonToMarkdownTable", () => {
     expect(jsonToMarkdownTable("  ").markdown).toBe("");
   });
 
+  it("takes more rows than a function can have arguments", () => {
+    expect(jsonToMarkdownTable(JSON.stringify(Array.from({ length: 150_000 }, (_, i) => [i, "a"])))).toMatchObject({ rows: 149_999, columns: 2 });
+  });
+
   it("minifies JSON for a fair token comparison", () => {
     expect(minifyJson('[ { "a" : 1 } ]')).toBe('[{"a":1}]');
     expect(minifyJson("nope")).toBeNull();

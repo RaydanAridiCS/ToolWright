@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, DownloadButton, LiveRegion, SegmentedControl, Toggle, baseName } from "@toolwright/ui";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Button, DownloadButton, LiveRegion, SegmentedControl, Toggle, baseName, cn } from "@toolwright/ui";
 import { checkWordFile } from "@toolwright/core/word-layout";
 import {
   buildXlsxEntries,
@@ -14,6 +14,7 @@ import {
   type CsvDecimalSeparator,
   type ExtractedPdfTable,
 } from "@toolwright/core/pdf-to-excel";
+import { LONG_LIST_ITEM, useStepByStep } from "../../shared/long-list";
 import { PdfDrop, PdfLoadStatus, PdfSourceCard, RunProgress, usePdfSource } from "../../shared/pdf-ui";
 import { createZip } from "../../shared/zip";
 import { errorMessage, pluralize } from "../../shared/format";
@@ -153,6 +154,98 @@ function ColumnBoundaryEditor({
   );
 }
 
+interface TableActions {
+  toggle: (index: number) => void;
+  setBounds: (index: number, bounds: number[]) => void;
+  reset: (index: number) => void;
+  /** Joins a table to the one before it. */
+  merge: (index: number) => void;
+}
+
+/** One found table with its preview. It is only drawn again when it changes, because there can be hundreds. */
+const TableCard = memo(function TableCard({ item: { table, included }, index, continues, actions }: { item: ReviewTable; index: number; /** Looks like the rest of the table before it. */ continues: boolean; actions: TableActions }) {
+  const grid = sliceRowsByColumns(table.rawRows, table.columnBounds);
+  const colCount = table.columnBounds.length + 1;
+  const previewRows = grid.slice(0, PREVIEW_ROW_LIMIT);
+  return (
+    <section
+      aria-label={`${table.name} review`}
+      className={cn("flex flex-col gap-4 border border-border bg-card p-4 [contain-intrinsic-height:auto_600px]", LONG_LIST_ITEM)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Toggle
+            label={`Include ${table.name}`}
+            checked={included}
+            onCheckedChange={() => actions.toggle(index)}
+          />
+          <span className="font-mono text-xs text-muted-foreground">
+            {pluralize(grid.length, "row")} · {pluralize(colCount, "column")}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {index > 0 ? (
+            <Button
+              size="sm"
+              variant={continues ? "primary" : "outline"}
+              onClick={() => actions.merge(index)}
+            >
+              Merge with previous table
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={() => actions.reset(index)}>
+            Reset columns
+          </Button>
+        </div>
+      </div>
+
+      <ColumnBoundaryEditor
+        table={table}
+        onChangeBounds={(next) => actions.setBounds(index, next)}
+      />
+
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`${table.name} preview`}
+        className="overflow-x-auto border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <table className="w-full border-collapse text-left text-sm">
+          <tbody>
+            {previewRows.map((row, rowIndex) => (
+              <tr
+                key={rowIndex}
+                className={rowIndex === 0 ? "border-b border-foreground bg-muted/40 font-semibold" : "border-b border-border last:border-b-0"}
+              >
+                {row.map((cell, colIndex) => (
+                  <td key={colIndex} className="whitespace-nowrap border-r border-border px-3 py-1.5 font-mono text-xs last:border-r-0">
+                    {cell || "\u00A0"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {grid.length > PREVIEW_ROW_LIMIT ? (
+        <p className="text-xs text-muted-foreground">
+          Showing the first {PREVIEW_ROW_LIMIT} of {grid.length} rows. All {grid.length} rows are included in the download.
+        </p>
+      ) : null}
+    </section>
+  );
+});
+
+function TableReview({ items, actions }: { items: readonly ReviewTable[]; actions: TableActions }) {
+  const shown = useStepByStep(items.length, 10);
+  return items.slice(0, shown).map((item, index) => {
+    const previous = items[index - 1];
+    return <TableCard key={item.table.id} item={item} index={index} continues={previous ? canMergeTables(previous.table, item.table) : false} actions={actions} />;
+  });
+}
+
 export default function Tool() {
   const pdf = usePdfSource({ checkSize: checkWordFile });
   const [items, setItems] = useState<ReviewTable[]>([]);
@@ -222,41 +315,24 @@ export default function Tool() {
     return () => controller.abort();
   }, [pdf.source]);
 
-  function toggleIncluded(index: number) {
-    setItems((prev) => prev.map((item, i) => (i === index ? { ...item, included: !item.included } : item)));
-  }
-
-  function updateBounds(index: number, nextBounds: number[]) {
-    setItems((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, table: { ...item.table, columnBounds: nextBounds } } : item)),
-    );
-  }
-
-  function resetBounds(index: number) {
-    setItems((prev) =>
-      prev.map((item, i) =>
-        i === index ? { ...item, table: { ...item.table, columnBounds: [...item.initialBounds] } } : item,
-      ),
-    );
-  }
-
-  function mergeWithPrevious(index: number) {
-    if (index <= 0) return;
-    setItems((prev) => {
-      const target = prev[index - 1];
-      const continuation = prev[index];
-      if (!target || !continuation) return prev;
-      const merged = mergeExtractedTables(target.table, continuation.table, { dropRepeatedHeader });
-      const next = [...prev];
-      next[index - 1] = {
-        ...target,
-        table: merged,
-        initialBounds: [...merged.columnBounds],
-      };
-      next.splice(index, 1);
-      return next;
-    });
-  }
+  const actions = useMemo((): TableActions => {
+    const change = (index: number, next: (item: ReviewTable) => ReviewTable) => setItems((prev) => prev.map((item, i) => (i === index ? next(item) : item)));
+    return {
+      toggle: (index) => change(index, (item) => ({ ...item, included: !item.included })),
+      setBounds: (index, columnBounds) => change(index, (item) => ({ ...item, table: { ...item.table, columnBounds } })),
+      reset: (index) => change(index, (item) => ({ ...item, table: { ...item.table, columnBounds: [...item.initialBounds] } })),
+      merge: (index) =>
+        setItems((prev) => {
+          const target = prev[index - 1];
+          const continuation = prev[index];
+          if (!target || !continuation) return prev;
+          const merged = mergeExtractedTables(target.table, continuation.table, { dropRepeatedHeader });
+          const next = [...prev];
+          next.splice(index - 1, 2, { ...target, table: merged, initialBounds: [...merged.columnBounds] });
+          return next;
+        }),
+    };
+  }, [dropRepeatedHeader]);
 
   const includedTables = useMemo(
     () =>
@@ -429,84 +505,7 @@ export default function Tool() {
           </div>
 
           <div className="flex flex-col gap-6">
-            {items.map((item, index) => {
-              const grid = sliceRowsByColumns(item.table.rawRows, item.table.columnBounds);
-              const colCount = item.table.columnBounds.length + 1;
-              const prev = index > 0 ? items[index - 1]!.table : null;
-              const likelyContinuation = prev ? canMergeTables(prev, item.table) : false;
-              const previewRows = grid.slice(0, PREVIEW_ROW_LIMIT);
-
-              return (
-                <section
-                  key={item.table.id}
-                  aria-label={`${item.table.name} review`}
-                  className="flex flex-col gap-4 border border-border bg-card p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <Toggle
-                        label={`Include ${item.table.name}`}
-                        checked={item.included}
-                        onCheckedChange={() => toggleIncluded(index)}
-                      />
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {pluralize(grid.length, "row")} · {pluralize(colCount, "column")}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {index > 0 ? (
-                        <Button
-                          size="sm"
-                          variant={likelyContinuation ? "primary" : "outline"}
-                          onClick={() => mergeWithPrevious(index)}
-                        >
-                          Merge with previous table
-                        </Button>
-                      ) : null}
-                      <Button size="sm" variant="ghost" onClick={() => resetBounds(index)}>
-                        Reset columns
-                      </Button>
-                    </div>
-                  </div>
-
-                  <ColumnBoundaryEditor
-                    table={item.table}
-                    onChangeBounds={(next) => updateBounds(index, next)}
-                  />
-
-                  <div
-                    tabIndex={0}
-                    role="region"
-                    aria-label={`${item.table.name} preview`}
-                    className="overflow-x-auto border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  >
-                    <table className="w-full border-collapse text-left text-sm">
-                      <tbody>
-                        {previewRows.map((row, rowIndex) => (
-                          <tr
-                            key={rowIndex}
-                            className={rowIndex === 0 ? "border-b border-foreground bg-muted/40 font-semibold" : "border-b border-border last:border-b-0"}
-                          >
-                            {row.map((cell, colIndex) => (
-                              <td key={colIndex} className="whitespace-nowrap border-r border-border px-3 py-1.5 font-mono text-xs last:border-r-0">
-                                {cell || "\u00A0"}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {grid.length > PREVIEW_ROW_LIMIT ? (
-                    <p className="text-xs text-muted-foreground">
-                      Showing the first {PREVIEW_ROW_LIMIT} of {grid.length} rows. All {grid.length} rows are included in the download.
-                    </p>
-                  ) : null}
-                </section>
-              );
-            })}
+            <TableReview items={items} actions={actions} />
           </div>
         </div>
       ) : null}

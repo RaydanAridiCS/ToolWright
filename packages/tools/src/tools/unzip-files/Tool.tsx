@@ -182,7 +182,7 @@ export default function Tool() {
     const [refused] = gate.admit([next], () => void openArchive(next));
     if (refused) setError(refused);
   };
-  useIncomingFileHandoff(offerFile);
+  useIncomingFileHandoff(offerFile, { maxMB: MAX_MB, onReject: setError });
 
   const fileEntries = useMemo(() => (index ? index.entries.filter((e) => !e.isDirectory) : []), [index]);
   const safeFileEntries = useMemo(() => fileEntries.filter((e) => !e.refusedReason), [fileEntries]);

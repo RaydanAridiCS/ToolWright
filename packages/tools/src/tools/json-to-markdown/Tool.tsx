@@ -1,9 +1,11 @@
 "use client";
 
 import { Alert, TransformTool } from "@toolwright/ui";
-import { jsonToMarkdownTable, minifyJson } from "@toolwright/core/json-to-markdown";
-import { TokenSavings } from "../../shared/token-savings";
+import { minifyJson } from "@toolwright/core/json-to-markdown";
+import { inBackground } from "../../shared/text-work-client";
+import { NoTokenCount, TokenSavings } from "../../shared/token-savings";
 import { pluralize } from "../../shared/format";
+import { details, transform, type TableSummary } from "./work";
 
 const SAMPLE = `[
   { "id": 1, "name": "Ada Lovelace", "role": "Engineer", "team": { "name": "Core", "city": "London" }, "commits": 412 },
@@ -11,16 +13,8 @@ const SAMPLE = `[
   { "id": 3, "name": "Grace Hopper", "role": "Architect", "team": { "name": "Compilers", "city": "Arlington" }, "commits": 87 }
 ]`;
 
-const options = (o: Record<string, unknown>) => ({ flatten: Boolean(o.flatten), alignNumbers: Boolean(o.alignNumbers) });
-
-function Summary({ input, flatten, alignNumbers }: { input: string; flatten: boolean; alignNumbers: boolean }) {
-  let table;
-  try {
-    table = jsonToMarkdownTable(input, { flatten, alignNumbers });
-  } catch {
-    return null;
-  }
-  if (!table.rows) return null;
+function Summary({ table }: { table: TableSummary | null }) {
+  if (!table) return null;
   return (
     <p className="text-sm text-muted-foreground">
       {pluralize(table.rows, "row")} and {pluralize(table.columns, "column")}
@@ -43,13 +37,22 @@ export default function Tool() {
         { type: "toggle", key: "flatten", label: "Flatten nested objects into columns", default: true },
         { type: "toggle", key: "alignNumbers", label: "Right-align number columns", default: true },
       ]}
-      transform={(input, o) => jsonToMarkdownTable(input, options(o)).markdown}
-      renderExtra={({ input, output, options: o }) => {
+      transform={transform}
+      background={inBackground("json-to-markdown", { transform, details })}
+      renderExtra={({ input, output, long, options }) => {
+        if (long) {
+          return (
+            <div className="flex flex-col gap-3">
+              <Summary table={long.details as TableSummary | null} />
+              <NoTokenCount />
+            </div>
+          );
+        }
         const minified = minifyJson(input);
         if (!output || minified === null) return null;
         return (
           <div className="flex flex-col gap-3">
-            <Summary input={input} {...options(o)} />
+            <Summary table={details(input, options)} />
             <TokenSavings before={minified} after={output} beforeLabel="JSON (minified)" afterLabel="Markdown" />
             {output.length > minified.length * 1.5 ? (
               <Alert tone="info">This table is longer than the JSON, usually because many rows leave columns empty. JSON may be the better format to paste here.</Alert>

@@ -2,12 +2,9 @@
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { EyeOff, Plus, Trash2, X } from "lucide-react";
-import { Alert, Badge, Button, CopyButton, DownloadButton, Input, Label, Panel, Select, Textarea, Toggle, useDebounced } from "@toolwright/ui";
+import { Alert, Badge, Button, CopyButton, DownloadButton, Input, Label, LongTextView, Panel, Select, Toggle, useDebounced } from "@toolwright/ui";
 import {
   PRIVATE_KINDS,
-  assignPlaceholders,
-  findPrivateData,
-  hidePrivateData,
   restorePrivateData,
   type PlaceholderMap,
   type PrivateWord,
@@ -15,7 +12,9 @@ import {
 } from "@toolwright/core/hide-private-data";
 import { pluralize } from "../../shared/format";
 import { MarkedText, type TextMark } from "../../shared/marked-text";
-import { TextSource } from "../../shared/text-source";
+import { TextSource, TextWorkState } from "../../shared/text-source";
+import { useTextWork } from "../../shared/text-work-client";
+import { details } from "./work";
 
 /** Invented. The key is the example from the AWS documentation. */
 const SAMPLE = `Hello Sam,
@@ -36,6 +35,8 @@ const SAMPLE_WORDS: PrivateWord[] = [
 /** How many rows of the list are drawn at once. */
 const MAX_ROWS = 200;
 const NOTHING: PlaceholderMap = new Map();
+/** Stands in while a long text is worked on. An older result is never shown in its place: it can miss a new name. */
+const EMPTY = details("", { words: [], keep: new Set(), sent: NOTHING });
 
 export default function Tool() {
   const [text, setText] = useState("");
@@ -50,17 +51,16 @@ export default function Tool() {
   const input = useDebounced(text, 150);
   const reply = useDebounced(answer, 150);
 
-  const { hidden, list, pairs, marks } = useMemo(() => {
-    const matches = findPrivateData(input, words);
-    const pairs = assignPlaceholders(matches, input, sent);
-    const hidden = hidePrivateData(input, matches, pairs, keep);
-    const counts = new Map<string, { kind: (typeof matches)[number]["kind"]; count: number }>();
-    for (const m of matches) counts.set(m.value, { kind: m.kind, count: (counts.get(m.value)?.count ?? 0) + 1 });
-    const marks = hidden.marks.map(
-      (m): TextMark => ({ index: m.index, length: m.length, title: `${hidden.text.slice(m.index, m.index + m.length)}, ${PRIVATE_KINDS[m.kind].name}`, detail: <span className="break-all">Stands for: {m.value.slice(0, 200)}</span> }),
-    );
-    return { hidden, list: [...counts], pairs, marks };
-  }, [input, words, keep, sent]);
+  const options = useMemo(() => ({ words, keep, sent }), [words, keep, sent]);
+  const { result, error } = useTextWork("hide-private-data", details, input, options);
+  const { hidden, list, pairs } = result ?? EMPTY;
+  const marks = useMemo(
+    () =>
+      hidden.marks.map(
+        (m): TextMark => ({ index: m.index, length: m.length, title: `${hidden.text.slice(m.index, m.index + m.length)}, ${PRIVATE_KINDS[m.kind].name}`, detail: <span className="break-all">Stands for: {m.value.slice(0, 200)}</span> }),
+      ),
+    [hidden],
+  );
 
   // Values that went out earlier stay known, so an older answer can still be restored.
   const known = useMemo(() => new Map([...sent, ...[...pairs].filter(([value]) => !keep.has(value))]), [sent, pairs, keep]);
@@ -149,7 +149,8 @@ export default function Tool() {
         ) : null}
       </Panel>
 
-      {input ? (
+      <TextWorkState working={!result && !error} error={error} />
+      {result && input ? (
         <>
           <Alert tone="warning" title="Read the text before you send it.">
             This finds patterns, not everything. Names you did not add, addresses, ID numbers and what a sentence gives away are still in it.
@@ -199,7 +200,7 @@ export default function Tool() {
       <TextSource label="Answer with placeholders" value={answer} onChange={setAnswer} rows={7} placeholder="Paste the AI's answer here to put the real values back…" />
       {reply ? (
         <Panel title="Restored answer" actions={<CopyButton text={restored.text} label="Copy restored answer" />}>
-          <Textarea aria-label="Restored answer" readOnly mono={false} rows={8} value={restored.text} className="min-h-32 bg-muted/40" />
+          <LongTextView aria-label="Restored answer" note="Copy uses all of it." mono={false} rows={8} value={restored.text} className="min-h-32 bg-muted/40" />
           <p data-testid="restored-count" className="text-sm text-muted-foreground">
             {pluralize(restored.restored, "placeholder")} replaced by the real value.
           </p>

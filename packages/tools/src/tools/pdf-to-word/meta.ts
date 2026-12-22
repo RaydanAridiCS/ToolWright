@@ -13,7 +13,7 @@ export default defineTool({
   category: "pdf",
   keywords: ["pdf to word", "pdf to docx", "convert pdf to word", "editable word from pdf", "scanned pdf to word", "arabic pdf to word"],
   icon: FileType,
-  howTo: ["Drop a PDF up to 30 MB. Existing-text conversion supports 100 pages; OCR supports 30.", "Choose how to read the PDF, select a language for OCR, and choose whether to include images and detect basic tables.", "Press Convert to Word, download the DOCX, and review its text and formatting in Word."],
+  howTo: ["Drop a PDF up to 100 MB. Existing-text conversion supports 300 pages; OCR supports 100.", "Choose how to read the PDF, select a language for OCR, and choose whether to include images and detect basic tables.", "Press Convert to Word, download the DOCX, and review its text and formatting in Word."],
   faq: [
     { question: "Is my PDF uploaded?", answer: "No. The PDF reader, OCR engine and Word exporter run locally in your browser. Runtime files load from this site; your document and text never leave your device." },
     { question: "Is the Word document actually editable?", answer: "Yes. Recognized text becomes real Word paragraphs and table cells. The converter does not use pictures of whole PDF pages as a substitute for editable text." },

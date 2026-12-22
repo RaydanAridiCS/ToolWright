@@ -42,3 +42,17 @@ export function useNear(ref: RefObject<Element | null>): boolean {
   }, [near, ref]);
   return near;
 }
+
+/**
+ * How many items of a long list to put into the page: `step` at once and the same again after every pause, so that the
+ * page answers in between. Use it in a component that goes away with its list, because it only counts up.
+ */
+export function useStepByStep(total: number, step: number): number {
+  const [count, setCount] = useState(step);
+  useEffect(() => {
+    if (count >= total) return;
+    const next = setTimeout(() => setCount(count + step));
+    return () => clearTimeout(next);
+  }, [count, total, step]);
+  return Math.min(count, total);
+}

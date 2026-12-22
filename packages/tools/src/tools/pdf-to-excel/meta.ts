@@ -24,7 +24,7 @@ export default defineTool({
   ],
   icon: Table,
   howTo: [
-    "Drop a text-based PDF up to 30 MB and 100 pages.",
+    "Drop a text-based PDF up to 100 MB and 300 pages.",
     "Review each detected table, merge multi-page tables if needed, and drag or arrow-nudge any column divider.",
     "Pick a CSV decimal separator if needed, then download Excel (.xlsx) or CSV.",
   ],

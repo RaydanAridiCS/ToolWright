@@ -20,7 +20,7 @@ export default defineTool({
   goodToKnow: [
     { label: "Text only", text: "Encodes and decodes text as UTF-8. Decoded bytes that are not valid UTF-8 text are rejected, so it does not decode images or other binary files." },
     { label: "Alphabets", text: "Standard or URL-safe alphabet, with the = padding kept or dropped. Decoding accepts both alphabets and ignores whitespace." },
-    { label: "Files", text: "A text file of up to 20 MB can be opened instead of pasting." },
+    { label: "Files", text: "A text file of up to 50 MB can be opened instead of pasting." },
   ],
   uses: [
     "Decode a Base64 string found in a config file, log or email header.",

@@ -148,7 +148,7 @@ describe("the question about big files", () => {
     registerToolNavigator(() => undefined);
     handOffFiles("pdf-to-word", [{ name: "passed-on.pdf", mime: "application/pdf", bytes: new Uint8Array(101 * MB) }]);
     render(<PdfToWord />);
-    expect(await screen.findByText(/Choose a PDF smaller than 30 MB/)).toBeTruthy();
+    expect(await screen.findByText(/Choose a PDF smaller than 100 MB/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continue anyway" })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, CopyButton, DownloadButton, ResultSlab, Stat, StatGrid, Textarea, Toggle, baseName } from "@toolwright/ui";
+import { Alert, Button, CopyButton, DownloadButton, LongTextView, ResultSlab, Stat, StatGrid, Toggle, baseName } from "@toolwright/ui";
 import { PdfCancelled } from "@toolwright/core/pdf-to-images";
 import { TEXT_LIMITS, assembleDocument, checkTextRun, countCharacters, describeCoverage, textStats } from "@toolwright/core/pdf-to-text";
 import { extractPdfText } from "../../shared/pdf-raster";
@@ -106,7 +106,7 @@ export default function Tool() {
             <CopyButton text={text} label="Copy text" disabled={!text} />
             <DownloadButton data={text} filename={`${baseName(source?.file.name ?? "document")}.txt`} mime="text/plain" label="Download .txt" />
           </div>
-          <Textarea readOnly rows={18} value={text} aria-label="Text from the PDF" placeholder="No text was found." />
+          <LongTextView rows={18} value={text} aria-label="Text from the PDF" placeholder="No text was found." />
         </div>
       ) : null}
     </div>

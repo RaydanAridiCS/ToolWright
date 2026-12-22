@@ -1,8 +1,9 @@
 "use client";
 
 import { TransformTool } from "@toolwright/ui";
-import { csvToJson, jsonToCsv, type Delimiter } from "@toolwright/core/convert";
+import { inBackground } from "../../shared/text-work-client";
 import { useTextHandoff } from "../../shared/use-text-handoff";
+import { transform } from "./work";
 
 const DELIMITERS = [
   { value: ",", label: "Comma ( , )" },
@@ -31,11 +32,8 @@ export default function Tool() {
         { type: "toggle", key: "typed", label: "Convert numbers & booleans (CSV → JSON)", default: true },
         { type: "toggle", key: "unflatten", label: "Rebuild nested objects from a.b headers", default: false },
       ]}
-      transform={(input, o) =>
-        o.direction === "csv-json"
-          ? csvToJson(input, { header: Boolean(o.header), typed: Boolean(o.typed), unflatten: Boolean(o.unflatten) })
-          : jsonToCsv(input, { delimiter: o.delimiter as Delimiter, flatten: Boolean(o.flatten), header: Boolean(o.header) })
-      }
+      transform={transform}
+      background={inBackground("json-csv-converter", { transform })}
     />
   );
 }

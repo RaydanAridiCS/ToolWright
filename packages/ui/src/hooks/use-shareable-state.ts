@@ -76,8 +76,10 @@ export function useShareableState<T extends object>(
         for (const key of excludeRef.current) delete copy[key];
         return copy;
       };
-      const unchanged = JSON.stringify(without(state)) === JSON.stringify(without(initialRef.current));
-      const encoded = unchanged ? "" : encodeShareState(without(state));
+      const json = JSON.stringify(without(state));
+      const unchanged = json === JSON.stringify(without(initialRef.current));
+      // Base64 is always longer than the text itself, so a long one is not encoded only to be thrown away.
+      const encoded = unchanged || json.length > MAX_SHARE_LENGTH ? "" : encodeShareState(without(state));
       const tooLong = encoded.length > MAX_SHARE_LENGTH;
       const url = new URL(window.location.href);
       url.hash = encoded && !tooLong ? `${PARAM}=${encoded}` : "";

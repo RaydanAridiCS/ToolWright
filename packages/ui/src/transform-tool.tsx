@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { ArrowDownUp, ClipboardPaste, Eraser, FileUp, Link2, RefreshCw, Sparkles } from "lucide-react";
 import { CopyButton, DownloadButton } from "./actions";
 import { Button } from "./button";
@@ -11,6 +11,9 @@ import { useDebounced } from "./hooks/use-debounced";
 import { useShareableState } from "./hooks/use-shareable-state";
 import { cn } from "./cn";
 import { readFileText } from "./files";
+import { LiveRegion } from "./live-region";
+import { holdText, isLongText, type LongText } from "./long-text";
+import { LongTextView } from "./long-text-view";
 
 export type OptionValue = string | number | boolean;
 export type OptionValues = Record<string, OptionValue>;
@@ -29,9 +32,19 @@ export type OptionDef =
   | (OptionBase & { type: "number"; default: number; min?: number; max?: number; step?: number })
   | (OptionBase & { type: "text"; default: string; placeholder?: string });
 
+export interface BackgroundResult {
+  output: string | LongText;
+  /** What the tool shows next to the result, worked out from all of the text. */
+  details?: unknown;
+}
+
+export type BackgroundTransform = (input: Blob, options: OptionValues, signal: AbortSignal) => Promise<BackgroundResult>;
+
 export interface TransformContext {
   input: string;
   output: string;
+  /** Set for a text that was worked on in the background. `input` and `output` are empty then. */
+  long: ({ input: LongText } & BackgroundResult) | null;
   options: OptionValues;
   /** Changes an option, as its control would. The transform runs again and the share link follows. */
   setOption: (key: string, value: OptionValue) => void;
@@ -55,6 +68,13 @@ export interface TransformToolProps {
   shareable?: boolean;
   /** Accept a text file as input, e.g. ".json,.txt". */
   acceptFile?: string;
+  /**
+   * The same work outside the page, for a text over `LONG_TEXT` characters: the box then shows its start and cannot be
+   * edited. Files may then have 50 MB.
+   */
+  background?: BackgroundTransform;
+  /** Largest file it opens, in megabytes. Default 50 with `background` and 20 without. */
+  maxFileMB?: number;
   /** Hide the input panel (for generators that only need options). */
   hideInput?: boolean;
   inputMono?: boolean;
@@ -92,6 +112,8 @@ export function TransformTool({
   rows = 12,
   shareable = true,
   acceptFile,
+  background,
+  maxFileMB = background ? 50 : 20,
   hideInput = false,
   inputMono = true,
   outputMono = true,
@@ -107,21 +129,37 @@ export function TransformTool({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const defaults = useMemo(() => defaultOptionValues(options), [defaultsKey]);
   const { state, setState, shareUrl } = useShareableState<ToolState>({ input: initialInput ?? "", options: defaults }, { enabled: shareable && initialInput === undefined });
+  const [long, setLong] = useState<LongText | null>(null);
+  const inBackground = background !== undefined;
+  /** Puts a text into the box, or keeps it beside the page when it is too long for one. */
+  const setInput = useCallback(
+    (given: string | LongText) => {
+      const text = typeof given === "string" && inBackground ? holdText(given) : given;
+      setLong(typeof text === "string" ? null : text);
+      setState((s) => ({ ...s, input: typeof text === "string" ? text : "" }));
+    },
+    [inBackground, setState],
+  );
   const initialOptionsRef = useRef(initialOptions);
   initialOptionsRef.current = initialOptions;
   useEffect(() => {
     if (initialInput !== undefined) {
-      setState((s) => ({ input: initialInput, options: { ...s.options, ...initialOptionsRef.current } }));
+      setInput(initialInput);
+      setState((s) => ({ ...s, options: { ...s.options, ...initialOptionsRef.current } }));
     }
-  }, [initialInput, setState]);
+  }, [initialInput, setInput, setState]);
   const debounced = useDebounced(state, 120);
-  const [output, setOutput] = useState("");
+  const [output, setOutput] = useState<string | LongText>("");
+  const [details, setDetails] = useState<unknown>(undefined);
+  const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const transformRef = useRef(transform);
   transformRef.current = transform;
+  const backgroundRef = useRef(background);
+  backgroundRef.current = background;
 
   // Options restored from a shared link may be missing keys added later.
   const values = useMemo(() => ({ ...defaults, ...state.options }), [defaults, state.options]);
@@ -130,31 +168,32 @@ export function TransformTool({
   valuesRef.current = debouncedValues;
   const valuesKey = JSON.stringify(debouncedValues);
 
+  const input = long ? "" : debounced.input;
   useEffect(() => {
-    let cancelled = false;
-    if (debounced.input === "" && !runOnEmpty) {
-      setOutput("");
-      setError(null);
+    const show = (result: BackgroundResult, problem: string | null) => {
+      setOutput(result.output);
+      setDetails(result.details);
+      setError(problem);
+      setWorking(false);
+    };
+    if (!long && input === "" && !runOnEmpty) {
+      show({ output: "" }, null);
       return;
     }
-    Promise.resolve()
-      .then(() => transformRef.current(debounced.input, valuesRef.current))
-      .then((result) => {
-        if (cancelled) return;
-        setOutput(result);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setOutput("");
-        setError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [debounced.input, valuesKey, runOnEmpty, nonce]);
+    const stop = new AbortController();
+    const run = async (): Promise<BackgroundResult> =>
+      long && backgroundRef.current ? backgroundRef.current(long.blob, valuesRef.current, stop.signal) : { output: await transformRef.current(input, valuesRef.current) };
+    if (long) {
+      show({ output: "" }, null);
+      setWorking(true);
+    }
+    run().then(
+      (result) => !stop.signal.aborted && show(result, null),
+      (err: unknown) => !stop.signal.aborted && show({ output: "" }, err instanceof Error ? err.message : String(err)),
+    );
+    return () => stop.abort();
+  }, [long, input, valuesKey, runOnEmpty, nonce]);
 
-  const setInput = (input: string) => setState((s) => ({ ...s, input }));
   const setOption = (key: string, value: OptionValue) => setState((s) => ({ ...s, options: { ...s.options, [key]: value } }));
 
   const paste = async () => {
@@ -165,11 +204,21 @@ export function TransformTool({
     }
   };
 
+  /** A long text goes in without passing through the box, which would take seconds to lay it out. */
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!inBackground) return;
+    const { value, selectionStart, selectionEnd } = e.currentTarget;
+    const text = value.slice(0, selectionStart) + e.clipboardData.getData("text/plain") + value.slice(selectionEnd);
+    if (!isLongText(text)) return;
+    e.preventDefault();
+    setInput(text);
+  };
+
   const loadFile = async (file: File | undefined) => {
     if (!file) return;
     setFileError(null);
-    if (file.size > 20 * 1024 * 1024) {
-      setFileError("That file is larger than 20 MB, which is too big to edit here.");
+    if (file.size > maxFileMB * 1024 * 1024) {
+      setFileError(`That file is larger than ${maxFileMB} MB, which is too big to open here.`);
       return;
     }
     setInput(await readFileText(file));
@@ -249,21 +298,26 @@ export function TransformTool({
                     />
                   </>
                 ) : null}
-                <Button size="sm" variant="ghost" disabled={!state.input} onClick={() => setInput("")}>
+                <Button size="sm" variant="ghost" disabled={!state.input && !long} onClick={() => setInput("")}>
                   <Eraser /> Clear
                 </Button>
               </>
             }
           >
-            <Textarea
-              aria-label={inputLabel}
-              value={state.input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={inputPlaceholder}
-              rows={rows}
-              mono={inputMono}
-              className="min-h-40"
-            />
+            {long ? (
+              <LongTextView aria-label={inputLabel} value={long} note="It is too long to edit here. The result is made from all of it." rows={rows} mono={inputMono} className="min-h-40" />
+            ) : (
+              <Textarea
+                aria-label={inputLabel}
+                value={state.input}
+                onChange={(e) => setState((s) => ({ ...s, input: e.target.value }))}
+                onPaste={onPaste}
+                placeholder={inputPlaceholder}
+                rows={rows}
+                mono={inputMono}
+                className="min-h-40"
+              />
+            )}
           </Panel>
         )}
 
@@ -281,21 +335,22 @@ export function TransformTool({
                   <RefreshCw /> Regenerate
                 </Button>
               ) : null}
-              <CopyButton text={output} />
-              <DownloadButton data={output} filename={outputFilename} mime={outputMime} />
+              <CopyButton text={typeof output === "string" ? output : output.blob} />
+              <DownloadButton data={typeof output === "string" ? output : output.blob} filename={outputFilename} mime={outputMime} />
             </>
           }
         >
-          <Textarea aria-label={outputLabel} value={output} readOnly rows={rows} mono={outputMono} placeholder="Result appears here" className="min-h-40 bg-muted/40" />
+          <LongTextView aria-label={outputLabel} value={output} rows={rows} mono={outputMono} placeholder={working ? "Working on the whole text…" : "Result appears here"} className="min-h-40 bg-muted/40" />
         </Panel>
       </div>
 
+      {inBackground ? <LiveRegion className="sr-only">{working ? "Working on the whole text." : long && output ? "The result is ready." : ""}</LiveRegion> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {fileError ? <Alert tone="warning">{fileError}</Alert> : null}
 
-      {renderExtra ? renderExtra({ input: debounced.input, output, options: debouncedValues, setOption }) : null}
+      {long && output === "" ? null : renderExtra?.({ input, output: typeof output === "string" ? output : "", long: long ? { input: long, output, details } : null, options: debouncedValues, setOption })}
 
-      {shareable && shareUrl ? (
+      {shareable && shareUrl && !long ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Link2 aria-hidden className="size-3.5" />
           <span>Your input is saved in this page&rsquo;s link (after the #), which is never sent to a server.</span>

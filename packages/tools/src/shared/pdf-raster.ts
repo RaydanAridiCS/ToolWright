@@ -237,7 +237,7 @@ export async function readWordPages(file: File, options: { includeImages: boolea
           else if (fn === open.pdfjs.OPS.paintFormXObjectBegin) { stack.push([...matrix]); if (Array.isArray(args[0])) matrix = multiplyMatrix(matrix, args[0] as number[]); }
           else if (fn === open.pdfjs.OPS.paintFormXObjectEnd) matrix = stack.pop() ?? [1, 0, 0, 1, 0, 0];
           else if (fn === open.pdfjs.OPS.paintImageXObject || fn === open.pdfjs.OPS.paintInlineImageXObject) {
-            if (imageCount >= WORD_LIMITS.maxImages || imageBytes > 24 * 1024 * 1024) { skippedImages++; continue; }
+            if (imageCount >= WORD_LIMITS.maxImages || imageBytes > WORD_LIMITS.maxImageBytes) { skippedImages++; continue; }
             try {
               let image: WordBitmap;
               if (fn === open.pdfjs.OPS.paintInlineImageXObject) image = args[0] as WordBitmap;
@@ -535,6 +535,8 @@ export async function renderPagesToImages(file: File, options: PageImagesOptions
 /* ----------------------------------------------------------------------------------------------- */
 
 export interface PdfTextOptions extends TextOptions {
+  /** At most this many pages (default: what PDF to Text takes). */
+  maxPages?: number;
   signal?: AbortSignal;
   onProgress?: (progress: CompressProgress) => void;
 }
@@ -556,7 +558,8 @@ export async function extractPdfText(file: File, options: PdfTextOptions): Promi
   try {
     open = await openPdf(file);
     const { pdf } = open;
-    if (pdf.numPages > TEXT_LIMITS.maxPages) throw new PdfError(`This PDF has ${pdf.numPages} pages. At most ${TEXT_LIMITS.maxPages} can be read at once; split it first.`);
+    const { maxPages = TEXT_LIMITS.maxPages } = options;
+    if (pdf.numPages > maxPages) throw new PdfError(`This PDF has ${pdf.numPages} pages. At most ${maxPages} can be read at once; split it first.`);
     const pages: string[] = [];
     let characters = 0;
     let truncated = false;
@@ -610,7 +613,7 @@ export async function findTextBoxes(file: File, spec: SearchSpec, options: { sig
   try {
     open = await openPdf(file);
     const { pdf, pdfjs } = open;
-    if (pdf.numPages > TEXT_LIMITS.maxPages) throw new PdfError(`This PDF has ${pdf.numPages} pages. At most ${TEXT_LIMITS.maxPages} can be searched at once.`);
+    if (pdf.numPages > TEXT_LIMITS.maxPagesToCompare) throw new PdfError(`This PDF has ${pdf.numPages} pages. At most ${TEXT_LIMITS.maxPagesToCompare} can be searched at once.`);
     const canvas = document.createElement("canvas");
     const found: FoundText[] = [];
     const pagesWithoutText: number[] = [];

@@ -191,7 +191,7 @@ export default function Tool() {
     setEstimate(null);
     if (!problem) setFile(picked);
   };
-  useIncomingFileHandoff(choose);
+  useIncomingFileHandoff(choose, { maxMB: VIDEO_GIF_LIMITS.maxFileBytes / 1048576, onReject: setError });
 
   const moveStart = (value: number) => {
     if (!info) return;

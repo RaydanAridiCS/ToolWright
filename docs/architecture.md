@@ -45,7 +45,7 @@ Image, PDF, XML, network and barcode modules (all pure, tested in Node): `image-
 Tailwind-styled, accessible primitives (`Button`, `Field`, `Select`, `Toggle`, `SegmentedControl`, `FileDropzone`, `CopyButton`, `ScrollArea`…) plus the Workshop Ledger primitives (`Plate`, `StatusLine`, `ResultSlab`, `Stat`/`StatGrid`, `Alert`, `Badge`; see [design-system.md](design-system.md)) and two building blocks:
 
 - **`useShareableState`** mirrors component state into the URL *hash* (`#s=…`, base64url JSON). The fragment is never sent to a server, so shareable links don't weaken privacy.
-- **`TransformTool`**: a config-driven "input → options → output" tool: textareas, sample data, paste, open file, copy, download, "use output as input", error display, debounced async transforms and share links. Roughly 60% of tools are a `TransformTool` plus a function from `core`.
+- **`TransformTool`**: a config-driven "input → options → output" tool: textareas, sample data, paste, open file, copy, download, "use output as input", error display, debounced async transforms and share links. A text over 1 million characters is held as a `Blob` and worked on in a worker (`background`), so the page stays usable. Roughly 60% of tools are a `TransformTool` plus a function from `core`.
 
 ### `packages/tools` — the tools
 

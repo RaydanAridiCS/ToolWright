@@ -9,7 +9,7 @@
 export interface HandoffFile {
   name: string;
   mime: string;
-  /** The content. A big file stays a `Blob`, so that passing it on does not copy it. */
+  /** The content. A `File` or `Blob` is passed on as it is and not read, so its size does not matter here. The tool that takes it checks it. */
   bytes: Uint8Array | Blob;
 }
 

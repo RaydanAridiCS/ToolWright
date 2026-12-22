@@ -103,6 +103,19 @@
 `| `shareable` | Mirror state into the URL hash (default `true`). Turn off for generators and secrets. |
 `| `renderExtra({ input, output, options, setOption })` | Add statistics or notes below the editors. An option marked `hidden` is not drawn above them; set it from here. |
 `| `outputFilename`, `outputMime` | Used by the Download button. |
+`| `background` | Does the same work in a worker when the text is over 1 million characters. See below. |
+`| `maxFileMB` | Largest file for "Open file": 50 with `background`, else 20. |
+
+#### Long texts
+
+A box with millions of characters takes seconds for every key, so nothing over 1 million characters (`LONG_TEXT`) goes into one. To let a tool take such a text:
+
+1. Put the work into `work.ts` next to `Tool.tsx`: `transform(input, options)` for text in, text out, and `details(input, options)` for what the page shows about the text. No React and no DOM in it.
+2. Add the tool to `WORK` in `shared/text-work.worker.ts`.
+3. Pass `background={inBackground(slug, work)}` to `TransformTool`, or use `useTextWork(slug, details, input, options)` with a `TextSource`. Both are in `shared/text-work-client.ts`. Without a connection the page does the work itself.
+4. Show results with `LongTextView`, and hand them to `CopyButton`, `DownloadButton` and `ContinueWithText` as they are.
+5. Try it with a file of the largest size in Chromium and in Firefox. Firefox has less room for patterns: one that looks at the whole text at once can fail with "too much recursion". Avoid `Math.max(...list)` and `push(...list)`, which fail from about 100,000 items.
+
 `
 `### Anything else: `custom`
 `
@@ -134,6 +147,8 @@ A tool that stores something in the browser (`localStorage`, IndexedDB or a cach
 - A PDF tool that only moves whole pages works in the shared worker: open the file with `usePagePdf()`, run it with `usePagesJob()` and `RunPagesJob` (all in `shared/pdf-pages-ui.tsx`), and add the job to `shared/pdf-pages-job.ts`. Files stay `File`s and results are `Blob`s, so never read one into the page. Raise a size limit only after measuring the memory in Chromium and Firefox.
 - A list with an item for every page can have 5,000 of them. Give the items `LONG_LIST_ITEM` and a size, wrap them in `memo`, and draw icons and pictures only when `useNear()` says so (both in `shared/long-list.ts`). Buttons and texts stay in the page for keyboards and screen readers.
 - PDF tools: load files with `usePdfSource()` and render `<PdfLoadStatus pdf={pdf} />` under the drop zone, so hand-offs, the question about big files and password-protected files work, and add the slug to `HANDOFF_TARGETS` in `shared/pdf-handoff.ts` if the tool takes one PDF. If the same settings make sense for many files, use `PdfBatchDrop` + `PdfSourceList` + `runOnAll` so people get one ZIP.
+- A handed-over file arrives as the `File` itself and has not passed through the drop box, so the tool checks the size: give `useIncomingFileHandoff` the same `maxMB`, and an image tool its `maxMB` in `IMAGE_HANDOFF_TARGETS`.
+- A result with hundreds of parts, such as tables, goes into the page in steps with `useStepByStep()` (`shared/long-list.ts`).
 - Text tools that can open with text from the home page box or another tool: pass `initialInput={useTextHandoff(slug)?.text}` to `TransformTool`, or use `useTextState` in place of `useShareableState` (`shared/use-text-handoff.ts`). Both keep the carried text out of the URL. Add next steps for a result to `TEXT_TARGETS` in `shared/text-handoff.ts`.
 - If the tool loads a library, a worker or a data file only when it is used, add its slug to `src/offline.ts`. A test tells you. The status line then says "Works offline after first use".
 `- Show sizes before and after, and give clear errors for corrupt or unsupported files.

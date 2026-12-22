@@ -18,7 +18,7 @@ export default defineTool({
   icon: ArrowLeftRight,
   popular: true,
   goodToKnow: [
-    { label: "Files", text: "Opens .json, .yaml, .yml and .txt files up to 20 MB, or take pasted text." },
+    { label: "Files", text: "Opens .json, .yaml, .yml and .txt files up to 50 MB, or take pasted text." },
     { label: "YAML to JSON", text: "Reads YAML with js-yaml and its default schema. Comments and anchors do not carry over to JSON, and an empty document becomes null." },
     { label: "JSON to YAML", text: "Written without line wrapping and without anchors or aliases. Indent is 2 or 4 spaces, and Sort keys applies to this direction only." },
   ],

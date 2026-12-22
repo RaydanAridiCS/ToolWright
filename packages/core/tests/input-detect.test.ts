@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { readZipNames } from "../src/file-type";
-import { MAX_HANDOFF_BYTES, detectDroppedFiles, detectPastedText, textForTool, type DroppedFileProbe } from "../src/input-detect";
+import { detectDroppedFiles, detectPastedText, textForTool, type DroppedFileProbe } from "../src/input-detect";
 
 describe("detectDroppedFiles", () => {
   it("detects single and multiple PDFs by magic bytes and recommends Merge PDF first for batches", () => {
@@ -153,10 +153,10 @@ describe("sound and video", () => {
     expect(found.badge).toBe("AUDIO · 2 FILES");
     expect(found.suggestions.map((s) => [s.slug, s.handoff])).toEqual([["zip-files", true], ["audio-trimmer", false]]);
   });
-  it("does not carry a video that is too big for tab memory", async () => {
-    const found = detectDroppedFiles([{ ...(await probe("a.mp4", MEDIA.mp4)), size: MAX_HANDOFF_BYTES + 1 }])!;
-    expect(found.suggestions[0]).toMatchObject({ slug: "video-to-gif", handoff: false });
-    expect(found.summary).not.toMatch(/already loaded/);
+  it("carries a big video too, because the file is passed on and not read", async () => {
+    const found = detectDroppedFiles([{ ...(await probe("a.mp4", MEDIA.mp4)), size: 1_900_000_000 }])!;
+    expect(found.suggestions[0]).toMatchObject({ slug: "video-to-gif", handoff: true });
+    expect(found.summary).toMatch(/already loaded/);
   });
 });
 

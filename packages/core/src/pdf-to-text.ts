@@ -30,7 +30,9 @@ export const DEFAULT_TEXT_OPTIONS: TextOptions = { joinHyphens: true };
 
 export const TEXT_LIMITS = {
   maxFileBytes: PDF_SIZES.maxBytes,
-  maxPages: 2000,
+  maxPages: 5000,
+  /** For Compare PDF and the search in Redact PDF, which do more with each page than read it. */
+  maxPagesToCompare: 2000,
   warnPages: 500,
   /** Per page. A page with more runs than this is almost certainly a drawing made of letters; the rest is skipped. */
   maxPiecesPerPage: 200_000,

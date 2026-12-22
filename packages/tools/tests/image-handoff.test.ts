@@ -2,6 +2,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FILE_LIMITS } from "@toolwright/core/file-limits";
+import { GIF_LIMITS } from "@toolwright/core/gif-limits";
+import { OCR_LIMITS } from "@toolwright/core/ocr";
+import { QR_SCAN_LIMITS } from "@toolwright/core/qr-code-scanner";
+import { DEFAULT_MAX_FILE_MB } from "@toolwright/ui";
 import { getTool, tools } from "../src";
 import { imageNext } from "../src/image-next.generated";
 import { registerToolNavigator } from "../src/shared/file-handoff";
@@ -15,6 +20,13 @@ import {
 import { handOffPdf, takePdfHandoff } from "../src/shared/pdf-handoff";
 
 const TOOLS = join(import.meta.dirname, "..", "src", "tools");
+/** The limits as the drop boxes write them. */
+const LIMITS: Record<string, number> = {
+  "FILE_LIMITS.image.maxBytes / 1048576": FILE_LIMITS.image.maxBytes / 1048576,
+  "Math.round(QR_SCAN_LIMITS.maxImageBytes / (1024 * 1024))": QR_SCAN_LIMITS.maxImageBytes / 1048576,
+  "GIF_LIMITS.maxFileBytes / 1048576": GIF_LIMITS.maxFileBytes / 1048576,
+  "OCR_LIMITS.maxFileMB": OCR_LIMITS.maxFileMB,
+};
 
 afterEach(() => registerToolNavigator(null));
 
@@ -27,6 +39,16 @@ describe("Image & SVG hand-off", () => {
       expect(tool, slug).toBeDefined();
       const src = readFileSync(join(TOOLS, slug, "Tool.tsx"), "utf8");
       expect(/useImageHandoff\(|ImageWorkbench/.test(src), `${slug} must call useImageHandoff or ImageWorkbench`).toBe(true);
+    }
+  });
+
+  it("refuses what the tool's own drop box refuses, because a handed-over file does not pass through it", () => {
+    for (const { slug, maxMB } of IMAGE_HANDOFF_TARGETS) {
+      const src = readFileSync(join(TOOLS, slug, "Tool.tsx"), "utf8");
+      const box = /maxSizeMB=\{([^}]+)\}/.exec(src)?.[1];
+      // Without a drop box the text box of TransformTool opens the file, up to 20 MB.
+      const other = /<TransformTool/.test(src) ? 20 : DEFAULT_MAX_FILE_MB;
+      expect(maxMB ?? DEFAULT_MAX_FILE_MB, slug).toBe(box ? (LIMITS[box] ?? Number(box)) : other);
     }
   });
 

@@ -24,7 +24,7 @@ export default defineTool({
   ],
   icon: FileOutput,
   howTo: [
-    "Drop one or more Word (.docx) files up to 30 MB each.",
+    "Drop one or more Word (.docx) files up to 100 MB each.",
     "Choose the page size (A4 or US Letter), margins, and whether to keep manual page breaks or add page numbers.",
     "Click Convert to PDF, check the first-pages preview, and download each PDF or continue in another PDF tool.",
   ],
@@ -52,7 +52,7 @@ export default defineTool({
     {
       question: "Can I convert several Word files at once?",
       answer:
-        "Yes. Drop up to 25 .docx files (up to 30 MB each) to create one PDF per document. You can preview the first pages of each PDF, download files individually, save them all as one ZIP archive, or hand a PDF straight into Merge PDF or Compress PDF.",
+        "Yes. Drop up to 25 .docx files (up to 100 MB each) to create one PDF per document. You can preview the first pages of each PDF, download files individually, save them all as one ZIP archive, or hand a PDF straight into Merge PDF or Compress PDF.",
     },
   ],
   nextStep: { slug: "merge-pdf", text: "Converted several documents? Combine them with Merge PDF." },

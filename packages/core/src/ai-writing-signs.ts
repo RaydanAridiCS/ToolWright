@@ -188,15 +188,24 @@ function style(text: string): Spot[] {
 
   const words = text.match(WORD)?.length ?? 0;
   const often = (spots: Spot[], least: number) => {
-    if (spots.length >= least && spots.length > words / PER_WORDS) out.push(...spots);
+    if (spots.length >= least && spots.length > words / PER_WORDS) for (const spot of spots) out.push(spot);
   };
   // A dash at the start of a line is a speaker or a list.
   const dashes = [...text.matchAll(/(?<=\S[ \t]?)—/g)];
   often(dashes.map((m) => ({ rule: "dashes", index: m.index, length: 1, title: "Long dash", why: `The text has ${dashes.length} of them in ${words} words. Many writers like them too.`, tip: "Try a comma, a full stop or brackets." })), DASHES);
 
   const item = "(?:[\\p{L}\\p{N}'’-]+ ){0,2}[\\p{L}\\p{N}'’-]+";
-  const threes = [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}'’-])${item}, ${item}, (?:and|or) [\\p{L}\\p{N}'’-]+`, "gu"))].filter((m) => !/,\s$/.test(text.slice(Math.max(0, m.index - 2), m.index)));
-  often(threes.map((m) => ({ rule: "threes", index: m.index, length: m[0].length, title: "List of three", why: `The text has ${threes.length} lists of three things. One is fine, many in a row sound like a formula.`, tip: "Keep the two that matter, or say more about one." })), THREES);
+  const list = new RegExp(`(?<![\\p{L}\\p{N}'’-])${item}, ${item}, (?:and|or) [\\p{L}\\p{N}'’-]+`, "gu");
+  // Run by run of what a list can hold. In a whole long text the pattern ran out of memory in Firefox.
+  const threes: { index: number; length: number }[] = [];
+  for (const run of text.matchAll(/[\p{L}\p{N}'’, -]+/gu)) {
+    if (!/, (?:and|or) /.test(run[0])) continue;
+    for (const m of run[0].matchAll(list)) {
+      const index = run.index + m.index;
+      if (!/,\s$/.test(text.slice(Math.max(0, index - 2), index))) threes.push({ index, length: m[0].length });
+    }
+  }
+  often(threes.map((m) => ({ rule: "threes", ...m, title: "List of three", why: `The text has ${threes.length} lists of three things. One is fine, many in a row sound like a formula.`, tip: "Keep the two that matter, or say more about one." })), THREES);
   return out;
 }
 
@@ -234,7 +243,7 @@ export function findWritingSigns(text: string): WritingSigns {
       end = spot.index + spot.length;
     }
     counts[group] = merged.length;
-    taken.push(...merged);
+    for (const m of merged) taken.push(m);
     taken.sort((a, b) => a.index - b.index);
   }
   return { signs: taken, counts, english: looksEnglish(text) };

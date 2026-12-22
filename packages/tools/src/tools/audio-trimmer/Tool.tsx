@@ -233,7 +233,7 @@ export default function Tool() {
 
   useIncomingFileHandoff(([first]) => {
     if (first) void openFile(first);
-  });
+  }, { maxMB: AUDIO_LIMITS.maxFileBytes / 1048576, onReject: setError });
 
   const targetRate = useMemo(() => {
     if (!audio) return 44100;

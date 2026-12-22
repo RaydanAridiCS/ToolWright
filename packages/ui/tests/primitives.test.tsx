@@ -15,6 +15,7 @@ import {
   SegmentedControl,
   Select,
   Stat,
+  Textarea,
   Toggle,
   baseName,
   buttonClasses,
@@ -260,6 +261,24 @@ describe("FileDropzone", () => {
     const dropped = file("d.txt", "text/plain");
     zone.dispatchEvent(Object.assign(new Event("drop", { bubbles: true, cancelable: true }), { dataTransfer: { files: [dropped] } }));
     expect(onFiles).toHaveBeenCalledWith([dropped]);
+  });
+});
+
+describe("Textarea with an automatic direction", () => {
+  const box = (value: string) => render(<Textarea aria-label="Notes" dir="auto" value={value} onChange={() => undefined} />).container.querySelector("textarea")!;
+  it("follows the first letter, not digits or signs before it", () => {
+    for (const [text, dir] of [["", "ltr"], ["Hello مرحبا", "ltr"], ["12. - مرحبا Hello", "rtl"], ["(שלום)", "rtl"], ["123", "ltr"], ["中文 نص", "ltr"]] as const) expect([text, box(text).dir]).toEqual([text, dir]);
+  });
+  it("lets every paragraph follow its own", () => {
+    expect(box("Hello").className).toContain("[unicode-bidi:plaintext]");
+  });
+  it("leaves it to the browser when the text is not known, and keeps a fixed direction", () => {
+    render(<Textarea aria-label="Free" dir="auto" />);
+    expect(screen.getByLabelText("Free")).toHaveAttribute("dir", "auto");
+    render(<Textarea aria-label="Code" dir="ltr" value="مرحبا" onChange={() => undefined} />);
+    expect(screen.getByLabelText("Code")).toHaveAttribute("dir", "ltr");
+    render(<Textarea aria-label="Plain" value="مرحبا" onChange={() => undefined} />);
+    expect(screen.getByLabelText("Plain")).not.toHaveAttribute("dir");
   });
 });
 

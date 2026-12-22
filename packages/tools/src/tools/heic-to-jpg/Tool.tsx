@@ -95,7 +95,7 @@ export default function Tool() {
     [ask, dismiss],
   );
 
-  useIncomingFileHandoff(offerFiles);
+  useIncomingFileHandoff(offerFiles, { maxMB: HEIC_LIMITS.maxFileBytes / 1048576, onReject: setDropError });
 
   const runConversion = useCallback(
     async (

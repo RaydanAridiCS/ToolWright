@@ -166,5 +166,7 @@ describe("delimiters and Markdown tables", () => {
   });
   it("returns an empty string for empty input", () => {
     expect(csvToMarkdownTable("")).toBe("");
+    // More rows than a function can have arguments.
+    expect(csvToMarkdownTable("a,b\n".repeat(150_000)).split("\n")).toHaveLength(150_001);
   });
 });
