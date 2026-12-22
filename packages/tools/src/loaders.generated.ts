@@ -55,6 +55,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "graphql-formatter": () => import("./tools/graphql-formatter/Tool"),
   "graphql-validator": () => import("./tools/graphql-validator/Tool"),
   "grayscale-pdf": () => import("./tools/grayscale-pdf/Tool"),
+  "har-viewer": () => import("./tools/har-viewer/Tool"),
   "hash-generator": () => import("./tools/hash-generator/Tool"),
   "heic-to-jpg": () => import("./tools/heic-to-jpg/Tool"),
   "hex-binary-converter": () => import("./tools/hex-binary-converter/Tool"),

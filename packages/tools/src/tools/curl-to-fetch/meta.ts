@@ -41,5 +41,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "fetch-to-curl", text: "Going the other way? Turn fetch code back into a cURL command." },
-  related: ["fetch-to-curl", "json-formatter", "url-parser", "http-status-codes", "http-header-explainer"],
+  related: ["fetch-to-curl", "json-formatter", "url-parser", "http-status-codes", "http-header-explainer", "har-viewer"],
 });

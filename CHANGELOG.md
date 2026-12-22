@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: HAR Viewer and Cleaner
+
+- **New tool: `/tools/har-viewer`.** Lists the requests of a HAR file with their headers, bodies and timing, filters and
+  searches them, and copies one as cURL. It finds cookies, authorization headers, tokens and passwords, and saves a copy
+  in which they are replaced or removed. Whole hosts and all bodies can be left out as well.
+- Hide Private Data and this tool share one list of key formats.
+
 ### Added: CV Maker
 
 - **New tool: `/tools/cv-maker`.** A form with contact, summary, work, education, skills, languages and links, and the

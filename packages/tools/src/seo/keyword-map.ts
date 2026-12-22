@@ -80,6 +80,10 @@ const REAL = new Set(REAL_SEARCHES);
 export const isRealSearch = (phrase: string): boolean => REAL.has(phrase);
 
 export const KEYWORD_MAP: Record<string, KeywordEntry> = {
+  "har-viewer": { primary: "har viewer", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
+    secondary: ["har file viewer", "open har file", "har analyzer", "har cleaner", "sanitize har file", "remove cookies from har", "har file reader"],
+    modifiers: ["online", "free", "no upload"],
+    edge: "Finds cookies, tokens and passwords, looks for each value in the whole file, and shows that the cleaned copy no longer has them." },
   "pdf-to-word": { primary: "pdf to word", intent: "do", volume: "very-high", difficulty: "very-high", serp: "pdf",
     secondary: ["pdf to docx", "convert pdf to word", "editable word from pdf", "scanned pdf to word", "arabic pdf to word", "pdf word converter"],
     modifiers: ["free", "online", "no upload", "browser"],

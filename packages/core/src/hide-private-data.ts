@@ -107,7 +107,8 @@ const LABELLED =
 const RANDOM_WORD = /(?<![\p{L}\p{N}_/+=.-])[A-Za-z0-9_-]{32,400}(?![\p{L}\p{N}_/+=-])/gu;
 
 const URL_LIKE = /(?<![A-Za-z0-9])[a-z][a-z0-9+.-]{1,20}:\/\/[^\s<>"'`]{3,4000}/gi;
-const SECRET_PARAM = /token|secret|signature|passw|credential|session|api[-_]?key|access[-_]?key|^(?:key|sig|auth|code|sid|jwt|otp|pwd|pin|invite)$/i;
+/** Names of parameters in an address whose value gives access. */
+export const SECRET_PARAM = /token|secret|signature|passw|credential|session|api[-_]?key|access[-_]?key|^(?:key|sig|auth|code|sid|jwt|otp|pwd|pin|invite)$/i;
 
 const IPV4 = /(?<![\d.]|\bv|\bversion )(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d]|\.\d)/gi;
 const IPV6 = /(?<![\p{L}\p{N}:.])[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?![\p{L}\p{N}]|:[0-9a-f:])/giu;
@@ -154,6 +155,13 @@ export function linkHoldsSecret(url: string): boolean {
 /** Languages written without spaces between words, where a name can stand against any other letter. */
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
+/** Private key blocks and the key formats of the providers named above. */
+export function findKnownKeys(text: string): { index: number; value: string }[] {
+  const found = Array.from(text.matchAll(PRIVATE_KEY_BLOCK), (m) => ({ index: m.index, value: m[0].trimEnd() }));
+  for (const pattern of KEYS) for (const m of text.matchAll(pattern)) found.push({ index: m.index, value: m[0].replace(/[.-]+$/, "") });
+  return found;
+}
+
 export function findPrivateData(text: string, words: readonly PrivateWord[] = []): PrivateMatch[] {
   const found: (PrivateMatch & { rank: number })[] = [];
   const add = (index: number, value: string, kind: PrivateKind, rank = 0) => {
@@ -168,8 +176,7 @@ export function findPrivateData(text: string, words: readonly PrivateWord[] = []
     for (const m of text.matchAll(new RegExp(before + body + after, "giu"))) add(m.index, m[0], w.kind);
   }
 
-  for (const m of text.matchAll(PRIVATE_KEY_BLOCK)) add(m.index, m[0].trimEnd(), "key");
-  for (const pattern of KEYS) for (const m of text.matchAll(pattern)) add(m.index, m[0].replace(/[.-]+$/, ""), "key");
+  for (const { index, value } of findKnownKeys(text)) add(index, value, "key");
   for (const m of text.matchAll(URL_LIKE)) {
     const url = trimEnd(m[0]);
     if (linkHoldsSecret(url)) add(m.index, url, "link");
