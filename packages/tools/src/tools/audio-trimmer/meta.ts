@@ -64,6 +64,6 @@ export default defineTool({
         "Format support depends on your browser engine (for example, some builds cannot decode certain WMA or ALAC files). Convert the clip to WAV, MP3, OGG or M4A first and try again.",
     },
   ],
-  related: ["text-to-speech", "video-to-gif"],
+  related: ["subtitle-converter", "text-to-speech", "video-to-gif"],
   nextStep: { slug: "text-to-speech", text: "Need a spoken clip first? Listen to text with Text-to-Speech." },
 });

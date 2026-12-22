@@ -31,6 +31,6 @@ export const imageNext: Readonly<Record<string, { name: string; next: readonly s
   "svg-shape-generator": { name: "SVG Shape Generator", next: ["svg-recolor", "svg-editor", "svg-optimizer", "svg-path-tools"] },
   "svg-to-png": { name: "SVG to PNG Converter", next: ["image-compressor", "mermaid-editor", "image-converter", "image-resizer", "svg-editor", "favicon-generator", "image-to-svg", "svg-optimizer"] },
   "svg-to-react": { name: "SVG to React", next: ["svg-optimizer", "svg-data-uri", "svg-editor", "svg-sanitizer", "html-to-markdown"] },
-  "video-to-gif": { name: "Video to GIF", next: ["gif-editor", "gif-maker", "apng-maker", "image-resizer"] },
+  "video-to-gif": { name: "Video to GIF", next: ["gif-editor", "subtitle-converter", "gif-maker", "apng-maker", "image-resizer"] },
   "watermark-image": { name: "Watermark & Add Text to Image", next: ["image-compressor", "image-resizer", "image-crop", "exif-remover", "pdf-watermark"] },
 };

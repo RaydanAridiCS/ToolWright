@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LEGACY_ENCODINGS, SEPARATORS, type LegacyEncoding, type Separator } from "@toolwright/core/csv-table";
+import { SEPARATORS, type Separator } from "@toolwright/core/csv-table";
+import { LEGACY_ENCODINGS, type LegacyEncoding } from "@toolwright/core/text-encoding";
 import { Alert, Button, Field, FileDropzone, FileListItem, Panel, Select, Textarea, Toggle } from "@toolwright/ui";
 import { describeProblems, type CsvInfo } from "./csv-info";
 import type { CsvReadOptions } from "./csv-source";

@@ -29,6 +29,7 @@ export type DetectedInputKind =
   | "curl"
   | "json"
   | "csv"
+  | "subtitles"
   | "xml"
   | "yaml"
   | "toml"
@@ -212,6 +213,7 @@ function classifySingleFile(file: DroppedFileProbe): FileGuess {
   // Code and structured text files by extension
   if (ext === "json" || mime === "application/json") return { kind: "json", label: "JSON" };
   if (ext === "csv" || ext === "tsv" || mime === "text/csv") return { kind: "csv", label: "CSV" };
+  if (ext === "srt" || ext === "vtt" || mime === "text/vtt") return { kind: "subtitles", label: "Subtitles" };
   if (ext === "xml" || mime === "application/xml" || mime === "text/xml") return { kind: "xml", label: "XML" };
   if (ext === "yaml" || ext === "yml") return { kind: "yaml", label: "YAML" };
   if (ext === "toml") return { kind: "toml", label: "TOML" };
@@ -342,7 +344,7 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
       ];
     default:
       // Most text tools take text that is carried to them, not a dropped file, so a file is opened in the tool itself.
-      return suggestionsForTextKind(kind).map((s) => ({ ...s, handoff: s.slug === "csv-viewer" }));
+      return suggestionsForTextKind(kind).map((s) => ({ ...s, handoff: s.slug === "csv-viewer" || s.slug === "subtitle-converter" }));
   }
 }
 
@@ -366,6 +368,8 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
         { slug: "json-to-typescript", label: "JSON to TypeScript", note: "Generate TypeScript interfaces", handoff: true },
         { slug: "toml-validator", label: "TOML Validator", note: "Convert JSON objects to TOML", handoff: true },
       ];
+    case "subtitles":
+      return [{ slug: "subtitle-converter", label: "Subtitle Converter and Shifter", note: "Convert SRT and WebVTT, and move the times", handoff: true }];
     case "csv":
       return [
         { slug: "csv-viewer", label: "CSV Viewer and Cleaner", note: "Sort, filter and clean the rows", handoff: true },
@@ -605,6 +609,16 @@ function guessText(trimmed: string): DetectedInput {
       badge: "JWT TOKEN",
       summary: "Looks like a JSON Web Token. Inspect its header and claims locally without sending it anywhere.",
       suggestions: suggestionsForTextKind("jwt"),
+    };
+  }
+
+  // Subtitles: the first line of WebVTT, or a line with two times and an arrow near the top
+  if (/^WEBVTT(?:\s|$)/.test(trimmed) || /^(?:.*\r?\n){0,4}\s*(?:\d{1,3}:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->\s*(?:\d{1,3}:)?\d{1,2}:\d{2}[.,]\d{1,3}/.test(trimmed.slice(0, 2000))) {
+    return {
+      kind: "subtitles",
+      badge: "SUBTITLES",
+      summary: "Looks like subtitles with times. Convert them between SRT and WebVTT, or move the times.",
+      suggestions: suggestionsForTextKind("subtitles"),
     };
   }
 

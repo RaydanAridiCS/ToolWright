@@ -4,6 +4,14 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Subtitle Converter and Shifter
+
+- **New tool: `/tools/subtitle-converter`.** Turns SRT into WebVTT and back, or into plain text, and lists what a format
+  cannot hold before it is left out. Shifts all times, or stretches them between two points. Finds overlaps, empty
+  subtitles and text that goes by too fast, repairs what can be repaired without a loss, and edits words and times.
+- **Old files:** a file that is not UTF-8 shows its first lines in 13 older encodings, so you can choose the right one.
+- **Home page box:** a dropped subtitle file and pasted subtitles can be opened in it.
+
 ### Added: CSV Viewer and Cleaner
 
 - **New tool: `/tools/csv-viewer`.** Opens a CSV file as a table that can be sorted, searched and filtered, hides and

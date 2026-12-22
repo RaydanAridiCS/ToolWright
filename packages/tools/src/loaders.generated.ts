@@ -148,6 +148,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "sql-formatter": () => import("./tools/sql-formatter/Tool"),
   "string-escape": () => import("./tools/string-escape/Tool"),
   "subnet-calculator": () => import("./tools/subnet-calculator/Tool"),
+  "subtitle-converter": () => import("./tools/subtitle-converter/Tool"),
   "suspicious-link-checker": () => import("./tools/suspicious-link-checker/Tool"),
   "svg-data-uri": () => import("./tools/svg-data-uri/Tool"),
   "svg-editor": () => import("./tools/svg-editor/Tool"),

@@ -1,4 +1,5 @@
-import type { CsvEncoding, CsvProblem, CsvProblemKind, CsvTable, Separator } from "@toolwright/core/csv-table";
+import type { CsvProblem, CsvProblemKind, CsvTable, Separator } from "@toolwright/core/csv-table";
+import type { TextEncodingName } from "@toolwright/core/text-encoding";
 import { formatInt, pluralize } from "./format";
 
 /** What the page needs to know about a file whose rows stay in a worker. */
@@ -6,14 +7,14 @@ export interface CsvInfo {
   separator: Separator;
   hasHeader: boolean;
   /** Null for pasted text. */
-  encoding: CsvEncoding | null;
+  encoding: TextEncodingName | null;
   columns: string[];
   rows: number;
   emptyLines: number;
   problems: { kind: CsvProblemKind; total: number; first: CsvProblem[] }[];
 }
 
-export function tableInfo(table: CsvTable, encoding: CsvEncoding | null): CsvInfo {
+export function tableInfo(table: CsvTable, encoding: TextEncodingName | null): CsvInfo {
   const kinds = new Map<CsvProblemKind, CsvInfo["problems"][number]>();
   for (const problem of table.problems) {
     const kind = kinds.get(problem.kind) ?? { kind: problem.kind, total: 0, first: [] };

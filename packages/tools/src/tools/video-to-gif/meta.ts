@@ -48,5 +48,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "gif-editor", text: "Made your GIF? Trim, resize or shrink it in the GIF Editor." },
-  related: ["gif-editor", "gif-maker", "apng-maker", "image-resizer"],
+  related: ["subtitle-converter", "gif-editor", "gif-maker", "apng-maker", "image-resizer"],
 });

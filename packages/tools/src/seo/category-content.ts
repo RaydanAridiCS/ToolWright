@@ -326,11 +326,11 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Audio and Video Tools, No Upload",
     seoDescription: "Trim audio and save it as WAV, turn part of a video into a GIF and have text read aloud. Free, in your browser, and no file is uploaded.",
     intro: [
-      "Cut a recording and save the part you need as a WAV file, turn a few seconds of video into an animated GIF, or have your browser read a text aloud while you check it.",
+      "Cut a recording and save the part you need as a WAV file, turn a few seconds of video into an animated GIF, convert subtitles and move their times, or have your browser read a text aloud while you check it.",
       "Recordings are large and often personal, so these tools open them on your own device. Your browser does the decoding, which means a file works here when your browser can play it, and a file it cannot play is refused with a message. No recording is uploaded, and no watermark is added.",
       "The limits are written on each page. Audio Trimmer saves uncompressed WAV and does not make MP3 files. Video to GIF is for short clips, because a GIF stores every frame as a picture and has no sound. Text-to-Speech plays the voices your browser offers and does not save an audio file. A voice marked network may send the text to an online speech service.",
     ],
-    mostUsed: ["text-to-speech", "audio-trimmer", "video-to-gif"],
+    mostUsed: ["text-to-speech", "audio-trimmer", "video-to-gif", "subtitle-converter"],
     faq: [
       {
         question: "Are my recordings and videos uploaded?",

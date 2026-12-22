@@ -199,6 +199,9 @@ describe("detectPastedText", () => {
     expect(detectPastedText("curl -X POST https://api.example.com/items")?.kind).toBe("curl");
     expect(detectPastedText('{"hello":"world","n":1}')?.kind).toBe("json");
     expect(detectPastedText("name,age\nAda,36\nGrace,85")?.kind).toBe("csv");
+    expect(detectPastedText("1\n00:00:01,000 --> 00:00:02,000\nHello, there")?.suggestions[0]?.slug).toBe("subtitle-converter");
+    expect(detectPastedText("WEBVTT\n\n00:01.000 --> 00:02.000\n- Hello")?.kind).toBe("subtitles");
+    expect(detectPastedText("The arrow --> points from 10:30 to 11:00.")?.kind).toBe("plain-text");
     expect(detectPastedText("<svg viewBox=\"0 0 10 10\"><rect /></svg>")?.kind).toBe("image-svg");
     expect(detectPastedText("<!doctype html><html><body><p>Hi</p></body></html>")?.kind).toBe("html");
     expect(detectPastedText("<?xml version=\"1.0\"?><root><item>1</item></root>")?.kind).toBe("xml");

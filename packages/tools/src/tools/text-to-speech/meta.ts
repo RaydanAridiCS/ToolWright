@@ -67,5 +67,5 @@ export default defineTool({
   answer:
     "Text-to-Speech reads your text aloud with the voices your browser offers. Paste or type what you want to hear, pick a voice, and adjust speed, pitch and volume. Toolwright never receives your text, but a voice marked network may send it to an online speech service.",
   nextStep: { slug: "word-counter", text: "Check the length or reading time of your text first." },
-  related: ["word-counter", "readability-score", "markdown-preview"],
+  related: ["subtitle-converter", "word-counter", "readability-score", "markdown-preview"],
 });
