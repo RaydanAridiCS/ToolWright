@@ -27,6 +27,7 @@ import meta_csv_delimiter_converter from "./tools/csv-delimiter-converter/meta";
 import meta_csv_to_markdown from "./tools/csv-to-markdown/meta";
 import meta_csv_viewer from "./tools/csv-viewer/meta";
 import meta_curl_to_fetch from "./tools/curl-to-fetch/meta";
+import meta_cv_maker from "./tools/cv-maker/meta";
 import meta_data_matrix_generator from "./tools/data-matrix-generator/meta";
 import meta_date_calculator from "./tools/date-calculator/meta";
 import meta_delete_pdf_pages from "./tools/delete-pdf-pages/meta";
@@ -212,6 +213,7 @@ export const tools: readonly ToolMeta[] = [
   meta_csv_to_markdown,
   meta_csv_viewer,
   meta_curl_to_fetch,
+  meta_cv_maker,
   meta_data_matrix_generator,
   meta_date_calculator,
   meta_delete_pdf_pages,

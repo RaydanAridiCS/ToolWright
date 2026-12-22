@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { sampleCv, serializeCv } from "../packages/core/src/cv";
 import { createDefaultInvoice, serializeInvoiceJson } from "../packages/core/src/invoice-generator";
 import { trackRequests } from "./helpers";
 
@@ -13,12 +14,13 @@ const VALUES: Record<string, string> = {
   "tw-currency": "EUR",
   "tw-token": CODE,
   "tw-invoice-draft": DRAFT,
+  "tw-cv-draft": serializeCv(sampleCv("english")),
 };
 
 const row = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
 const localValues = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
 
-/** Everything the site can store: the six values, and a language file the way the text recognition engine keeps it. */
+/** Everything the site can store: the seven values, and a language file the way the text recognition engine keeps it. */
 async function fill(page: Page) {
   await page.evaluate(async (values) => {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
@@ -80,14 +82,17 @@ test.describe("your data in this browser", () => {
     await row(page, "Invoice draft").getByRole("button", { name: "View Invoice draft" }).click();
     await expect(row(page, "Invoice draft")).toContainText(MARKER);
 
-    // The two private items are not ticked to begin with, and say why.
+    // The three private items are not ticked to begin with, and say why.
     const code = page.getByRole("switch", { name: /Request board code/ });
     const draft = page.getByRole("switch", { name: /Invoice draft/ });
     await expect(code).not.toBeChecked();
     await expect(draft).not.toBeChecked();
+    const cv = page.getByRole("switch", { name: /CV draft/ });
+    await expect(cv).not.toBeChecked();
     await expect(page.getByText("The file is not encrypted")).toBeVisible();
     await code.check();
     await draft.check();
+    await cv.check();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save to a file" }).click()]);
     expect(download.suggestedFilename()).toBe("toolwright-data.json");
     const content = readFileSync(await download.path(), "utf8");
@@ -128,14 +133,14 @@ test.describe("your data in this browser", () => {
 
     await expect(row(page, "Pages saved for offline use")).toContainText(/\d+ pages?, \d+ files/);
     await expect(row(page, "Text recognition languages")).toContainText("1 file, 1.9 MB");
-    for (const name of ["Theme", "Favorite tools", "Recently used tools", "Currency", "Request board code", "Invoice draft", "Pages saved for offline use", "Text recognition languages"]) {
+    for (const name of ["Theme", "Favorite tools", "Recently used tools", "Currency", "Request board code", "Invoice draft", "CV draft", "Pages saved for offline use", "Text recognition languages"]) {
       await row(page, name).getByRole("button", { name: `Delete ${name}` }).click();
       await expect(row(page, name), name).toContainText("Deleted");
       await expect(row(page, name).getByRole("button", { name: /^Undo/ }), name).toBeFocused();
     }
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     expect(await everythingStored(page)).toEqual({ local: 0, session: 0, databases: [], languages: [], caches: [], files: [] });
-    for (const name of ["Text recognition languages", "Pages saved for offline use", "Invoice draft", "Request board code", "Currency", "Recently used tools", "Favorite tools", "Theme"]) {
+    for (const name of ["Text recognition languages", "Pages saved for offline use", "CV draft", "Invoice draft", "Request board code", "Currency", "Recently used tools", "Favorite tools", "Theme"]) {
       await row(page, name).getByRole("button", { name: /^Undo/ }).press("Enter");
       await expect(row(page, name).getByRole("button", { name: `Delete ${name}` }), name).toBeFocused();
     }
@@ -273,7 +278,7 @@ test.describe("your data in this browser", () => {
   test("the page lists exactly what the privacy page lists", async ({ page }) => {
     await page.goto("/your-data");
     const names = page.getByRole("main").getByRole("list").first().getByRole("heading", { level: 3 });
-    await expect(names).toHaveCount(8);
+    await expect(names).toHaveCount(9);
     const here = await names.allTextContents();
     await page.goto("/privacy");
     expect(await page.getByTestId("stored-items").locator("strong").allTextContents()).toEqual(here.map((name) => `${name}.`));

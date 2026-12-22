@@ -31,6 +31,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "csv-to-markdown": () => import("./tools/csv-to-markdown/Tool"),
   "csv-viewer": () => import("./tools/csv-viewer/Tool"),
   "curl-to-fetch": () => import("./tools/curl-to-fetch/Tool"),
+  "cv-maker": () => import("./tools/cv-maker/Tool"),
   "data-matrix-generator": () => import("./tools/data-matrix-generator/Tool"),
   "date-calculator": () => import("./tools/date-calculator/Tool"),
   "delete-pdf-pages": () => import("./tools/delete-pdf-pages/Tool"),

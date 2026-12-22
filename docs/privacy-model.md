@@ -98,10 +98,11 @@ The list is in code (`apps/web/src/lib/stored-data.ts`). `/your-data`, `/privacy
 | localStorage `tw-currency` | Currency chosen in a money calculator, a three-letter code shared by the five of them |
 | localStorage `tw-token` | Random anonymous code for the request board (created on first use) |
 | localStorage `tw-invoice-draft` | Opt-in invoice draft in Invoice Generator (off by default, removable with "Delete saved data") |
+| localStorage `tw-cv-draft` | Opt-in CV draft in CV Maker (off by default, removable with "Delete the draft") |
 | Cache Storage, names starting with `toolwright-` | Opened tool pages and site files for offline use, written by the service worker |
 | IndexedDB `keyval-store` | Language files for text recognition, written by the OCR engine when they are first used |
 
-`/your-data` shows each of these, deletes it (with Undo), deletes all of it after one question, and moves the first four rows to another device with a file that the visitor carries. The page is `noindex`. The file is not encrypted and the page says so; the board code and the invoice draft are not ticked to begin with. A file that is opened is untrusted: its size is capped, every item is checked with the same schemas, unknown keys and tool names are dropped, one bad item refuses the whole file, and text is shown as text.
+`/your-data` shows each of these, deletes it (with Undo), deletes all of it after one question, and moves the localStorage rows to another device with a file that the visitor carries. The page is `noindex`. The file is not encrypted and the page says so; the board code and the two drafts are not ticked to begin with. A file that is opened is untrusted: its size is capped, every item is checked with the same schemas, unknown keys and tool names are dropped, one bad item refuses the whole file, and text is shown as text.
 
 Passwords for Protect PDF, Unlock PDF, Encrypt & Decrypt File or Text, and the "PDF password" prompt live in React state only. They are never mirrored into the URL hash, written to storage or sent; PDFs are encrypted in `packages/core/src/pdf-crypto.ts` and files/text in `packages/core/src/encrypt-file.ts` (Web Crypto AES-256-GCM + PBKDF2-HMAC-SHA-256; see [encryption-format.md](encryption-format.md)). `e2e/protect-unlock-pdf.spec.ts` and `e2e/encrypt-file.spec.ts` check that no request carries the password.
 

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { CV_LIMITS, emptyCv, parseCv, sampleCv, serializeCv, type Cv } from "@toolwright/core/cv";
 import { createDefaultInvoice, parseInvoiceJson, serializeInvoiceJson } from "@toolwright/core/invoice-generator";
 import { THEME_KEY } from "../src/components/theme-toggle";
 import { FAVORITES_KEY, MAX_RECENTS, RECENTS_KEY } from "../src/lib/local-list";
@@ -10,7 +11,8 @@ const ROOT = join(import.meta.dirname, "../../..");
 const KNOWN = new Set(["json-formatter", "merge-pdf", "word-counter"]);
 const CODE = "made-up-code_0123456789";
 const invoice = JSON.parse(serializeInvoiceJson({ ...createDefaultInvoice("2026-01-31"), notes: "Invented customer" })) as NonNullable<Values["invoiceDraft"]>;
-const ALL: Required<Values> = { theme: "dark", favorites: ["merge-pdf", "json-formatter"], recents: ["word-counter"], currency: "KWD", boardCode: CODE, invoiceDraft: invoice };
+const cv = JSON.parse(serializeCv(sampleCv("english"))) as NonNullable<Values["cvDraft"]>;
+const ALL: Required<Values> = { theme: "dark", favorites: ["merge-pdf", "json-formatter"], recents: ["word-counter"], currency: "KWD", boardCode: CODE, invoiceDraft: invoice, cvDraft: cv };
 
 const items = (file: DataFile) => {
   if (!file.ok) throw new Error(file.message);
@@ -49,6 +51,7 @@ describe("the list of stored items is complete", () => {
     "apps/web/src/lib/request-client.ts": ["boardCode"],
     "packages/tools/src/shared/currency.tsx": ["currency"],
     "packages/tools/src/tools/invoice-generator/Tool.tsx": ["invoiceDraft"],
+    "packages/tools/src/tools/cv-maker/Tool.tsx": ["cvDraft"],
     "apps/web/public/sw.js": ["offline"],
     "packages/tools/src/shared/ocr-client.ts": ["languages"],
     "apps/web/src/lib/browser-data.ts": [], // reads and deletes what the others store
@@ -69,7 +72,7 @@ describe("the list of stored items is complete", () => {
       for (const [, key] of code.matchAll(/_KEY\s*=\s*"([^"]+)"/g)) expect(keys, rel).toContain(key);
       for (const [, key] of code.matchAll(/etItem\(\s*["'`]([^"'`$]+)["'`]/g)) expect(keys, rel).toContain(key);
     }
-    expect(keys).toEqual([THEME_KEY, FAVORITES_KEY, RECENTS_KEY, "tw-currency", "tw-token", "tw-invoice-draft"]);
+    expect(keys).toEqual([THEME_KEY, FAVORITES_KEY, RECENTS_KEY, "tw-currency", "tw-token", "tw-invoice-draft", "tw-cv-draft"]);
     const worker = sources.find(({ rel }) => rel.endsWith("sw.js"))!.code;
     for (const [, name] of worker.matchAll(/_CACHE = `([^`]+)`/g)) expect(name!.startsWith(FILES_ITEMS[0]!.key)).toBe(true);
   });
@@ -80,11 +83,16 @@ describe("stored values", () => {
     expect(formatStored("theme", "dark")).toBe("dark");
     expect(formatStored("favorites", ["merge-pdf"])).toBe('["merge-pdf"]');
     expect(formatStored("invoiceDraft", invoice)).toBe(serializeInvoiceJson(parseInvoiceJson(JSON.stringify(invoice))));
+    expect(formatStored("cvDraft", cv)).toBe(serializeCv(parseCv(JSON.stringify(cv))));
     for (const { id } of VALUE_ITEMS) expect(parseStored(id, formatStored(id, ALL[id]))).toEqual(ALL[id]);
   });
 
   it("the invoice schema keeps every field of an invoice", () => {
     expect(parseStored("invoiceDraft", serializeInvoiceJson(createDefaultInvoice()))).toEqual(JSON.parse(serializeInvoiceJson(createDefaultInvoice())));
+  });
+
+  it("the CV schema keeps every field of a CV", () => {
+    for (const made of [emptyCv(), sampleCv("english"), { ...sampleCv("arabic"), layout: "classic" as const, direction: "rtl" as const }]) expect(parseStored("cvDraft", serializeCv(made))).toEqual(JSON.parse(serializeCv(made)));
   });
 
   it("says when something stored is not in the expected form", () => {
@@ -132,6 +140,9 @@ describe("the file", () => {
       ["invoiceDraft", { schema: "toolwright-invoice-v1", data: { notes: "MARKER" } }],
       ["invoiceDraft", { ...invoice, data: { ...invoice.data, notes: "MARKER".repeat(1000) } }],
       ["invoiceDraft", { ...invoice, data: { ...invoice.data, items: Array(101).fill(invoice.data.items[0]) } }],
+      ["cvDraft", { schema: "toolwright-cv-v1", data: { name: "MARKER" } }],
+      ["cvDraft", { ...cv, data: { ...cv.data, name: "MARKER".repeat(100) } }],
+      ["cvDraft", { ...cv, data: { ...cv.data, sections: [{ kind: "MARKER" }] } }],
     ];
     for (const [id, value] of bad) {
       const message = refused(file({ theme: "dark", [id]: value }));
@@ -153,10 +164,15 @@ describe("the file", () => {
     expect(refused(file({ theme: JSON.parse("[".repeat(500) + "]".repeat(500)) as unknown }))).toMatch(/damaged/);
   });
 
-  it("has room for the largest invoice the tool can save", () => {
+  it("has room for the largest invoice and the largest CV that the tools can save", () => {
     const long = "ك".repeat(2000);
     const largest = { ...invoice, data: { ...invoice.data, notes: long, items: Array.from({ length: 100 }, () => ({ id: long, description: long, quantity: long, unitPrice: long, taxRate: long })) } };
-    const content = buildDataFile({ ...ALL, invoiceDraft: largest });
+    const line = "ك".repeat(CV_LIMITS.line);
+    const text = "ك".repeat(CV_LIMITS.text);
+    const entries = Array.from({ length: CV_LIMITS.entries }, (_, id) => ({ id, title: line, place: line, from: line, to: line, text }));
+    const pairs = Array.from({ length: CV_LIMITS.pairs }, (_, id) => ({ id, name: line, value: line }));
+    const full: Cv = { ...emptyCv(), name: line, role: line, sections: emptyCv().sections.map((s) => ("entries" in s ? { ...s, entries } : "pairs" in s ? { ...s, pairs } : "text" in s ? { ...s, text } : { ...s, email: line, phone: line, address: line })) };
+    const content = buildDataFile({ ...ALL, invoiceDraft: largest, cvDraft: JSON.parse(serializeCv(full)) as Values["cvDraft"] });
     expect(new TextEncoder().encode(content).length).toBeLessThan(MAX_FILE_MB * 1024 * 1024);
     expect(readDataFile(content, KNOWN).ok).toBe(true);
   });
@@ -172,6 +188,7 @@ describe("combine", () => {
       currency: "KWD",
       boardCode: CODE,
       invoiceDraft: invoice,
+      cvDraft: cv,
     });
   });
 

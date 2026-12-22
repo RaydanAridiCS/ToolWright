@@ -28,6 +28,36 @@ const invoiceDraft = z.object({
   }),
 });
 
+const cvLine = z.string().max(300);
+const cvText = z.string().max(3000);
+const cvHead = { title: cvLine, shown: z.boolean() };
+const cvId = z.number().int();
+const cvWords = { ...cvHead, text: cvText };
+const cvEntries = { ...cvHead, entries: z.array(z.object({ id: cvId, title: cvLine, place: cvLine, from: cvLine, to: cvLine, text: cvText })).max(20) };
+const cvPairs = { ...cvHead, pairs: z.array(z.object({ id: cvId, name: cvLine, value: cvLine })).max(20) };
+
+/** The CV as `serializeCv` writes it (packages/core/src/cv.ts). A test compares the two. */
+const cvDraft = z.object({
+  schema: z.literal("toolwright-cv-v1"),
+  data: z.object({
+    name: cvLine,
+    role: cvLine,
+    pageSize: z.enum(["A4", "Letter"]),
+    layout: z.enum(["modern", "classic"]),
+    direction: z.enum(["auto", "ltr", "rtl"]),
+    sections: z
+      .array(
+        z.discriminatedUnion("kind", [
+          z.object({ kind: z.literal("contact"), ...cvHead, email: cvLine, phone: cvLine, address: cvLine }),
+          z.object({ kind: z.enum(["summary", "skills"]), ...cvWords }),
+          z.object({ kind: z.enum(["work", "education"]), ...cvEntries }),
+          z.object({ kind: z.enum(["languages", "links"]), ...cvPairs }),
+        ]),
+      )
+      .max(7),
+  }),
+});
+
 export const VALUE_SCHEMAS = {
   theme: z.enum(["light", "dark", "system"]),
   favorites: toolList,
@@ -35,6 +65,7 @@ export const VALUE_SCHEMAS = {
   currency: z.enum(CURRENCY_CODES),
   boardCode: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
   invoiceDraft,
+  cvDraft,
 } as const;
 
 export type ValueId = keyof typeof VALUE_SCHEMAS;
@@ -87,6 +118,14 @@ export const VALUE_ITEMS: readonly ValueItem[] = [
     purpose: "Your invoice from the Invoice Generator, only while “Remember draft in this browser” is on. It is off to begin with.",
     inFile: "Holds the names, addresses and amounts in your invoice.",
   },
+  {
+    id: "cvDraft",
+    key: "tw-cv-draft",
+    format: "json",
+    name: "CV draft",
+    purpose: "Your CV from the CV Maker, only while “Keep a draft in this browser” is on. It is off to begin with.",
+    inFile: "Holds your name, contact details and work history.",
+  },
 ];
 
 export const FILES_ITEMS: readonly FilesItem[] = [
@@ -125,12 +164,12 @@ export function parseStored(id: ValueId, raw: string): Values[ValueId] | null {
 /** Writes a value the way the rest of the site does. */
 export function formatStored(id: ValueId, value: NonNullable<Values[ValueId]>): string {
   if (valueItem(id).format === "text") return String(value);
-  return id === "invoiceDraft" ? `${JSON.stringify(value, null, 2)}\n` : JSON.stringify(value);
+  return id === "invoiceDraft" || id === "cvDraft" ? `${JSON.stringify(value, null, 2)}\n` : JSON.stringify(value);
 }
 
 const APP = "toolwright";
 const VERSION = 1;
-/** Larger than the largest invoice draft the site can make. */
+/** Larger than the largest invoice draft and the largest CV draft that the site can make, together. */
 export const MAX_FILE_MB = 4;
 const MAX_RECENTS = 8;
 
@@ -180,7 +219,7 @@ export function readDataFile(content: string, knownTools: ReadonlySet<string>): 
 export function combine(current: Values, incoming: Values, mode: "add" | "replace"): Values {
   if (mode === "replace") return { ...incoming };
   const result: Values = {};
-  for (const id of ["theme", "currency", "boardCode", "invoiceDraft"] as const) {
+  for (const id of ["theme", "currency", "boardCode", "invoiceDraft", "cvDraft"] as const) {
     if (incoming[id] !== undefined && current[id] === undefined) Object.assign(result, { [id]: incoming[id] });
   }
   for (const id of ["favorites", "recents"] as const) {

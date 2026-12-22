@@ -52,5 +52,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "sign-pdf", text: "Need to sign or stamp your invoice PDF? Open it next in Sign PDF." },
-  related: ["sign-pdf", "pdf-watermark", "protect-pdf", "compress-pdf"],
+  related: ["sign-pdf", "pdf-watermark", "protect-pdf", "compress-pdf", "cv-maker"],
 });

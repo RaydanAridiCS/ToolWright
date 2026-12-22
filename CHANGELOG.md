@@ -4,6 +4,15 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: CV Maker
+
+- **New tool: `/tools/cv-maker`.** A form with contact, summary, work, education, skills, languages and links, and the
+  pages of the PDF beside it while you write. Sections can be moved, renamed and left out. A4 or Letter, two layouts,
+  and no page ends between a heading and its text.
+- **Text that can be read:** one column of real text in reading order, in Latin, Cyrillic, Greek, Arabic and Hebrew.
+- **Nothing is kept unless you ask:** save the CV as a file and open it again, or turn on a draft in this browser. The
+  draft is on `/your-data` too, where you can see, move and delete it.
+
 ### Added: Subtitle Converter and Shifter
 
 - **New tool: `/tools/subtitle-converter`.** Turns SRT into WebVTT and back, or into plain text, and lists what a format
