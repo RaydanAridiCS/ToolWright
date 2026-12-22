@@ -63,5 +63,5 @@ export default defineTool({
     },
   ],
   nextStep: { slug: "csv-to-markdown", text: "Need the table in a document or a prompt? Turn the CSV into a Markdown table." },
-  related: ["json-csv-converter", "csv-delimiter-converter", "pdf-to-excel", "csv-to-markdown"],
+  related: ["compare-csv", "json-csv-converter", "csv-delimiter-converter", "pdf-to-excel", "csv-to-markdown"],
 });

@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Does it keep quoted fields intact?", answer: "Yes. Fields that contain the separator or line breaks stay quoted." },
   ],
   nextStep: { slug: "json-csv-converter", text: "Need JSON instead? Convert CSV to JSON." },
-  related: ["json-csv-converter", "csv-to-markdown", "line-tools"],
+  related: ["compare-csv", "json-csv-converter", "csv-to-markdown", "line-tools"],
 });

@@ -8,7 +8,7 @@
  */
 const LOADS_ON_FIRST_USE: ReadonlySet<string> = new Set(
   `
-  ai-token-counter alternate-mix-pdf apng-maker clean-text-for-ai compare-pdf compress-pdf crop-pdf css-formatter
+  ai-token-counter alternate-mix-pdf apng-maker clean-text-for-ai compare-csv compare-pdf compress-pdf crop-pdf css-formatter
   data-matrix-generator delete-pdf-pages edit-pdf excel-to-csv extract-pdf-images extract-pdf-pages favicon-generator
   fill-pdf-form flatten-pdf gif-editor gif-maker grayscale-pdf heic-to-jpg hide-part-of-image html-formatter html-to-markdown
   image-to-markdown image-to-svg image-to-text images-to-pdf insert-pdf-pages invoice-generator javascript-formatter

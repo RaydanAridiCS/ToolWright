@@ -4,6 +4,12 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Compare Two CSV Files
+
+- **New tool: `/tools/compare-csv`.** Matches the rows of two CSV files by a key column and shows what was added, removed
+  or changed, with old and new values. Row order, column order and separators may differ. Keys that come more than once
+  are reported and not matched by guessing. The rows stay in a worker, and only those on screen are drawn.
+
 ### Added: Password Strength Checker
 
 - **New tool: `/tools/password-strength-checker`.** Shows how easy a password is to guess and which part is weak: common

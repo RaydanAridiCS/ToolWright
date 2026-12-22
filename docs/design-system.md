@@ -102,6 +102,7 @@ Fonts are loaded with `next/font/local` from the `@fontsource-variable/*` and `g
 | `Kbd` | Keycap with a 1px hard shadow. |
 | `CopyButton`, `DownloadButton`, `FileDropzone`, `FileListItem` | Standard actions. The drop zone is a real `<input type="file">` with registration brackets in the corners; dragging fills it with the marker. |
 | `TransformTool` | Input → options → output tool. |
+| `DataTable` (`packages/tools/src/shared`) | A table for thousands of rows: only the rows on screen are in the page. Rows are 40px tall and one line high, so show a whole value in a panel below the table. The first cell names the row. |
 | `useShareableState` | State mirrored into the URL hash; supports `exclude` for secrets. |
 
 ### `packages/tools/src/shared` (PDF tools)

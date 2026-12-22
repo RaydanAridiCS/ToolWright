@@ -178,5 +178,6 @@
   "combine-images": 177,
   "passport-photo-maker": 178,
   "photo-to-scanned-pdf": 179,
-  "password-strength-checker": 180
+  "password-strength-checker": 180,
+  "compare-csv": 181
 }

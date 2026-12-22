@@ -19,6 +19,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "clean-text-for-ai": () => import("./tools/clean-text-for-ai/Tool"),
   "color-converter": () => import("./tools/color-converter/Tool"),
   "combine-images": () => import("./tools/combine-images/Tool"),
+  "compare-csv": () => import("./tools/compare-csv/Tool"),
   "compare-pdf": () => import("./tools/compare-pdf/Tool"),
   "compound-interest-calculator": () => import("./tools/compound-interest-calculator/Tool"),
   "compress-pdf": () => import("./tools/compress-pdf/Tool"),

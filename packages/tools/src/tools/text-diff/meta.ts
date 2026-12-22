@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Can I ignore capitalization or whitespace differences?", answer: "Yes. Turn on Ignore case in any mode, or Ignore whitespace in line mode, to focus on content changes. You can also copy the output as a standard unified patch." },
   ],
   nextStep: { slug: "json-diff", text: "Comparing JSON? Use the JSON Diff to ignore key order and spacing." },
-  related: ["find-and-replace", "json-formatter", "line-tools", "json-diff", "compare-pdf"],
+  related: ["compare-csv", "find-and-replace", "json-formatter", "line-tools", "json-diff", "compare-pdf"],
 });
