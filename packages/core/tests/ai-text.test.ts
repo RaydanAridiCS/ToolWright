@@ -156,8 +156,8 @@ describe("the other options", () => {
     expect(plain("a\u00A0b", { normalSpaces: false })).toBe("a\u00A0b");
   });
   it("clean tracking tags and leave every other address as it is", () => {
-    const md = "<https://example.com/?utm_source=chatgpt.com> [x](https://example.com/A%20b?q=1&ref=2) [y](https://example.com)";
-    expect(plain(md)).toBe("https://example.com/ x (https://example.com/A%20b?q=1) y (https://example.com)");
+    const md = "<https://example.com/?utm_source=chatgpt.com> [x](https://example.com/A%20b?q=1&gclid=2) [y](https://example.com/?ref=2)";
+    expect(plain(md)).toBe("https://example.com/ x (https://example.com/A%20b?q=1) y (https://example.com/?ref=2)");
     expect(html("[y](https://example.com?b=1)")).toContain('href="https://example.com?b=1"');
     expect(removed(md)).toEqual([["cleanLinks", 2, ["example.com"]]]);
   });

@@ -98,7 +98,7 @@ test("HTML to Markdown passes its result to the preview, and URL Parser passes t
   await page.goto("/tools/url-parser");
   await page.getByRole("textbox", { name: "URL", exact: true }).fill("https://example.com/a?id=7&utm_source=mail");
   await page.getByRole("button", { name: "Remove tracking" }).click();
-  await expect(page.getByRole("textbox", { name: "Clean URLs", exact: true })).toHaveValue("https://example.com/a?id=7");
+  await expect(page.getByRole("textbox", { name: "Result", exact: true })).toHaveValue("https://example.com/a?id=7");
 });
 
 test("a suggestion opened in a new tab starts empty", async ({ page, context }) => {

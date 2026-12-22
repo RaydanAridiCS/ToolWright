@@ -4,9 +4,9 @@
  * paste or as plain text without any marks. Code is never changed.
  */
 import { cleanHiddenCharacters } from "./hidden-character-finder";
+import { stripTracking } from "./link-cleaner";
 import { inlineText, mergeRuns, parseMarkdownDocument, type MdBlock, type MdInline } from "./markdown-document";
 import { rtlScriptOf } from "./rtl-script";
-import { stripTracking } from "./url";
 
 export interface AiTextOptions {
   /** Take out citation marks such as 【4†source】 and [1]. */
@@ -151,10 +151,7 @@ export function cleanAiText(markdown: string, options: Partial<AiTextOptions> = 
 function withoutTracking(href: string): string {
   if (!/^https?:/i.test(href) || !href.includes("?")) return href;
   try {
-    const before = new URL(href).toString();
-    const after = stripTracking(href);
-    // Only a link that had tags is rewritten, so every other address stays letter for letter.
-    return after === before ? href : after;
+    return stripTracking(href);
   } catch {
     return href;
   }

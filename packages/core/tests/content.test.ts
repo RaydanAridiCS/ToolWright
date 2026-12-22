@@ -3,7 +3,7 @@ import { diffStats, diffText, toSplitRows, unifiedPatch } from "../src/diff";
 import { extractHeadings, markdownToHtml, markdownToText, tableOfContents } from "../src/markdown";
 import { emailPayload, eventPayload, geoPayload, qrMatrix, qrToSvg, smsPayload, vcardPayload, wifiPayload } from "../src/qr";
 import { generateLorem } from "../src/lorem";
-import { addUtm, buildQuery, parseUrl, stripTracking } from "../src/url";
+import { addUtm, buildQuery, parseUrl } from "../src/url";
 import {
   COMMON_PORTS,
   HTTP_STATUS,
@@ -158,9 +158,6 @@ describe("URLs", () => {
     expect(addUtm("https://x.com/p?a=1#h", { source: "news", medium: "email", campaign: "launch" })).toBe(
       "https://x.com/p?a=1&utm_source=news&utm_medium=email&utm_campaign=launch#h",
     );
-  });
-  it("strips tracking parameters but keeps the rest", () => {
-    expect(stripTracking("https://x.com/p?id=7&utm_source=a&fbclid=zzz&gclid=1")).toBe("https://x.com/p?id=7");
   });
 });
 

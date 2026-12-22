@@ -19,6 +19,8 @@ interface OptionBase {
   key: string;
   label: string;
   hint?: string;
+  /** Not drawn with the other options. For a choice that stands next to the result: set it with `setOption` in `renderExtra`. */
+  hidden?: boolean;
 }
 
 export type OptionDef =
@@ -31,6 +33,8 @@ export interface TransformContext {
   input: string;
   output: string;
   options: OptionValues;
+  /** Changes an option, as its control would. The transform runs again and the share link follows. */
+  setOption: (key: string, value: OptionValue) => void;
 }
 
 export interface TransformToolProps {
@@ -98,6 +102,7 @@ export function TransformTool({
   className,
 }: TransformToolProps) {
   // `options` is usually an inline array, so key everything on its serialized defaults to keep identities stable.
+  const shown = options.filter((o) => !o.hidden);
   const defaultsKey = JSON.stringify(options.map((o) => [o.key, o.default]));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const defaults = useMemo(() => defaultOptionValues(options), [defaultsKey]);
@@ -172,9 +177,9 @@ export function TransformTool({
 
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      {options.length > 0 ? (
+      {shown.length > 0 ? (
         <div className="grid gap-x-5 gap-y-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Options">
-          {options.map((o) => {
+          {shown.map((o) => {
             const value = values[o.key];
             if (o.type === "toggle") {
               return <Toggle key={o.key} label={o.label} hint={o.hint} checked={Boolean(value)} onCheckedChange={(v) => setOption(o.key, v)} />;
@@ -288,7 +293,7 @@ export function TransformTool({
       {error ? <Alert tone="error">{error}</Alert> : null}
       {fileError ? <Alert tone="warning">{fileError}</Alert> : null}
 
-      {renderExtra ? renderExtra({ input: debounced.input, output, options: debouncedValues }) : null}
+      {renderExtra ? renderExtra({ input: debounced.input, output, options: debouncedValues, setOption }) : null}
 
       {shareable && shareUrl ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

@@ -73,12 +73,3 @@ export function addUtm(url: string, utm: UtmParams): string {
   for (const [key, value] of map) if (value) parsed.searchParams.set(key, value);
   return parsed.toString();
 }
-
-const TRACKING = /^(utm_[a-z]+|fbclid|gclid|dclid|msclkid|mc_eid|mc_cid|igshid|yclid|_hsenc|_hsmi|ref_src|ref)$/i;
-
-/** Remove common tracking parameters. */
-export function stripTracking(url: string): string {
-  const parsed = new URL(url);
-  for (const key of Array.from(parsed.searchParams.keys())) if (TRACKING.test(key)) parsed.searchParams.delete(key);
-  return parsed.toString();
-}

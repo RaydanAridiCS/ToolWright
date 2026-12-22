@@ -743,7 +743,7 @@ export const KEYWORD_MAP: Record<string, KeywordEntry> = {
   "url-cleaner": { primary: "remove utm parameters", intent: "do", volume: "medium", difficulty: "medium", serp: "dev",
     secondary: ["strip tracking parameters", "clean url", "remove fbclid", "link cleaner", "remove utm_source", "remove gclid", "url cleaner"],
     modifiers: ["online", "free"],
-    edge: "Keeps the parameters that matter; many URLs at once." },
+    edge: "Cleans every link inside a whole text or AI answer, shows what was removed, and lets you keep a parameter." },
   "url-encoder": { primary: "url encode", intent: "do", volume: "very-high", difficulty: "high", serp: "enc",
     secondary: ["url decode", "percent encoding", "encodeuricomponent", "query string encoder", "url encoder decoder", "decode url"],
     modifiers: ["online", "free"],

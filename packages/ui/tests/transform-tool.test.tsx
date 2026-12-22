@@ -109,6 +109,22 @@ describe("TransformTool", () => {
     expect(await screen.findByText("2:AB")).toBeInTheDocument();
   });
 
+  it("does not draw a hidden option, and lets extra content set it", async () => {
+    render(
+      <TransformTool
+        options={[{ key: "mark", type: "text", label: "Mark", default: "", hidden: true }]}
+        transform={(s, o) => `${s}${o.mark}`}
+        renderExtra={({ setOption }) => <button onClick={() => setOption("mark", "!")}>Add a mark</button>}
+      />,
+    );
+    expect(screen.queryByLabelText("Mark")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Options" })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Input"), "ab");
+    await waitFor(() => expect(screen.getByLabelText("Output")).toHaveValue("ab"));
+    await userEvent.click(screen.getByRole("button", { name: "Add a mark" }));
+    await waitFor(() => expect(screen.getByLabelText("Output")).toHaveValue("ab!"));
+  });
+
   it("restores state from a shared link and updates the hash", async () => {
     window.history.replaceState(null, "", `/#s=${encodeShareState({ input: "shared", options: {} })}`);
     render(<TransformTool transform={(s) => s.toUpperCase()} />);

@@ -101,7 +101,7 @@
 `| `acceptFile` | Enables "Open file" (e.g. `".json,.txt"`). |
 `| `hideInput`, `runOnEmpty`, `regenerate` | For generators that need no input (UUIDs, lorem ipsum). |
 `| `shareable` | Mirror state into the URL hash (default `true`). Turn off for generators and secrets. |
-`| `renderExtra({ input, output, options })` | Add statistics or notes below the editors. |
+`| `renderExtra({ input, output, options, setOption })` | Add statistics or notes below the editors. An option marked `hidden` is not drawn above them; set it from here. |
 `| `outputFilename`, `outputMime` | Used by the Download button. |
 `
 `### Anything else: `custom`

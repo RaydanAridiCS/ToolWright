@@ -92,6 +92,14 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
   True, False and None, and closes JSON that was cut off. For cut-off text the page says that the end is missing.
 - Every change is listed with its line. Where the text could mean two things, Repair stops and says where.
 
+### Improved: URL Tracking Remover cleans the links in a whole text
+
+- Paste an email, a post or an AI answer as plain text, Markdown or HTML: every link in it is cleaned and every other
+  character stays as it was. What was removed is listed by parameter, with a switch to keep one.
+- The list of tracking parameters was checked against published sources and is longer. It now has the click IDs of more
+  ad networks, newsletter tags, Matomo tags, and the share tags of single sites, such as `si` on YouTube.
+- `ref` is no longer removed without asking, here and in AI Text to Word: on some sites it picks the version that opens.
+
 ### Improved: working offline
 
 - Every tool page you opened is now saved for use without a connection, and a saved page starts the right background code after an update.
