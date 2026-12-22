@@ -4,7 +4,7 @@
 
 **Do the job. Keep the data.** Free, open-source tools that never see your data.
 
-Toolwright is a collection of 181 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
+Toolwright is a collection of 182 everyday tools for PDFs, images, Markdown, code and text. Format JSON, merge PDFs, compress images, generate passwords, decode JWTs and more. **Every tool runs in your browser.** Nothing you type or drop in is uploaded and there are no accounts. A Content Security Policy (`connect-src 'self'`) stops page code from sending your input to another site, and you can check that yourself in the browser's Network tab.
 
 [Open the site](https://toolwright.com) · [Browse the tools](docs/tools.md) · [How privacy works](docs/privacy-model.md) · [Request a tool](https://toolwright.com/requests) · [Contribute](CONTRIBUTING.md)
 
@@ -30,7 +30,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 
 ## What's inside
 
-181 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
+182 tools in twelve drawers, the same grouping as [toolwright.com/tools](https://toolwright.com/tools):
 
 | Drawer | Tools | Examples |
 | --- | ---: | --- |
@@ -43,7 +43,7 @@ Toolwright looks like **a tool catalogue kept by a careful workshop**: warm pape
 | **Color & design** | 11 | Color converter, WCAG contrast checker, palette generator, QR codes (static, never expire), favicon generator, SVG optimizer, editor, recolor and shape generator |
 | **Encoders & hashes** | 8 | Base64, URL and HTML entity encoding, hash generator (MD5/SHA/HMAC), hex/binary, string and Unicode escaping |
 | **Generators** | 6 | UUID / ULID / NanoID, lorem ipsum, barcodes, Data Matrix, PDF417, invoices |
-| **Data converters** | 5 | Excel to CSV, JSON to CSV, JSON to YAML, CSV delimiters, compare two CSV files |
+| **Data converters** | 6 | Excel to CSV, JSON to CSV, JSON to YAML, CSV viewer and cleaner, compare two CSV files |
 | **Audio and video** | 3 | Audio trimmer and WAV converter, video to GIF, text-to-speech |
 | **Security** | 9 | Passwords and passphrases, password strength, encrypting files and text |
 

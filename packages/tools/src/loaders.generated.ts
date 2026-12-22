@@ -29,6 +29,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "css-formatter": () => import("./tools/css-formatter/Tool"),
   "csv-delimiter-converter": () => import("./tools/csv-delimiter-converter/Tool"),
   "csv-to-markdown": () => import("./tools/csv-to-markdown/Tool"),
+  "csv-viewer": () => import("./tools/csv-viewer/Tool"),
   "curl-to-fetch": () => import("./tools/curl-to-fetch/Tool"),
   "data-matrix-generator": () => import("./tools/data-matrix-generator/Tool"),
   "date-calculator": () => import("./tools/date-calculator/Tool"),

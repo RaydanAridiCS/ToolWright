@@ -30,5 +30,5 @@ export default defineTool({
     { question: "Can I compare two Excel files?", answer: "Not directly. Save the sheets as CSV first, for example with Excel to CSV on this site, and compare the two CSV files." },
   ],
   nextStep: { slug: "excel-to-csv", text: "Is one of the lists an Excel workbook? Turn it into CSV first." },
-  related: ["excel-to-csv", "text-diff", "json-diff", "csv-delimiter-converter", "json-csv-converter", "compare-pdf"],
+  related: ["csv-viewer", "excel-to-csv", "text-diff", "json-diff", "csv-delimiter-converter", "json-csv-converter", "compare-pdf"],
 });

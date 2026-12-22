@@ -1,9 +1,10 @@
 /// <reference lib="webworker" />
 /** Keeps two CSV files off the main thread, compares them and hands out the rows that are on screen. */
 import { CompareView, compareTables, suggestKeys, type CompareOptions, type ResultColumn, type ResultRow, type RowChangeType } from "@toolwright/core/compare-csv";
-import { decodeCsv, readCsv, writeCsvParts, type CsvEncoding, type CsvTable, type ReadCsvOptions } from "@toolwright/core/csv-table";
+import { writeCsvParts, type CsvTable } from "@toolwright/core/csv-table";
+import type { CsvInfo } from "./csv-info";
+import { CsvSource, type CsvReadOptions } from "./csv-source";
 import { answerRequests } from "./worker-session";
-import { tableInfo, type CsvInfo } from "./csv-info";
 
 export type Side = "before" | "after";
 export type ChangeFilter = RowChangeType | "all";
@@ -16,14 +17,14 @@ export interface CompareSummary {
 }
 
 export type CompareRequest = { id: number } & (
-  | { type: "read"; side: Side; source: Blob | string | null; options: ReadCsvOptions }
+  | { type: "read"; side: Side; source: Blob | string | null; options: CsvReadOptions }
   | { type: "suggest" }
   | { type: "compare"; options: CompareOptions }
   | { type: "rows"; filter: ChangeFilter; from: number; to: number; columns: number[] }
   | { type: "file"; filter: ChangeFilter }
 );
 
-const texts: Partial<Record<Side, { text: string; encoding: CsvEncoding | null }>> = {};
+const sources: Record<Side, CsvSource> = { before: new CsvSource(), after: new CsvSource() };
 const tables: Partial<Record<Side, CsvTable>> = {};
 let view: CompareView | null = null;
 
@@ -32,11 +33,9 @@ async function answer(request: CompareRequest): Promise<CsvInfo | string[] | Com
     const { side, source, options } = request;
     view = null;
     delete tables[side];
-    // Without a source, the text that is already here is read again with other settings.
-    if (source !== null) texts[side] = typeof source === "string" ? { text: source, encoding: null } : decodeCsv(new Uint8Array(await source.arrayBuffer()));
-    const { text, encoding } = texts[side]!;
-    const table = (tables[side] = readCsv(text, options));
-    return tableInfo(table, encoding);
+    const { table, info } = await sources[side].read(source, options);
+    tables[side] = table;
+    return info;
   }
   const { before, after } = tables;
   if (!before || !after) throw new Error("Open both files again.");

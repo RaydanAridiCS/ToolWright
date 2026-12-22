@@ -67,7 +67,7 @@ Each tool is a folder under `src/tools/<slug>/`:
 
 Splitting them means search, the sitemap and cards never pull tool UI code into their bundles; a tool's code downloads only when its page is opened. `src/index.ts` exposes `tools`, `getTool`, `toolsByCategory`, `relatedTools`, `popularTools` and a ranked `searchTools`.
 
-`src/shared` holds helpers used by several tools: `image.ts` (canvas decode/encode with EXIF orientation), `zip.ts`, `job-ui.tsx` (job state, run button, progress, error and result, without PDF code), `pdf-ui.tsx` (the same plus the drop zone for PDF tools; it loads pdf-lib), `image-workbench.tsx` (shared by the compressor, converter and resizer), `reference-table.tsx`, `data-table.tsx` (a table for any number of rows that draws only the visible ones), `csv-input.tsx` (opens or pastes a CSV file and says how it was read), `worker-session.ts` (a worker that keeps its data between questions), `number-field.tsx`.
+`src/shared` holds helpers used by several tools: `image.ts` (canvas decode/encode with EXIF orientation), `zip.ts`, `job-ui.tsx` (job state, run button, progress, error and result, without PDF code), `pdf-ui.tsx` (the same plus the drop zone for PDF tools; it loads pdf-lib), `image-workbench.tsx` (shared by the compressor, converter and resizer), `reference-table.tsx`, `data-table.tsx` (a table for any number of rows that draws only the visible ones), `csv-input.tsx` (opens or pastes a CSV file and says how it was read), `column-picker.tsx`, `row-details.tsx` (one row of a table in full), `worker-session.ts` (a worker that keeps its data between questions), `number-field.tsx`.
 
 ### `packages/db` — the request board
 

@@ -29,6 +29,7 @@ const WORDS: Record<CsvProblemKind, (n: number) => string> = {
   long: (n) => `${pluralize(n, "row")} with too many fields`,
   "other-separator": (n) => `${pluralize(n, "row")} with another separator`,
   "open-quote": () => `A quote that is never closed, so everything after it is one field`,
+  "broken-letters": (n) => `${pluralize(n, "row")} with broken letters, such as Ã© in place of é`,
   "stray-quote": (n) => `${pluralize(n, "field")} with text after the closing quote`,
 };
 

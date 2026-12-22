@@ -17,7 +17,11 @@ export interface DataTableProps<T> {
   label: string;
   columns: readonly DataTableColumn[];
   rowCount: number;
-  /** Fetches rows, first included, last not. Give the table another `key` when the rows themselves change. */
+  /** Names the rows and their order. When it changes, the table goes back to the top. */
+  rowsKey: string | number;
+  /** Names the columns that load answers with. When this or rowsKey changes, the rows are fetched again. */
+  cellsKey?: string;
+  /** Fetches rows, first included, last not. */
   load: (from: number, to: number) => Promise<readonly T[]>;
   /** One node for each column. The first one names the row. */
   cells: (row: T, index: number) => readonly ReactNode[];
@@ -51,16 +55,22 @@ export function visibleRows(rowCount: number, scrollTop: number, viewHeight: num
  * so the rows can stay in a worker. The region takes the focus and scrolls with the keyboard, and screen readers hear the
  * real row numbers. Every row is one line high: show a whole value next to the table.
  */
-export function DataTable<T>({ label, columns, rowCount, load, cells, selected, className }: DataTableProps<T>) {
+export function DataTable<T>({ label, columns, rowCount, rowsKey, cellsKey = "", load, cells, selected, className }: DataTableProps<T>) {
   const [scroll, setScroll] = useState({ top: 0, height: 480 });
-  const [blocks, setBlocks] = useState<ReadonlyMap<number, readonly T[]>>(new Map());
-  const asked = useRef(new Set<number>());
+  const version = `${rowsKey} ${cellsKey}`;
+  const [loaded, setLoaded] = useState<{ version: string; blocks: ReadonlyMap<number, readonly T[]> }>({ version, blocks: new Map() });
+  // Rows of an earlier version are never drawn.
+  const blocks = useMemo(() => (loaded.version === version ? loaded.blocks : new Map<number, readonly T[]>()), [loaded, version]);
+  const asked = useRef(new Set<string>());
+  const table = useRef<HTMLTableElement>(null);
   const { from, to, before, after } = visibleRows(rowCount, scroll.top, scroll.height);
   const first = Math.floor(from / BLOCK);
   const last = Math.floor(Math.max(from, to - 1) / BLOCK);
   const loadRef = useRef(load);
+  const current = useRef(version);
   useEffect(() => {
     loadRef.current = load;
+    current.current = version;
   });
   const alive = useRef(true);
   useEffect(() => {
@@ -70,25 +80,32 @@ export function DataTable<T>({ label, columns, rowCount, load, cells, selected, 
     };
   }, []);
 
+  // The table stays in the page when its rows change, so that a button in its header keeps the focus.
+  useEffect(() => {
+    const area = table.current?.parentElement;
+    if (area) area.scrollTop = 0;
+  }, [rowsKey]);
+
   useEffect(() => {
     if (!rowCount) return;
     for (let block = first; block <= last; block++) {
-      if (blocks.has(block) || asked.current.has(block)) continue;
-      asked.current.add(block);
+      const name = `${version} ${block}`;
+      if (blocks.has(block) || asked.current.has(name)) continue;
+      asked.current.add(name);
       loadRef.current(block * BLOCK, Math.min(rowCount, (block + 1) * BLOCK)).then(
         (rows) => {
-          asked.current.delete(block);
-          if (!alive.current) return;
-          setBlocks((old) => {
-            const next = new Map(old).set(block, rows);
+          asked.current.delete(name);
+          if (!alive.current || current.current !== version) return;
+          setLoaded((old) => {
+            const next = new Map(old.version === version ? old.blocks : undefined).set(block, rows);
             for (const key of next.keys()) if (next.size > KEEP_BLOCKS && Math.abs(key - block) > 3) next.delete(key);
-            return next;
+            return { version, blocks: next };
           });
         },
-        () => asked.current.delete(block),
+        () => asked.current.delete(name),
       );
     }
-  }, [first, last, blocks, rowCount]);
+  }, [first, last, blocks, rowCount, version]);
 
   const width = useMemo(() => columns.reduce((sum, c) => sum + c.width, 0), [columns]);
 
@@ -102,7 +119,7 @@ export function DataTable<T>({ label, columns, rowCount, load, cells, selected, 
         setScroll((old) => (Math.abs(old.top - scrollTop) < 1 && old.height === clientHeight ? old : { top: scrollTop, height: clientHeight }));
       }}
     >
-      <table aria-label={label} aria-rowcount={rowCount + 1} className="table-fixed border-collapse text-left text-[13px]" style={{ width, minWidth: "100%" }}>
+      <table ref={table} aria-label={label} aria-rowcount={rowCount + 1} className="table-fixed border-collapse text-left text-[13px]" style={{ width, minWidth: "100%" }}>
         <colgroup>
           {columns.map((c) => (
             <col key={c.key} style={{ width: c.width }} />

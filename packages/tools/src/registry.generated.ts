@@ -25,6 +25,7 @@ import meta_crop_pdf from "./tools/crop-pdf/meta";
 import meta_css_formatter from "./tools/css-formatter/meta";
 import meta_csv_delimiter_converter from "./tools/csv-delimiter-converter/meta";
 import meta_csv_to_markdown from "./tools/csv-to-markdown/meta";
+import meta_csv_viewer from "./tools/csv-viewer/meta";
 import meta_curl_to_fetch from "./tools/curl-to-fetch/meta";
 import meta_data_matrix_generator from "./tools/data-matrix-generator/meta";
 import meta_date_calculator from "./tools/date-calculator/meta";
@@ -208,6 +209,7 @@ export const tools: readonly ToolMeta[] = [
   meta_css_formatter,
   meta_csv_delimiter_converter,
   meta_csv_to_markdown,
+  meta_csv_viewer,
   meta_curl_to_fetch,
   meta_data_matrix_generator,
   meta_date_calculator,

@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Download, Plus, Sparkles, X } from "lucide-react";
-import { Alert, Badge, Button, Panel, ResultSlab, SegmentedControl, Select, Stat, StatGrid, Toggle, downloadBlob, type BadgeTone } from "@toolwright/ui";
+import { Download, Sparkles } from "lucide-react";
+import { Alert, Badge, Button, Panel, ResultSlab, SegmentedControl, Stat, StatGrid, Toggle, downloadBlob, type BadgeTone } from "@toolwright/ui";
 import type { ResultCell, ResultColumn, ResultRow, RowChangeType } from "@toolwright/core/compare-csv";
-import type { ReadCsvOptions } from "@toolwright/core/csv-table";
+import { ColumnPicker } from "../../shared/column-picker";
 import { CsvCompareSession, type ChangeFilter, type CompareSummary, type Side } from "../../shared/csv-compare-client";
 import type { CsvInfo } from "../../shared/csv-info";
-import { CsvInput, type CsvSource } from "../../shared/csv-input";
+import { CsvInput, type CsvGiven } from "../../shared/csv-input";
+import type { CsvReadOptions } from "../../shared/csv-source";
 import { DataTable, columnWidth, oneLine } from "../../shared/data-table";
 import { errorMessage, formatInt, pluralize } from "../../shared/format";
+import { RowDetails, wholeText } from "../../shared/row-details";
 
 const MAX_MB = 50;
 /** More columns than this are in the download only. */
@@ -32,44 +34,18 @@ const TYPES: Record<RowChangeType, { sign: string; label: string; stat: string; 
 };
 
 interface OpenFile {
-  source: CsvSource | null;
-  options: ReadCsvOptions;
+  source: CsvGiven | null;
+  options: CsvReadOptions;
   info: CsvInfo | null;
   error: string | null;
 }
 const EMPTY: OpenFile = { source: null, options: {}, info: null, error: null };
 
-/** Picks some of many columns, one select for each. */
-function ColumnPicker({ label, chosen, columns, none, onChange }: { label: string; chosen: readonly string[]; columns: readonly string[]; none: string; onChange: (next: string[]) => void }) {
-  const free = columns.filter((name) => !chosen.includes(name));
-  return (
-    <div role="group" aria-label={label} className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold">{label}</span>
-      {chosen.length === 0 ? <p className="text-sm text-muted-foreground">{none}</p> : null}
-      {chosen.map((name, i) => (
-        <div key={name} className="flex gap-2">
-          <Select aria-label={`${label}, column ${i + 1}`} value={name} onChange={(e) => onChange(chosen.map((c) => (c === name ? e.target.value : c)))}>
-            {columns.filter((c) => c === name || free.includes(c)).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </Select>
-          <Button variant="ghost" size="icon" className="size-10" aria-label={`Remove ${name}`} onClick={() => onChange(chosen.filter((c) => c !== name))}>
-            <X />
-          </Button>
-        </div>
-      ))}
-      <Button size="sm" variant="outline" className="self-start" disabled={!free.length} onClick={() => onChange([...chosen, free[0] as string])}>
-        <Plus /> Add a column
-      </Button>
-    </div>
-  );
-}
-
 const lineOf = ({ lineBefore, lineAfter }: ResultRow) =>
   lineBefore !== null && lineAfter !== null ? `Line ${formatInt(lineBefore)} → ${formatInt(lineAfter)}` : lineBefore !== null ? `Old line ${formatInt(lineBefore)}` : `New line ${formatInt(lineAfter ?? 0)}`;
 
 function Value({ cell, whole = false }: { cell: ResultCell; whole?: boolean }): ReactNode {
-  const show = whole ? (text: string) => text.replace(/\r\n?/g, "\n") : oneLine;
+  const show = whole ? wholeText : oneLine;
   if (cell.before === undefined) return show(cell.text);
   return (
     <>
@@ -115,7 +91,7 @@ export default function Tool() {
 
   const patch = (side: Side, change: Partial<OpenFile>) => setFiles((old) => ({ ...old, [side]: { ...old[side], ...change } }));
 
-  async function read(side: Side, source: CsvSource | null, options: ReadCsvOptions, again: boolean) {
+  async function read(side: Side, source: CsvGiven | null, options: CsvReadOptions, again: boolean) {
     const mine = ++reads.current[side];
     run.current++;
     setOutcome(null);
@@ -315,7 +291,8 @@ export default function Tool() {
                 {canPick ? <Toggle label="Show all columns" checked={allColumns} onCheckedChange={setShowAll} /> : null}
               </div>
               <DataTable<ResultRow>
-                key={`${outcome.run} ${filter} ${shownKey}`}
+                rowsKey={`${outcome.run} ${filter}`}
+                cellsKey={shownKey}
                 label="Differences"
                 rowCount={rowCount}
                 selected={selected?.index ?? null}
@@ -340,25 +317,11 @@ export default function Tool() {
                 {usable.length > shown.length ? ` You see ${MOST_SHOWN} of ${formatInt(usable.length)} columns. The download has all of them.` : ""}
               </p>
               {selected ? (
-                <Panel
+                <RowDetails
                   title={`${lineOf(selected.row)}, ${TYPES[selected.row.type].label}`}
-                  actions={
-                    <Button size="sm" variant="ghost" onClick={() => setSelected(null)}>
-                      <X /> Close
-                    </Button>
-                  }
-                >
-                  <dl data-testid="whole-row" className="border-x border-t border-border bg-card text-sm">
-                    {summary.columns.map((column, i) => (
-                      <div key={column.name} className="flex flex-wrap gap-x-6 gap-y-1 border-b border-border px-4 py-2">
-                        <dt className="w-40 shrink-0 font-semibold break-words">{column.name}</dt>
-                        <dd dir="auto" className="min-w-0 flex-1 basis-48 break-words whitespace-pre-wrap">
-                          <Value cell={selected.row.cells[i] ?? { text: "" }} whole />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Panel>
+                  fields={summary.columns.map((column, i) => ({ name: column.name, value: <Value cell={selected.row.cells[i] ?? { text: "" }} whole /> }))}
+                  onClose={() => setSelected(null)}
+                />
               ) : null}
             </Panel>
           ) : null}

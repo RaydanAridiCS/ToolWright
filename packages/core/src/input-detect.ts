@@ -341,8 +341,8 @@ function suggestionsForFileKind(kind: DetectedInputKind, count: number): Suggest
         { slug: "hash-generator", label: "Hash Generator", note: "Compute SHA-256 or SHA-512 checksums", handoff: false },
       ];
     default:
-      // Text tools take text that is carried to them, not a dropped file, so a file is opened in the tool itself.
-      return suggestionsForTextKind(kind).map((s) => ({ ...s, handoff: false }));
+      // Most text tools take text that is carried to them, not a dropped file, so a file is opened in the tool itself.
+      return suggestionsForTextKind(kind).map((s) => ({ ...s, handoff: s.slug === "csv-viewer" }));
   }
 }
 
@@ -368,6 +368,7 @@ function suggestionsForTextKind(kind: DetectedInputKind): SuggestedTool[] {
       ];
     case "csv":
       return [
+        { slug: "csv-viewer", label: "CSV Viewer and Cleaner", note: "Sort, filter and clean the rows", handoff: true },
         { slug: "json-csv-converter", label: "JSON ↔ CSV Converter", note: "Convert CSV rows into JSON objects", handoff: true },
         { slug: "csv-to-markdown", label: "CSV to Markdown Table", note: "Turn CSV into a Markdown table", handoff: true },
         { slug: "csv-delimiter-converter", label: "CSV Delimiter Converter", note: "Switch between comma, semicolon and tab", handoff: true },

@@ -1,7 +1,7 @@
 import type { CompareOptions, ResultRow } from "@toolwright/core/compare-csv";
-import type { ReadCsvOptions } from "@toolwright/core/csv-table";
 import type { ChangeFilter, CompareSummary, Side } from "./csv-compare.worker";
 import type { CsvInfo } from "./csv-info";
+import type { CsvReadOptions } from "./csv-source";
 import { WorkerSession } from "./worker-session";
 import { WORKER_TIMEOUTS } from "./worker-watchdog";
 
@@ -16,7 +16,7 @@ export class CsvCompareSession extends WorkerSession {
       WORKER_TIMEOUTS.csvMs,
     );
   }
-  read(side: Side, source: Blob | string | null, options: ReadCsvOptions) {
+  read(side: Side, source: Blob | string | null, options: CsvReadOptions) {
     return this.ask<CsvInfo>({ type: "read", side, source, options });
   }
   suggest() {

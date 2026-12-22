@@ -4,6 +4,15 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: CSV Viewer and Cleaner
+
+- **New tool: `/tools/csv-viewer`.** Opens a CSV file as a table that can be sorted, searched and filtered, hides and
+  reorders columns, and shows how many different values each column has. It removes duplicates, empty rows and columns,
+  and spaces around values; each step says how many rows it changed and can be undone. Every value stays text.
+- **Home page box:** a dropped CSV file and pasted rows can be opened in it.
+- **Compare Two CSV Files** now also reports letters that were saved in the wrong encoding, and lets you choose the
+  letters of a file that is not UTF-8.
+
 ### Added: Compare Two CSV Files
 
 - **New tool: `/tools/compare-csv`.** Matches the rows of two CSV files by a key column and shows what was added, removed

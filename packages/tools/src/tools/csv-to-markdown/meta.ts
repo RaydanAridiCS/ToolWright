@@ -22,5 +22,5 @@ export default defineTool({
     { question: "Which Markdown flavor does it write?", answer: "GitHub-flavored Markdown tables, which GitHub, GitLab and most Markdown editors understand." },
   ],
   nextStep: { slug: "markdown-preview", text: "Want to see how it renders? Open the Markdown Previewer." },
-  related: ["json-csv-converter", "markdown-preview", "csv-delimiter-converter", "html-to-markdown"],
+  related: ["csv-viewer", "json-csv-converter", "markdown-preview", "csv-delimiter-converter", "html-to-markdown"],
 });
