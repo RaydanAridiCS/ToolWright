@@ -38,5 +38,5 @@ export default defineTool({
     { question: "Can I change keyword casing and indentation?", answer: "Yes. Choose uppercase, lowercase or keep keywords as typed, set indentation to 2 spaces, 4 spaces or tabs, or switch to minify to collapse whitespace." },
   ],
   nextStep: { slug: "text-diff", text: "Comparing two versions of a query? Use the Text Diff Checker." },
-  related: ["graphql-formatter", "json-formatter", "text-diff", "string-escape"],
+  related: ["graphql-formatter", "json-formatter", "text-diff", "string-escape", "test-data-generator"],
 });

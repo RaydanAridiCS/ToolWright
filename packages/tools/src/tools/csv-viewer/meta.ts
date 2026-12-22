@@ -31,5 +31,5 @@ export default defineTool({
     { question: "How large can the file be?", answer: "Up to 100 MB, 500,000 rows and 2,000 columns. How large a file really works depends on the memory of your device. The table shows up to 60 columns at a time, and the download has all that are turned on." },
   ],
   nextStep: { slug: "compare-csv", text: "Got a newer version of the same list? See which rows changed." },
-  related: ["compare-csv", "excel-to-csv", "csv-delimiter-converter", "json-csv-converter", "csv-to-markdown"],
+  related: ["compare-csv", "excel-to-csv", "csv-delimiter-converter", "json-csv-converter", "csv-to-markdown", "test-data-generator"],
 });

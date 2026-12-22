@@ -4,6 +4,13 @@ All notable changes to Toolwright. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added: Test Data Generator
+
+- **New tool: `/tools/test-data-generator`.** Makes up to 100,000 rows of invented names, emails, phone numbers,
+  addresses, dates, numbers, choices, texts and UUIDs as JSON, CSV, or SQL inserts for PostgreSQL, MySQL, SQLite and SQL
+  Server. The columns can be guessed from a JSON sample or a `CREATE TABLE` statement.
+- **The same rows again:** the link holds the columns and a seed, so everyone who opens it gets the same file.
+
 ### Added: 2FA Code Generator
 
 - **New tool: `/tools/2fa-code-generator`.** Makes the current and the next code from a setup key, an `otpauth://` link or

@@ -186,5 +186,6 @@
   "har-viewer": 185,
   "compare-env-files": 186,
   "certificate-decoder": 187,
-  "2fa-code-generator": 188
+  "2fa-code-generator": 188,
+  "test-data-generator": 189
 }

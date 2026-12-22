@@ -237,7 +237,7 @@ export const CATEGORY_CONTENT: Record<CategoryId, CategoryContent> = {
     seoTitle: "Free Generators: UUIDs, Barcodes, Lorem Ipsum",
     seoDescription: "Generate UUIDs, ULIDs, barcodes, Data Matrix codes, invoices and lorem ipsum text. Free, and made in your browser with no sign-up.",
     intro: [
-      "Generate UUIDs, ULIDs and NanoIDs in bulk, create Code 128, EAN and UPC barcodes, Data Matrix and PDF417 codes as SVG or PNG, fill in an invoice and save it as a PDF, or produce placeholder text for a layout.",
+      "Generate UUIDs, ULIDs and NanoIDs in bulk, create Code 128, EAN and UPC barcodes, Data Matrix and PDF417 codes as SVG or PNG, fill in an invoice and save it as a PDF, or produce placeholder text for a layout and rows of test data for a database.",
       "Everything is generated on your device. Identifiers use your browser's cryptographic random number generator, and nothing you generate is sent to a server, so an invoice with a customer's address on it stays with you.",
       "A few honest notes: a barcode generator can draw any valid-looking number, but real product numbers come from GS1, and a unique ID is made to be unique, not secret. For a password, use the generator in the Security drawer.",
     ],

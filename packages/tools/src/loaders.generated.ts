@@ -164,6 +164,7 @@ export const toolLoaders: Record<string, ToolLoader> = {
   "svg-shape-generator": () => import("./tools/svg-shape-generator/Tool"),
   "svg-to-png": () => import("./tools/svg-to-png/Tool"),
   "svg-to-react": () => import("./tools/svg-to-react/Tool"),
+  "test-data-generator": () => import("./tools/test-data-generator/Tool"),
   "text-ciphers": () => import("./tools/text-ciphers/Tool"),
   "text-diff": () => import("./tools/text-diff/Tool"),
   "text-reverser": () => import("./tools/text-reverser/Tool"),

@@ -36,5 +36,5 @@ export default defineTool({
     { question: "How much placeholder text can I generate at once?", answer: "Up to 1,000 paragraphs, sentences or words in one run. You can also turn off the classic opening sentence if you want varied placeholder text from the first word." },
   ],
   nextStep: { slug: "word-counter", text: "Filling a layout? Count the words in your placeholder text." },
-  related: ["word-counter", "unique-id-generator", "password-generator"],
+  related: ["word-counter", "unique-id-generator", "password-generator", "test-data-generator"],
 });

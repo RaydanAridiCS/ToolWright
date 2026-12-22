@@ -160,6 +160,7 @@ import meta_svg_sanitizer from "./tools/svg-sanitizer/meta";
 import meta_svg_shape_generator from "./tools/svg-shape-generator/meta";
 import meta_svg_to_png from "./tools/svg-to-png/meta";
 import meta_svg_to_react from "./tools/svg-to-react/meta";
+import meta_test_data_generator from "./tools/test-data-generator/meta";
 import meta_text_ciphers from "./tools/text-ciphers/meta";
 import meta_text_diff from "./tools/text-diff/meta";
 import meta_text_reverser from "./tools/text-reverser/meta";
@@ -350,6 +351,7 @@ export const tools: readonly ToolMeta[] = [
   meta_svg_shape_generator,
   meta_svg_to_png,
   meta_svg_to_react,
+  meta_test_data_generator,
   meta_text_ciphers,
   meta_text_diff,
   meta_text_reverser,
