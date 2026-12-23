@@ -15,8 +15,8 @@
   "dependencies": {
     "@toolwright/core": "workspace:*",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.545.0",
-    "tailwind-merge": "^3.3.1"
+    "lucide-react": "^1.94.0",
+    "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
     "react": "^19.0.0",
